@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ==========================================
+// MULTI-TENANT CORE MODELS
+// ==========================================
+
+model Tenant {
+  id          String   @id @default(cuid())
+  name        String   // "RFC Downtown", "RFC Mall Road"
+  slug        String   @unique // "rfc-downtown", "rfc-mall"
+  address     String?
+  phone       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Tenant-scoped relationships
+  users       UserProfile[]
+  categories  Category[]
+  products    Product[]
+  tables      Table[]
+  orders      Order[]
+  settings    TenantSettings?
+
+  @@map("tenants")
+}
+
+model TenantSettings {
+  id              String  @id @default(cuid())
+  tenantId        String  @unique
+  tenant          Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  // POS Settings
+  currency        String  @default("PKR")
+  taxRate         Float   @default(0.0)
+  serviceCharge   Float   @default(0.0)
+  
+  // Operational Settings
+  autoLogoutMins  Int     @default(480) // 8 hours default
+  requirePinDaily Boolean @default(true)
+  
+  // Receipt Settings
+  receiptHeader   String?
+  receiptFooter   String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("tenant_settings")
+}
+
+// ==========================================
+// USER MANAGEMENT & RBAC
+// ==========================================
+
+model UserProfile {
+  id        String   @id @default(cuid())
+  tenantId  String?  // NULL for super admin, set for outlet employees
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  email     String   @unique
+  name      String
+  avatar    String?
+  pin       String?  // Hashed PIN for POS login
+  isActive  Boolean  @default(true)
+  
+  // Auth tracking
+  lastLoginAt    DateTime?
+  pinExpiresAt   DateTime? // PIN sessions expire daily
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Implicit many-to-many with roles
+  roles     Role[]
+  
+  // Orders created by this user
+  orders    Order[]
+
+  @@map("user_profiles")
+}
+
+model Role {
+  id          String @id @default(cuid())
+  name        String @unique // "Super Admin", "Manager", "Cashier", "Waiter"
+  description String?
+  isSystem    Boolean @default(false) // System roles vs custom roles
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Implicit many-to-many relationships
+  users       UserProfile[]
+  permissions Permission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String @id @default(cuid())
+  resource    String // "users", "orders", "products", "reports", "settings"
+  action      String // "create", "read", "update", "delete", "export"
+  description String?
+  
+  // Implicit many-to-many with roles
+  roles       Role[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+// ==========================================
+// MENU MANAGEMENT (TENANT-SCOPED)
+// ==========================================
+
+model Category {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  name      String
+  slug      String
+  image     String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  
+  products  Product[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, slug])
+  @@map("categories")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  name        String
+  slug        String
+  description String?
+  image       String?
+  price       Float
+  costPrice   Float?
+  sku         String?
+  
+  // Inventory
+  stockQuantity Int?
+  lowStockAlert Int?
+  
+  // Status
+  isActive    Boolean  @default(true)
+  isAvailable Boolean  @default(true)
+  
+  // Ordering
+  orderItems  OrderItem[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, slug])
+  @@map("products")
+}
+
+// ==========================================
+// TABLE MANAGEMENT (TENANT-SCOPED)
+// ==========================================
+
+model Table {
+  id        String     @id @default(cuid())
+  tenantId  String
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  number    String     // "T1", "T2", "VIP-1"
+  name      String?    // "Corner Table", "Window Seat"
+  capacity  Int        @default(4)
+  status    TableStatus @default(AVAILABLE)
+  
+  // Current order (if occupied)
+  currentOrderId String? @unique
+  currentOrder   Order?  @relation("TableCurrentOrder", fields: [currentOrderId], references: [id])
+  
+  // All orders for this table
+  orders    Order[]    @relation("TableOrders")
+  
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([tenantId, number])
+  @@map("tables")
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  CLEANING
+  OUT_OF_ORDER
+}
+
+// ==========================================
+// ORDER MANAGEMENT (TENANT-SCOPED)
+// ==========================================
+
+model Order {
+  id          String      @id @default(cuid())
+  tenantId    String
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  orderNumber String      // "ORD-001", auto-generated
+  
+  // Table assignment
+  tableId     String?
+  table       Table?      @relation("TableOrders", fields: [tableId], references: [id])
+  tableNumber String?     // Denormalized for quick access
+  
+  // Staff assignment
+  createdById String
+  createdBy   UserProfile @relation(fields: [createdById], references: [id])
+  
+  // Customer info (optional)
+  customerName  String?
+  customerPhone String?
+  
+  // Order details
+  status      OrderStatus @default(PENDING)
+  type        OrderType   @default(DINE_IN)
+  
+  // Items
+  items       OrderItem[]
+  
+  // Pricing
+  subtotal    Float       @default(0)
+  taxAmount   Float       @default(0)
+  serviceCharge Float     @default(0)
+  discount    Float       @default(0)
+  total       Float       @default(0)
+  
+  // Payment
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentMethod PaymentMethod?
+  paidAmount    Float?
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  completedAt DateTime?
+
+  // Relations
+  currentTable Table? @relation("TableCurrentOrder")
+
+  @@unique([tenantId, orderNumber])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  
+  quantity  Int     @default(1)
+  unitPrice Float
+  total     Float
+  notes     String? // Special instructions
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("order_items")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  DIGITAL_WALLET
+}

@@ -1,0 +1,37 @@
+export interface Tenant {
+  id: string
+  name: string
+  slug: string
+  address: string
+  phone: string
+  email: string | null
+  logo: string | null
+  isActive: boolean
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface TenantSettings {
+  id: string
+  tenantId: string
+  currency: string
+  timezone: string
+  taxRate: number
+  serviceCharge: number
+  autoCloseOrder: boolean
+  allowDiscount: boolean
+  maxDiscountPercent: number
+}
+
+export interface CreateTenantRequest {
+  name: string
+  slug: string
+  address: string
+  phone: string
+  email?: string
+  logo?: string
+}
+
+export interface UpdateTenantRequest extends Partial<CreateTenantRequest> {
+  isActive?: boolean
+}

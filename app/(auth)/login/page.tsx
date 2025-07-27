@@ -1,0 +1,261 @@
+'use client'
+
+import { useState } from 'react'
+import { Button } from '@heroui/button'
+import { Card, CardBody } from '@heroui/card'
+import { Input } from '@heroui/input'
+import { Avatar } from '@heroui/avatar'
+import { Select, SelectItem } from '@heroui/select'
+import { useRouter } from 'next/navigation'
+import { Eye, EyeSlash } from '@phosphor-icons/react'
+import { useTenants } from '@/lib/queries/tenant.query'
+import { useActiveEmployees } from '@/lib/queries/user.query'
+import { useLoginWithPin } from '@/lib/queries/auth.query'
+import { toast } from '@/lib/toast'
+
+interface Employee {
+  id: string
+  name: string
+  email: string
+  avatar: string | null
+  role: string
+  tenantId: string | null
+}
+
+export default function LoginPage() {
+  const [selectedTenant, setSelectedTenant] = useState<string>('')
+  const [selectedUser, setSelectedUser] = useState<string>('')
+  const [pin, setPin] = useState('')
+  const [isVisible, setIsVisible] = useState(false)
+  const router = useRouter()
+
+  // Queries
+  const { data: tenants = [], isLoading: tenantsLoading } = useTenants()
+  const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(selectedTenant || undefined)
+  
+  // Mutations
+  const loginMutation = useLoginWithPin()
+
+  const handleTenantChange = (tenantId: string) => {
+    setSelectedTenant(tenantId)
+    setSelectedUser('') // Reset user selection when tenant changes
+    setPin('') // Reset PIN when tenant changes
+  }
+
+  const handleLogin = async () => {
+    if (!selectedTenant || !selectedUser || !pin) {
+      toast.warning('Missing Information', 'Please select outlet, employee, and enter PIN')
+      return
+    }
+
+    try {
+      const result = await loginMutation.mutateAsync({
+        tenantId: selectedTenant,
+        userId: selectedUser,
+        pin
+      })
+      
+      const selectedEmployee = employees.find((emp: Employee) => emp.id === selectedUser)
+      const selectedTenantData = tenants.find(tenant => tenant.id === selectedTenant)
+      
+      toast.auth.loginSuccess(
+        selectedEmployee?.name || 'User', 
+        selectedTenantData?.name
+      )
+      
+      router.push('/dashboard')
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Login failed. Please try again.'
+      toast.auth.loginFailed(errorMessage)
+    }
+  }
+
+  const selectedEmployee = employees.find((emp: Employee) => emp.id === selectedUser)
+  const selectedTenantData = tenants.find(tenant => tenant.id === selectedTenant)
+
+  return (
+    <div className="min-h-screen bg-background flex flex-grow">
+      {/* Left side - Login Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 lg:p-8">
+        <div className="w-full max-w-md">
+          <Card radius="lg" shadow="lg">
+            <CardBody className="gap-6 p-8">
+              <div className="text-center">
+                <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center mx-auto mb-2">
+                  <span className="text-white font-bold text-lg">RFC</span>
+                </div>
+                <h1 className="text-2xl font-bold">RFC Restaurant POS</h1>
+                <p className="text-default-500 mt-2">Employee Login</p>
+              </div>
+
+              {/* Outlet Selection */}
+              <Select
+                label="Select Outlet"
+                placeholder="Choose your outlet"
+                selectedKeys={selectedTenant ? [selectedTenant] : []}
+                onSelectionChange={(keys) => {
+                  const selected = Array.from(keys)[0] as string
+                  handleTenantChange(selected)
+                }}
+                isLoading={tenantsLoading}
+                radius="lg"
+                variant="flat"
+                startContent={
+                  selectedTenantData && (
+                    <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
+                      <span className="text-xs font-medium text-primary">
+                        {selectedTenantData.name.charAt(0)}
+                      </span>
+                    </div>
+                  )
+                }
+              >
+                {tenants.map((tenant) => (
+                  <SelectItem 
+                    key={tenant.id}
+                    startContent={
+                      <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
+                        <span className="text-xs font-medium text-primary">
+                          {tenant.name.charAt(0)}
+                        </span>
+                      </div>
+                    }
+                  >
+                    <div className="flex flex-col">
+                      <span>{tenant.name}</span>
+                      <span className="text-xs text-default-400">{tenant.address}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </Select>
+
+              {/* Employee Selection */}
+              <Select
+                label="Select Your Profile"
+                placeholder="Choose your account"
+                selectedKeys={selectedUser ? [selectedUser] : []}
+                onSelectionChange={(keys) => {
+                  const selected = Array.from(keys)[0] as string
+                  setSelectedUser(selected)
+                  setPin('') // Reset PIN when user changes
+                }}
+                isDisabled={!selectedTenant}
+                isLoading={employeesLoading}
+                startContent={
+                  selectedEmployee && (
+                    <Avatar 
+                      src={selectedEmployee.avatar || undefined}
+                      name={selectedEmployee.name}
+                      size="sm"
+                    />
+                  )
+                }
+                radius="lg"
+                variant="flat"
+              >
+                {employees.map((employee: Employee) => (
+                  <SelectItem 
+                    key={employee.id} 
+                    startContent={
+                      <Avatar 
+                        src={employee.avatar || undefined}
+                        name={employee.name}
+                        size="sm"
+                      />
+                    }
+                  >
+                    <div className="flex flex-col">
+                      <span>{employee.name}</span>
+                      <span className="text-xs text-default-400">{employee.role}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </Select>
+
+              {/* PIN Input */}
+              <Input
+                label="PIN"
+                placeholder="Enter your 6-digit PIN"
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                type={isVisible ? "text" : "password"}
+                maxLength={6}
+                variant="flat"
+                isDisabled={!selectedUser}
+                endContent={
+                  <button 
+                    type="button" 
+                    onClick={() => setIsVisible(!isVisible)}
+                    className="focus:outline-none"
+                  >
+                    {isVisible ? (
+                      <EyeSlash className="text-xl text-default-400" />
+                    ) : (
+                      <Eye className="text-xl text-default-400" />
+                    )}
+                  </button>
+                }
+                radius="lg"
+              />
+
+              <Button
+                color="primary"
+                size="lg"
+                radius="lg" 
+                className="w-full"
+                onPress={handleLogin}
+                isLoading={loginMutation.isPending}
+                isDisabled={!selectedTenant || !selectedUser || pin.length !== 6}
+              >
+                Sign In
+              </Button>
+
+              {/* Login Credentials Helper */}
+              <div className="text-center text-sm text-default-500">
+                <div className="space-y-1">
+                  <p>Test Credentials:</p>
+                  <p className="text-xs">Managers: PIN 111111</p>
+                  <p className="text-xs">Cashiers: PIN 222222</p>
+                  <p className="text-xs">Waiters: PIN 333333</p>
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+      </div>
+
+      {/* Right side - Preview (hidden on mobile) */}
+      <div className="hidden lg:block lg:w-1/2 relative">
+        <div className="absolute inset-0 m-8 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-lg flex items-center justify-center">
+          <div className="text-center text-white p-8">
+            <div className="w-24 h-24 bg-white/20 rounded-lg flex items-center justify-center mx-auto mb-4">
+              <span className="text-4xl">🍽️</span>
+            </div>
+            <h2 className="text-2xl font-bold mb-2">Multi-Tenant POS System</h2>
+            <p className="text-white/80 mb-6">
+              Streamline operations across all your restaurant outlets with secure role-based access
+            </p>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="bg-white/10 p-3 rounded-lg">
+                <div className="font-semibold">Fast Orders</div>
+                <div className="text-white/60">Quick order processing</div>
+              </div>
+              <div className="bg-white/10 p-3 rounded-lg">
+                <div className="font-semibold">Multi-Outlet</div>
+                <div className="text-white/60">Manage multiple locations</div>
+              </div>
+              <div className="bg-white/10 p-3 rounded-lg">
+                <div className="font-semibold">Real-time Reports</div>
+                <div className="text-white/60">Live sales analytics</div>
+              </div>
+              <div className="bg-white/10 p-3 rounded-lg">
+                <div className="font-semibold">Role Management</div>
+                <div className="text-white/60">Secure access control</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
