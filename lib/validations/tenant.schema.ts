@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 // Define common schemas locally to avoid circular imports
 const commonSchemas = {
-  id: z.string().cuid('Invalid ID format'),
+  id: z.string().uuid('Invalid ID format - must be a valid UUID'),
   email: z.string().email('Invalid email address'),
   phone: z.string().regex(/^[\+]?[0-9\-\(\)\s]+$/, 'Invalid phone number format').min(10, 'Phone number too short'),
   slug: z.string().min(1, 'Slug is required').regex(/^[a-z0-9-]+$/, 'Slug must contain only lowercase letters, numbers, and hyphens'),

@@ -3,24 +3,13 @@ export * from './tenant'
 export * from './user'
 export * from './auth'
 export * from './session'
+export * from './api'
 
-// Common API response types
+// Legacy types for backward compatibility
 export interface ApiResponse<T = any> {
   data: T
   message?: string
   success: boolean
-}
-
-export interface PaginatedResponse<T = any> {
-  data: T[]
-  pagination: {
-    page: number
-    limit: number
-    total: number
-    totalPages: number
-    hasNext: boolean
-    hasPrev: boolean
-  }
 }
 
 export interface ApiError {

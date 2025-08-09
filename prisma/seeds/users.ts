@@ -25,7 +25,6 @@ export async function seedUsers() {
   const users = [
     // Super Admin (no tenant - access to all outlets)
     {
-      id: 'super-admin-001',
       email: 'admin@rfcrestaurant.com',
       name: 'Super Administrator',
       pin: adminPin,
@@ -35,7 +34,6 @@ export async function seedUsers() {
     
     // RFC Downtown Staff
     {
-      id: 'mgr-downtown-001',
       email: 'manager.downtown@rfcrestaurant.com', 
       name: 'Downtown Manager',
       pin: managerPin,
@@ -43,7 +41,6 @@ export async function seedUsers() {
       roles: [managerRole]
     },
     {
-      id: 'cashier-downtown-001',
       email: 'cashier.downtown@rfcrestaurant.com',
       name: 'Downtown Cashier',
       pin: cashierPin,
@@ -51,7 +48,6 @@ export async function seedUsers() {
       roles: [cashierRole]
     },
     {
-      id: 'waiter-downtown-001',
       email: 'waiter.downtown@rfcrestaurant.com',
       name: 'Downtown Waiter',
       pin: waiterPin,
@@ -61,7 +57,6 @@ export async function seedUsers() {
     
     // RFC Mall Staff
     {
-      id: 'mgr-mall-001',
       email: 'manager.mall@rfcrestaurant.com',
       name: 'Mall Manager', 
       pin: managerPin,
@@ -69,7 +64,6 @@ export async function seedUsers() {
       roles: [managerRole]
     },
     {
-      id: 'cashier-mall-001',
       email: 'cashier.mall@rfcrestaurant.com',
       name: 'Mall Cashier',
       pin: cashierPin,
@@ -77,7 +71,6 @@ export async function seedUsers() {
       roles: [cashierRole]
     },
     {
-      id: 'waiter-mall-001', 
       email: 'waiter.mall@rfcrestaurant.com',
       name: 'Mall Waiter',
       pin: waiterPin,

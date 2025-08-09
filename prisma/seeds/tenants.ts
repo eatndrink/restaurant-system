@@ -7,7 +7,6 @@ export async function seedTenants() {
 
   const tenants = [
     {
-      id: 'rfc-downtown',
       name: 'RFC Downtown',
       slug: 'rfc-downtown',
       address: '123 Main Street, Downtown',
@@ -15,7 +14,6 @@ export async function seedTenants() {
       isActive: true
     },
     {
-      id: 'rfc-mall',
       name: 'RFC Mall Road',
       slug: 'rfc-mall',
       address: 'Mall Road, Shopping Plaza, 2nd Floor',

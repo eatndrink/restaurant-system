@@ -14,7 +14,7 @@ export const toast = {
       title,
       description,
       color: 'success',
-      variant: 'flat',
+      variant: 'solid',
       hideIcon: false,
       ...toastConfig,
       ...options,
@@ -26,7 +26,7 @@ export const toast = {
       title,
       description,
       color: 'danger',
-      variant: 'flat',
+      variant: 'solid',
       hideIcon: false,
       ...toastConfig,
       timeout: 6000, // Error messages stay longer
@@ -39,7 +39,7 @@ export const toast = {
       title,
       description,
       color: 'warning',
-      variant: 'flat',
+      variant: 'solid',
       hideIcon: false,
       ...toastConfig,
       ...options,
@@ -51,7 +51,7 @@ export const toast = {
       title,
       description,
       color: 'primary',
-      variant: 'flat',
+      variant: 'solid',
       hideIcon: false,
       ...toastConfig,
       ...options,
@@ -64,7 +64,7 @@ export const toast = {
         title,
         description,
         color: 'default',
-        variant: 'flat',
+        variant: 'solid',
         promise,
         hideIcon: false,
         hideCloseButton: true,
@@ -76,7 +76,7 @@ export const toast = {
       title,
       description,
       color: 'default',
-      variant: 'flat',
+      variant: 'solid',
       hideIcon: false,
       hideCloseButton: true,
       timeout: 0, // Don't auto-dismiss loading toasts
@@ -131,7 +131,7 @@ export const toast = {
     return addToast({
       title: options.loading,
       color: 'default',
-      variant: 'flat',
+      variant: 'solid',
       promise: promise.then(
         (data) => ({
           title: typeof options.success === 'function' ? options.success(data) : options.success,

@@ -3,27 +3,30 @@ import type {
   LoginCredentials, 
   LoginResponse, 
   AuthUser,
-  SessionInfo 
+  SessionInfo
 } from '@/lib/types'
 
 export const authService = {
   // PIN-based login
   loginWithPin: async (credentials: LoginCredentials): Promise<LoginResponse> => {
-    const response = await apiClient.post('/auth/pin-login', credentials)
+    const response = await apiClient.post<LoginResponse>('/auth/pin-login', credentials)
+    
+    // API client now unwraps the { success, data } structure automatically
+    const loginData = response.data
     
     // Store token in localStorage
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token)
-      localStorage.setItem('currentUser', JSON.stringify(response.data.user))
+    if (loginData.token) {
+      localStorage.setItem('authToken', loginData.token)
+      localStorage.setItem('currentUser', JSON.stringify(loginData.user))
     }
     
-    return response.data
+    return loginData
   },
 
   // Logout
   logout: async (): Promise<void> => {
     try {
-      await apiClient.post('/auth/logout')
+      await apiClient.post<void>('/auth/logout')
     } catch (error) {
       // Continue with cleanup even if API call fails
       console.warn('Logout API call failed:', error)
@@ -37,31 +40,34 @@ export const authService = {
 
   // Get current session info
   getSession: async (): Promise<SessionInfo> => {
-    const response = await apiClient.get('/auth/session')
+    const response = await apiClient.get<SessionInfo>('/auth/session')
     return response.data
   },
 
   // Refresh token
   refreshToken: async (): Promise<LoginResponse> => {
-    const response = await apiClient.post('/auth/refresh')
+    const response = await apiClient.post<LoginResponse>('/auth/refresh')
     
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token)
-      localStorage.setItem('currentUser', JSON.stringify(response.data.user))
+    // API client now unwraps the { success, data } structure automatically
+    const loginData = response.data
+    
+    if (loginData.token) {
+      localStorage.setItem('authToken', loginData.token)
+      localStorage.setItem('currentUser', JSON.stringify(loginData.user))
     }
     
-    return response.data
+    return loginData
   },
 
   // Verify token
   verifyToken: async (): Promise<AuthUser> => {
-    const response = await apiClient.get('/auth/verify')
+    const response = await apiClient.get<AuthUser>('/auth/verify')
     return response.data
   },
 
   // Change PIN
   changePin: async (currentPin: string, newPin: string): Promise<void> => {
-    await apiClient.post('/auth/change-pin', {
+    await apiClient.post<void>('/auth/change-pin', {
       currentPin,
       newPin
     })
