@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useAuthStore } from '@/store/auth.store'
 import { usePermissions } from '@/hooks/usePermissions'
-import type { PermissionString } from '@/types/permissions'
+import type { PermissionString } from '@/lib/shared/types/permissions'
+import { useAuthStore } from '@/lib/client/stores'
 
 interface RouteProtectionProps {
   children: React.ReactNode

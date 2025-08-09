@@ -1,5 +1,5 @@
-import { useAuthStore } from '@/store/auth.store'
-import type { PermissionAction, PermissionResource, PermissionString } from '@/types/permissions'
+import { useAuthStore } from '@/lib/client/stores'
+import type { PermissionAction, PermissionResource, PermissionString } from '@/lib/shared/types/permissions'
 
 /**
  * Hook for permission checking in React components

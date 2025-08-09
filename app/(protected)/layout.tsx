@@ -4,7 +4,6 @@ import { Tabs, Tab } from "@heroui/tabs";
 import { Card, CardBody } from "@heroui/card";
 import { Button } from "@heroui/button";
 import { User } from "@heroui/user";
-import { useAuthStore } from "@/store/auth.store";
 import { 
   ChartBar, 
   ShoppingCart, 
@@ -14,6 +13,7 @@ import {
   Gear,
   SignOut
 } from "@phosphor-icons/react";
+import { useAuthStore } from "@/lib/client/stores";
 
 export default function ProtectedLayout({
   children,

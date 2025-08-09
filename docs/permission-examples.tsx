@@ -167,7 +167,7 @@ function RecommendedPatterns() {
       
       {/* 1. Complex conditional logic */}
       {hasPermission('users.read') && canManageUsers() && (
-        <ComplexUserManager />
+        <div className="p-4 border rounded">Complex User Manager Component</div>
       )}
       
       {/* 2. Dynamic permission strings */}
@@ -181,7 +181,7 @@ function RecommendedPatterns() {
       
       {/* 1. Simple declarative UI */}
       <PermissionGate permission="users.create">
-        <CreateUserButton />
+        <button className="bg-blue-500 text-white px-4 py-2 rounded">Create User</button>
       </PermissionGate>
       
       {/* 2. Consistent permission checking */}

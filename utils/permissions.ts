@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
-import { prisma } from '@/lib/prisma';
-import { PermissionString, PermissionAction, PermissionResource } from '@/types';
+import { prisma } from '@/lib/server/prisma';
+import { PermissionAction, PermissionResource, PermissionString } from '@/lib/shared/types/permissions';
 
 export interface UserWithPermissions extends User {
   permissions?: string[];

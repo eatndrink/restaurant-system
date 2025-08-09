@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/lib/server/prisma'
 
 export async function GET(request: NextRequest) {
   try {
@@ -7,13 +7,29 @@ export async function GET(request: NextRequest) {
     
     const { searchParams } = new URL(request.url)
     const tenantId = searchParams.get('tenantId')
+    const includeGlobal = searchParams.get('includeGlobal') === 'true'
     
-    console.log('🔍 API: Tenant filter:', tenantId)
+    console.log('🔍 API: Tenant filter:', tenantId, 'Include Global:', includeGlobal)
     
-    const whereClause = {
-      isActive: true,
-      pin: { not: null }, // Only users with PINs (employees)
-      ...(tenantId && { tenantId }),
+    let whereClause
+    
+    if (includeGlobal) {
+      // Include both tenant-specific employees AND global users (Super Admin)
+      whereClause = {
+        isActive: true,
+        pin: { not: null },
+        OR: [
+          { tenantId: tenantId || null },
+          { tenantId: null }, // Global users (Super Admin)
+        ],
+      }
+    } else {
+      // Regular tenant-specific employees only
+      whereClause = {
+        isActive: true,
+        pin: { not: null },
+        ...(tenantId && { tenantId }),
+      }
     }
     
     const employees = await prisma.userProfile.findMany({
@@ -27,9 +43,10 @@ export async function GET(request: NextRequest) {
           }
         }
       },
-      orderBy: {
-        name: 'asc'
-      }
+      orderBy: [
+        { tenantId: 'asc' }, // Global users first (null tenantId)
+        { name: 'asc' }
+      ]
     })
 
     console.log('✅ API: Found employees:', employees.length)
@@ -41,7 +58,8 @@ export async function GET(request: NextRequest) {
       avatar: emp.avatar,
       tenantId: emp.tenantId,
       tenant: emp.tenant,
-      role: emp.roles[0]?.name || 'No Role'
+      role: emp.roles[0]?.name || 'No Role',
+      isGlobal: emp.tenantId === null
     }))
 
     return NextResponse.json(formattedEmployees)

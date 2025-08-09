@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { prisma } from '@/lib/server/prisma'
 import bcrypt from 'bcryptjs'
 import { 
   validateRequest, 
   createApiResponse, 
-  createApiError,
-  loginCredentialsSchema 
-} from '@/lib/validations'
+  createApiError
+} from '@/lib/server/utils/api.utils'
+import { loginCredentialsSchema } from '@/lib/shared/validations'
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     
     if (!validation.success) {
       return NextResponse.json(
-        createApiError('Invalid request data', validation.errors?.format()),
+        createApiError('Invalid request data', validation.errors),
         { status: 400 }
       )
     }

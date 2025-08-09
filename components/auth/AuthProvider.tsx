@@ -1,7 +1,7 @@
 "use client";
 
+import { useAuthStore } from '@/lib/client/stores';
 import { createContext, useContext, useEffect } from 'react';
-import { useAuthStore } from '@/store/auth.store';
 
 const AuthContext = createContext({});
 

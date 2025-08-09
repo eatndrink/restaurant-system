@@ -6,12 +6,11 @@ import { Card, CardBody } from '@heroui/card'
 import { Input } from '@heroui/input'
 import { Avatar } from '@heroui/avatar'
 import { Select, SelectItem } from '@heroui/select'
+import { Switch } from '@heroui/switch'
 import { useRouter } from 'next/navigation'
-import { Eye, EyeSlash } from '@phosphor-icons/react'
-import { useTenants } from '@/lib/queries/tenant.query'
-import { useActiveEmployees } from '@/lib/queries/user.query'
-import { useLoginWithPin } from '@/lib/queries/auth.query'
-import { toast } from '@/lib/toast'
+import { Eye, EyeSlash, Crown } from '@phosphor-icons/react'
+import { toast } from '@/lib/client/toast'
+import { useActiveEmployees, useLoginWithPin, useTenants } from '@/lib/client/queries'
 
 interface Employee {
   id: string
@@ -20,6 +19,7 @@ interface Employee {
   avatar: string | null
   role: string
   tenantId: string | null
+  isGlobal?: boolean
 }
 
 export default function LoginPage() {
@@ -27,11 +27,15 @@ export default function LoginPage() {
   const [selectedUser, setSelectedUser] = useState<string>('')
   const [pin, setPin] = useState('')
   const [isVisible, setIsVisible] = useState(false)
+  const [showSuperAdmin, setShowSuperAdmin] = useState(false)
   const router = useRouter()
 
   // Queries
   const { data: tenants = [], isLoading: tenantsLoading } = useTenants()
-  const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(selectedTenant || undefined)
+  const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(
+    selectedTenant || undefined, 
+    showSuperAdmin // Include global users when showing super admin
+  )
   
   // Mutations
   const loginMutation = useLoginWithPin()
@@ -40,17 +44,31 @@ export default function LoginPage() {
     setSelectedTenant(tenantId)
     setSelectedUser('') // Reset user selection when tenant changes
     setPin('') // Reset PIN when tenant changes
+    setShowSuperAdmin(false) // Reset super admin mode
+  }
+
+  const handleSuperAdminToggle = () => {
+    setShowSuperAdmin(!showSuperAdmin)
+    setSelectedTenant('') // Clear tenant selection for super admin
+    setSelectedUser('') // Reset user selection
+    setPin('') // Reset PIN
   }
 
   const handleLogin = async () => {
-    if (!selectedTenant || !selectedUser || !pin) {
-      toast.warning('Missing Information', 'Please select outlet, employee, and enter PIN')
+    if (!selectedUser || !pin) {
+      toast.warning('Missing Information', 'Please select employee and enter PIN')
+      return
+    }
+
+    // For regular employees, tenant is required
+    if (!showSuperAdmin && !selectedTenant) {
+      toast.warning('Missing Information', 'Please select outlet')
       return
     }
 
     try {
       const result = await loginMutation.mutateAsync({
-        tenantId: selectedTenant,
+        tenantId: showSuperAdmin ? null : selectedTenant, // null for super admin
         userId: selectedUser,
         pin
       })
@@ -58,12 +76,16 @@ export default function LoginPage() {
       const selectedEmployee = employees.find((emp: Employee) => emp.id === selectedUser)
       const selectedTenantData = tenants.find(tenant => tenant.id === selectedTenant)
       
-      toast.auth.loginSuccess(
-        selectedEmployee?.name || 'User', 
-        selectedTenantData?.name
-      )
-      
-      router.push('/dashboard')
+      if (selectedEmployee?.isGlobal) {
+        toast.auth.loginSuccess(selectedEmployee.name, 'Super Admin Access')
+        router.push('/admin') // Super admin goes to admin panel
+      } else {
+        toast.auth.loginSuccess(
+          selectedEmployee?.name || 'User', 
+          selectedTenantData?.name
+        )
+        router.push('/dashboard') // Regular users go to dashboard
+      }
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Login failed. Please try again.'
       toast.auth.loginFailed(errorMessage)
@@ -88,58 +110,74 @@ export default function LoginPage() {
                 <p className="text-default-500 mt-2">Employee Login</p>
               </div>
 
-              {/* Outlet Selection */}
-              <Select
-                label="Select Outlet"
-                placeholder="Choose your outlet"
-                selectedKeys={selectedTenant ? [selectedTenant] : []}
-                onSelectionChange={(keys) => {
-                  const selected = Array.from(keys)[0] as string
-                  handleTenantChange(selected)
-                }}
-                isLoading={tenantsLoading}
-                radius="lg"
-                variant="flat"
-                startContent={
-                  selectedTenantData && (
-                    <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
-                      <span className="text-xs font-medium text-primary">
-                        {selectedTenantData.name.charAt(0)}
-                      </span>
-                    </div>
-                  )
-                }
-              >
-                {tenants.map((tenant) => (
-                  <SelectItem 
-                    key={tenant.id}
-                    startContent={
+              {/* Super Admin Toggle */}
+              <div className="flex items-center justify-center gap-2 py-2">
+                <Switch 
+                  size="sm"
+                  isSelected={showSuperAdmin}
+                  onValueChange={handleSuperAdminToggle}
+                  startContent={<Crown size={16} />}
+                  color="warning"
+                />
+                <span className="text-sm text-default-600">
+                  {showSuperAdmin ? 'Super Admin Access' : 'Regular Employee'}
+                </span>
+              </div>
+
+              {/* Outlet Selection - Hide for Super Admin */}
+              {!showSuperAdmin && (
+                <Select
+                  label="Select Outlet"
+                  placeholder="Choose your outlet"
+                  selectedKeys={selectedTenant ? [selectedTenant] : []}
+                  onSelectionChange={(keys) => {
+                    const selected = Array.from(keys)[0] as string
+                    handleTenantChange(selected)
+                  }}
+                  isLoading={tenantsLoading}
+                  radius="lg"
+                  variant="flat"
+                  startContent={
+                    selectedTenantData && (
                       <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
                         <span className="text-xs font-medium text-primary">
-                          {tenant.name.charAt(0)}
+                          {selectedTenantData.name.charAt(0)}
                         </span>
                       </div>
-                    }
-                  >
-                    <div className="flex flex-col">
-                      <span>{tenant.name}</span>
-                      <span className="text-xs text-default-400">{tenant.address}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </Select>
+                    )
+                  }
+                >
+                  {tenants.map((tenant) => (
+                    <SelectItem 
+                      key={tenant.id}
+                      startContent={
+                        <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
+                          <span className="text-xs font-medium text-primary">
+                            {tenant.name.charAt(0)}
+                          </span>
+                        </div>
+                      }
+                    >
+                      <div className="flex flex-col">
+                        <span>{tenant.name}</span>
+                        <span className="text-xs text-default-400">{tenant.address}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </Select>
+              )}
 
               {/* Employee Selection */}
               <Select
-                label="Select Your Profile"
-                placeholder="Choose your account"
+                label={showSuperAdmin ? "Super Admin Login" : "Select Your Profile"}
+                placeholder={showSuperAdmin ? "Super Administrator" : "Choose your account"}
                 selectedKeys={selectedUser ? [selectedUser] : []}
                 onSelectionChange={(keys) => {
                   const selected = Array.from(keys)[0] as string
                   setSelectedUser(selected)
                   setPin('') // Reset PIN when user changes
                 }}
-                isDisabled={!selectedTenant}
+                isDisabled={!showSuperAdmin && !selectedTenant}
                 isLoading={employeesLoading}
                 startContent={
                   selectedEmployee && (
@@ -165,7 +203,12 @@ export default function LoginPage() {
                     }
                   >
                     <div className="flex flex-col">
-                      <span>{employee.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span>{employee.name}</span>
+                        {employee.isGlobal && (
+                          <Crown size={14} className="text-warning" />
+                        )}
+                      </div>
                       <span className="text-xs text-default-400">{employee.role}</span>
                     </div>
                   </SelectItem>
@@ -205,7 +248,7 @@ export default function LoginPage() {
                 className="w-full"
                 onPress={handleLogin}
                 isLoading={loginMutation.isPending}
-                isDisabled={!selectedTenant || !selectedUser || pin.length !== 6}
+                isDisabled={(!showSuperAdmin && !selectedTenant) || !selectedUser || pin.length !== 6}
               >
                 Sign In
               </Button>
@@ -214,9 +257,15 @@ export default function LoginPage() {
               <div className="text-center text-sm text-default-500">
                 <div className="space-y-1">
                   <p>Test Credentials:</p>
-                  <p className="text-xs">Managers: PIN 111111</p>
-                  <p className="text-xs">Cashiers: PIN 222222</p>
-                  <p className="text-xs">Waiters: PIN 333333</p>
+                  {showSuperAdmin ? (
+                    <p className="text-xs text-warning">Super Admin: PIN 000000</p>
+                  ) : (
+                    <>
+                      <p className="text-xs">Managers: PIN 111111</p>
+                      <p className="text-xs">Cashiers: PIN 222222</p>
+                      <p className="text-xs">Waiters: PIN 333333</p>
+                    </>
+                  )}
                 </div>
               </div>
             </CardBody>
