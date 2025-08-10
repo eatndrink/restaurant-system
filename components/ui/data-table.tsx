@@ -1,0 +1,280 @@
+'use client'
+
+import React, { useMemo, useState, useCallback } from 'react'
+import {
+  Table,
+  TableHeader,
+  TableColumn,
+  TableBody,
+  TableRow,
+  TableCell,
+} from '@/components/ui/table'
+import { Input } from '@heroui/input'
+import { Button } from '@heroui/button'
+import { Pagination } from '@heroui/pagination'
+import { Card, CardBody, CardHeader } from '@heroui/card'
+import { Spinner } from '@heroui/spinner'
+import { MagnifyingGlass } from '@phosphor-icons/react'
+
+export interface Column<TData> {
+  uid: string
+  name: string
+  sortable?: boolean
+  align?: 'start' | 'center' | 'end'
+}
+
+export interface DataTableProps<TData> {
+  columns: Column<TData>[]
+  data: TData[]
+  renderCell: (item: TData, columnKey: string) => React.ReactNode
+  isLoading?: boolean
+  title?: string
+  description?: string
+  searchPlaceholder?: string
+  searchKey?: keyof TData
+  emptyContent?: string
+  defaultRowsPerPage?: number
+  enablePagination?: boolean
+  enableSearch?: boolean
+  enableSorting?: boolean
+}
+
+export function DataTable<TData extends Record<string, any>>({
+  columns,
+  data,
+  renderCell,
+  isLoading = false,
+  title,
+  description,
+  searchPlaceholder = "Search...",
+  searchKey,
+  emptyContent = "No results found.",
+  defaultRowsPerPage = 10,
+  enablePagination = true,
+  enableSearch = true,
+  enableSorting = true,
+}: DataTableProps<TData>) {
+  // State management
+  const [filterValue, setFilterValue] = useState("")
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set([]))
+  const [rowsPerPage, setRowsPerPage] = useState(defaultRowsPerPage)
+  const [page, setPage] = useState(1)
+  const [sortDescriptor, setSortDescriptor] = useState<{
+    column?: string
+    direction: 'ascending' | 'descending'
+  }>({ direction: 'ascending' })
+
+  // Filtered data
+  const filteredItems = useMemo(() => {
+    let filteredData = [...data]
+
+    if (filterValue && searchKey) {
+      filteredData = filteredData.filter((item) =>
+        String(item[searchKey])
+          .toLowerCase()
+          .includes(filterValue.toLowerCase())
+      )
+    }
+
+    return filteredData
+  }, [data, filterValue, searchKey])
+
+  // Sorted data
+  const sortedItems = useMemo(() => {
+    if (!enableSorting || !sortDescriptor.column) {
+      return filteredItems
+    }
+
+    return [...filteredItems].sort((a, b) => {
+      const first = a[sortDescriptor.column!]
+      const second = b[sortDescriptor.column!]
+      const cmp = first < second ? -1 : first > second ? 1 : 0
+
+      return sortDescriptor.direction === 'descending' ? -cmp : cmp
+    })
+  }, [filteredItems, sortDescriptor, enableSorting])
+
+  // Paginated data
+  const pages = Math.ceil(sortedItems.length / rowsPerPage) || 1
+  const paginatedItems = useMemo(() => {
+    if (!enablePagination) return sortedItems
+    
+    const start = (page - 1) * rowsPerPage
+    const end = start + rowsPerPage
+    return sortedItems.slice(start, end)
+  }, [sortedItems, page, rowsPerPage, enablePagination])
+
+  // Ensure all items have an ID for HeroUI Table
+  const itemsWithIds = useMemo(() => {
+    return paginatedItems.map((item, index) => ({
+      ...item,
+      id: item.id || `item-${index}`
+    }))
+  }, [paginatedItems])
+
+  // Event handlers
+  const onSearchChange = useCallback((value?: string) => {
+    if (value) {
+      setFilterValue(value)
+      setPage(1)
+    } else {
+      setFilterValue("")
+    }
+  }, [])
+
+  const onClear = useCallback(() => {
+    setFilterValue("")
+    setPage(1)
+  }, [])
+
+  const onRowsPerPageChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    setRowsPerPage(Number(e.target.value))
+    setPage(1)
+  }, [])
+
+  const onSortChange = useCallback((descriptor: any) => {
+    setSortDescriptor(descriptor)
+  }, [])
+
+  // Top content with search and controls
+  const topContent = useMemo(() => {
+    if (!enableSearch && !title && !description) return null
+
+    return (
+      <div className="flex flex-col gap-4">
+        {(title || description) && (
+          <div>
+            {title && <h2 className="text-xl font-semibold">{title}</h2>}
+            {description && <p className="text-sm text-default-500">{description}</p>}
+          </div>
+        )}
+        
+        {enableSearch && searchKey && (
+          <div className="flex justify-between gap-3 items-end">
+            <Input
+              isClearable
+              className="w-full sm:max-w-[44%]"
+              placeholder={searchPlaceholder}
+              startContent={<MagnifyingGlass className="text-default-400" size={18} />}
+              value={filterValue}
+              onClear={onClear}
+              onValueChange={onSearchChange}
+            />
+            <div className="flex gap-3">
+              <span className="text-default-400 text-sm">
+                {filteredItems.length} total
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }, [enableSearch, searchKey, title, description, searchPlaceholder, filterValue, filteredItems.length, onSearchChange, onClear])
+
+  // Bottom content with pagination
+  const bottomContent = useMemo(() => {
+    if (!enablePagination && pages <= 1) return null
+
+    return (
+      <div className="py-2 px-2 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <span className="text-default-400 text-sm">
+            {selectedKeys.size > 0 ? `${selectedKeys.size} of ${itemsWithIds.length} selected` : ''}
+          </span>
+          {enablePagination && (
+            <label className="flex items-center text-default-400 text-sm gap-2">
+              Rows per page:
+              <select
+                className="bg-transparent outline-none text-default-400 text-sm"
+                value={rowsPerPage}
+                onChange={onRowsPerPageChange}
+              >
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+          )}
+        </div>
+        
+        {enablePagination && pages > 1 && (
+          <Pagination
+            isCompact
+            showControls
+            showShadow
+            color="primary"
+            page={page}
+            total={pages}
+            onChange={setPage}
+          />
+        )}
+      </div>
+    )
+  }, [enablePagination, pages, selectedKeys.size, itemsWithIds.length, rowsPerPage, page, onRowsPerPageChange])
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardBody className="p-8">
+          <div className="flex justify-center items-center">
+            <Spinner size="lg" />
+          </div>
+        </CardBody>
+      </Card>
+    )
+  }
+
+  return (
+    <Card>
+      {topContent && (
+        <CardHeader>
+          {topContent}
+        </CardHeader>
+      )}
+      
+      <CardBody className="p-0">
+        <Table
+          aria-label={title || "Data table"}
+          bottomContent={bottomContent}
+          bottomContentPlacement="outside"
+          selectedKeys={selectedKeys}
+          selectionMode="multiple"
+          sortDescriptor={enableSorting ? sortDescriptor : undefined}
+          topContentPlacement="outside"
+          onSelectionChange={(keys) => setSelectedKeys(keys as Set<string>)}
+          onSortChange={enableSorting ? onSortChange : undefined}
+          classNames={{
+            wrapper: "min-h-[300px]",
+          }}
+        >
+          <TableHeader columns={columns as any}>
+            {(column: any) => (
+              <TableColumn
+                key={column.uid}
+                align={column.align || "start"}
+                allowsSorting={enableSorting && column.sortable}
+              >
+                {column.name}
+              </TableColumn>
+            )}
+          </TableHeader>
+          <TableBody
+            emptyContent={emptyContent}
+            items={itemsWithIds as any}
+          >
+            {(item: any) => (
+              <TableRow key={item.id}>
+                {(columnKey: any) => (
+                  <TableCell>
+                    {renderCell(item as TData, columnKey as string)}
+                  </TableCell>
+                )}
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </CardBody>
+    </Card>
+  )
+}

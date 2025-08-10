@@ -19,8 +19,9 @@ import {
   X
 } from '@phosphor-icons/react'
 import { toast } from '@/lib/client/toast'
-import { useRoles, usePermissions, useCreateRole, useUpdateRole, useDeleteRole } from '@/lib/client/queries/role.query'
+import { useRoles, useCreateRole, useUpdateRole, useDeleteRole, usePermissions } from '@/lib/client/queries/role.query'
 import type { CreateRoleRequest, UpdateRoleRequest } from '@/lib/shared/validations/role.schema'
+import { RolesPageSkeleton } from './components/roles-page-skeleton'
 
 // Form schema for the UI
 const roleFormSchema = z.object({
@@ -61,13 +62,7 @@ export default function RoleManagementPage() {
 
   // Show loading state
   if (rolesLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="text-lg font-medium">Loading roles...</div>
-        </div>
-      </div>
-    )
+    return <RolesPageSkeleton />
   }
 
   // Show error state

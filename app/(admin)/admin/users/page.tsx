@@ -1,87 +1,119 @@
 'use client'
 
-import { useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { Card, CardBody, CardHeader } from '@heroui/card'
+import React, { useState, useMemo, useCallback } from 'react'
 import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
-import { Select, SelectItem } from '@heroui/select'
-import { Avatar } from '@heroui/avatar'
-import { Switch } from '@heroui/switch'
-import { 
-  Users, 
-  Plus, 
-  Pencil as Edit, 
-  Trash, 
-  Crown,
-  X,
-  Check
-} from '@phosphor-icons/react'
+import { Pagination } from '@heroui/pagination'
+import { Card, CardBody, CardHeader } from '@heroui/card'
+import {
+  Table,
+  TableHeader,
+  TableColumn,
+  TableBody,
+  TableRow,
+  TableCell,
+} from '@heroui/table'
+import { Plus, MagnifyingGlass } from '@phosphor-icons/react'
+
+// Components
+import { userColumns, renderUserCell, type User } from './components/columns'
+import UserFormModal from './components/user-form-modal'
+import UserTableSkeleton from './components/user-table-skeleton'
+
+// Hooks and queries
+import { useUsers, useUpdateUser, useDeleteUser } from '@/lib/client/queries/user.query'
 import { toast } from '@/lib/client/toast'
-import { useAuthStore } from '@/lib/client/stores/auth.store'
-import { useUsers, useCreateUser, useUpdateUser, useDeleteUser } from '@/lib/client/queries/user.query'
-import { useRoles } from '@/lib/client/queries/role.query'
-import { useTenants } from '@/lib/client/queries/tenant.query'
-import type { CreateUserRequest, UpdateUserRequest } from '@/lib/shared/validations/user.schema'
-
-// Form schema for the UI (simplified from the API schema)
-const userFormSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100, 'Name too long'),
-  email: z.string().email('Invalid email address'),
-  tenantId: z.string().optional(),
-  roleIds: z.array(z.string()).min(1, 'At least one role is required'),
-  isActive: z.boolean()
-})
-
-type UserFormData = z.infer<typeof userFormSchema>
 
 export default function UserManagementPage() {
-  const { isSuperAdmin } = useAuthStore()
-  
-  // API queries
-  const { data: users = [], isLoading: usersLoading, error: usersError } = useUsers()
-  const { data: roles = [] } = useRoles()
-  const { data: tenants = [] } = useTenants()
-  
-  // Mutations
-  const createUserMutation = useCreateUser()
+  // State for modal
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [modalMode, setModalMode] = useState<'create' | 'edit'>('create')
+
+  // Table state
+  const [filterValue, setFilterValue] = useState("")
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set([]))
+  const [rowsPerPage, setRowsPerPage] = useState(10)
+  const [page, setPage] = useState(1)
+  const [sortDescriptor, setSortDescriptor] = useState<{
+    column?: React.Key
+    direction: 'ascending' | 'descending'
+  }>({ direction: 'ascending' })
+
+  // Use real data
+  const { data: users = [], isLoading, error } = useUsers()
   const updateUserMutation = useUpdateUser()
   const deleteUserMutation = useDeleteUser()
-  
-  // Local state
-  const [selectedUser, setSelectedUser] = useState<any>(null)
-  const [showForm, setShowForm] = useState(false)
-  const [isEditing, setIsEditing] = useState(false)
-  
-  // React Hook Form
-  const form = useForm<UserFormData>({
-    resolver: zodResolver(userFormSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      tenantId: undefined,
-      roleIds: [],
-      isActive: true
-    }
-  })
 
-  const { control, handleSubmit, reset, formState: { errors, isSubmitting } } = form
+  // Filter and sort data
+  const filteredItems = useMemo(() => {
+    let filteredUsers = [...users]
+
+    if (filterValue) {
+      filteredUsers = filteredUsers.filter((user) =>
+        user.name.toLowerCase().includes(filterValue.toLowerCase()) ||
+        user.email.toLowerCase().includes(filterValue.toLowerCase())
+      )
+    }
+
+    return filteredUsers
+  }, [users, filterValue])
+
+  const sortedItems = useMemo(() => {
+    if (!sortDescriptor.column) {
+      return filteredItems
+    }
+
+    return [...filteredItems].sort((a, b) => {
+      const columnKey = String(sortDescriptor.column!)
+      const first = (a as any)[columnKey]
+      const second = (b as any)[columnKey]
+      
+      // Handle null/undefined values
+      if (first == null && second == null) return 0
+      if (first == null) return 1
+      if (second == null) return -1
+      
+      const cmp = first < second ? -1 : first > second ? 1 : 0
+      return sortDescriptor.direction === 'descending' ? -cmp : cmp
+    })
+  }, [filteredItems, sortDescriptor])
+
+  // Pagination
+  const pages = Math.ceil(sortedItems.length / rowsPerPage) || 1
+  const items = useMemo(() => {
+    const start = (page - 1) * rowsPerPage
+    const end = start + rowsPerPage
+    return sortedItems.slice(start, end)
+  }, [page, sortedItems, rowsPerPage])
+
+  // Event handlers
+  const onSearchChange = useCallback((value?: string) => {
+    if (value) {
+      setFilterValue(value)
+      setPage(1)
+    } else {
+      setFilterValue("")
+    }
+  }, [])
+
+  const onClear = useCallback(() => {
+    setFilterValue("")
+    setPage(1)
+  }, [])
+
+  const onRowsPerPageChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    setRowsPerPage(Number(e.target.value))
+    setPage(1)
+  }, [])
 
   // Loading state
-  if (usersLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="text-lg font-medium">Loading users...</div>
-        </div>
-      </div>
-    )
+  if (isLoading) {
+    return <UserTableSkeleton />
   }
 
   // Error state
-  if (usersError) {
+  if (error) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
@@ -92,63 +124,47 @@ export default function UserManagementPage() {
     )
   }
 
+  // Modal handlers
   const handleCreateUser = () => {
     setSelectedUser(null)
-    setIsEditing(false)
-    reset({
-      name: '',
-      email: '',
-      tenantId: undefined,
-      roleIds: [],
-      isActive: true
-    })
-    setShowForm(true)
+    setModalMode('create')
+    setIsModalOpen(true)
   }
 
-  const handleEditUser = (user: any) => {
+  const handleEditUser = (user: User) => {
     setSelectedUser(user)
-    setIsEditing(true)
-    reset({
-      name: user.name,
-      email: user.email,
-      tenantId: user.tenantId || undefined,
-      roleIds: user.roles?.map((r: any) => r.id) || [],
-      isActive: user.isActive
-    })
-    setShowForm(true)
+    setModalMode('edit')
+    setIsModalOpen(true)
   }
 
-  const handleSaveUser = handleSubmit(async (formData: UserFormData) => {
-    try {
-      if (isEditing) {
-        await updateUserMutation.mutateAsync({ 
-          id: selectedUser.id, 
-          data: formData as UpdateUserRequest 
-        })
-        toast.success('User Updated', `${formData.name} has been updated successfully`)
-      } else {
-        await createUserMutation.mutateAsync(formData as CreateUserRequest)
-        toast.success('User Created', `${formData.name} has been created successfully`)
-      }
-      setShowForm(false)
-    } catch (error: any) {
-      toast.error('Error', error.message || 'Failed to save user')
-    }
-  })
+  const handleCloseModal = () => {
+    setIsModalOpen(false)
+    setSelectedUser(null)
+  }
 
-  const handleToggleUserStatus = async (user: any) => {
-    if (user.roles?.some((role: any) => role.name === 'Super Admin')) {
+  const handleModalSuccess = () => {
+    toast.success(
+      modalMode === 'create' ? 'User Created' : 'User Updated',
+      `User has been ${modalMode === 'create' ? 'created' : 'updated'} successfully`
+    )
+  }
+
+  // Action handlers
+  const handleToggleStatus = async (user: User) => {
+    const isSuperAdmin = user.roles?.some((role) => role.name === 'Super Admin') || false
+    
+    if (isSuperAdmin) {
       toast.error('Cannot Disable', 'Super Admin cannot be disabled')
       return
     }
 
     try {
-      await updateUserMutation.mutateAsync({ 
-        id: user.id, 
-        data: { isActive: !user.isActive } 
+      await updateUserMutation.mutateAsync({
+        id: user.id,
+        data: { isActive: !user.isActive }
       })
       toast.success(
-        'User Status Updated', 
+        'User Status Updated',
         `${user.name} has been ${user.isActive ? 'disabled' : 'enabled'}`
       )
     } catch (error: any) {
@@ -156,8 +172,10 @@ export default function UserManagementPage() {
     }
   }
 
-  const handleDeleteUser = async (user: any) => {
-    if (user.roles?.some((role: any) => role.name === 'Super Admin')) {
+  const handleDeleteUser = async (user: User) => {
+    const isSuperAdmin = user.roles?.some((role) => role.name === 'Super Admin') || false
+    
+    if (isSuperAdmin) {
       toast.error('Cannot Delete', 'Super Admin cannot be deleted')
       return
     }
@@ -170,181 +188,80 @@ export default function UserManagementPage() {
     }
   }
 
-  const formatLastLogin = (date: Date | string | null) => {
-    if (!date) return 'Never'
-    const dateObj = typeof date === 'string' ? new Date(date) : date
-    return new Intl.DateTimeFormat('en-US', {
-      dateStyle: 'medium',
-      timeStyle: 'short'
-    }).format(dateObj)
-  }
+  // Cell renderer with actions
+  const cellRenderer = useCallback((user: User, columnKey: string) => {
+    return renderUserCell(
+      user,
+      columnKey,
+      handleEditUser,
+      handleToggleStatus,
+      handleDeleteUser,
+      updateUserMutation.isPending,
+      deleteUserMutation.isPending
+    )
+  }, [updateUserMutation.isPending, deleteUserMutation.isPending])
 
-  const isPinExpired = (expiresAt: Date | string | null) => {
-    if (!expiresAt) return false
-    const dateObj = typeof expiresAt === 'string' ? new Date(expiresAt) : expiresAt
-    return new Date() > dateObj
-  }
-
-  if (showForm) {
+  // Top content
+  const topContent = useMemo(() => {
     return (
-      <div className="max-w-2xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">
-              {isEditing ? 'Edit User' : 'Create New User'}
-            </h1>
-            <p className="text-default-500 mt-1">
-              Configure user details and assign roles
-            </p>
+      <div className="flex flex-col gap-4">
+        <div className="flex justify-between gap-3 items-end">
+          <Input
+            isClearable
+            className="w-full sm:max-w-[44%]"
+            placeholder="Search users by name or email..."
+            startContent={<MagnifyingGlass className="text-default-400" size={18} />}
+            value={filterValue}
+            onClear={onClear}
+            onValueChange={onSearchChange}
+          />
+          <div className="flex gap-3">
+            <span className="text-default-400 text-sm">
+              {filteredItems.length} total users
+            </span>
           </div>
-          <Button
-            variant="light"
-            startContent={<X size={20} />}
-            onPress={() => setShowForm(false)}
-          >
-            Cancel
-          </Button>
         </div>
-
-        {/* Form */}
-        <Card>
-          <CardBody className="space-y-6 p-6">
-            <form onSubmit={handleSaveUser} className="space-y-4">
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <Input
-                    label="Full Name"
-                    placeholder="Enter user's full name"
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    isRequired
-                    errorMessage={errors.name?.message}
-                    isInvalid={!!errors.name}
-                  />
-                )}
-              />
-              
-              <Controller
-                name="email"
-                control={control}
-                render={({ field }) => (
-                  <Input
-                    label="Email Address"
-                    placeholder="Enter email address"
-                    type="email"
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    isRequired
-                    errorMessage={errors.email?.message}
-                    isInvalid={!!errors.email}
-                  />
-                )}
-              />
-
-              {/* Tenant Selection - Only for Super Admin */}
-              {isSuperAdmin() && (
-                <Controller
-                  name="tenantId"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      label="Outlet Assignment"
-                      placeholder="Select outlet (leave empty for global access)"
-                      selectedKeys={field.value ? [field.value] : []}
-                      onSelectionChange={(keys) => {
-                        const selected = Array.from(keys)[0] as string
-                        field.onChange(selected || undefined)
-                      }}
-                      errorMessage={errors.tenantId?.message}
-                      isInvalid={!!errors.tenantId}
-                    >
-                      {tenants.map((tenant: any) => (
-                        <SelectItem key={tenant.id}>
-                          {tenant.name}
-                        </SelectItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              )}
-
-              <Controller
-                name="roleIds"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    label="Role Assignment"
-                    placeholder="Select user role"
-                    selectedKeys={field.value}
-                    onSelectionChange={(keys) => {
-                      field.onChange(Array.from(keys) as string[])
-                    }}
-                    selectionMode="multiple"
-                    isRequired
-                    errorMessage={errors.roleIds?.message}
-                    isInvalid={!!errors.roleIds}
-                  >
-                    {roles.map((role: any) => (
-                      <SelectItem 
-                        key={role.id}
-                        isDisabled={role.name === 'Super Admin' && !isSuperAdmin()}
-                      >
-                        {role.name}
-                      </SelectItem>
-                    ))}
-                  </Select>
-                )}
-              />
-
-              <Controller
-                name="isActive"
-                control={control}
-                render={({ field }) => (
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-sm font-medium">Account Status</h4>
-                      <p className="text-xs text-default-500">
-                        Inactive users cannot login to the system
-                      </p>
-                    </div>
-                    <Switch
-                      isSelected={field.value}
-                      onValueChange={field.onChange}
-                      color="success"
-                    />
-                  </div>
-                )}
-              />
-
-              {/* Actions */}
-              <div className="flex gap-3 pt-4">
-                <Button
-                  type="submit"
-                  color="primary"
-                  startContent={<Check size={20} />}
-                  isLoading={isSubmitting || createUserMutation.isPending || updateUserMutation.isPending}
-                >
-                  {isEditing ? 'Update' : 'Create'} User
-                </Button>
-                <Button
-                  type="button"
-                  variant="light"
-                  onPress={() => setShowForm(false)}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          </CardBody>
-        </Card>
       </div>
     )
-  }
+  }, [filterValue, filteredItems.length, onSearchChange, onClear])
+
+  // Bottom content
+  const bottomContent = useMemo(() => {
+    return (
+      <div className="py-2 px-2 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <span className="text-default-400 text-sm">
+            {selectedKeys.size > 0 ? `${selectedKeys.size} of ${items.length} selected` : ''}
+          </span>
+          <label className="flex items-center text-default-400 text-sm gap-2">
+            Rows per page:
+            <select
+              className="bg-transparent outline-none text-default-400 text-sm"
+              value={rowsPerPage}
+              onChange={onRowsPerPageChange}
+            >
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="15">15</option>
+              <option value="20">20</option>
+            </select>
+          </label>
+        </div>
+        
+        {pages > 1 && (
+          <Pagination
+            isCompact
+            showControls
+            showShadow
+            color="primary"
+            page={page}
+            total={pages}
+            onChange={setPage}
+          />
+        )}
+      </div>
+    )
+  }, [selectedKeys.size, items.length, rowsPerPage, page, pages, onRowsPerPageChange])
 
   return (
     <div className="space-y-6">
@@ -365,135 +282,64 @@ export default function UserManagementPage() {
         </Button>
       </div>
 
-      {/* Users Table */}
+      {/* Data Table */}
       <Card>
         <CardHeader>
-          <h3 className="text-lg font-semibold">All Users ({users.length})</h3>
+          {topContent}
         </CardHeader>
+        
         <CardBody className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-default-50">
-                <tr>
-                  <th className="text-left p-4 font-medium">User</th>
-                  <th className="text-left p-4 font-medium">Role</th>
-                  <th className="text-left p-4 font-medium">Outlet</th>
-                  <th className="text-left p-4 font-medium">Last Login</th>
-                  <th className="text-left p-4 font-medium">Status</th>
-                  <th className="text-left p-4 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user: any) => (
-                  <tr key={user.id} className="border-b border-divider">
-                    <td className="p-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar
-                          src={user.avatar || undefined}
-                          name={user.name}
-                          size="sm"
-                        />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{user.name}</span>
-                            {user.roles?.some((role: any) => role.name === 'Super Admin') && (
-                              <Crown size={16} className="text-warning" />
-                            )}
-                          </div>
-                          <span className="text-sm text-default-500">{user.email}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <div className="flex flex-wrap gap-1">
-                        {user.roles?.map((role: any) => (
-                          <span 
-                            key={role.id}
-                            className={`px-2 py-1 text-xs rounded ${
-                              role.name === 'Super Admin' 
-                                ? 'bg-warning/10 text-warning' 
-                                : 'bg-primary/10 text-primary'
-                            }`}
-                          >
-                            {role.name}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      {user.tenant ? (
-                        <span className="text-sm">{user.tenant.name}</span>
-                      ) : (
-                        <span className="text-sm text-default-400 italic">Global Access</span>
-                      )}
-                    </td>
-                    <td className="p-4">
-                      <div className="text-sm">
-                        <div>{formatLastLogin(user.lastLoginAt)}</div>
-                        {user.pinExpiresAt && (
-                          <div className={`text-xs ${
-                            isPinExpired(user.pinExpiresAt) 
-                              ? 'text-danger' 
-                              : 'text-default-400'
-                          }`}>
-                            PIN {isPinExpired(user.pinExpiresAt) ? 'expired' : 'expires'} {
-                              new Date(user.pinExpiresAt).toLocaleDateString()
-                            }
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full ${
-                          user.isActive ? 'bg-success' : 'bg-default-300'
-                        }`} />
-                        <span className="text-sm">
-                          {user.isActive ? 'Active' : 'Inactive'}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="flat"
-                          color="primary"
-                          startContent={<Edit size={16} />}
-                          onPress={() => handleEditUser(user)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="flat"
-                          color={user.isActive ? "warning" : "success"}
-                          onPress={() => handleToggleUserStatus(user)}
-                          isDisabled={user.roles?.some((role: any) => role.name === 'Super Admin')}
-                          isLoading={updateUserMutation.isPending}
-                        >
-                          {user.isActive ? 'Disable' : 'Enable'}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="flat"
-                          color="danger"
-                          startContent={<Trash size={16} />}
-                          onPress={() => handleDeleteUser(user)}
-                          isDisabled={user.roles?.some((role: any) => role.name === 'Super Admin')}
-                          isLoading={deleteUserMutation.isPending}
-                        >
-                          Delete
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            aria-label="Users table"
+            bottomContent={bottomContent}
+            bottomContentPlacement="outside"
+            selectedKeys={selectedKeys}
+            selectionMode="multiple"
+            sortDescriptor={sortDescriptor.column ? { column: sortDescriptor.column, direction: sortDescriptor.direction } as any : undefined}
+            topContentPlacement="outside"
+            onSelectionChange={(keys) => setSelectedKeys(keys as Set<string>)}
+            onSortChange={setSortDescriptor}
+            classNames={{
+              wrapper: "min-h-[300px]",
+            }}
+          >
+            <TableHeader columns={userColumns}>
+              {(column) => (
+                <TableColumn
+                  key={column.uid}
+                  align={column.align || "start"}
+                  allowsSorting={column.sortable}
+                >
+                  {column.name}
+                </TableColumn>
+              )}
+            </TableHeader>
+            <TableBody
+              emptyContent="No users found"
+              items={items}
+            >
+              {(item) => (
+                <TableRow key={item.id}>
+                  {(columnKey) => (
+                                      <TableCell>
+                    {cellRenderer(item as User, columnKey as string)}
+                  </TableCell>
+                  )}
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </CardBody>
       </Card>
+
+      {/* User Form Modal - Temporarily disabled for testing */}
+      {/* <UserFormModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSuccess={handleModalSuccess}
+        user={selectedUser}
+        mode={modalMode}
+      /> */}
     </div>
   )
 }
