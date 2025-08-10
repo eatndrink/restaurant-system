@@ -1,111 +1,156 @@
 'use client'
 
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useCallback } from 'react'
 import { Button } from '@heroui/button'
-import { Input } from '@heroui/input'
-import { Pagination } from '@heroui/pagination'
-import { Card, CardBody, CardHeader } from '@heroui/card'
-import {
-  Table,
-  TableHeader,
-  TableColumn,
-  TableBody,
-  TableRow,
-  TableCell,
-} from '@heroui/table'
-import { Plus, MagnifyingGlass } from '@phosphor-icons/react'
+import { PlusIcon } from '@phosphor-icons/react'
 
 // Components
+import { DataTable } from '@/components/ui/data-table'
 import { userColumns, renderUserCell, type User } from './components/columns'
-import UserFormModal from './components/user-form-modal'
+import AddUserModal from './components/add-user-modal'
+import EditUserModal from './components/edit-user-modal'
 import UserTableSkeleton from './components/user-table-skeleton'
+import ConfirmationModals from './components/user-confirmation-modals'
 
 // Hooks and queries
 import { useUsers, useUpdateUser, useDeleteUser } from '@/lib/client/queries/user.query'
 import { toast } from '@/lib/client/toast'
 
 export default function UserManagementPage() {
-  // State for modal
-  const [isModalOpen, setIsModalOpen] = useState(false)
+  // State for modals
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
-  const [modalMode, setModalMode] = useState<'create' | 'edit'>('create')
+  
+  // Loading states for individual users
+  const [loadingUsers, setLoadingUsers] = useState<{
+    updating: Set<string>
+    deleting: Set<string>
+  }>({
+    updating: new Set(),
+    deleting: new Set()
+  })
 
-  // Table state
-  const [filterValue, setFilterValue] = useState("")
-  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set([]))
-  const [rowsPerPage, setRowsPerPage] = useState(10)
-  const [page, setPage] = useState(1)
-  const [sortDescriptor, setSortDescriptor] = useState<{
-    column?: React.Key
-    direction: 'ascending' | 'descending'
-  }>({ direction: 'ascending' })
+  // Confirmation states
+  const [confirmAction, setConfirmAction] = useState<{
+    type: 'toggle' | 'delete' | null
+    user: User | null
+  }>({ type: null, user: null })
 
   // Use real data
   const { data: users = [], isLoading, error } = useUsers()
   const updateUserMutation = useUpdateUser()
   const deleteUserMutation = useDeleteUser()
 
-  // Filter and sort data
-  const filteredItems = useMemo(() => {
-    let filteredUsers = [...users]
+  // Modal handlers
+  const handleCreateUser = useCallback(() => {
+    setIsAddModalOpen(true)
+  }, [])
 
-    if (filterValue) {
-      filteredUsers = filteredUsers.filter((user) =>
-        user.name.toLowerCase().includes(filterValue.toLowerCase()) ||
-        user.email.toLowerCase().includes(filterValue.toLowerCase())
-      )
-    }
+  const handleEditUser = useCallback((user: User) => {
+    setSelectedUser(user)
+    setIsEditModalOpen(true)
+  }, [])
 
-    return filteredUsers
-  }, [users, filterValue])
+  const handleCloseModal = useCallback(() => {
+    setIsAddModalOpen(false)
+    setIsEditModalOpen(false)
+    setSelectedUser(null)
+  }, [])
 
-  const sortedItems = useMemo(() => {
-    if (!sortDescriptor.column) {
-      return filteredItems
-    }
+  const handleModalSuccess = useCallback(() => {
+    setIsAddModalOpen(false)
+    setIsEditModalOpen(false)
+    setSelectedUser(null)
+    toast.success(
+      'Success',
+      'User operation completed successfully'
+    )
+  }, [])
 
-    return [...filteredItems].sort((a, b) => {
-      const columnKey = String(sortDescriptor.column!)
-      const first = (a as any)[columnKey]
-      const second = (b as any)[columnKey]
-      
-      // Handle null/undefined values
-      if (first == null && second == null) return 0
-      if (first == null) return 1
-      if (second == null) return -1
-      
-      const cmp = first < second ? -1 : first > second ? 1 : 0
-      return sortDescriptor.direction === 'descending' ? -cmp : cmp
+  // Action handlers with confirmation
+  const handleToggleStatusClick = useCallback((user: User) => {
+    setConfirmAction({ type: 'toggle', user })
+  }, [])
+
+  const handleDeleteUserClick = useCallback((user: User) => {
+    setConfirmAction({ type: 'delete', user })
+  }, [])
+
+  const handleConfirmedToggleStatus = useCallback(async () => {
+    const user = confirmAction.user!
+    
+    // Add to updating set
+    setLoadingUsers(prev => {
+      const newUpdating = new Set(prev.updating)
+      newUpdating.add(user.id)
+      return { ...prev, updating: newUpdating }
     })
-  }, [filteredItems, sortDescriptor])
 
-  // Pagination
-  const pages = Math.ceil(sortedItems.length / rowsPerPage) || 1
-  const items = useMemo(() => {
-    const start = (page - 1) * rowsPerPage
-    const end = start + rowsPerPage
-    return sortedItems.slice(start, end)
-  }, [page, sortedItems, rowsPerPage])
-
-  // Event handlers
-  const onSearchChange = useCallback((value?: string) => {
-    if (value) {
-      setFilterValue(value)
-      setPage(1)
-    } else {
-      setFilterValue("")
+    try {
+      await updateUserMutation.mutateAsync({
+        id: user.id,
+        data: { isActive: !user.isActive }
+      })
+      toast.success(
+        'User Status Updated',
+        `${user.name} has been ${user.isActive ? 'disabled' : 'enabled'}`
+      )
+    } catch (error: any) {
+      toast.error('Error', error.message || 'Failed to update user status')
+    } finally {
+      // Remove from updating set
+      setLoadingUsers(prev => {
+        const newUpdating = new Set(prev.updating)
+        newUpdating.delete(user.id)
+        return { ...prev, updating: newUpdating }
+      })
+      setConfirmAction({ type: null, user: null })
     }
+  }, [confirmAction.user, updateUserMutation])
+
+  const handleConfirmedDeleteUser = useCallback(async () => {
+    const user = confirmAction.user!
+    
+    // Add to deleting set
+    setLoadingUsers(prev => {
+      const newDeleting = new Set(prev.deleting)
+      newDeleting.add(user.id)
+      return { ...prev, deleting: newDeleting }
+    })
+
+    try {
+      await deleteUserMutation.mutateAsync(user.id)
+      toast.success('User Deleted', `${user.name} has been deleted`)
+    } catch (error: any) {
+      toast.error('Error', error.message || 'Failed to delete user')
+    } finally {
+      // Remove from deleting set
+      setLoadingUsers(prev => {
+        const newDeleting = new Set(prev.deleting)
+        newDeleting.delete(user.id)
+        return { ...prev, deleting: newDeleting }
+      })
+      setConfirmAction({ type: null, user: null })
+    }
+  }, [confirmAction.user, deleteUserMutation])
+
+  const handleCancelConfirmation = useCallback(() => {
+    setConfirmAction({ type: null, user: null })
   }, [])
 
-  const onClear = useCallback(() => {
-    setFilterValue("")
-    setPage(1)
-  }, [])
-
-  const onRowsPerPageChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
-    setRowsPerPage(Number(e.target.value))
-    setPage(1)
-  }, [])
+  // Cell renderer with actions
+  const cellRenderer = useCallback((user: User, columnKey: string) => {
+    return renderUserCell(
+      user,
+      columnKey,
+      handleEditUser,
+      handleToggleStatusClick,
+      handleDeleteUserClick,
+      loadingUsers.updating.has(user.id),
+      loadingUsers.deleting.has(user.id)
+    )
+  }, [handleEditUser, handleToggleStatusClick, handleDeleteUserClick, loadingUsers.updating, loadingUsers.deleting])
 
   // Loading state
   if (isLoading) {
@@ -124,145 +169,6 @@ export default function UserManagementPage() {
     )
   }
 
-  // Modal handlers
-  const handleCreateUser = () => {
-    setSelectedUser(null)
-    setModalMode('create')
-    setIsModalOpen(true)
-  }
-
-  const handleEditUser = (user: User) => {
-    setSelectedUser(user)
-    setModalMode('edit')
-    setIsModalOpen(true)
-  }
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false)
-    setSelectedUser(null)
-  }
-
-  const handleModalSuccess = () => {
-    toast.success(
-      modalMode === 'create' ? 'User Created' : 'User Updated',
-      `User has been ${modalMode === 'create' ? 'created' : 'updated'} successfully`
-    )
-  }
-
-  // Action handlers
-  const handleToggleStatus = async (user: User) => {
-    const isSuperAdmin = user.roles?.some((role) => role.name === 'Super Admin') || false
-    
-    if (isSuperAdmin) {
-      toast.error('Cannot Disable', 'Super Admin cannot be disabled')
-      return
-    }
-
-    try {
-      await updateUserMutation.mutateAsync({
-        id: user.id,
-        data: { isActive: !user.isActive }
-      })
-      toast.success(
-        'User Status Updated',
-        `${user.name} has been ${user.isActive ? 'disabled' : 'enabled'}`
-      )
-    } catch (error: any) {
-      toast.error('Error', error.message || 'Failed to update user status')
-    }
-  }
-
-  const handleDeleteUser = async (user: User) => {
-    const isSuperAdmin = user.roles?.some((role) => role.name === 'Super Admin') || false
-    
-    if (isSuperAdmin) {
-      toast.error('Cannot Delete', 'Super Admin cannot be deleted')
-      return
-    }
-
-    try {
-      await deleteUserMutation.mutateAsync(user.id)
-      toast.success('User Deleted', `${user.name} has been deleted`)
-    } catch (error: any) {
-      toast.error('Error', error.message || 'Failed to delete user')
-    }
-  }
-
-  // Cell renderer with actions
-  const cellRenderer = useCallback((user: User, columnKey: string) => {
-    return renderUserCell(
-      user,
-      columnKey,
-      handleEditUser,
-      handleToggleStatus,
-      handleDeleteUser,
-      updateUserMutation.isPending,
-      deleteUserMutation.isPending
-    )
-  }, [updateUserMutation.isPending, deleteUserMutation.isPending])
-
-  // Top content
-  const topContent = useMemo(() => {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="flex justify-between gap-3 items-end">
-          <Input
-            isClearable
-            className="w-full sm:max-w-[44%]"
-            placeholder="Search users by name or email..."
-            startContent={<MagnifyingGlass className="text-default-400" size={18} />}
-            value={filterValue}
-            onClear={onClear}
-            onValueChange={onSearchChange}
-          />
-          <div className="flex gap-3">
-            <span className="text-default-400 text-sm">
-              {filteredItems.length} total users
-            </span>
-          </div>
-        </div>
-      </div>
-    )
-  }, [filterValue, filteredItems.length, onSearchChange, onClear])
-
-  // Bottom content
-  const bottomContent = useMemo(() => {
-    return (
-      <div className="py-2 px-2 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <span className="text-default-400 text-sm">
-            {selectedKeys.size > 0 ? `${selectedKeys.size} of ${items.length} selected` : ''}
-          </span>
-          <label className="flex items-center text-default-400 text-sm gap-2">
-            Rows per page:
-            <select
-              className="bg-transparent outline-none text-default-400 text-sm"
-              value={rowsPerPage}
-              onChange={onRowsPerPageChange}
-            >
-              <option value="5">5</option>
-              <option value="10">10</option>
-              <option value="15">15</option>
-              <option value="20">20</option>
-            </select>
-          </label>
-        </div>
-        
-        {pages > 1 && (
-          <Pagination
-            isCompact
-            showControls
-            showShadow
-            color="primary"
-            page={page}
-            total={pages}
-            onChange={setPage}
-          />
-        )}
-      </div>
-    )
-  }, [selectedKeys.size, items.length, rowsPerPage, page, pages, onRowsPerPageChange])
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -275,7 +181,7 @@ export default function UserManagementPage() {
         </div>
         <Button
           color="primary"
-          startContent={<Plus size={20} />}
+          startContent={<PlusIcon size={20} />}
           onPress={handleCreateUser}
         >
           Add User
@@ -283,63 +189,42 @@ export default function UserManagementPage() {
       </div>
 
       {/* Data Table */}
-      <Card>
-        <CardHeader>
-          {topContent}
-        </CardHeader>
-        
-        <CardBody className="p-0">
-          <Table
-            aria-label="Users table"
-            bottomContent={bottomContent}
-            bottomContentPlacement="outside"
-            selectedKeys={selectedKeys}
-            selectionMode="multiple"
-            sortDescriptor={sortDescriptor.column ? { column: sortDescriptor.column, direction: sortDescriptor.direction } as any : undefined}
-            topContentPlacement="outside"
-            onSelectionChange={(keys) => setSelectedKeys(keys as Set<string>)}
-            onSortChange={setSortDescriptor}
-            classNames={{
-              wrapper: "min-h-[300px]",
-            }}
-          >
-            <TableHeader columns={userColumns}>
-              {(column) => (
-                <TableColumn
-                  key={column.uid}
-                  align={column.align || "start"}
-                  allowsSorting={column.sortable}
-                >
-                  {column.name}
-                </TableColumn>
-              )}
-            </TableHeader>
-            <TableBody
-              emptyContent="No users found"
-              items={items}
-            >
-              {(item) => (
-                <TableRow key={item.id}>
-                  {(columnKey) => (
-                                      <TableCell>
-                    {cellRenderer(item as User, columnKey as string)}
-                  </TableCell>
-                  )}
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardBody>
-      </Card>
+      <DataTable<User>
+        mode="client"
+        columns={userColumns}
+        data={users}
+        renderCell={cellRenderer}
+        searchKeys={['name', 'email']}
+        searchPlaceholder="Search users by name or email..."
+        emptyContent="No users found"
+        enablePagination
+        enableSearch
+        enableSorting
+      />
 
-      {/* User Form Modal - Temporarily disabled for testing */}
-      {/* <UserFormModal
-        isOpen={isModalOpen}
+      {/* Add User Modal */}
+      <AddUserModal
+        isOpen={isAddModalOpen}
+        onClose={handleCloseModal}
+        onSuccess={handleModalSuccess}
+      />
+
+      {/* Edit User Modal */}
+      <EditUserModal
+        isOpen={isEditModalOpen}
         onClose={handleCloseModal}
         onSuccess={handleModalSuccess}
         user={selectedUser}
-        mode={modalMode}
-      /> */}
+      />
+
+      {/* Confirmation Modals */}
+      <ConfirmationModals
+        confirmAction={confirmAction}
+        loadingUsers={loadingUsers}
+        onCancel={handleCancelConfirmation}
+        onConfirmToggle={handleConfirmedToggleStatus}
+        onConfirmDelete={handleConfirmedDeleteUser}
+      />
     </div>
   )
 }

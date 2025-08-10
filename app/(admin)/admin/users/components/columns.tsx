@@ -165,8 +165,6 @@ export const renderUserCell = (
       )
 
     case "actions":
-      const isSuperAdmin = user.roles?.some((role) => role.name === 'Super Admin') || false
-      
       return (
         <div className="flex gap-2">
           <Button
@@ -183,8 +181,8 @@ export const renderUserCell = (
             variant="flat"
             color={user.isActive ? "warning" : "success"}
             onPress={() => onToggleStatus?.(user)}
-            isDisabled={isSuperAdmin}
             isLoading={isUpdating}
+            spinner={<div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
           >
             {user.isActive ? 'Disable' : 'Enable'}
           </Button>
@@ -192,10 +190,10 @@ export const renderUserCell = (
             size="sm"
             variant="flat"
             color="danger"
-            startContent={<Trash size={16} />}
+            startContent={isDeleting ? undefined : <Trash size={16} />}
             onPress={() => onDelete?.(user)}
-            isDisabled={isSuperAdmin}
             isLoading={isDeleting}
+            spinner={<div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
           >
             Delete
           </Button>

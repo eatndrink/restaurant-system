@@ -8,7 +8,7 @@ import {
   TableBody,
   TableRow,
   TableCell,
-} from '@/components/ui/table'
+} from '@heroui/table'
 import { Input } from '@heroui/input'
 import { Button } from '@heroui/button'
 import { Pagination } from '@heroui/pagination'
@@ -25,63 +25,86 @@ export interface Column<TData> {
 
 export interface DataTableProps<TData> {
   columns: Column<TData>[]
-  data: TData[]
+  data?: TData[]  // Optional for server mode
   renderCell: (item: TData, columnKey: string) => React.ReactNode
   isLoading?: boolean
   title?: string
   description?: string
   searchPlaceholder?: string
-  searchKey?: keyof TData
+  searchKeys?: (keyof TData)[]  // Multiple search keys
   emptyContent?: string
   defaultRowsPerPage?: number
   enablePagination?: boolean
   enableSearch?: boolean
   enableSorting?: boolean
+  mode?: 'client' | 'server'  // New: determines filtering strategy
+  // Server mode props
+  onSearchChange?: (value: string) => void
+  onPageChange?: (page: number) => void
+  onRowsPerPageChange?: (rowsPerPage: number) => void
+  onSortChange?: (descriptor: { column: string; direction: 'ascending' | 'descending' }) => void
+  // Server mode state
+  totalItems?: number
+  currentPage?: number
+  totalPages?: number
 }
 
 export function DataTable<TData extends Record<string, any>>({
   columns,
-  data,
+  data = [],
   renderCell,
   isLoading = false,
   title,
   description,
   searchPlaceholder = "Search...",
-  searchKey,
+  searchKeys = [],
   emptyContent = "No results found.",
   defaultRowsPerPage = 10,
   enablePagination = true,
   enableSearch = true,
   enableSorting = true,
+  mode = 'client',
+  // Server mode props
+  onSearchChange: serverSearchChange,
+  onPageChange: serverPageChange,
+  onRowsPerPageChange: serverRowsPerPageChange,
+  onSortChange: serverSortChange,
+  totalItems = 0,
+  currentPage = 1,
+  totalPages = 1,
 }: DataTableProps<TData>) {
   // State management
   const [filterValue, setFilterValue] = useState("")
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set([]))
   const [rowsPerPage, setRowsPerPage] = useState(defaultRowsPerPage)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(mode === 'server' ? currentPage : 1)
   const [sortDescriptor, setSortDescriptor] = useState<{
     column?: string
     direction: 'ascending' | 'descending'
   }>({ direction: 'ascending' })
 
-  // Filtered data
+  // Client mode: Filtered data
   const filteredItems = useMemo(() => {
+    if (mode === 'server') return data // In server mode, data is already filtered
+
     let filteredData = [...data]
 
-    if (filterValue && searchKey) {
+    if (filterValue && searchKeys.length > 0) {
       filteredData = filteredData.filter((item) =>
-        String(item[searchKey])
-          .toLowerCase()
-          .includes(filterValue.toLowerCase())
+        searchKeys.some(key =>
+          String(item[key])
+            .toLowerCase()
+            .includes(filterValue.toLowerCase())
+        )
       )
     }
 
     return filteredData
-  }, [data, filterValue, searchKey])
+  }, [data, filterValue, searchKeys, mode])
 
-  // Sorted data
+  // Client mode: Sorted data
   const sortedItems = useMemo(() => {
-    if (!enableSorting || !sortDescriptor.column) {
+    if (mode === 'server' || !enableSorting || !sortDescriptor.column) {
       return filteredItems
     }
 
@@ -92,17 +115,18 @@ export function DataTable<TData extends Record<string, any>>({
 
       return sortDescriptor.direction === 'descending' ? -cmp : cmp
     })
-  }, [filteredItems, sortDescriptor, enableSorting])
+  }, [filteredItems, sortDescriptor, enableSorting, mode])
 
-  // Paginated data
-  const pages = Math.ceil(sortedItems.length / rowsPerPage) || 1
+  // Pagination calculations
+  const pages = mode === 'server' ? totalPages : Math.ceil(sortedItems.length / rowsPerPage) || 1
   const paginatedItems = useMemo(() => {
+    if (mode === 'server') return data // Server mode: data is already paginated
     if (!enablePagination) return sortedItems
     
     const start = (page - 1) * rowsPerPage
     const end = start + rowsPerPage
     return sortedItems.slice(start, end)
-  }, [sortedItems, page, rowsPerPage, enablePagination])
+  }, [sortedItems, page, rowsPerPage, enablePagination, mode, data])
 
   // Ensure all items have an ID for HeroUI Table
   const itemsWithIds = useMemo(() => {
@@ -114,34 +138,58 @@ export function DataTable<TData extends Record<string, any>>({
 
   // Event handlers
   const onSearchChange = useCallback((value?: string) => {
-    if (value) {
-      setFilterValue(value)
-      setPage(1)
+    const searchValue = value || ""
+    setFilterValue(searchValue)
+    
+    if (mode === 'server') {
+      serverSearchChange?.(searchValue)
     } else {
-      setFilterValue("")
+      setPage(1)
     }
-  }, [])
+  }, [mode, serverSearchChange])
 
   const onClear = useCallback(() => {
     setFilterValue("")
-    setPage(1)
-  }, [])
+    if (mode === 'server') {
+      serverSearchChange?.("")
+    } else {
+      setPage(1)
+    }
+  }, [mode, serverSearchChange])
 
   const onRowsPerPageChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
-    setRowsPerPage(Number(e.target.value))
-    setPage(1)
-  }, [])
+    const newRowsPerPage = Number(e.target.value)
+    setRowsPerPage(newRowsPerPage)
+    
+    if (mode === 'server') {
+      serverRowsPerPageChange?.(newRowsPerPage)
+    } else {
+      setPage(1)
+    }
+  }, [mode, serverRowsPerPageChange])
 
   const onSortChange = useCallback((descriptor: any) => {
     setSortDescriptor(descriptor)
-  }, [])
+    if (mode === 'server') {
+      serverSortChange?.(descriptor)
+    }
+  }, [mode, serverSortChange])
+
+  const onPageChangeHandler = useCallback((newPage: number) => {
+    setPage(newPage)
+    if (mode === 'server') {
+      serverPageChange?.(newPage)
+    }
+  }, [mode, serverPageChange])
 
   // Top content with search and controls
   const topContent = useMemo(() => {
     if (!enableSearch && !title && !description) return null
 
+    const totalCount = mode === 'server' ? totalItems : filteredItems.length
+
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 w-full">
         {(title || description) && (
           <div>
             {title && <h2 className="text-xl font-semibold">{title}</h2>}
@@ -149,8 +197,8 @@ export function DataTable<TData extends Record<string, any>>({
           </div>
         )}
         
-        {enableSearch && searchKey && (
-          <div className="flex justify-between gap-3 items-end">
+        {enableSearch && searchKeys.length > 0 && (
+          <div className="flex justify-between gap-3 items-end ">
             <Input
               isClearable
               className="w-full sm:max-w-[44%]"
@@ -162,14 +210,14 @@ export function DataTable<TData extends Record<string, any>>({
             />
             <div className="flex gap-3">
               <span className="text-default-400 text-sm">
-                {filteredItems.length} total
+                {totalCount} total
               </span>
             </div>
           </div>
         )}
       </div>
     )
-  }, [enableSearch, searchKey, title, description, searchPlaceholder, filterValue, filteredItems.length, onSearchChange, onClear])
+  }, [enableSearch, searchKeys.length, title, description, searchPlaceholder, filterValue, filteredItems.length, totalItems, mode, onSearchChange, onClear])
 
   // Bottom content with pagination
   const bottomContent = useMemo(() => {
@@ -206,19 +254,19 @@ export function DataTable<TData extends Record<string, any>>({
             color="primary"
             page={page}
             total={pages}
-            onChange={setPage}
+            onChange={onPageChangeHandler}
           />
         )}
       </div>
     )
-  }, [enablePagination, pages, selectedKeys.size, itemsWithIds.length, rowsPerPage, page, onRowsPerPageChange])
+  }, [enablePagination, pages, selectedKeys.size, itemsWithIds.length, rowsPerPage, page, onRowsPerPageChange, onPageChangeHandler])
 
   if (isLoading) {
     return (
       <Card>
         <CardBody className="p-8">
           <div className="flex justify-center items-center">
-            <Spinner size="lg" />
+            <Spinner size="lg" variant='wave'/>
           </div>
         </CardBody>
       </Card>
@@ -240,7 +288,10 @@ export function DataTable<TData extends Record<string, any>>({
           bottomContentPlacement="outside"
           selectedKeys={selectedKeys}
           selectionMode="multiple"
-          sortDescriptor={enableSorting ? sortDescriptor : undefined}
+          sortDescriptor={enableSorting && sortDescriptor.column ? { 
+            column: sortDescriptor.column, 
+            direction: sortDescriptor.direction 
+          } as any : undefined}
           topContentPlacement="outside"
           onSelectionChange={(keys) => setSelectedKeys(keys as Set<string>)}
           onSortChange={enableSorting ? onSortChange : undefined}
