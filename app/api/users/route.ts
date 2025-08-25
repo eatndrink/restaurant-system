@@ -1,10 +1,12 @@
 import { NextRequest } from 'next/server'
+
 import { UserController } from '@/lib/server/controllers/user.controller'
+import { withPermission } from '@/lib/server/middleware/rbac'
 
-export async function GET(request: NextRequest) {
+export const GET = withPermission('users.read', async (request: NextRequest) => {
   return UserController.getUsers(request)
-}
+})
 
-export async function POST(request: NextRequest) {
+export const POST = withPermission('users.create', async (request: NextRequest) => {
   return UserController.createUser(request)
-}
+})

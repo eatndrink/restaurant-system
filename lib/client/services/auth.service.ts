@@ -1,11 +1,13 @@
+import { AuthUser, LoginCredentials, LoginResponse } from '@/lib/shared'
+
 import apiClient from '@/lib/client/api-client'
-import { AuthUser, LoginCredentials, LoginResponse, SessionInfo } from '@/lib/shared'
+import { API_ROUTES } from '@/lib/shared/constants/routes'
 
 
 export const authService = {
   // PIN-based login
   loginWithPin: async (credentials: LoginCredentials): Promise<LoginResponse> => {
-    const response = await apiClient.post<LoginResponse>('/auth/pin-login', credentials)
+    const response = await apiClient.post<LoginResponse>(API_ROUTES.AUTH.PIN_LOGIN, credentials)
     
     // API client now unwraps the { success, data } structure automatically
     const loginData = response.data
@@ -34,11 +36,6 @@ export const authService = {
     }
   },
 
-  // Get current session info
-  getSession: async (): Promise<SessionInfo> => {
-    const response = await apiClient.get<SessionInfo>('/auth/session')
-    return response.data
-  },
 
   // Refresh token
   refreshToken: async (): Promise<LoginResponse> => {

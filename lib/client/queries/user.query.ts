@@ -1,6 +1,9 @@
-import { CreateUserRequest, UpdateUserRequest } from '@/lib/shared/types'
+import type { CreateUserRequest, UpdateUserRequest } from '@/lib/shared/types'
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { userService } from '../services'
+
+import { handleApiError, handleApiSuccess } from '../utils/error-handler'
+import { userService } from '../services/user.service'
 
 // Query Keys
 export const userKeys = {
@@ -66,9 +69,13 @@ export function useCreateUser() {
 
   return useMutation({
     mutationFn: (data: CreateUserRequest) => userService.create(data),
-    onSuccess: () => {
+    onSuccess: (user) => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() })
       queryClient.invalidateQueries({ queryKey: userKeys.employees() })
+      handleApiSuccess(user, `${user.name} has been successfully created`, 'User Created')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Create User')
     },
   })
 }
@@ -79,10 +86,14 @@ export function useUpdateUser() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateUserRequest }) =>
       userService.update(id, data),
-    onSuccess: (_, { id }) => {
+    onSuccess: (user, { id }) => {
       queryClient.invalidateQueries({ queryKey: userKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: userKeys.lists() })
       queryClient.invalidateQueries({ queryKey: userKeys.employees() })
+      handleApiSuccess(user, `${user.name} has been successfully updated`, 'User Updated')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Update User')
     },
   })
 }
@@ -94,6 +105,10 @@ export function useUpdateProfile() {
     mutationFn: userService.updateProfile,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.profile() })
+      handleApiSuccess(null, 'Your profile has been successfully updated', 'Profile Updated')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Update Profile')
     },
   })
 }
@@ -106,6 +121,10 @@ export function useDeleteUser() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() })
       queryClient.invalidateQueries({ queryKey: userKeys.employees() })
+      handleApiSuccess(null, 'User has been successfully deleted', 'User Deleted')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Delete User')
     },
   })
 }
@@ -118,6 +137,10 @@ export function useAssignRole() {
       userService.assignRole(userId, roleId),
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) })
+      handleApiSuccess(null, 'Role has been successfully assigned to user', 'Role Assigned')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Assign Role')
     },
   })
 }
@@ -130,6 +153,10 @@ export function useRemoveRole() {
       userService.removeRole(userId, roleId),
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) })
+      handleApiSuccess(null, 'Role has been successfully removed from user', 'Role Removed')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Remove Role')
     },
   })
 }
@@ -141,6 +168,10 @@ export function useUpdateAvatar() {
     mutationFn: (file: File) => userService.updateAvatar(file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.profile() })
+      handleApiSuccess(null, 'Your avatar has been successfully updated', 'Avatar Updated')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Update Avatar')
     },
   })
 }

@@ -29,33 +29,6 @@ export const commonSchemas = {
   })
 }
 
-// Validation utility functions
-export function validateRequest<T>(schema: z.ZodSchema<T>, data: unknown): { success: true; data: T } | { success: false; errors: z.ZodError } {
-  const result = schema.safeParse(data)
-  
-  if (result.success) {
-    return { success: true, data: result.data }
-  }
-  
-  return { success: false, errors: result.error }
-}
-
-export function createApiResponse<T>(data: T, message?: string) {
-  return {
-    success: true,
-    data,
-    message
-  }
-}
-
-export function createApiError(message: string, details?: any) {
-  return {
-    success: false,
-    message,
-    details
-  }
-}
-
 // Re-export all validation schemas
 export * from './auth.schema'
 export * from './user.schema'

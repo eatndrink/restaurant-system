@@ -1,9 +1,6 @@
-'use client'
-
 import React, { useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import {
   Modal,
   ModalContent,
@@ -18,16 +15,7 @@ import { PlusIcon, FloppyDiskIcon } from '@phosphor-icons/react'
 
 import { useCreateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
-
-// Enhanced validation schema
-const addUserSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Please enter a valid email address'),
-  pin: z.string().min(4, 'PIN must be at least 4 digits').max(8, 'PIN must be at most 8 digits'),
-  roleIds: z.array(z.string()).min(1, 'Please select at least one role'),
-})
-
-type AddUserFormData = z.infer<typeof addUserSchema>
+import { addUserFormSchema, type AddUserFormData } from '@/lib/client/validations/user-form.schema'
 
 interface AddUserModalProps {
   isOpen: boolean
@@ -47,26 +35,18 @@ export default function AddUserModal({
     control,
     handleSubmit,
     reset,
-    trigger,
-    formState: { errors, isSubmitted, touchedFields },
+    formState: { errors },
   } = useForm<AddUserFormData>({
-    resolver: zodResolver(addUserSchema),
-    mode: "onSubmit", // Keep original mode
+    resolver: zodResolver(addUserFormSchema),
+    mode: "onSubmit",
     reValidateMode: "onChange",
     defaultValues: {
       name: '',
       email: '',
       pin: '',
-      roleIds: [],
+      roleId: '',
     },
   })
-
-  // Debug logging
-  useEffect(() => {
-    console.log('[FORM ERRORS]', errors)
-    console.log('[IS SUBMITTED]', isSubmitted)
-    console.log('[TOUCHED FIELDS]', touchedFields)
-  }, [errors, isSubmitted, touchedFields])
 
   // Reset form when modal closes
   useEffect(() => {
@@ -76,33 +56,18 @@ export default function AddUserModal({
   }, [isOpen, reset])
 
   const onSubmit = async (data: AddUserFormData) => {
-    console.log('[ADD USER SUBMIT]', data)
-    
     try {
       await createUserMutation.mutateAsync({
         name: data.name,
         email: data.email,
         pin: data.pin,
-        roleIds: data.roleIds,
+        roleIds: [data.roleId], // Convert single roleId to array for API compatibility
       })
-      
+
       onSuccess()
       onClose()
     } catch (error: any) {
       console.error('Failed to create user:', error)
-    }
-  }
-
-  // Handle form submission with validation trigger
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    // Trigger validation on all fields
-    const isValid = await trigger()
-    console.log('[VALIDATION RESULT]', isValid)
-    
-    if (isValid) {
-      handleSubmit(onSubmit)()
     }
   }
 
@@ -123,123 +88,117 @@ export default function AddUserModal({
       hideCloseButton={isLoading}
     >
       <ModalContent>
-          <ModalHeader className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <PlusIcon size={20} />
-              Add New User
-            </div>
-          </ModalHeader>
+        <ModalHeader className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <PlusIcon size={20} />
+            Add New User
+          </div>
+        </ModalHeader>
 
-          <ModalBody className="gap-4">
-            <form onSubmit={handleFormSubmit}>
-              {/* Name Field */}
-              <Controller
-                name="name"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <Input
-                    {...field}
-                    label="Full Name"
-                    placeholder="Enter user's full name"
-                    isRequired
-                    isInvalid={!!(fieldState.error || (isSubmitted && errors.name))}
-                    errorMessage={fieldState.error?.message || errors.name?.message}
-                    variant="flat"
-                  />
-                )}
-              />
+        <ModalBody className="gap-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+            {/* Name Field */}
+            <Controller
+              name="name"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  label="Full Name"
+                  placeholder="Enter user's full name"
+                  isInvalid={!!errors.name}
+                  errorMessage={errors.name?.message}
+                  variant="flat"
+                />
+              )}
+            />
 
-              {/* Email Field */}
-              <Controller
-                name="email"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <Input
-                    {...field}
-                    type="email"
-                    label="Email Address"
-                    placeholder="Enter user's email"
-                    isRequired
-                    isInvalid={!!(fieldState.error || (isSubmitted && errors.email))}
-                    errorMessage={fieldState.error?.message || errors.email?.message}
-                    variant="flat"
-                  />
-                )}
-              />
+            {/* Email Field */}
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  type="email"
+                  label="Email Address"
+                  placeholder="Enter user's email"
+                  isInvalid={!!errors.email}
+                  errorMessage={errors.email?.message}
+                  variant="flat"
+                />
+              )}
+            />
 
-              {/* PIN Field */}
-              <Controller
-                name="pin"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <Input
-                    {...field}
-                    type="password"
-                    label="PIN"
-                    placeholder="Enter 4-8 digit PIN"
-                    isRequired
-                    isInvalid={!!(fieldState.error || (isSubmitted && errors.pin))}
-                    errorMessage={fieldState.error?.message || errors.pin?.message}
-                    description="PIN must be 4-8 digits"
-                    variant="flat"
-                  />
-                )}
-              />
+            {/* PIN Field */}
+            <Controller
+              name="pin"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  type="password"
+                  label="PIN"
+                  placeholder="Enter 4-8 digit PIN"
+                  isInvalid={!!errors.pin}
+                  errorMessage={errors.pin?.message}
+                  description="PIN must be 4-8 digits"
+                  variant="flat"
+                />
+              )}
+            />
 
-              {/* Roles Field */}
-              <Controller
-                name="roleIds"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <Select
-                    {...field}
-                    label="Roles"
-                    placeholder="Select user roles"
-                    selectionMode="multiple"
-                    isRequired
-                    isLoading={loadingRoles}
-                    isInvalid={!!(fieldState.error || (isSubmitted && errors.roleIds))}
-                    errorMessage={fieldState.error?.message || errors.roleIds?.message}
-                    variant="flat"
-                    selectedKeys={new Set(field.value || [])}
-                    onSelectionChange={(keys) => {
-                      const selectedArray = Array.from(keys) as string[]
-                      field.onChange(selectedArray)
-                    }}
-                  >
-                    {roles.map((role) => (
-                      <SelectItem key={role.id}>
-                        {role.name}
-                      </SelectItem>
-                    ))}
-                  </Select>
-                )}
-              />
+            {/* Role Field */}
+            <Controller
+              name="roleId"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  label="Role"
+                  placeholder="Select user role"
+                  isLoading={loadingRoles}
+                  isInvalid={!!errors.roleId}
+                  errorMessage={errors.roleId?.message}
+                  variant="flat"
+                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                  onSelectionChange={(keys) => {
+                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                    field.onChange(selectedValue)
+                  }}
+                >
+                  {roles.map((role) => (
+                    <SelectItem key={role.id}>
+                      {role.name}
+                    </SelectItem>
+                  ))}
+                </Select>
+              )}
+            />
 
-              {/* Submit button inside form */}
-              <Button
-                color="primary"
-                type="submit"
-                startContent={<FloppyDiskIcon size={16} />}
-                isLoading={isLoading}
-                className="w-full mt-4"
-              >
-                Create User
-              </Button>
-            </form>
-          </ModalBody>
-
-          <ModalFooter>
+            {/* Submit button inside form */}
             <Button
-              color="danger"
-              variant="light"
-              onPress={handleClose}
-              isDisabled={isLoading}
-              className="w-full"
+              color="primary"
+              type="submit"
+              startContent={<FloppyDiskIcon size={16} />}
+              isLoading={isLoading}
+              className="w-full mt-2"
             >
-              Cancel
+              Create User
             </Button>
-          </ModalFooter>
+          </form>
+        </ModalBody>
+
+        <ModalFooter>
+          <Button
+            color="danger"
+            variant="light"
+            onPress={handleClose}
+            isDisabled={isLoading}
+            className="w-full"
+          >
+            Cancel
+          </Button>
+        </ModalFooter>
       </ModalContent>
     </Modal>
   )

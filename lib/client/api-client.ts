@@ -1,5 +1,7 @@
 import axios from 'axios'
-import type { ApiResponse } from '@/lib/shared/types/api'
+
+import { ROUTES } from '@/lib/shared/constants/routes'
+import { ApiResponse } from '../server/utils/api.utils'
 
 const apiClient = axios.create({
   baseURL: '/api',
@@ -57,7 +59,7 @@ apiClient.interceptors.response.use(
       // Clear auth state on unauthorized
       localStorage.removeItem('authToken')
       localStorage.removeItem('currentUser')
-      window.location.href = '/login'
+      window.location.href = ROUTES.AUTH.LOGIN
     }
     
     return Promise.reject(error)

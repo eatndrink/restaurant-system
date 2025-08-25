@@ -1,6 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { roleService, permissionService } from '@/lib/client/services'
 import type { CreateRoleRequest, UpdateRoleRequest } from '@/lib/shared/types'
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+import { handleApiError, handleApiSuccess } from '@/lib/client/utils/error-handler'
+import { roleService, permissionService } from '@/lib/client/services/role.service'
 
 // Query Keys
 export const roleKeys = {
@@ -43,8 +46,12 @@ export function useCreateRole() {
   
   return useMutation({
     mutationFn: (data: CreateRoleRequest) => roleService.create(data),
-    onSuccess: () => {
+    onSuccess: (role: any) => {
       queryClient.invalidateQueries({ queryKey: roleKeys.all })
+      handleApiSuccess(role, `${role.name} role has been successfully created`, 'Role Created')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Create Role')
     },
   })
 }
@@ -55,9 +62,13 @@ export function useUpdateRole() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateRoleRequest }) => 
       roleService.update(id, data),
-    onSuccess: (_, { id }) => {
+    onSuccess: (role: any, { id }) => {
       queryClient.invalidateQueries({ queryKey: roleKeys.all })
       queryClient.invalidateQueries({ queryKey: roleKeys.detail(id) })
+      handleApiSuccess(role, `${role.name} role has been successfully updated`, 'Role Updated')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Update Role')
     },
   })
 }
@@ -69,6 +80,10 @@ export function useDeleteRole() {
     mutationFn: (id: string) => roleService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: roleKeys.all })
+      handleApiSuccess(null, 'Role has been successfully deleted', 'Role Deleted')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Delete Role')
     },
   })
 }
@@ -82,6 +97,10 @@ export function useAddPermission() {
     onSuccess: (_, { roleId }) => {
       queryClient.invalidateQueries({ queryKey: roleKeys.detail(roleId) })
       queryClient.invalidateQueries({ queryKey: roleKeys.all })
+      handleApiSuccess(null, 'Permission has been successfully added to role', 'Permission Added')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Add Permission')
     },
   })
 }
@@ -95,6 +114,10 @@ export function useRemovePermission() {
     onSuccess: (_, { roleId }) => {
       queryClient.invalidateQueries({ queryKey: roleKeys.detail(roleId) })
       queryClient.invalidateQueries({ queryKey: roleKeys.all })
+      handleApiSuccess(null, 'Permission has been successfully removed from role', 'Permission Removed')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Remove Permission')
     },
   })
 }

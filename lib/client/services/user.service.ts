@@ -1,4 +1,3 @@
-import apiClient from '@/lib/client/api-client'
 import type { 
   User, 
   AuthUser, 
@@ -8,17 +7,20 @@ import type {
   UserProfile 
 } from '@/lib/shared/types'
 
+import apiClient from '@/lib/client/api-client'
+import { API_ROUTES } from '@/lib/shared/constants/routes'
+
 export const userService = {
   // Get all users (admin only)
   getAll: async (): Promise<User[]> => {
-    const response = await apiClient.get('/users')
+    const response = await apiClient.get(API_ROUTES.USERS.BASE)
     // After API client interceptor, response.data contains { users, pagination }
     return response.data.users
   },
 
   // Get user by ID
   getById: async (id: string): Promise<AuthUser> => {
-    const response = await apiClient.get(`/users/${id}`)
+    const response = await apiClient.get(API_ROUTES.USERS.BY_ID(id))
     // After API client interceptor, response.data contains the user object
     return response.data
   },
@@ -31,13 +33,13 @@ export const userService = {
 
   // Create user
   create: async (data: CreateUserRequest): Promise<User> => {
-    const response = await apiClient.post('/users', data)
+    const response = await apiClient.post(API_ROUTES.USERS.BASE, data)
     return response.data
   },
 
   // Update user
   update: async (id: string, data: UpdateUserRequest): Promise<User> => {
-    const response = await apiClient.patch(`/users/${id}`, data)
+    const response = await apiClient.patch(API_ROUTES.USERS.BY_ID(id), data)
     return response.data
   },
 
@@ -49,7 +51,7 @@ export const userService = {
 
   // Delete user
   delete: async (id: string): Promise<void> => {
-    await apiClient.delete(`/users/${id}`)
+    await apiClient.delete(API_ROUTES.USERS.BY_ID(id))
   },
 
   // Get users by tenant
@@ -71,12 +73,12 @@ export const userService = {
 
   // Assign role to user
   assignRole: async (userId: string, roleId: string): Promise<void> => {
-    await apiClient.post(`/users/${userId}/roles`, { roleId })
+    await apiClient.post(API_ROUTES.USERS.ASSIGN_ROLE(userId), { roleId })
   },
 
   // Remove role from user
   removeRole: async (userId: string, roleId: string): Promise<void> => {
-    await apiClient.delete(`/users/${userId}/roles/${roleId}`)
+    await apiClient.delete(API_ROUTES.USERS.REMOVE_ROLE(userId, roleId))
   },
 
   // Update user avatar

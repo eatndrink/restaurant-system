@@ -1,9 +1,10 @@
 'use client'
 
+import type { User } from './columns'
+
 import React, { useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import {
   Modal,
   ModalContent,
@@ -18,20 +19,9 @@ import { Checkbox } from '@heroui/checkbox'
 import { Avatar } from '@heroui/avatar'
 import { FloppyDiskIcon } from '@phosphor-icons/react'
 
-import type { User } from './columns'
+import { editUserFormSchema, type EditUserFormData } from '@/lib/client/validations'
 import { useUpdateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
-
-// Simple validation schema for edit user
-const editUserSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().min(1, 'Email is required').email('Please enter a valid email address'),
-  pin: z.string().optional(),
-  roleIds: z.array(z.string()).min(1, 'Please select at least one role'),
-  isActive: z.boolean(),
-})
-
-type EditUserFormData = z.infer<typeof editUserSchema>
 
 interface EditUserModalProps {
   isOpen: boolean
@@ -55,7 +45,7 @@ export default function EditUserModal({
     reset,
     formState: { errors },
   } = useForm<EditUserFormData>({
-    resolver: zodResolver(editUserSchema),
+    resolver: zodResolver(editUserFormSchema),
     mode: "onSubmit",
     defaultValues: {
       name: '',
@@ -86,7 +76,7 @@ export default function EditUserModal({
 
   const onSubmit = async (data: EditUserFormData) => {
     console.log('[EDIT USER SUBMIT]', data)
-    
+
     if (!user) return
 
     try {
@@ -96,17 +86,17 @@ export default function EditUserModal({
         roleIds: data.roleIds,
         isActive: data.isActive,
       }
-      
+
       // Only include pin if provided
       if (data.pin && data.pin.trim() !== '') {
         updateData.pin = data.pin
       }
-      
-      await updateUserMutation.mutateAsync({ 
-        id: user.id, 
-        data: updateData 
+
+      await updateUserMutation.mutateAsync({
+        id: user.id,
+        data: updateData
       })
-      
+
       onSuccess()
       onClose()
     } catch (error: any) {

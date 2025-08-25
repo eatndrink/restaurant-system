@@ -1,14 +1,18 @@
 'use client'
 
+import type { Tenant } from '@/lib/shared/types'
+
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@heroui/button'
 import { Card, CardBody } from '@heroui/card'
 import { Input } from '@heroui/input'
 import { Avatar } from '@heroui/avatar'
 import { Select, SelectItem } from '@heroui/select'
 import { Switch } from '@heroui/switch'
-import { useRouter } from 'next/navigation'
 import { Eye, EyeSlash, Crown } from '@phosphor-icons/react'
+
+import { ROUTES } from '@/lib/shared/constants/routes'
 import { toast } from '@/lib/client/toast'
 import { useActiveEmployees, useLoginWithPin, useTenants } from '@/lib/client/queries'
 
@@ -31,12 +35,12 @@ export default function LoginPage() {
   const router = useRouter()
 
   // Queries
-  const { data: tenants = [], isLoading: tenantsLoading } = useTenants()
+  const { data: tenants = [], isLoading: tenantsLoading } = useTenants() as { data: Tenant[], isLoading: boolean }
   const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(
-    selectedTenant || undefined, 
+    selectedTenant || undefined,
     showSuperAdmin // Include global users when showing super admin
   )
-  
+
   // Mutations
   const loginMutation = useLoginWithPin()
 
@@ -67,24 +71,24 @@ export default function LoginPage() {
     }
 
     try {
-      const result = await loginMutation.mutateAsync({
+      await loginMutation.mutateAsync({
         tenantId: showSuperAdmin ? null : selectedTenant, // null for super admin
         userId: selectedUser,
         pin
       })
-      
+
       const selectedEmployee = employees.find((emp: Employee) => emp.id === selectedUser)
       const selectedTenantData = tenants.find(tenant => tenant.id === selectedTenant)
-      
+
       if (selectedEmployee?.isGlobal) {
         toast.auth.loginSuccess(selectedEmployee.name, 'Super Admin Access')
-        router.push('/admin') // Super admin goes to admin panel
+        router.push(ROUTES.ADMIN.DASHBOARD) // Super admin goes to admin panel
       } else {
         toast.auth.loginSuccess(
-          selectedEmployee?.name || 'User', 
+          selectedEmployee?.name || 'User',
           selectedTenantData?.name
         )
-        router.push('/dashboard') // Regular users go to dashboard
+        router.push(ROUTES.POS.DASHBOARD) // Regular users go to dashboard
       }
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Login failed. Please try again.'
@@ -112,7 +116,7 @@ export default function LoginPage() {
 
               {/* Super Admin Toggle */}
               <div className="flex items-center justify-center gap-2 py-2">
-                <Switch 
+                <Switch
                   size="sm"
                   isSelected={showSuperAdmin}
                   onValueChange={handleSuperAdminToggle}
@@ -148,7 +152,7 @@ export default function LoginPage() {
                   }
                 >
                   {tenants.map((tenant) => (
-                    <SelectItem 
+                    <SelectItem
                       key={tenant.id}
                       startContent={
                         <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
@@ -181,7 +185,7 @@ export default function LoginPage() {
                 isLoading={employeesLoading}
                 startContent={
                   selectedEmployee && (
-                    <Avatar 
+                    <Avatar
                       src={selectedEmployee.avatar || undefined}
                       name={selectedEmployee.name}
                       size="sm"
@@ -192,10 +196,10 @@ export default function LoginPage() {
                 variant="flat"
               >
                 {employees.map((employee: Employee) => (
-                  <SelectItem 
-                    key={employee.id} 
+                  <SelectItem
+                    key={employee.id}
                     startContent={
-                      <Avatar 
+                      <Avatar
                         src={employee.avatar || undefined}
                         name={employee.name}
                         size="sm"
@@ -226,8 +230,8 @@ export default function LoginPage() {
                 variant="flat"
                 isDisabled={!selectedUser}
                 endContent={
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => setIsVisible(!isVisible)}
                     className="focus:outline-none"
                   >
@@ -244,7 +248,7 @@ export default function LoginPage() {
               <Button
                 color="primary"
                 size="lg"
-                radius="lg" 
+                radius="lg"
                 className="w-full"
                 onPress={handleLogin}
                 isLoading={loginMutation.isPending}

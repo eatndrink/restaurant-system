@@ -1,5 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 
+import { env } from './env' // This will validate env vars on import
+
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
@@ -10,7 +12,7 @@ export const prisma =
     log: ['error'],
     datasources: {
       db: {
-        url: process.env.DATABASE_URL,
+        url: env.DATABASE_URL, // Use validated env
       },
     },
   })

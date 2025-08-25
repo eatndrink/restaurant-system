@@ -2,23 +2,25 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { usePermissions } from '@/hooks/usePermissions'
+
 import type { PermissionString } from '@/lib/shared/types/permissions'
+import { ROUTES } from '@/lib/shared/constants/routes'
+import { usePermissions } from '@/hooks/usePermissions'
 import { useAuthStore } from '@/lib/client/stores'
 
 interface RouteProtectionProps {
   children: React.ReactNode
-  
+
   // Permission requirements
   requireAuth?: boolean
   permissions?: PermissionString[]
   requireAll?: boolean
-  
+
   // Role requirements
   requireSuperAdmin?: boolean
   requireAdmin?: boolean
   roles?: string[]
-  
+
   // Redirect options
   redirectTo?: string
   fallback?: React.ReactNode
@@ -44,7 +46,7 @@ export function RouteProtection({
   requireSuperAdmin = false,
   requireAdmin = false,
   roles,
-  redirectTo = '/login',
+  redirectTo = ROUTES.AUTH.LOGIN,
   fallback = <div>Loading...</div>,
 }: RouteProtectionProps) {
   const router = useRouter()
@@ -67,13 +69,13 @@ export function RouteProtection({
 
     // Check super admin requirement
     if (requireSuperAdmin && !isSuperAdmin()) {
-      router.push('/dashboard')
+      router.push(ROUTES.POS.DASHBOARD)
       return
     }
 
     // Check admin requirement
     if (requireAdmin && !canAccessAdmin()) {
-      router.push('/dashboard')
+      router.push(ROUTES.POS.DASHBOARD)
       return
     }
 
@@ -82,9 +84,9 @@ export function RouteProtection({
       const hasAccess = requireAll
         ? roles.every(role => hasRole(role))
         : roles.some(role => hasRole(role))
-      
+
       if (!hasAccess) {
-        router.push('/dashboard')
+        router.push(ROUTES.POS.DASHBOARD)
         return
       }
     }
@@ -94,9 +96,9 @@ export function RouteProtection({
       const hasAccess = requireAll
         ? hasAllPermissions(permissions)
         : hasAnyPermission(permissions)
-      
+
       if (!hasAccess) {
-        router.push('/dashboard')
+        router.push(ROUTES.POS.DASHBOARD)
         return
       }
     }
@@ -149,7 +151,7 @@ export function withRouteProtection<P extends object>(
 // Admin route protection
 export function AdminRoute({ children }: { children: React.ReactNode }) {
   return (
-    <RouteProtection requireAdmin redirectTo="/dashboard">
+    <RouteProtection requireAdmin redirectTo={ROUTES.POS.DASHBOARD}>
       {children}
     </RouteProtection>
   )
@@ -158,7 +160,7 @@ export function AdminRoute({ children }: { children: React.ReactNode }) {
 // Super admin route protection
 export function SuperAdminRoute({ children }: { children: React.ReactNode }) {
   return (
-    <RouteProtection requireSuperAdmin redirectTo="/dashboard">
+    <RouteProtection requireSuperAdmin redirectTo={ROUTES.POS.DASHBOARD}>
       {children}
     </RouteProtection>
   )

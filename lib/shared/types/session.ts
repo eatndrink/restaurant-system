@@ -9,20 +9,3 @@ export interface LoginResponse {
   token: string
   expiresAt: Date
 }
-
-export interface AuthState {
-  user: import('./user').AuthUser | null
-  token: string | null
-  isAuthenticated: boolean
-  currentTenant: import('./tenant').Tenant | null
-}
-
-export interface SessionInfo {
-  id: string
-  userId: string
-  tenantId: string | null
-  token: string
-  expiresAt: Date
-  createdAt: Date
-  lastActivityAt: Date
-}

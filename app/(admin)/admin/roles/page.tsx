@@ -3,50 +3,42 @@
 import { useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { Card, CardBody, CardHeader } from '@heroui/card'
 import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
 import { Textarea } from '@heroui/input'
-import { 
-  Shield, 
-  Plus, 
-  Pencil as Edit, 
-  Trash, 
+import {
+  Shield,
+  Plus,
+  Pencil as Edit,
+  Trash,
   Crown,
   Users,
   Check,
   X
 } from '@phosphor-icons/react'
-import { toast } from '@/lib/client/toast'
-import { useRoles, useCreateRole, useUpdateRole, useDeleteRole, usePermissions } from '@/lib/client/queries/role.query'
-import type { CreateRoleRequest, UpdateRoleRequest } from '@/lib/shared/validations/role.schema'
+
 import { RolesPageSkeleton } from './components/roles-page-skeleton'
 
-// Form schema for the UI
-const roleFormSchema = z.object({
-  name: z.string().min(1, 'Role name is required').max(50, 'Role name too long'),
-  description: z.string().max(255, 'Description too long').optional(),
-  permissionIds: z.array(z.string()).min(1, 'At least one permission is required')
-})
-
-type RoleFormData = z.infer<typeof roleFormSchema>
+import { toast } from '@/lib/client/toast'
+import { useRoles, useCreateRole, useUpdateRole, useDeleteRole, usePermissions } from '@/lib/client/queries/role.query'
+import { roleFormSchema, type RoleFormData } from '@/lib/client/validations'
 
 export default function RoleManagementPage() {
   // API queries
   const { data: roles = [], isLoading: rolesLoading, error: rolesError } = useRoles()
-  const { data: permissions = [], isLoading: permissionsLoading } = usePermissions()
-  
+  const { data: permissions = [] } = usePermissions()
+
   // Mutations
   const createRoleMutation = useCreateRole()
   const updateRoleMutation = useUpdateRole()
   const deleteRoleMutation = useDeleteRole()
-  
+
   // Local state
   const [selectedRole, setSelectedRole] = useState<any>(null)
   const [showForm, setShowForm] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
-  
+
   // React Hook Form
   const form = useForm<RoleFormData>({
     resolver: zodResolver(roleFormSchema),
@@ -115,8 +107,8 @@ export default function RoleManagementPage() {
       }
 
       if (isEditing) {
-        await updateRoleMutation.mutateAsync({ 
-          id: selectedRole.id, 
+        await updateRoleMutation.mutateAsync({
+          id: selectedRole.id,
           data: apiData
         })
         toast.success('Role Updated', `${formData.name} has been updated successfully`)
@@ -152,7 +144,7 @@ export default function RoleManagementPage() {
   const togglePermission = (permissionId: string) => {
     const currentPermissions = watchedPermissionIds
     const isSelected = currentPermissions.includes(permissionId)
-    
+
     if (isSelected) {
       form.setValue('permissionIds', currentPermissions.filter((id: string) => id !== permissionId))
     } else {
@@ -163,130 +155,130 @@ export default function RoleManagementPage() {
   if (showForm) {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold">
-                {isEditing ? 'Edit Role' : 'Create New Role'}
-              </h1>
-              <p className="text-default-500 mt-1">
-                Configure role details and assign permissions
-              </p>
-            </div>
-            <Button
-              variant="light"
-              startContent={<X size={20} />}
-              onPress={() => setShowForm(false)}
-            >
-              Cancel
-            </Button>
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">
+              {isEditing ? 'Edit Role' : 'Create New Role'}
+            </h1>
+            <p className="text-default-500 mt-1">
+              Configure role details and assign permissions
+            </p>
           </div>
-
-          {/* Form */}
-          <Card>
-            <CardBody className="space-y-6 p-6">
-              <form onSubmit={handleSaveRole} className="space-y-6">
-                {/* Basic Info */}
-                <div className="space-y-4">
-                  <Controller
-                    name="name"
-                    control={control}
-                    render={({ field }) => (
-                      <Input
-                        label="Role Name"
-                        placeholder="Enter role name"
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        isRequired
-                        errorMessage={errors.name?.message}
-                        isInvalid={!!errors.name}
-                      />
-                    )}
-                  />
-                  <Controller
-                    name="description"
-                    control={control}
-                    render={({ field }) => (
-                      <Textarea
-                        label="Description"
-                        placeholder="Enter role description"
-                        value={field.value || ''}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        errorMessage={errors.description?.message}
-                        isInvalid={!!errors.description}
-                      />
-                    )}
-                  />
-                </div>
-
-                {/* Permissions */}
-                <div>
-                  <h4 className="text-lg font-semibold mb-4">
-                    Permissions {errors.permissionIds && (
-                      <span className="text-danger text-sm font-normal">
-                        - {errors.permissionIds.message}
-                      </span>
-                    )}
-                  </h4>
-                  <div className="space-y-4">
-                    {Object.entries(groupedPermissions).map(([resource, resourcePermissions]) => (
-                      <Card key={resource} className="p-4">
-                        <div className="space-y-3">
-                          <h5 className="font-medium capitalize">
-                            {resource} Management
-                          </h5>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                            {(resourcePermissions as any[]).map((permission) => {
-                              const isSelected = watchedPermissionIds.includes(permission.id)
-                              
-                              return (
-                                <Button
-                                  key={permission.id}
-                                  type="button"
-                                  variant={isSelected ? "solid" : "bordered"}
-                                  color={isSelected ? "primary" : "default"}
-                                  size="sm"
-                                  startContent={
-                                    isSelected ? <Check size={16} /> : null
-                                  }
-                                  onPress={() => togglePermission(permission.id)}
-                                  className="justify-start"
-                                >
-                                  {permission.action.charAt(0).toUpperCase() + permission.action.slice(1)}
-                                </Button>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex gap-3 pt-4">
-                  <Button
-                    type="submit"
-                    color="primary"
-                    startContent={<Check size={20} />}
-                    isLoading={isSubmitting || createRoleMutation.isPending || updateRoleMutation.isPending}
-                  >
-                    {isEditing ? 'Update' : 'Create'} Role
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="light"
-                    onPress={() => setShowForm(false)}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </form>
-            </CardBody>
-          </Card>
+          <Button
+            variant="light"
+            startContent={<X size={20} />}
+            onPress={() => setShowForm(false)}
+          >
+            Cancel
+          </Button>
         </div>
+
+        {/* Form */}
+        <Card>
+          <CardBody className="space-y-6 p-6">
+            <form onSubmit={handleSaveRole} className="space-y-6">
+              {/* Basic Info */}
+              <div className="space-y-4">
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      label="Role Name"
+                      placeholder="Enter role name"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      isRequired
+                      errorMessage={errors.name?.message}
+                      isInvalid={!!errors.name}
+                    />
+                  )}
+                />
+                <Controller
+                  name="description"
+                  control={control}
+                  render={({ field }) => (
+                    <Textarea
+                      label="Description"
+                      placeholder="Enter role description"
+                      value={field.value || ''}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      errorMessage={errors.description?.message}
+                      isInvalid={!!errors.description}
+                    />
+                  )}
+                />
+              </div>
+
+              {/* Permissions */}
+              <div>
+                <h4 className="text-lg font-semibold mb-4">
+                  Permissions {errors.permissionIds && (
+                    <span className="text-danger text-sm font-normal">
+                      - {errors.permissionIds.message}
+                    </span>
+                  )}
+                </h4>
+                <div className="space-y-4">
+                  {Object.entries(groupedPermissions).map(([resource, resourcePermissions]) => (
+                    <Card key={resource} className="p-4">
+                      <div className="space-y-3">
+                        <h5 className="font-medium capitalize">
+                          {resource} Management
+                        </h5>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                          {(resourcePermissions as any[]).map((permission) => {
+                            const isSelected = watchedPermissionIds.includes(permission.id)
+
+                            return (
+                              <Button
+                                key={permission.id}
+                                type="button"
+                                variant={isSelected ? "solid" : "bordered"}
+                                color={isSelected ? "primary" : "default"}
+                                size="sm"
+                                startContent={
+                                  isSelected ? <Check size={16} /> : null
+                                }
+                                onPress={() => togglePermission(permission.id)}
+                                className="justify-start"
+                              >
+                                {permission.action.charAt(0).toUpperCase() + permission.action.slice(1)}
+                              </Button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-3 pt-4">
+                <Button
+                  type="submit"
+                  color="primary"
+                  startContent={<Check size={20} />}
+                  isLoading={isSubmitting || createRoleMutation.isPending || updateRoleMutation.isPending}
+                >
+                  {isEditing ? 'Update' : 'Create'} Role
+                </Button>
+                <Button
+                  type="button"
+                  variant="light"
+                  onPress={() => setShowForm(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </CardBody>
+        </Card>
+      </div>
     )
   }
 
@@ -334,7 +326,7 @@ export default function RoleManagementPage() {
                   <p className="text-sm text-default-500">{role.description}</p>
                 </div>
               </CardHeader>
-              
+
               <CardBody className="pt-0">
                 <div className="space-y-4">
                   {/* User Count */}
@@ -350,8 +342,8 @@ export default function RoleManagementPage() {
                     </div>
                     <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
                       {role.permissions?.slice(0, 6).map((permission: any) => (
-                        <span 
-                          key={permission.id} 
+                        <span
+                          key={permission.id}
                           className="px-2 py-1 bg-default-100 text-default-700 text-xs rounded"
                         >
                           {permission.action}

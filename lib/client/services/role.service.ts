@@ -1,4 +1,3 @@
-import apiClient from '@/lib/client/api-client'
 import type { 
   Role, 
   Permission,
@@ -8,35 +7,38 @@ import type {
   UpdatePermissionRequest 
 } from '@/lib/shared/types'
 
+import apiClient from '@/lib/client/api-client'
+import { API_ROUTES } from '@/lib/shared/constants/routes'
+
 export const roleService = {
   // Get all roles
   getAll: async (): Promise<Role[]> => {
-    const response = await apiClient.get('/roles')
+    const response = await apiClient.get(API_ROUTES.ROLES.BASE)
     // After API client interceptor, response.data contains { roles, pagination }
     return response.data.roles
   },
 
   // Get role by ID
   getById: async (id: string): Promise<Role> => {
-    const response = await apiClient.get(`/roles/${id}`)
+    const response = await apiClient.get(API_ROUTES.ROLES.BY_ID(id))
     return response.data
   },
 
   // Create role
   create: async (data: CreateRoleRequest): Promise<Role> => {
-    const response = await apiClient.post('/roles', data)
+    const response = await apiClient.post(API_ROUTES.ROLES.BASE, data)
     return response.data
   },
 
   // Update role
   update: async (id: string, data: UpdateRoleRequest): Promise<Role> => {
-    const response = await apiClient.patch(`/roles/${id}`, data)
+    const response = await apiClient.patch(API_ROUTES.ROLES.BY_ID(id), data)
     return response.data
   },
 
   // Delete role
   delete: async (id: string): Promise<void> => {
-    await apiClient.delete(`/roles/${id}`)
+    await apiClient.delete(API_ROUTES.ROLES.BY_ID(id))
   },
 
   // Add permission to role

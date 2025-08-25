@@ -4,24 +4,23 @@ import React, { useState, useCallback } from 'react'
 import { Button } from '@heroui/button'
 import { PlusIcon } from '@phosphor-icons/react'
 
-// Components
-import { DataTable } from '@/components/ui/data-table'
 import { userColumns, renderUserCell, type User } from './components/columns'
 import AddUserModal from './components/add-user-modal'
 import EditUserModal from './components/edit-user-modal'
 import UserTableSkeleton from './components/user-table-skeleton'
 import ConfirmationModals from './components/user-confirmation-modals'
 
+import { DataTable } from '@/components/ui/data-table'
+
 // Hooks and queries
 import { useUsers, useUpdateUser, useDeleteUser } from '@/lib/client/queries/user.query'
-import { toast } from '@/lib/client/toast'
 
 export default function UserManagementPage() {
   // State for modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
-  
+
   // Loading states for individual users
   const [loadingUsers, setLoadingUsers] = useState<{
     updating: Set<string>
@@ -62,10 +61,7 @@ export default function UserManagementPage() {
     setIsAddModalOpen(false)
     setIsEditModalOpen(false)
     setSelectedUser(null)
-    toast.success(
-      'Success',
-      'User operation completed successfully'
-    )
+    // Toast is now handled by the mutation's onSuccess callback
   }, [])
 
   // Action handlers with confirmation
@@ -79,7 +75,7 @@ export default function UserManagementPage() {
 
   const handleConfirmedToggleStatus = useCallback(async () => {
     const user = confirmAction.user!
-    
+
     // Add to updating set
     setLoadingUsers(prev => {
       const newUpdating = new Set(prev.updating)
@@ -87,18 +83,11 @@ export default function UserManagementPage() {
       return { ...prev, updating: newUpdating }
     })
 
-    try {
-      await updateUserMutation.mutateAsync({
-        id: user.id,
-        data: { isActive: !user.isActive }
-      })
-      toast.success(
-        'User Status Updated',
-        `${user.name} has been ${user.isActive ? 'disabled' : 'enabled'}`
-      )
-    } catch (error: any) {
-      toast.error('Error', error.message || 'Failed to update user status')
-    } finally {
+    // Mutation handles success/error toasts automatically
+    await updateUserMutation.mutateAsync({
+      id: user.id,
+      data: { isActive: !user.isActive }
+    }).finally(() => {
       // Remove from updating set
       setLoadingUsers(prev => {
         const newUpdating = new Set(prev.updating)
@@ -106,12 +95,12 @@ export default function UserManagementPage() {
         return { ...prev, updating: newUpdating }
       })
       setConfirmAction({ type: null, user: null })
-    }
+    })
   }, [confirmAction.user, updateUserMutation])
 
   const handleConfirmedDeleteUser = useCallback(async () => {
     const user = confirmAction.user!
-    
+
     // Add to deleting set
     setLoadingUsers(prev => {
       const newDeleting = new Set(prev.deleting)
@@ -119,12 +108,8 @@ export default function UserManagementPage() {
       return { ...prev, deleting: newDeleting }
     })
 
-    try {
-      await deleteUserMutation.mutateAsync(user.id)
-      toast.success('User Deleted', `${user.name} has been deleted`)
-    } catch (error: any) {
-      toast.error('Error', error.message || 'Failed to delete user')
-    } finally {
+    // Mutation handles success/error toasts automatically
+    await deleteUserMutation.mutateAsync(user.id).finally(() => {
       // Remove from deleting set
       setLoadingUsers(prev => {
         const newDeleting = new Set(prev.deleting)
@@ -132,7 +117,7 @@ export default function UserManagementPage() {
         return { ...prev, deleting: newDeleting }
       })
       setConfirmAction({ type: null, user: null })
-    }
+    })
   }, [confirmAction.user, deleteUserMutation])
 
   const handleCancelConfirmation = useCallback(() => {
