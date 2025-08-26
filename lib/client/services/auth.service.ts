@@ -1,5 +1,4 @@
-import { AuthUser, LoginCredentials, LoginResponse } from '@/lib/shared'
-
+import { LoginCredentials, LoginResponse } from '@/lib/shared'
 import apiClient from '@/lib/client/api-client'
 import { API_ROUTES } from '@/lib/shared/constants/routes'
 
@@ -19,72 +18,5 @@ export const authService = {
     }
     
     return loginData
-  },
-
-  // Logout
-  logout: async (): Promise<void> => {
-    try {
-      await apiClient.post<void>('/auth/logout')
-    } catch (error) {
-      // Continue with cleanup even if API call fails
-      console.warn('Logout API call failed:', error)
-    } finally {
-      // Always clear local storage
-      localStorage.removeItem('authToken')
-      localStorage.removeItem('currentUser')
-      localStorage.removeItem('selectedTenant')
-    }
-  },
-
-
-  // Refresh token
-  refreshToken: async (): Promise<LoginResponse> => {
-    const response = await apiClient.post<LoginResponse>('/auth/refresh')
-    
-    // API client now unwraps the { success, data } structure automatically
-    const loginData = response.data
-    
-    if (loginData.token) {
-      localStorage.setItem('authToken', loginData.token)
-      localStorage.setItem('currentUser', JSON.stringify(loginData.user))
-    }
-    
-    return loginData
-  },
-
-  // Verify token
-  verifyToken: async (): Promise<AuthUser> => {
-    const response = await apiClient.get<AuthUser>('/auth/verify')
-    return response.data
-  },
-
-  // Change PIN
-  changePin: async (currentPin: string, newPin: string): Promise<void> => {
-    await apiClient.post<void>('/auth/change-pin', {
-      currentPin,
-      newPin
-    })
-  },
-
-  // Get stored user from localStorage
-  getStoredUser: (): AuthUser | null => {
-    try {
-      const stored = localStorage.getItem('currentUser')
-      return stored ? JSON.parse(stored) : null
-    } catch {
-      return null
-    }
-  },
-
-  // Get stored token from localStorage
-  getStoredToken: (): string | null => {
-    return localStorage.getItem('authToken')
-  },
-
-  // Check if user is authenticated
-  isAuthenticated: (): boolean => {
-    const token = localStorage.getItem('authToken')
-    const user = localStorage.getItem('currentUser')
-    return !!(token && user)
   }
 }

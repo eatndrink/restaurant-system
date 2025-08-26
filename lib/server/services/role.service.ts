@@ -3,7 +3,6 @@ import {
   UpdateRoleRequest,
   type RoleQuery
 } from '@/lib/server/validations/role.schema'
-
 import { prisma } from '@/lib/server/prisma'
 
 export const roleService = {

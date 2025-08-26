@@ -1,12 +1,13 @@
 'use client'
 
+import type { Column } from '@/components/ui/data-table'
+import type { User as BaseUser } from '@/lib/shared/types'
+
 import React from 'react'
 import { Avatar } from '@heroui/avatar'
 import { Button } from '@heroui/button'
 import { Crown, Pencil as Edit, Trash } from '@phosphor-icons/react'
 // Import types
-import type { Column } from '@/components/ui/data-table'
-import type { User as BaseUser } from '@/lib/shared/types'
 
 // Extend the basic User type with optional display properties
 export type User = BaseUser & {

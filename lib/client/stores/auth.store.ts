@@ -1,6 +1,7 @@
+import type { AuthUser, Tenant } from '@/lib/shared/types'
+
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AuthUser, Tenant } from '@/lib/shared/types'
 
 interface AuthState {
   // State
@@ -13,8 +14,6 @@ interface AuthState {
   // Actions
   initialize: () => void
   setAuth: (user: AuthUser, token: string) => void
-  setCurrentTenant: (tenant: Tenant | null) => void
-  updateUser: (user: Partial<AuthUser>) => void
   clearAuth: () => void
   logout: () => void
   
@@ -22,7 +21,6 @@ interface AuthState {
   hasPermission: (resource: string, action: string) => boolean
   hasRole: (roleName: string) => boolean
   isSuperAdmin: () => boolean
-  isGlobalUser: () => boolean
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -76,22 +74,6 @@ export const useAuthStore = create<AuthState>()(
         })
       },
 
-      setCurrentTenant: (tenant) => {
-        if (tenant) {
-          localStorage.setItem('selectedTenant', JSON.stringify(tenant))
-        } else {
-          localStorage.removeItem('selectedTenant')
-        }
-        set({ currentTenant: tenant })
-      },
-
-      updateUser: (updates) => {
-        const { user } = get()
-        if (user) {
-          set({ user: { ...user, ...updates } })
-        }
-      },
-
       clearAuth: () => {
         // Clear localStorage
         localStorage.removeItem('authToken')
@@ -138,11 +120,6 @@ export const useAuthStore = create<AuthState>()(
 
       isSuperAdmin: () => {
         return get().hasRole('Super Admin')
-      },
-
-      isGlobalUser: () => {
-        const { user } = get()
-        return user?.tenantId === null
       },
     }),
     {

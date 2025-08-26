@@ -13,6 +13,7 @@ import {
   Gear,
   SignOut
 } from "@phosphor-icons/react";
+
 import { useAuthStore } from "@/lib/client/stores";
 
 export default function ProtectedLayout({

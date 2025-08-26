@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { loginCredentialsSchema } from '@/lib/server/validations'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
-import { AuthController } from '@/lib/server/controllers/auth.controller'
+import { authController } from '@/lib/server/controllers/auth.controller'
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Delegate to controller with validated data
-    return AuthController.loginWithPin(validation.data!)
+    return authController.loginWithPin(validation.data!)
 
   } catch (error: any) {
     console.error('❌ PIN login route error:', error)

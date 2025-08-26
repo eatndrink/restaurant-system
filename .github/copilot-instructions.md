@@ -86,7 +86,8 @@ const useEntityStore = create<EntityState & EntityActions>((set) => ({
 ```
 
 ### Validation Strategy
-Shared Zod schemas in `lib/shared/validations/` used by both client and server:
+Zod schemas in `lib/client/validations/` used by client;
+Zod schemas in `lib/server/validations/` used by server.
 ```typescript
 // Schema defines both validation and TypeScript types
 export const createUserSchema = z.object({...})

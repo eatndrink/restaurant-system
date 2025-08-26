@@ -1,7 +1,8 @@
 import axios from 'axios'
 
-import { ROUTES } from '@/lib/shared/constants/routes'
 import { ApiResponse } from '../server/utils/api.utils'
+
+import { ROUTES } from '@/lib/shared/constants/routes'
 
 const apiClient = axios.create({
   baseURL: '/api',

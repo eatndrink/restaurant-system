@@ -37,14 +37,6 @@ export const userIdParamSchema = z.object({
   id: commonSchemas.id
 })
 
-export const changeUserPinSchema = z.object({
-  currentPin: commonSchemas.pin,
-  newPin: commonSchemas.pin
-}).refine(data => data.currentPin !== data.newPin, {
-  message: "New PIN must be different from current PIN",
-  path: ["newPin"]
-})
-
 export const assignRoleSchema = z.object({
   roleId: commonSchemas.id
 })
@@ -58,24 +50,9 @@ export const userQuerySchema = z.object({
   ...commonSchemas.pagination.shape
 })
 
-export const updateProfileSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100, 'Name too long').optional(),
-  position: z.string().max(100, 'Position too long').optional(),
-  phone: commonSchemas.phone.optional(),
-  address: z.string().max(500, 'Address too long').optional(),
-  hireDate: z.coerce.date().optional()
-})
-
-export const employeeQuerySchema = z.object({
-  tenantId: commonSchemas.id.optional()
-})
-
 // Type exports
 export type CreateUserRequest = z.infer<typeof createUserSchema>
 export type UpdateUserRequest = z.infer<typeof updateUserSchema>
 export type UserIdParam = z.infer<typeof userIdParamSchema>
-export type ChangeUserPinRequest = z.infer<typeof changeUserPinSchema>
 export type AssignRoleRequest = z.infer<typeof assignRoleSchema>
 export type UserQuery = z.infer<typeof userQuerySchema>
-export type UpdateProfileRequest = z.infer<typeof updateProfileSchema>
-export type EmployeeQuery = z.infer<typeof employeeQuerySchema>

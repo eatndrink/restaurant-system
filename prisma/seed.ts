@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+
 import { seedPermissions } from './seeds/permissions'
 import { seedRoles } from './seeds/roles'
 import { seedTenants } from './seeds/tenants'

@@ -1,9 +1,10 @@
 'use client'
 
+import type { User } from './columns'
+
 import React from 'react'
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/modal'
 import { Button } from '@heroui/button'
-import type { User } from './columns'
 
 interface ConfirmationModalsProps {
   confirmAction: {

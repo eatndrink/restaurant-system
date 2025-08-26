@@ -1,5 +1,6 @@
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { LoadingSkeleton, CardSkeleton } from "@/components/common/LoadingSkeleton";
+
+import { LoadingSkeleton } from "@/components/common/LoadingSkeleton";
 
 export default function DashboardPage() {
   return (

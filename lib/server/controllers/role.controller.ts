@@ -13,8 +13,8 @@ import {
 } from '@/lib/server/utils/api.utils'
 import { roleService } from '@/lib/server/services/role.service'
 
-export class RoleController {
-  static async getRoles(request: NextRequest) {
+export const roleController = {
+  async getRoles(request: NextRequest) {
     try {
       const { searchParams } = new URL(request.url)
       const queryParams = Object.fromEntries(searchParams.entries())
@@ -38,9 +38,9 @@ export class RoleController {
         { status: 500 }
       )
     }
-  }
+  },
 
-  static async createRole(request: NextRequest) {
+  async createRole(request: NextRequest) {
     try {
       const body = await request.json()
       const validatedData = createRoleSchema.parse(body)
@@ -58,9 +58,9 @@ export class RoleController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async getRoleById(request: NextRequest, { params }: { params: { id: string } }) {
+  async getRoleById(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = roleIdParamSchema.parse(params)
       
@@ -81,9 +81,9 @@ export class RoleController {
         { status: 500 }
       )
     }
-  }
+  },
 
-  static async updateRole(request: NextRequest, { params }: { params: { id: string } }) {
+  async updateRole(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = roleIdParamSchema.parse(params)
       const body = await request.json()
@@ -99,9 +99,9 @@ export class RoleController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async deleteRole(request: NextRequest, { params }: { params: { id: string } }) {
+  async deleteRole(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = roleIdParamSchema.parse(params)
       
@@ -115,9 +115,9 @@ export class RoleController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async assignPermission(request: NextRequest, { params }: { params: { id: string } }) {
+  async assignPermission(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = roleIdParamSchema.parse(params)
       const body = await request.json()
@@ -133,9 +133,9 @@ export class RoleController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async removePermission(request: NextRequest, { params }: { params: { id: string; permissionId: string } }) {
+  async removePermission(request: NextRequest, { params }: { params: { id: string; permissionId: string } }) {
     try {
       const { id } = roleIdParamSchema.parse({ id: params.id })
       const permissionId = params.permissionId // permissionId from URL params
@@ -150,9 +150,9 @@ export class RoleController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async getAllPermissions(_request: NextRequest) {
+  async getAllPermissions(_request: NextRequest) {
     try {
       const permissions = await roleService.getAllPermissions()
       

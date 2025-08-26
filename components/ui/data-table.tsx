@@ -10,7 +10,6 @@ import {
   TableCell,
 } from '@heroui/table'
 import { Input } from '@heroui/input'
-import { Button } from '@heroui/button'
 import { Pagination } from '@heroui/pagination'
 import { Card, CardBody, CardHeader } from '@heroui/card'
 import { Spinner } from '@heroui/spinner'

@@ -5,6 +5,7 @@ import { HeroUIProvider } from "@heroui/system";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@heroui/toast'
+
 import { AuthInitializer } from '@/components/auth/AuthInitializer'
 
 export interface ProvidersProps {

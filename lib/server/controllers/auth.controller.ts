@@ -5,8 +5,8 @@ import { NextResponse } from 'next/server'
 import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
 import { validateLogin, updateLastLogin, generateToken } from '@/lib/server/services/auth.service'
 
-export class AuthController {
-  static async loginWithPin(validatedData: LoginCredentials) {
+export const authController = {
+  async loginWithPin(validatedData: LoginCredentials) {
     try {
       const { userId, tenantId } = validatedData
 

@@ -5,18 +5,16 @@ import {
   updateUserSchema, 
   userQuerySchema,
   userIdParamSchema,
-  assignRoleSchema,
-  changeUserPinSchema
+  assignRoleSchema
 } from '@/lib/server/validations/user.schema'
 import { 
   createApiResponse, 
-  createApiError,
-  parseQueryParams
+  createApiError
 } from '@/lib/server/utils/api.utils'
 import { UserService } from '@/lib/server/services/user.service'
 
-export class UserController {
-  static async getUsers(request: NextRequest) {
+export const userController = {
+  async getUsers(request: NextRequest) {
     try {
       const { searchParams } = new URL(request.url)
       const queryParams = Object.fromEntries(searchParams.entries())
@@ -35,9 +33,9 @@ export class UserController {
         { status: 500 }
       )
     }
-  }
+  },
 
-  static async createUser(request: NextRequest) {
+  async createUser(request: NextRequest) {
     try {
       const body = await request.json()
       const validatedData = createUserSchema.parse(body)
@@ -56,9 +54,9 @@ export class UserController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async getUserById(request: NextRequest, { params }: { params: { id: string } }) {
+  async getUserById(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = userIdParamSchema.parse(params)
       
@@ -80,9 +78,9 @@ export class UserController {
         { status: 500 }
       )
     }
-  }
+  },
 
-  static async updateUser(request: NextRequest, { params }: { params: { id: string } }) {
+  async updateUser(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = userIdParamSchema.parse(params)
       const body = await request.json()
@@ -99,9 +97,9 @@ export class UserController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async deleteUser(request: NextRequest, { params }: { params: { id: string } }) {
+  async deleteUser(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = userIdParamSchema.parse(params)
       
@@ -115,9 +113,9 @@ export class UserController {
         { status: 500 }
       )
     }
-  }
+  },
 
-  static async assignRole(request: NextRequest, { params }: { params: { id: string } }) {
+  async assignRole(request: NextRequest, { params }: { params: { id: string } }) {
     try {
       const { id } = userIdParamSchema.parse(params)
       const body = await request.json()
@@ -133,9 +131,9 @@ export class UserController {
         { status: 400 }
       )
     }
-  }
+  },
 
-  static async removeRole(request: NextRequest, { params }: { params: { id: string; roleId: string } }) {
+  async removeRole(request: NextRequest, { params }: { params: { id: string; roleId: string } }) {
     try {
       const { id } = userIdParamSchema.parse({ id: params.id })
       const roleId = params.roleId
@@ -147,24 +145,6 @@ export class UserController {
       console.error('Error removing role:', error)
       return NextResponse.json(
         createApiError('Failed to remove role', error.message), 
-        { status: 400 }
-      )
-    }
-  }
-
-  static async changePin(request: NextRequest, { params }: { params: { id: string } }) {
-    try {
-      const { id } = userIdParamSchema.parse(params)
-      const body = await request.json()
-      const { currentPin, newPin } = changeUserPinSchema.parse(body)
-      
-      await UserService.changePin(id, currentPin, newPin)
-      
-      return NextResponse.json(createApiResponse(null, 'PIN updated successfully'))
-    } catch (error: any) {
-      console.error('Error changing PIN:', error)
-      return NextResponse.json(
-        createApiError('Failed to change PIN', error.message), 
         { status: 400 }
       )
     }

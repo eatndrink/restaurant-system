@@ -83,42 +83,6 @@ export const toast = {
     })
   },
 
-  // Authentication specific toasts
-  auth: {
-    loginSuccess: (userName: string, outletName?: string) => {
-      return toast.success(
-        'Login Successful',
-        `Welcome back, ${userName}${outletName ? ` to ${outletName}` : ''}!`
-      )
-    },
-
-    loginFailed: (reason?: string) => {
-      return toast.error(
-        'Login Failed',
-        reason || 'Please check your credentials and try again.'
-      )
-    },
-
-    logoutSuccess: () => {
-      return toast.info('Logged Out', 'You have been successfully logged out.')
-    },
-
-    sessionExpired: () => {
-      return toast.warning(
-        'Session Expired',
-        'Your session has expired. Please log in again.',
-        { timeout: 8000 }
-      )
-    },
-
-    accessDenied: (resource?: string) => {
-      return toast.error(
-        'Access Denied',
-        `You don't have permission to access ${resource || 'this resource'}.`
-      )
-    },
-  },
-
   // Promise-based toast for async operations
   promise: <T,>(
     promise: Promise<T>,

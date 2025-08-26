@@ -1,8 +1,9 @@
 'use client'
 
 import React from 'react'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardBody } from '@heroui/card'
+
+import { Skeleton } from '@/components/ui/skeleton'
 
 export default function UserTableSkeleton() {
   return (

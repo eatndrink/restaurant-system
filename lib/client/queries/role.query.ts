@@ -10,8 +10,6 @@ export const roleKeys = {
   all: ['roles'] as const,
   lists: () => [...roleKeys.all, 'list'] as const,
   list: (filters: Record<string, any>) => [...roleKeys.lists(), filters] as const,
-  details: () => [...roleKeys.all, 'detail'] as const,
-  detail: (id: string) => [...roleKeys.details(), id] as const,
   permissions: ['permissions'] as const,
 }
 
@@ -21,14 +19,6 @@ export function useRoles() {
     queryKey: roleKeys.all,
     queryFn: () => roleService.getAll(),
     staleTime: 5 * 60 * 1000, // 5 minutes
-  })
-}
-
-export function useRole(id: string) {
-  return useQuery({
-    queryKey: roleKeys.detail(id),
-    queryFn: () => roleService.getById(id),
-    enabled: !!id,
   })
 }
 
@@ -62,9 +52,8 @@ export function useUpdateRole() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateRoleRequest }) => 
       roleService.update(id, data),
-    onSuccess: (role: any, { id }) => {
+    onSuccess: (role: any) => {
       queryClient.invalidateQueries({ queryKey: roleKeys.all })
-      queryClient.invalidateQueries({ queryKey: roleKeys.detail(id) })
       handleApiSuccess(role, `${role.name} role has been successfully updated`, 'Role Updated')
     },
     onError: (error) => {
@@ -84,40 +73,6 @@ export function useDeleteRole() {
     },
     onError: (error) => {
       handleApiError(error, 'Failed to Delete Role')
-    },
-  })
-}
-
-export function useAddPermission() {
-  const queryClient = useQueryClient()
-  
-  return useMutation({
-    mutationFn: ({ roleId, permissionId }: { roleId: string; permissionId: string }) => 
-      roleService.addPermission(roleId, permissionId),
-    onSuccess: (_, { roleId }) => {
-      queryClient.invalidateQueries({ queryKey: roleKeys.detail(roleId) })
-      queryClient.invalidateQueries({ queryKey: roleKeys.all })
-      handleApiSuccess(null, 'Permission has been successfully added to role', 'Permission Added')
-    },
-    onError: (error) => {
-      handleApiError(error, 'Failed to Add Permission')
-    },
-  })
-}
-
-export function useRemovePermission() {
-  const queryClient = useQueryClient()
-  
-  return useMutation({
-    mutationFn: ({ roleId, permissionId }: { roleId: string; permissionId: string }) => 
-      roleService.removePermission(roleId, permissionId),
-    onSuccess: (_, { roleId }) => {
-      queryClient.invalidateQueries({ queryKey: roleKeys.detail(roleId) })
-      queryClient.invalidateQueries({ queryKey: roleKeys.all })
-      handleApiSuccess(null, 'Permission has been successfully removed from role', 'Permission Removed')
-    },
-    onError: (error) => {
-      handleApiError(error, 'Failed to Remove Permission')
     },
   })
 }

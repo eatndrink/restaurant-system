@@ -9,8 +9,7 @@ import {
   Gear as Settings, 
   ChartBar as BarChart3, 
   List as Menu, 
-  X, 
-  CaretDown as ChevronDown,
+  X,
   House as Home,
   ShoppingCart,
   ForkKnife as UtensilsCrossed,
@@ -19,6 +18,7 @@ import {
 } from '@phosphor-icons/react'
 import { Button } from '@heroui/button'
 import { Avatar } from '@heroui/avatar'
+
 import { usePermissions } from '@/hooks/usePermissions'
 import { PermissionGate } from '@/components/auth/PermissionGate'
 import { toast } from '@/lib/client/toast'

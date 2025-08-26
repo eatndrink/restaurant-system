@@ -1,77 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/server/prisma'
+
+import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
+import { activeEmployeesQuerySchema } from '@/lib/server/validations'
+import { employeeController } from '@/lib/server/controllers/employee.controller'
 
 export async function GET(request: NextRequest) {
   try {
-    console.log('🔍 API: Fetching active employees...')
-    
+    // Parse and validate query parameters
     const { searchParams } = new URL(request.url)
-    const tenantId = searchParams.get('tenantId')
-    const includeGlobal = searchParams.get('includeGlobal') === 'true'
+    const queryParams = Object.fromEntries(searchParams.entries())
     
-    console.log('🔍 API: Tenant filter:', tenantId, 'Include Global:', includeGlobal)
+    const validation = validateRequest(activeEmployeesQuerySchema, queryParams)
     
-    let whereClause
-    
-    if (includeGlobal) {
-      // Include both tenant-specific employees AND global users (Super Admin)
-      whereClause = {
-        isActive: true,
-        pin: { not: null },
-        OR: [
-          { tenantId: tenantId || null },
-          { tenantId: null }, // Global users (Super Admin)
-        ],
-      }
-    } else {
-      // Regular tenant-specific employees only
-      whereClause = {
-        isActive: true,
-        pin: { not: null },
-        ...(tenantId && { tenantId }),
-      }
+    if (!validation.success) {
+      return NextResponse.json(
+        createApiError('Invalid query parameters', validation.errors),
+        { status: 400 }
+      )
     }
-    
-    const employees = await prisma.userProfile.findMany({
-      where: whereClause,
-      include: {
-        roles: true,
-        tenant: {
-          select: {
-            name: true,
-            slug: true,
-          }
-        }
-      },
-      orderBy: [
-        { tenantId: 'asc' }, // Global users first (null tenantId)
-        { name: 'asc' }
-      ]
-    })
 
-    console.log('✅ API: Found employees:', employees.length)
+    // Delegate to controller with validated data
+    return employeeController.getActiveEmployees(request)
 
-    const formattedEmployees = employees.map((emp: any) => ({
-      id: emp.id,
-      name: emp.name,
-      email: emp.email,
-      avatar: emp.avatar,
-      tenantId: emp.tenantId,
-      tenant: emp.tenant,
-      role: emp.roles[0]?.name || 'No Role',
-      isGlobal: emp.tenantId === null
-    }))
-
-    return NextResponse.json(formattedEmployees)
   } catch (error: any) {
-    console.error('❌ API Error fetching employees:', error)
-    console.error('❌ API Error details:', {
-      message: error.message,
-      code: error.code,
-      clientVersion: error.clientVersion
-    })
+    console.error('❌ Active employees route error:', error)
     return NextResponse.json(
-      { error: 'Failed to fetch employees', details: error.message },
+      createApiError('Internal server error'),
       { status: 500 }
     )
   }

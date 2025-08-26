@@ -294,33 +294,4 @@ export class UserService {
       }
     })
   }
-
-  /**
-   * Change user PIN
-   */
-  static async changePin(id: string, currentPin: string, newPin: string) {
-    // Get current user
-    const user = await prisma.userProfile.findUnique({
-      where: { id },
-      select: { pin: true }
-    })
-    
-    if (!user) {
-      throw new Error('User not found')
-    }
-    
-    // Verify current PIN
-    if (user.pin && !(await bcrypt.compare(currentPin, user.pin))) {
-      throw new Error('Current PIN is incorrect')
-    }
-    
-    // Hash and update new PIN
-    const hashedPin = await bcrypt.hash(newPin, 12)
-    
-    return await prisma.userProfile.update({
-      where: { id },
-      data: { pin: hashedPin },
-      select: { id: true }
-    })
-  }
 }

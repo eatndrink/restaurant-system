@@ -1,7 +1,8 @@
 "use client";
 
-import { useAuthStore } from '@/lib/client/stores';
 import { useEffect } from 'react';
+
+import { useAuthStore } from '@/lib/client/stores';
 
 export function AuthInitializer({ children }: { children: React.ReactNode }) {
   const initialize = useAuthStore((state) => state.initialize);

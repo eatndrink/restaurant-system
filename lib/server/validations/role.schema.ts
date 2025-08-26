@@ -35,25 +35,8 @@ export const roleQuerySchema = z.object({
   ...commonSchemas.pagination.shape
 })
 
-// Permission schemas
-export const createPermissionSchema = z.object({
-  resource: z.string().min(1, 'Resource is required').max(50, 'Resource name too long'),
-  action: z.string().min(1, 'Action is required').max(50, 'Action name too long'),
-  description: z.string().max(255, 'Description too long').optional()
-})
-
-export const updatePermissionSchema = createPermissionSchema.partial()
-
-export const permissionIdParamSchema = z.object({
-  id: commonSchemas.id
-})
-
-export const permissionQuerySchema = z.object({
-  search: z.string().optional(),
-  resource: z.string().optional(),
-  action: z.string().optional(),
-  ...commonSchemas.pagination.shape
-})
+// Simple schema for endpoints with no query parameters
+export const getAllPermissionsSchema = z.object({})
 
 // Type exports
 export type CreateRoleRequest = z.infer<typeof createRoleSchema>
@@ -61,7 +44,4 @@ export type UpdateRoleRequest = z.infer<typeof updateRoleSchema>
 export type RoleIdParam = z.infer<typeof roleIdParamSchema>
 export type AssignPermissionRequest = z.infer<typeof assignPermissionSchema>
 export type RoleQuery = z.infer<typeof roleQuerySchema>
-export type CreatePermissionRequest = z.infer<typeof createPermissionSchema>
-export type UpdatePermissionRequest = z.infer<typeof updatePermissionSchema>
-export type PermissionIdParam = z.infer<typeof permissionIdParamSchema>
-export type PermissionQuery = z.infer<typeof permissionQuerySchema>
+export type GetAllPermissionsQuery = z.infer<typeof getAllPermissionsSchema>

@@ -25,29 +25,29 @@ export const ROUTES = {
 // API Route Constants
 export const API_ROUTES = {
   AUTH: {
-    PIN_LOGIN: '/api/auth/pin-login',
-    LOGOUT: '/api/auth/logout',
-    SESSION: '/api/auth/session',
-    REFRESH: '/api/auth/refresh',
-    VERIFY: '/api/auth/verify',
-    CHANGE_PIN: '/api/auth/change-pin',
+    PIN_LOGIN: '/auth/pin-login',
+    LOGOUT: '/auth/logout',
+    SESSION: '/auth/session',
+    REFRESH: '/auth/refresh',
+    VERIFY: '/auth/verify',
+    CHANGE_PIN: '/auth/change-pin',
   },
   USERS: {
-    BASE: '/api/users',
-    BY_ID: (id: string) => `/api/users/${id}`,
-    ASSIGN_ROLE: (id: string) => `/api/users/${id}/roles`,
-    REMOVE_ROLE: (id: string, roleId: string) => `/api/users/${id}/roles/${roleId}`,
-    CHANGE_PIN: (id: string) => `/api/users/${id}/change-pin`,
+    BASE: '/users',
+    BY_ID: (id: string) => `/users/${id}`,
+    ASSIGN_ROLE: (id: string) => `/users/${id}/roles`,
+    REMOVE_ROLE: (id: string, roleId: string) => `/users/${id}/roles/${roleId}`,
+    CHANGE_PIN: (id: string) => `/users/${id}/change-pin`,
   },
   ROLES: {
-    BASE: '/api/roles',
-    BY_ID: (id: string) => `/api/roles/${id}`,
+    BASE: '/roles',
+    BY_ID: (id: string) => `/roles/${id}`,
   },
   TENANTS: {
-    BASE: '/api/tenants',
-    BY_ID: (id: string) => `/api/tenants/${id}`,
+    BASE: '/tenants',
+    BY_ID: (id: string) => `/tenants/${id}`,
   },
-  PERMISSIONS: '/api/permissions',
+  PERMISSIONS: '/permissions',
 } as const
 
 // Navigation Flow Constants
