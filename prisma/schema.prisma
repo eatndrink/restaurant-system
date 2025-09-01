@@ -84,6 +84,9 @@ model UserProfile {
   
   // Orders created by this user
   orders    Order[]
+  
+  // Security: Blacklisted tokens for this user
+  blacklistedTokens TokenBlacklist[]
 
   @@map("user_profiles")
 }
@@ -311,4 +314,29 @@ enum PaymentMethod {
   CARD
   BANK_TRANSFER
   DIGITAL_WALLET
+}
+
+// ==========================================
+// AUTHENTICATION & SECURITY MODELS
+// ==========================================
+
+model TokenBlacklist {
+  id            String    @id @default(uuid())
+  tokenHash     String    @unique // SHA-256 hash of the token
+  userId        String    // User who owned the token
+  user          UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenType     TokenType @default(ACCESS)
+  reason        String?   // Reason for blacklisting (logout, revoked, etc.)
+  blacklistedAt DateTime  @default(now())
+  expiresAt     DateTime  // When the original token would expire
+  
+  @@index([tokenHash])
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("token_blacklist")
+}
+
+enum TokenType {
+  ACCESS
+  REFRESH
 }

@@ -3,9 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 import { userQuerySchema, createUserSchema } from '@/lib/server/validations'
 import { userController } from '@/lib/server/controllers/user.controller'
-import { withPermission } from '@/lib/server/middleware/rbac'
+import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export const GET = withPermission('users.read', async (request: NextRequest) => {
+export const GET = withPermission('users.read', async (request: NextRequest, _context) => {
   try {
     // Parse and validate query parameters
     const { searchParams } = new URL(request.url)
@@ -32,7 +32,7 @@ export const GET = withPermission('users.read', async (request: NextRequest) => 
   }
 })
 
-export const POST = withPermission('users.create', async (request: NextRequest) => {
+export const POST = withPermission('users.create', async (request: NextRequest, _context) => {
   try {
     // Parse and validate request body
     const body = await request.json()

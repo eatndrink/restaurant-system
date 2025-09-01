@@ -10,11 +10,12 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isInitialized) {
+      // Async initialization - validates auth from httpOnly cookies
       initialize();
     }
   }, [initialize, isInitialized]);
 
-  // Show loading or children based on initialization state
+  // Show loading while validating authentication
   if (!isInitialized) {
     return (
       <div className="flex items-center justify-center min-h-screen">

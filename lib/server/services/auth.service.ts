@@ -95,14 +95,123 @@ export async function validateLogin(credentials: LoginCredentials) {
 }
 
 /**
- * Generate authentication token with proper JWT
+ * Generate dual authentication tokens (access + refresh)
+ */
+export async function generateTokenPair(userId: string): Promise<{
+  accessToken: string
+  refreshToken: string
+  accessExpiresAt: Date
+  refreshExpiresAt: Date
+}> {
+  // Get user data to include tenantId in token
+  const user = await findUserById(userId)
+  if (!user) {
+    throw new Error('User not found for token generation')
+  }
+  
+  const now = Date.now()
+  
+  // Access token - short lived (15 minutes)
+  const accessExpiresAt = new Date(now + 15 * 60 * 1000)
+  const accessPayload = {
+    userId,
+    tenantId: user.tenantId, // 🔒 SECURITY: Embed tenantId in token
+    type: 'access',
+    iat: Math.floor(now / 1000),
+    exp: Math.floor(accessExpiresAt.getTime() / 1000)
+  }
+  
+  // Refresh token - long lived (7 days for POS security)
+  const refreshExpiresAt = new Date(now + 7 * 24 * 60 * 60 * 1000)
+  const refreshPayload = {
+    userId,
+    tenantId: user.tenantId, // 🔒 SECURITY: Embed tenantId in token
+    type: 'refresh',
+    iat: Math.floor(now / 1000),
+    exp: Math.floor(refreshExpiresAt.getTime() / 1000)
+  }
+  
+  const accessToken = jwt.sign(accessPayload, env.JWT_SECRET)
+  const refreshToken = jwt.sign(refreshPayload, env.JWT_SECRET)
+  
+  return {
+    accessToken,
+    refreshToken,
+    accessExpiresAt,
+    refreshExpiresAt
+  }
+}
+
+/**
+ * Generate authentication token with proper JWT (Legacy - keep for compatibility)
  */
 export async function generateToken(userId: string): Promise<string> {
-  const payload = {
-    userId,
-    iat: Math.floor(Date.now() / 1000),
-    exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
-  }
+  const { accessToken } = await generateTokenPair(userId)
+  return accessToken
+}
 
-  return jwt.sign(payload, env.JWT_SECRET)
+/**
+ * Verify JWT token and return user data
+ */
+export async function verifyToken(token: string) {
+  try {
+    // Check if token is blacklisted first (for instant user revocation)
+    const { isTokenBlacklisted } = await import('./token-blacklist.service')
+    if (await isTokenBlacklisted(token)) {
+      console.log('Token is blacklisted')
+      return null
+    }
+    
+    // Verify and decode the JWT token
+    const payload = jwt.verify(token, env.JWT_SECRET) as any
+    
+    // Check if token has required fields
+    if (!payload.userId) {
+      return null
+    }
+    
+    // Find and return user with full auth data
+    const user = await findUserById(payload.userId)
+    
+    // Ensure user is still active
+    if (!user || !user.isActive) {
+      return null
+    }
+    
+    return user
+  } catch (error) {
+    // Token is invalid, expired, or malformed
+    console.log('Token verification failed:', error instanceof Error ? error.message : 'Unknown error')
+    return null
+  }
+}
+
+/**
+ * Verify refresh token specifically
+ */
+export async function verifyRefreshToken(token: string) {
+  try {
+    // Check blacklist
+    const { isTokenBlacklisted } = await import('./token-blacklist.service')
+    if (await isTokenBlacklisted(token)) {
+      return null
+    }
+    
+    const payload = jwt.verify(token, env.JWT_SECRET) as any
+    
+    // Ensure it's actually a refresh token
+    if (!payload.userId || payload.type !== 'refresh') {
+      return null
+    }
+    
+    const user = await findUserById(payload.userId)
+    if (!user || !user.isActive) {
+      return null
+    }
+    
+    return user
+  } catch (error) {
+    console.log('Refresh token verification failed:', error instanceof Error ? error.message : 'Unknown error')
+    return null
+  }
 }

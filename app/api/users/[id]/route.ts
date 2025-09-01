@@ -3,15 +3,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 import { userIdParamSchema, updateUserSchema } from '@/lib/server/validations'
 import { userController } from '@/lib/server/controllers/user.controller'
-import { requirePermission } from '@/lib/server/middleware/auth.middleware'
+import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    // Check permissions first
-    const permissionResult = await requirePermission('users.read')(request, async (_req, _auth) => {
+export const GET = withPermission(
+  'users.read',
+  async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
+    try {
       const resolvedParams = await params
       
       // Validate URL parameters
@@ -26,26 +23,21 @@ export async function GET(
 
       // Delegate to controller with validated data
       return userController.getUserById(request, { params: resolvedParams })
-    })
 
-    return permissionResult
-
-  } catch (error: any) {
-    console.error('❌ User GET by ID route error:', error)
-    return NextResponse.json(
-      createApiError('Internal server error'),
-      { status: 500 }
-    )
+    } catch (error: any) {
+      console.error('❌ User get route error:', error)
+      return NextResponse.json(
+        createApiError('Internal server error'),
+        { status: 500 }
+      )
+    }
   }
-}
+)
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    // Check permissions first
-    const permissionResult = await requirePermission('users.update')(request, async (_req, _auth) => {
+export const PUT = withPermission(
+  'users.update',
+  async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
+    try {
       const resolvedParams = await params
       
       // Validate URL parameters
@@ -71,26 +63,21 @@ export async function PATCH(
 
       // Delegate to controller with validated data
       return userController.updateUser(request, { params: resolvedParams })
-    })
 
-    return permissionResult
-
-  } catch (error: any) {
-    console.error('❌ User PATCH route error:', error)
-    return NextResponse.json(
-      createApiError('Internal server error'),
-      { status: 500 }
-    )
+    } catch (error: any) {
+      console.error('❌ User update route error:', error)
+      return NextResponse.json(
+        createApiError('Internal server error'),
+        { status: 500 }
+      )
+    }
   }
-}
+)
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    // Check permissions first
-    const permissionResult = await requirePermission('users.delete')(request, async (_req, _auth) => {
+export const DELETE = withPermission(
+  'users.delete',
+  async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
+    try {
       const resolvedParams = await params
       
       // Validate URL parameters
@@ -105,15 +92,13 @@ export async function DELETE(
 
       // Delegate to controller with validated data
       return userController.deleteUser(request, { params: resolvedParams })
-    })
 
-    return permissionResult
-
-  } catch (error: any) {
-    console.error('❌ User DELETE route error:', error)
-    return NextResponse.json(
-      createApiError('Internal server error'),
-      { status: 500 }
-    )
+    } catch (error: any) {
+      console.error('❌ User delete route error:', error)
+      return NextResponse.json(
+        createApiError('Internal server error'),
+        { status: 500 }
+      )
+    }
   }
-}
+)

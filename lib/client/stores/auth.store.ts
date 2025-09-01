@@ -3,19 +3,22 @@ import type { AuthUser, Tenant } from '@/lib/shared/types'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { authService } from '@/lib/client/services/auth.service'
+
 interface AuthState {
   // State
   user: AuthUser | null
-  token: string | null
   isAuthenticated: boolean
   currentTenant: Tenant | null
   isInitialized: boolean
+  isValidating: boolean
   
   // Actions
-  initialize: () => void
-  setAuth: (user: AuthUser, token: string) => void
+  initialize: () => Promise<void>
+  setAuth: (user: AuthUser) => void
   clearAuth: () => void
-  logout: () => void
+  logout: () => Promise<void>
+  validateAuth: () => Promise<boolean>
   
   // Helpers
   hasPermission: (resource: string, action: string) => boolean
@@ -28,69 +31,86 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       // Initial State
       user: null,
-      token: null,
       isAuthenticated: false,
       currentTenant: null,
       isInitialized: false,
+      isValidating: false,
 
       // Actions
-      initialize: () => {
-        // Check for stored auth data on app initialization
+      initialize: async () => {
         try {
-          const storedToken = localStorage.getItem('authToken')
-          const storedUser = localStorage.getItem('currentUser')
-          const storedTenant = localStorage.getItem('selectedTenant')
-          
-          if (storedToken && storedUser) {
-            const user = JSON.parse(storedUser)
-            const tenant = storedTenant ? JSON.parse(storedTenant) : null
-            
-            set({
-              user,
-              token: storedToken,
-              isAuthenticated: true,
-              currentTenant: tenant || user.tenant,
-              isInitialized: true
-            })
-          } else {
-            set({ isInitialized: true })
+          // Only try to validate auth if we're in browser and not on login page
+          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+            await get().validateAuth()
           }
-        } catch (error) {
-          console.error('Failed to initialize auth state:', error)
+        } catch {
+          // Silently handle initialization errors - this is expected on first visit
+          console.debug('Auth initialization completed without existing session')
+          set({ 
+            isAuthenticated: false,
+            user: null,
+            currentTenant: null
+          })
+        } finally {
           set({ isInitialized: true })
         }
       },
 
-      setAuth: (user, token) => {
-        // Store in localStorage
-        localStorage.setItem('authToken', token)
-        localStorage.setItem('currentUser', JSON.stringify(user))
+      validateAuth: async () => {
+        if (get().isValidating) return false
         
+        set({ isValidating: true })
+        try {
+          const user = await authService.getCurrentUser()
+          if (user) {
+            set({
+              user,
+              isAuthenticated: true,
+              currentTenant: user.tenant,
+              isValidating: false
+            })
+            return true
+          } else {
+            get().clearAuth()
+            return false
+          }
+        } catch (error: any) {
+          // If it's a 401 error, it means no valid authentication
+          // Don't log this as an error since it's expected on first visit
+          if (error.response?.status !== 401) {
+            console.error('Auth validation error:', error)
+          }
+          get().clearAuth()
+          return false
+        } finally {
+          set({ isValidating: false })
+        }
+      },
+
+      setAuth: (user: AuthUser) => {
         set({
           user,
-          token,
           isAuthenticated: true,
           currentTenant: user.tenant,
         })
       },
 
       clearAuth: () => {
-        // Clear localStorage
-        localStorage.removeItem('authToken')
-        localStorage.removeItem('currentUser')
-        localStorage.removeItem('selectedTenant')
-        
         set({
           user: null,
-          token: null,
           isAuthenticated: false,
           currentTenant: null,
         })
       },
 
-      logout: () => {
-        // Use the clearAuth method for logout
-        get().clearAuth()
+      logout: async () => {
+        try {
+          await authService.logout()
+        } catch (error) {
+          console.error('Logout error:', error)
+        } finally {
+          get().clearAuth()
+        }
       },
 
       // Helpers
@@ -124,11 +144,9 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth-store',
+      // Only persist minimal UI state, not authentication data
       partialize: (state) => ({
-        user: state.user,
-        token: state.token,
-        isAuthenticated: state.isAuthenticated,
-        currentTenant: state.currentTenant,
+        currentTenant: state.currentTenant, // Keep selected tenant for UX
       }),
     }
   )

@@ -4,22 +4,29 @@ import { ApiResponse } from '../server/utils/api.utils'
 
 import { ROUTES } from '@/lib/shared/constants/routes'
 
+/**
+ * Essential API Client with HttpOnly Cookie Authentication
+ * Features:
+ * - Automatic cookie inclusion for authentication
+ * - Standard API response unwrapping
+ * - Simple 401 handling with login redirect
+ * - No automatic token refresh to prevent infinite loops
+ */
+
 const apiClient = axios.create({
   baseURL: '/api',
   timeout: 10000,
+  withCredentials: true, // 🔒 IMPORTANT: Include httpOnly cookies in requests
   headers: {
     'Content-Type': 'application/json',
   },
 })
 
-// Request interceptor for adding auth tokens if needed
+// Request interceptor - cookies are automatically included
 apiClient.interceptors.request.use(
   (config) => {
-    // Add auth token from localStorage if available
-    const token = localStorage.getItem('authToken')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
+    // HttpOnly cookies are automatically included with withCredentials: true
+    // No manual token handling needed
     return config
   },
   (error) => {
@@ -27,7 +34,7 @@ apiClient.interceptors.request.use(
   }
 )
 
-// Response interceptor to handle the standard API response structure
+// Response interceptor to handle standard API response structure and auth errors
 apiClient.interceptors.response.use(
   (response) => {
     // If the response has our standard structure { success, data, message }
@@ -55,12 +62,13 @@ apiClient.interceptors.response.use(
     return response
   },
   (error) => {
-    // Handle network errors and other axios errors
+    // Handle 401 errors by redirecting to login (only if not already on login page)
     if (error.response?.status === 401) {
-      // Clear auth state on unauthorized
-      localStorage.removeItem('authToken')
-      localStorage.removeItem('currentUser')
-      window.location.href = ROUTES.AUTH.LOGIN
+      // Only redirect if we're not already on the login page and we're in browser
+      if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+        console.log('🔒 Authentication required, redirecting to login...')
+        window.location.href = ROUTES.AUTH.LOGIN
+      }
     }
     
     return Promise.reject(error)

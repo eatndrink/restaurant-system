@@ -3,12 +3,12 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { 
-  Users, 
-  Shield, 
-  Gear as Settings, 
-  ChartBar as BarChart3, 
-  List as Menu, 
+import {
+  Users,
+  Shield,
+  Gear as Settings,
+  ChartBar as BarChart3,
+  List as Menu,
   X,
   House as Home,
   ShoppingCart,
@@ -91,8 +91,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const handleLogout = async () => {
     try {
       await logout()
-      toast.auth.logoutSuccess()
-    } catch (error) {
+      toast.success('Logged out', 'You have been successfully logged out.')
+    } catch {
       toast.error('Logout Failed', 'Something went wrong during logout')
     }
   }
@@ -118,7 +118,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     <div className="flex h-screen bg-background">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
@@ -231,7 +231,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             >
               <Menu size={20} />
             </Button>
-            
+
             <div>
               <h1 className="text-xl font-semibold">
                 {navigation.find(item => isActiveRoute(item.href))?.name || 'Dashboard'}
