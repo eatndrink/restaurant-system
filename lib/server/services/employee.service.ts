@@ -6,11 +6,18 @@ export class EmployeeService {
    * Get active employees with optional tenant filtering
    */
   static async getActiveEmployees(params: ActiveEmployeesQuery) {
-    const { tenantId, includeGlobal } = params
+    const { tenantId, includeGlobal, onlyGlobal } = params
     
     let whereClause
     
-    if (includeGlobal) {
+    if (onlyGlobal) {
+      // Super Admin login - ONLY show global users (Super Admin)
+      whereClause = {
+        isActive: true,
+        pin: { not: null },
+        tenantId: null, // Only global users
+      }
+    } else if (includeGlobal) {
       // Include both tenant-specific employees AND global users (Super Admin)
       whereClause = {
         isActive: true,

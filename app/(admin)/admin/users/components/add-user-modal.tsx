@@ -10,11 +10,13 @@ import {
 } from '@heroui/modal'
 import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
+import { InputOtp } from '@heroui/input-otp'
 import { Select, SelectItem } from '@heroui/select'
 import { PlusIcon, FloppyDiskIcon } from '@phosphor-icons/react'
 
 import { useCreateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
+import { useTenants } from '@/lib/client/queries/tenant.query'
 import { addUserFormSchema, type AddUserFormData } from '@/lib/client/validations/user-form.schema'
 
 interface AddUserModalProps {
@@ -30,6 +32,7 @@ export default function AddUserModal({
 }: AddUserModalProps) {
   const createUserMutation = useCreateUser()
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
+  const { data: tenants = [], isLoading: loadingTenants } = useTenants()
 
   const {
     control,
@@ -45,6 +48,7 @@ export default function AddUserModal({
       email: '',
       pin: '',
       roleId: '',
+      tenantId: '',
     },
   })
 
@@ -62,6 +66,7 @@ export default function AddUserModal({
         email: data.email,
         pin: data.pin,
         roleIds: [data.roleId], // Convert single roleId to array for API compatibility
+        tenantId: data.tenantId, // Add tenant ID
       })
 
       onSuccess()
@@ -131,20 +136,58 @@ export default function AddUserModal({
             />
 
             {/* PIN Field */}
+            <div className="flex flex-col gap-2">
+              <label htmlFor="pin-input" className="text-sm font-medium text-foreground">
+                PIN
+              </label>
+              <div className="flex justify-center">
+                <Controller
+                  name="pin"
+                  control={control}
+                  render={({ field }) => (
+                    <InputOtp
+                      {...field}
+                      id="pin-input"
+                      length={6}
+                      variant="flat"
+                      size='lg'
+                      isInvalid={!!errors.pin}
+                    />
+                  )}
+                />
+              </div>
+              {errors.pin && (
+                <p className="text-tiny text-danger text-center">{errors.pin.message}</p>
+              )}
+              <p className="text-tiny text-default-500 text-center">
+                Enter a 6-digit PIN for user authentication
+              </p>
+            </div>
+
+            {/* Outlet/Tenant Field */}
             <Controller
-              name="pin"
+              name="tenantId"
               control={control}
               render={({ field }) => (
-                <Input
-                  {...field}
-                  type="password"
-                  label="PIN"
-                  placeholder="Enter 4-8 digit PIN"
-                  isInvalid={!!errors.pin}
-                  errorMessage={errors.pin?.message}
-                  description="PIN must be 4-8 digits"
+                <Select
+                  label="Outlet"
+                  placeholder="Select outlet/tenant"
+                  isLoading={loadingTenants}
+                  isInvalid={!!errors.tenantId}
+                  errorMessage={errors.tenantId?.message}
                   variant="flat"
-                />
+                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                  onSelectionChange={(keys) => {
+                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                    field.onChange(selectedValue)
+                  }}
+                >
+                  {tenants.map((tenant) => (
+                    <SelectItem key={tenant.id}>
+                      {tenant.name}
+                    </SelectItem>
+                  ))}
+                </Select>
               )}
             />
 
@@ -166,11 +209,13 @@ export default function AddUserModal({
                     field.onChange(selectedValue)
                   }}
                 >
-                  {roles.map((role) => (
-                    <SelectItem key={role.id}>
-                      {role.name}
-                    </SelectItem>
-                  ))}
+                  {roles
+                    .filter(role => role.name !== 'Super Admin')
+                    .map((role) => (
+                      <SelectItem key={role.id}>
+                        {role.name}
+                      </SelectItem>
+                    ))}
                 </Select>
               )}
             />

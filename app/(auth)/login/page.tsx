@@ -2,17 +2,17 @@
 
 import type { Tenant } from '@/lib/shared/types'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@heroui/button'
 import { Card, CardBody } from '@heroui/card'
-import { Input } from '@heroui/input'
+import { InputOtp } from '@heroui/input-otp'
 import { Avatar } from '@heroui/avatar'
 import { Select, SelectItem } from '@heroui/select'
 import { Switch } from '@heroui/switch'
-import { Crown, EyeSlashIcon, EyeIcon } from '@phosphor-icons/react'
+import { Crown } from '@phosphor-icons/react'
 
 import { ROUTES } from '@/lib/shared/constants/routes'
 import { toast } from '@/lib/client/toast'
@@ -30,7 +30,6 @@ interface Employee {
 }
 
 export default function LoginPage() {
-  const [isVisible, setIsVisible] = useState(false)
   const [showSuperAdmin, setShowSuperAdmin] = useState(false)
   const router = useRouter()
 
@@ -44,18 +43,32 @@ export default function LoginPage() {
     }
   })
 
-  const { handleSubmit, watch, setValue, formState: { errors } } = form
+  const { handleSubmit, watch, setValue, control, formState: { errors } } = form
   const watchedValues = watch()
 
   // Queries
   const { data: tenants = [], isLoading: tenantsLoading } = useTenants() as { data: Tenant[], isLoading: boolean }
+
+  // For Super Admin mode, only get global users; for regular mode, get tenant-specific users
   const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(
-    watchedValues.tenantId || undefined,
-    showSuperAdmin // Include global users when showing super admin
+    showSuperAdmin ? undefined : (watchedValues.tenantId || undefined), // No tenantId for super admin
+    false, // includeGlobal - not needed since we use onlyGlobal for super admin
+    showSuperAdmin // onlyGlobal - only Super Admin users when in super admin mode
   )
 
   // Mutations
   const loginMutation = useLoginWithPin()
+
+  // Auto-select Super Admin user when entering super admin mode
+  useEffect(() => {
+    if (showSuperAdmin && employees.length > 0 && !watchedValues.userId) {
+      // Find the first Super Admin user and auto-select
+      const superAdmin = employees.find((emp: Employee) => emp.isGlobal)
+      if (superAdmin) {
+        setValue('userId', superAdmin.id)
+      }
+    }
+  }, [showSuperAdmin, employees, watchedValues.userId, setValue])
 
   const handleTenantChange = (tenantId: string) => {
     setValue('tenantId', tenantId)
@@ -65,10 +78,14 @@ export default function LoginPage() {
   }
 
   const handleSuperAdminToggle = () => {
-    setShowSuperAdmin(!showSuperAdmin)
+    const newShowSuperAdmin = !showSuperAdmin
+    setShowSuperAdmin(newShowSuperAdmin)
     setValue('tenantId', '') // Clear tenant selection for super admin
     setValue('userId', '') // Reset user selection
     setValue('pin', '') // Reset PIN
+
+    // Auto-select Super Admin user when entering super admin mode
+    // We'll set this after the employees data loads
   }
 
   const onSubmit = async (data: LoginFormData) => {
@@ -247,32 +264,44 @@ export default function LoginPage() {
                 </Select>
 
                 {/* PIN Input */}
-                <Input
-                  label="PIN"
-                  placeholder="Enter your 6-digit PIN"
-                  value={watchedValues.pin}
-                  onChange={(e) => setValue('pin', e.target.value)}
-                  type={isVisible ? "text" : "password"}
-                  maxLength={6}
-                  variant="flat"
-                  isDisabled={!watchedValues.userId}
-                  isInvalid={!!errors.pin}
-                  errorMessage={errors.pin?.message}
-                  endContent={
-                    <button
-                      type="button"
-                      onClick={() => setIsVisible(!isVisible)}
-                      className="focus:outline-none"
-                    >
-                      {isVisible ? (
-                        <EyeSlashIcon className="text-xl text-default-400" />
-                      ) : (
-                        <EyeIcon className="text-xl text-default-400" />
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-foreground">
+                    Enter your 6-digit PIN
+                  </p>
+                  <div className="flex justify-center">
+                    <Controller
+                      control={control}
+                      name="pin"
+                      render={({ field }) => (
+                        <InputOtp
+                          {...field}
+                          length={6}
+                          size="lg"
+                          isDisabled={!watchedValues.userId}
+                          isInvalid={!!errors.pin}
+                          errorMessage={errors.pin?.message}
+                          radius="lg"
+                          variant="flat"
+                          classNames={{
+                            base: "gap-3",
+                            input: "text-center text-lg font-semibold",
+                          }}
+                        />
                       )}
-                    </button>
-                  }
-                  radius="lg"
-                />
+                      rules={{
+                        required: "PIN is required",
+                        minLength: {
+                          value: 6,
+                          message: "PIN must be 6 digits",
+                        },
+                        pattern: {
+                          value: /^\d{6}$/,
+                          message: "PIN must contain only numbers",
+                        },
+                      }}
+                    />
+                  </div>
+                </div>
 
                 <Button
                   type="submit"

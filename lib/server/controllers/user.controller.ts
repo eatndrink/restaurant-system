@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { 
-  createUserSchema, 
-  updateUserSchema, 
   userQuerySchema,
   userIdParamSchema,
-  assignRoleSchema
+  assignRoleSchema,
+  type CreateUserRequest,
+  type UpdateUserRequest
 } from '@/lib/server/validations/user.schema'
 import { 
   createApiResponse, 
@@ -35,11 +35,9 @@ export const userController = {
     }
   },
 
-  async createUser(request: NextRequest) {
+  async createUser(validatedData: CreateUserRequest) {
     try {
-      const body = await request.json()
-      const validatedData = createUserSchema.parse(body)
-      
+      // Data is already validated in the route
       // Use service to create user
       const user = await UserService.createUser(validatedData)
       
@@ -80,12 +78,9 @@ export const userController = {
     }
   },
 
-  async updateUser(request: NextRequest, { params }: { params: { id: string } }) {
+  async updateUser(id: string, validatedData: UpdateUserRequest) {
     try {
-      const { id } = userIdParamSchema.parse(params)
-      const body = await request.json()
-      const validatedData = updateUserSchema.parse(body)
-      
+      // Data is already validated in the route
       // Use service to update user
       const user = await UserService.updateUser(id, validatedData)
       

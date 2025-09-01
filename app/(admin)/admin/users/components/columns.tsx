@@ -30,6 +30,7 @@ export const userColumns: Column<User>[] = [
     uid: "user",
     name: "User",
     sortable: true,
+    sortType: "string",
   },
   {
     uid: "role",
@@ -37,19 +38,22 @@ export const userColumns: Column<User>[] = [
     sortable: false,
   },
   {
-    uid: "outlet", 
+    uid: "outlet",
     name: "Outlet",
     sortable: true,
+    sortType: "string",
   },
   {
     uid: "lastLogin",
     name: "Last Login",
     sortable: true,
+    sortType: "date",
   },
   {
     uid: "status",
-    name: "Status", 
+    name: "Status",
     sortable: true,
+    sortType: "string",
   },
   {
     uid: "actions",
@@ -60,7 +64,7 @@ export const userColumns: Column<User>[] = [
 
 // Cell renderer function
 export const renderUserCell = (
-  user: User, 
+  user: User,
   columnKey: string,
   onEdit?: (user: User) => void,
   onToggleStatus?: (user: User) => void,
@@ -96,13 +100,12 @@ export const renderUserCell = (
         <div className="flex flex-wrap gap-1">
           {user.roles && user.roles.length > 0 ? (
             user.roles.map((role) => (
-              <span 
+              <span
                 key={role.id}
-                className={`px-2 py-1 text-xs rounded ${
-                  role.name === 'Super Admin' 
-                    ? 'bg-warning/10 text-warning' 
+                className={`px-2 py-1 text-xs rounded ${role.name === 'Super Admin'
+                    ? 'bg-warning/10 text-warning'
                     : 'bg-primary/10 text-primary'
-                }`}
+                  }`}
               >
                 {role.name}
               </span>
@@ -140,11 +143,10 @@ export const renderUserCell = (
         <div className="text-sm">
           <div>{formatLastLogin(user.lastLoginAt ?? null)}</div>
           {user.pinExpiresAt && (
-            <div className={`text-xs ${
-              isPinExpired(user.pinExpiresAt) 
-                ? 'text-danger' 
+            <div className={`text-xs ${isPinExpired(user.pinExpiresAt)
+                ? 'text-danger'
                 : 'text-default-400'
-            }`}>
+              }`}>
               PIN {isPinExpired(user.pinExpiresAt) ? 'expired' : 'expires'} {
                 new Date(user.pinExpiresAt).toLocaleDateString()
               }
@@ -156,9 +158,8 @@ export const renderUserCell = (
     case "status":
       return (
         <div className="flex items-center gap-2">
-          <div className={`w-2 h-2 rounded-full ${
-            user.isActive ? 'bg-success' : 'bg-default-300'
-          }`} />
+          <div className={`w-2 h-2 rounded-full ${user.isActive ? 'bg-success' : 'bg-default-300'
+            }`} />
           <span className="text-sm">
             {user.isActive ? 'Active' : 'Inactive'}
           </span>

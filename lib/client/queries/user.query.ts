@@ -23,10 +23,10 @@ export function useUsers() {
   })
 }
 
-export function useActiveEmployees(tenantId?: string, includeGlobal = false) {
+export function useActiveEmployees(tenantId?: string, includeGlobal = false, onlyGlobal = false) {
   return useQuery({
-    queryKey: userKeys.employees(tenantId),
-    queryFn: () => userService.getActiveEmployees(tenantId, includeGlobal),
+    queryKey: [...userKeys.employees(tenantId), includeGlobal, onlyGlobal],
+    queryFn: () => userService.getActiveEmployees(tenantId, includeGlobal, onlyGlobal),
     staleTime: 1 * 60 * 1000, // 1 minute
   })
 }

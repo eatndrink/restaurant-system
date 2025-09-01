@@ -62,7 +62,7 @@ export const PUT = withPermission(
       }
 
       // Delegate to controller with validated data
-      return userController.updateUser(request, { params: resolvedParams })
+      return userController.updateUser(resolvedParams.id, bodyValidation.data!)
 
     } catch (error: any) {
       console.error('❌ User update route error:', error)
@@ -73,6 +73,9 @@ export const PUT = withPermission(
     }
   }
 )
+
+// Add PATCH method for partial updates (same implementation as PUT for this API)
+export const PATCH = PUT
 
 export const DELETE = withPermission(
   'users.delete',

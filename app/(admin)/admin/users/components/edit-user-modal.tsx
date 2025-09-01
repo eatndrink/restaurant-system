@@ -22,6 +22,7 @@ import { FloppyDiskIcon } from '@phosphor-icons/react'
 import { editUserFormSchema, type EditUserFormData } from '@/lib/client/validations'
 import { useUpdateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
+import { useTenants } from '@/lib/client/queries/tenant.query'
 
 interface EditUserModalProps {
   isOpen: boolean
@@ -38,6 +39,7 @@ export default function EditUserModal({
 }: EditUserModalProps) {
   const updateUserMutation = useUpdateUser()
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
+  const { data: tenants = [], isLoading: loadingTenants } = useTenants()
 
   const {
     control,
@@ -51,43 +53,39 @@ export default function EditUserModal({
       name: '',
       email: '',
       pin: '',
-      roleIds: [],
+      roleId: '',
+      tenantId: '',
       isActive: true,
     },
   })
 
-  // Debug logging
-  useEffect(() => {
-    console.log('[EDIT USER FORM ERRORS]', errors)
-  }, [errors])
-
   // Reset form when modal opens or user changes
   useEffect(() => {
     if (isOpen && user) {
-      reset({
+      const resetData = {
         name: user.name,
         email: user.email,
-        pin: '', // Always empty for security
-        roleIds: user.roles?.map(role => role.id) || [],
+        pin: '',
+        roleId: user.roles?.[0]?.id || '',
+        tenantId: user.tenantId || '',
         isActive: user.isActive,
-      })
+      }
+      reset(resetData)
     }
   }, [isOpen, user, reset])
 
   const onSubmit = async (data: EditUserFormData) => {
-    console.log('[EDIT USER SUBMIT]', data)
-
     if (!user) return
 
     try {
       const updateData: any = {
         name: data.name,
         email: data.email,
-        roleIds: data.roleIds,
+        roleIds: [data.roleId],
+        tenantId: data.tenantId,
         isActive: data.isActive,
       }
 
-      // Only include pin if provided
       if (data.pin && data.pin.trim() !== '') {
         updateData.pin = data.pin
       }
@@ -184,38 +182,67 @@ export default function EditUserModal({
                   placeholder="Leave empty to keep current PIN"
                   isInvalid={Boolean(errors.pin)}
                   errorMessage={errors.pin?.message}
-                  description="Leave empty to keep the current PIN"
+                  description="Enter a 6-digit PIN or leave empty to keep current PIN"
                   variant="flat"
+                  maxLength={6}
                 />
               )}
             />
 
-            {/* Roles Field */}
+            {/* Outlet/Tenant Field */}
             <Controller
-              name="roleIds"
+              name="tenantId"
               control={control}
               render={({ field }) => (
                 <Select
-                  {...field}
-                  label="Roles"
-                  placeholder="Select user roles"
-                  selectionMode="multiple"
+                  label="Outlet"
+                  placeholder="Select outlet/tenant"
                   isRequired
-                  isLoading={loadingRoles}
-                  isInvalid={Boolean(errors.roleIds)}
-                  errorMessage={errors.roleIds?.message}
+                  isLoading={loadingTenants}
+                  isInvalid={Boolean(errors.tenantId)}
+                  errorMessage={errors.tenantId?.message}
                   variant="flat"
-                  selectedKeys={new Set(field.value || [])}
+                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
                   onSelectionChange={(keys) => {
-                    const selectedArray = Array.from(keys) as string[]
-                    field.onChange(selectedArray)
+                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                    field.onChange(selectedValue)
                   }}
                 >
-                  {roles.map((role) => (
-                    <SelectItem key={role.id}>
-                      {role.name}
+                  {tenants.map((tenant) => (
+                    <SelectItem key={tenant.id}>
+                      {tenant.name}
                     </SelectItem>
                   ))}
+                </Select>
+              )}
+            />
+
+            {/* Role Field */}
+            <Controller
+              name="roleId"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  label="Role"
+                  placeholder="Select user role"
+                  isRequired
+                  isLoading={loadingRoles}
+                  isInvalid={Boolean(errors.roleId)}
+                  errorMessage={errors.roleId?.message}
+                  variant="flat"
+                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                  onSelectionChange={(keys) => {
+                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                    field.onChange(selectedValue)
+                  }}
+                >
+                  {roles
+                    .filter(role => role.name !== 'Super Admin')
+                    .map((role) => (
+                      <SelectItem key={role.id}>
+                        {role.name}
+                      </SelectItem>
+                    ))}
                 </Select>
               )}
             />

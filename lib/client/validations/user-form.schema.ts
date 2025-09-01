@@ -4,16 +4,21 @@ import { z } from 'zod'
 export const addUserFormSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().min(1, 'Email is required').email('Please enter a valid email address'),
-  pin: z.string().min(4, 'PIN must be at least 4 digits').max(8, 'PIN must be at most 8 digits'),
+  pin: z.string().length(6, 'PIN must be exactly 6 digits').regex(/^\d{6}$/, 'PIN must contain only digits'),
   roleId: z.string().min(1, 'Role is required'),
+  tenantId: z.string().min(1, 'Outlet is required'),
 })
 
 // Edit user form validation schema  
 export const editUserFormSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().min(1, 'Email is required').email('Please enter a valid email address'),
-  pin: z.string().optional(),
-  roleIds: z.array(z.string()).min(1, 'Please select at least one role'),
+  pin: z.string().optional().refine((pin) => {
+    if (!pin || pin === '') return true
+    return pin.length === 6 && /^\d{6}$/.test(pin)
+  }, 'PIN must be exactly 6 digits if provided'),
+  roleId: z.string().min(1, 'Role is required'),
+  tenantId: z.string().min(1, 'Outlet is required'),
   isActive: z.boolean(),
 })
 

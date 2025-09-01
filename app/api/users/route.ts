@@ -46,7 +46,7 @@ export const POST = withPermission('users.create', async (request: NextRequest, 
     }
 
     // Delegate to controller with validated data
-    return userController.createUser(request)
+    return userController.createUser(validation.data!)
 
   } catch (error: any) {
     console.error('❌ Users POST route error:', error)

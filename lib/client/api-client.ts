@@ -5,12 +5,13 @@ import { ApiResponse } from '../server/utils/api.utils'
 import { ROUTES } from '@/lib/shared/constants/routes'
 
 /**
- * Essential API Client with HttpOnly Cookie Authentication
+ * Enhanced API Client with Automatic Token Refresh
  * Features:
  * - Automatic cookie inclusion for authentication
  * - Standard API response unwrapping
- * - Simple 401 handling with login redirect
- * - No automatic token refresh to prevent infinite loops
+ * - Automatic token refresh on 401 errors
+ * - Retry failed requests after token refresh
+ * - Smart logout only after refresh fails
  */
 
 const apiClient = axios.create({
@@ -21,6 +22,41 @@ const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 })
+
+// Flag to prevent multiple simultaneous refresh attempts
+let isRefreshing = false
+let failedQueue: Array<{
+  resolve: (value?: any) => void
+  reject: (error?: any) => void
+}> = []
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach(({ resolve, reject }) => {
+    if (error) {
+      reject(error)
+    } else {
+      resolve(token)
+    }
+  })
+  
+  failedQueue = []
+}
+
+// Function to attempt token refresh
+const refreshToken = async (): Promise<boolean> => {
+  try {
+    const response = await axios.post('/api/auth/refresh', {}, {
+      withCredentials: true,
+      baseURL: '', // Use absolute path to avoid infinite recursion
+    })
+    
+    // If refresh succeeds, the new tokens are set as httpOnly cookies automatically
+    return response.status === 200
+  } catch {
+    console.log('🔒 Token refresh failed')
+    return false
+  }
+}
 
 // Request interceptor - cookies are automatically included
 apiClient.interceptors.request.use(
@@ -61,13 +97,49 @@ apiClient.interceptors.response.use(
     // Return response as-is for non-standard responses
     return response
   },
-  (error) => {
-    // Handle 401 errors by redirecting to login (only if not already on login page)
-    if (error.response?.status === 401) {
-      // Only redirect if we're not already on the login page and we're in browser
-      if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-        console.log('🔒 Authentication required, redirecting to login...')
-        window.location.href = ROUTES.AUTH.LOGIN
+  async (error) => {
+    const originalRequest = error.config
+    
+    // Handle 401 errors with automatic token refresh
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        // If refresh is already in progress, queue this request
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject })
+        }).then(() => {
+          return apiClient(originalRequest)
+        }).catch((err) => {
+          return Promise.reject(err)
+        })
+      }
+
+      originalRequest._retry = true
+      isRefreshing = true
+
+      try {
+        const refreshSuccess = await refreshToken()
+        
+        if (refreshSuccess) {
+          processQueue(null, 'success')
+          return apiClient(originalRequest)
+        } else {
+          // Refresh failed, redirect to login
+          processQueue(error, null)
+          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+            console.log('🔒 Authentication failed, redirecting to login...')
+            window.location.href = ROUTES.AUTH.LOGIN
+          }
+          return Promise.reject(error)
+        }
+      } catch (refreshError) {
+        processQueue(refreshError, null)
+        if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+          console.log('🔒 Authentication failed, redirecting to login...')
+          window.location.href = ROUTES.AUTH.LOGIN
+        }
+        return Promise.reject(error)
+      } finally {
+        isRefreshing = false
       }
     }
     

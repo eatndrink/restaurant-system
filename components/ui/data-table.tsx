@@ -10,6 +10,7 @@ import {
   TableCell,
 } from '@heroui/table'
 import { Input } from '@heroui/input'
+import { Select, SelectItem } from '@heroui/select'
 import { Pagination } from '@heroui/pagination'
 import { Card, CardBody, CardHeader } from '@heroui/card'
 import { Spinner } from '@heroui/spinner'
@@ -20,6 +21,7 @@ export interface Column<TData> {
   name: string
   sortable?: boolean
   align?: 'start' | 'center' | 'end'
+  sortType?: 'string' | 'number' | 'date' | 'auto' // Optional sort type hint
 }
 
 export interface DataTableProps<TData> {
@@ -110,18 +112,56 @@ export function DataTable<TData extends Record<string, any>>({
     return [...filteredItems].sort((a, b) => {
       const first = a[sortDescriptor.column!]
       const second = b[sortDescriptor.column!]
-      const cmp = first < second ? -1 : first > second ? 1 : 0
+
+      // Find the column configuration to get sortType hint
+      const column = columns.find(col => col.uid === sortDescriptor.column)
+      const sortType = column?.sortType || 'auto'
+
+      let cmp = 0
+
+      // Handle null/undefined values first
+      if (first == null && second == null) return 0
+      if (first == null) return 1
+      if (second == null) return -1
+
+      // Apply type-specific sorting
+      if (sortType === 'number') {
+        const firstNum = Number(first)
+        const secondNum = Number(second)
+        cmp = firstNum - secondNum
+      } else if (sortType === 'date') {
+        const firstDate = new Date(first)
+        const secondDate = new Date(second)
+        cmp = firstDate.getTime() - secondDate.getTime()
+      } else if (sortType === 'string') {
+        // String comparison (case-insensitive)
+        const firstStr = String(first).toLowerCase()
+        const secondStr = String(second).toLowerCase()
+        cmp = firstStr.localeCompare(secondStr)
+      } else {
+        // Auto-detect type for backward compatibility
+        if (typeof first === 'number' && typeof second === 'number') {
+          cmp = first - second
+        } else if (first instanceof Date && second instanceof Date) {
+          cmp = first.getTime() - second.getTime()
+        } else {
+          // String comparison (case-insensitive)
+          const firstStr = String(first).toLowerCase()
+          const secondStr = String(second).toLowerCase()
+          cmp = firstStr.localeCompare(secondStr)
+        }
+      }
 
       return sortDescriptor.direction === 'descending' ? -cmp : cmp
     })
-  }, [filteredItems, sortDescriptor, enableSorting, mode])
+  }, [filteredItems, sortDescriptor, enableSorting, mode, columns])
 
   // Pagination calculations
   const pages = mode === 'server' ? totalPages : Math.ceil(sortedItems.length / rowsPerPage) || 1
   const paginatedItems = useMemo(() => {
     if (mode === 'server') return data // Server mode: data is already paginated
     if (!enablePagination) return sortedItems
-    
+
     const start = (page - 1) * rowsPerPage
     const end = start + rowsPerPage
     return sortedItems.slice(start, end)
@@ -139,7 +179,7 @@ export function DataTable<TData extends Record<string, any>>({
   const onSearchChange = useCallback((value?: string) => {
     const searchValue = value || ""
     setFilterValue(searchValue)
-    
+
     if (mode === 'server') {
       serverSearchChange?.(searchValue)
     } else {
@@ -159,7 +199,7 @@ export function DataTable<TData extends Record<string, any>>({
   const onRowsPerPageChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
     const newRowsPerPage = Number(e.target.value)
     setRowsPerPage(newRowsPerPage)
-    
+
     if (mode === 'server') {
       serverRowsPerPageChange?.(newRowsPerPage)
     } else {
@@ -195,7 +235,7 @@ export function DataTable<TData extends Record<string, any>>({
             {description && <p className="text-sm text-default-500">{description}</p>}
           </div>
         )}
-        
+
         {enableSearch && searchKeys.length > 0 && (
           <div className="flex justify-between gap-3 items-end ">
             <Input
@@ -229,22 +269,32 @@ export function DataTable<TData extends Record<string, any>>({
             {selectedKeys.size > 0 ? `${selectedKeys.size} of ${itemsWithIds.length} selected` : ''}
           </span>
           {enablePagination && (
-            <label className="flex items-center text-default-400 text-sm gap-2">
-              Rows per page:
-              <select
-                className="bg-transparent outline-none text-default-400 text-sm"
-                value={rowsPerPage}
-                onChange={onRowsPerPageChange}
+            <div className="flex items-center text-default-400 text-sm gap-2">
+              <span>Rows per page:</span>
+              <Select
+                size="sm"
+                variant="flat"
+                selectedKeys={[String(rowsPerPage)]}
+                onSelectionChange={(keys) => {
+                  const value = Array.from(keys)[0] as string
+                  const event = { target: { value } } as React.ChangeEvent<HTMLSelectElement>
+                  onRowsPerPageChange(event)
+                }}
+                className="w-20"
+                classNames={{
+                  trigger: "min-h-6 h-6",
+                  value: "text-default-400 text-sm"
+                }}
               >
-                <option value="5">5</option>
-                <option value="10">10</option>
-                <option value="15">15</option>
-                <option value="20">20</option>
-              </select>
-            </label>
+                <SelectItem key="5">5</SelectItem>
+                <SelectItem key="10">10</SelectItem>
+                <SelectItem key="15">15</SelectItem>
+                <SelectItem key="20">20</SelectItem>
+              </Select>
+            </div>
           )}
         </div>
-        
+
         {enablePagination && pages > 1 && (
           <Pagination
             isCompact
@@ -265,7 +315,7 @@ export function DataTable<TData extends Record<string, any>>({
       <Card>
         <CardBody className="p-8">
           <div className="flex justify-center items-center">
-            <Spinner size="lg" variant='wave'/>
+            <Spinner size="lg" variant='wave' />
           </div>
         </CardBody>
       </Card>
@@ -279,24 +329,22 @@ export function DataTable<TData extends Record<string, any>>({
           {topContent}
         </CardHeader>
       )}
-      
-      <CardBody className="p-0">
+
+      <CardBody className="p-0 overflow-visible">
         <Table
           aria-label={title || "Data table"}
           bottomContent={bottomContent}
           bottomContentPlacement="outside"
           selectedKeys={selectedKeys}
-          selectionMode="multiple"
-          sortDescriptor={enableSorting && sortDescriptor.column ? { 
-            column: sortDescriptor.column, 
-            direction: sortDescriptor.direction 
+          // TO DO 
+          // selectionMode="multiple"
+          sortDescriptor={enableSorting && sortDescriptor.column ? {
+            column: sortDescriptor.column,
+            direction: sortDescriptor.direction
           } as any : undefined}
           topContentPlacement="outside"
           onSelectionChange={(keys) => setSelectedKeys(keys as Set<string>)}
           onSortChange={enableSorting ? onSortChange : undefined}
-          classNames={{
-            wrapper: "min-h-[300px]",
-          }}
         >
           <TableHeader columns={columns as any}>
             {(column: any) => (

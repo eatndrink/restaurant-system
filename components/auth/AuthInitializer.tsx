@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 
 import { useAuthStore } from '@/lib/client/stores';
+import { Spinner } from '@heroui/spinner';
 
 export function AuthInitializer({ children }: { children: React.ReactNode }) {
   const initialize = useAuthStore((state) => state.initialize);
@@ -19,7 +20,7 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
   if (!isInitialized) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <Spinner variant='wave'/>
       </div>
     );
   }

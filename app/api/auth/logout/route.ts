@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
+import { createApiError } from '@/lib/server/utils/api.utils'
 import { authController } from '@/lib/server/controllers/auth.controller'
 
 export async function POST(request: NextRequest) {

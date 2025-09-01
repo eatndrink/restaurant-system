@@ -30,6 +30,17 @@ Format: `resource.usecase.ts`
 - Implement the simplest solution that works for current requirements
 - Add complexity only when explicitly needed, not in anticipation
 
+### Clean Code Principles
+
+**Minimal Comments Policy**:
+- Don't add unnecessary comments - code should be self-explanatory
+- Only add comments for:
+  - Non-obvious functionality or complex business logic
+  - Unusual implementation approaches or workarounds
+  - Critical points that need special attention
+- Prefer descriptive function/variable names over explanatory comments
+- Comments make code unnecessarily messy - keep codebase clean
+
 ## Key Development Patterns
 
 ### API Development
@@ -148,6 +159,7 @@ PIN-based system:
 - Don't forget tenant filtering in multi-tenant queries
 - Don't bypass Zod validation in API routes
 - Don't create unnecessary abstractions or utilities until actually needed (YAGNI)
+- Don't add excessive comments - write self-explanatory code instead
 
 ## AI Interaction Workflow
 **Always follow this 4-step process:**

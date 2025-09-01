@@ -11,8 +11,7 @@ import { API_ROUTES } from '@/lib/shared/constants/routes'
 export const userService = {
   // Get all users (admin only)
   getAll: async (): Promise<User[]> => {
-    const response = await apiClient.get(API_ROUTES.USERS.BASE)
-    // After API client interceptor, response.data contains { users, pagination }
+    const response = await apiClient.get(`${API_ROUTES.USERS.BASE}?limit=100`)
     return response.data.users
   },
 
@@ -34,10 +33,11 @@ export const userService = {
   },
 
   // Get active employees for a tenant
-  getActiveEmployees: async (tenantId?: string, includeGlobal = false): Promise<Employee[]> => {
+  getActiveEmployees: async (tenantId?: string, includeGlobal = false, onlyGlobal = false): Promise<Employee[]> => {
     const params = new URLSearchParams()
     if (tenantId) params.append('tenantId', tenantId)
     if (includeGlobal) params.append('includeGlobal', 'true')
+    if (onlyGlobal) params.append('onlyGlobal', 'true')
     
     const url = `/employees/active?${params.toString()}`
     const response = await apiClient.get(url)
