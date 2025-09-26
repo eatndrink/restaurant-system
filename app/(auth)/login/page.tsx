@@ -116,7 +116,7 @@ export default function LoginPage() {
         router.push(ROUTES.POS.DASHBOARD) // Regular users go to dashboard
       }
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || 'Login failed. Please try again.'
+      const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Login failed. Please try again.'
       toast.error('Login Failed', errorMessage)
     }
   }

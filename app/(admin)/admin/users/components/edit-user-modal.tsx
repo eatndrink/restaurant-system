@@ -144,7 +144,6 @@ export default function EditUserModal({
                   {...field}
                   label="Full Name"
                   placeholder="Enter user's full name"
-                  isRequired
                   isInvalid={Boolean(errors.name)}
                   errorMessage={errors.name?.message}
                   variant="flat"
@@ -162,7 +161,6 @@ export default function EditUserModal({
                   type="email"
                   label="Email Address"
                   placeholder="Enter user's email"
-                  isRequired
                   isInvalid={Boolean(errors.email)}
                   errorMessage={errors.email?.message}
                   variant="flat"
@@ -197,7 +195,6 @@ export default function EditUserModal({
                 <Select
                   label="Outlet"
                   placeholder="Select outlet/tenant"
-                  isRequired
                   isLoading={loadingTenants}
                   isInvalid={Boolean(errors.tenantId)}
                   errorMessage={errors.tenantId?.message}
@@ -225,7 +222,6 @@ export default function EditUserModal({
                 <Select
                   label="Role"
                   placeholder="Select user role"
-                  isRequired
                   isLoading={loadingRoles}
                   isInvalid={Boolean(errors.roleId)}
                   errorMessage={errors.roleId?.message}
