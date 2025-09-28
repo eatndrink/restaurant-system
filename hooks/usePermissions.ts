@@ -47,6 +47,10 @@ export function usePermissions() {
     return hasPermission('settings.update')
   }
 
+  const canManageOutlets = (): boolean => {
+    return hasPermission('outlets.manage')
+  }
+
   return {
     // Core permission functions
     hasPermission,
@@ -64,6 +68,7 @@ export function usePermissions() {
     canManageRoles,
     canViewReports,
     canManageSettings,
+    canManageOutlets,
     
     // User info
     user,

@@ -67,7 +67,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       name: 'Outlet Management',
       href: '/admin/tenants',
       icon: Building2,
-      permission: 'settings.update', // Only super admin
+      permission: 'outlets.manage',
     },
     {
       name: 'Reports',

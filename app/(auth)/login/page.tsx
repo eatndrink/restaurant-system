@@ -1,7 +1,5 @@
 'use client'
 
-import type { Tenant } from '@/lib/shared/types'
-
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
@@ -47,7 +45,8 @@ export default function LoginPage() {
   const watchedValues = watch()
 
   // Queries
-  const { data: tenants = [], isLoading: tenantsLoading } = useTenants() as { data: Tenant[], isLoading: boolean }
+  const { data: tenantsResponse, isLoading: tenantsLoading } = useTenants()
+  const tenants = tenantsResponse?.tenants ?? []
 
   // For Super Admin mode, only get global users; for regular mode, get tenant-specific users
   const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(

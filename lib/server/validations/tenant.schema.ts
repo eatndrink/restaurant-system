@@ -1,7 +1,51 @@
 import { z } from 'zod'
 
-// Simple schema for basic tenant list (backward compatibility)
+const commonSchemas = {
+  id: z.string().uuid('Invalid ID format - must be a valid UUID'),
+  pagination: z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+    sortBy: z.string().optional(),
+    sortOrder: z.enum(['asc', 'desc']).default('desc')
+  })
+}
+
+export const createTenantSchema = z.object({
+  name: z.string().min(1, 'Outlet name is required').max(100, 'Outlet name too long'),
+  slug: z.string().min(1, 'Slug is required').regex(/^[a-z0-9-]+$/, 'Only lowercase letters, numbers, and hyphens allowed'),
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  currency: z.string().default('PKR'),
+  taxRate: z.number().min(0, 'Tax rate cannot be negative').max(1, 'Tax rate cannot exceed 100%').default(0.0)
+})
+
+export const updateTenantSchema = createTenantSchema.partial().extend({
+  isActive: z.boolean().optional()
+})
+
+export const tenantQuerySchema = z.object({
+  search: z.string().optional(),
+  isActive: z.coerce.boolean().optional(),
+  ...commonSchemas.pagination.shape
+})
+
+export const tenantIdParamSchema = z.object({
+  id: commonSchemas.id
+})
+
+export const updateTenantSettingsSchema = z.object({
+  currency: z.string().min(1, 'Currency is required'),
+  taxRate: z.number().min(0, 'Tax rate cannot be negative').max(1, 'Tax rate cannot exceed 100%'),
+  serviceCharge: z.number().min(0, 'Service charge cannot be negative').max(1, 'Service charge cannot exceed 100%').optional(),
+  receiptHeader: z.string().max(255, 'Receipt header too long').optional(),
+  receiptFooter: z.string().max(255, 'Receipt footer too long').optional()
+})
+
 export const basicTenantQuerySchema = z.object({})
 
-// Type exports
+export type CreateTenantRequest = z.infer<typeof createTenantSchema>
+export type UpdateTenantRequest = z.infer<typeof updateTenantSchema>
+export type TenantQuery = z.infer<typeof tenantQuerySchema>
+export type TenantIdParam = z.infer<typeof tenantIdParamSchema>
+export type UpdateTenantSettingsRequest = z.infer<typeof updateTenantSettingsSchema>
 export type BasicTenantQuery = z.infer<typeof basicTenantQuerySchema>

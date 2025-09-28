@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
-import { basicTenantQuerySchema } from '@/lib/server/validations'
+import { tenantQuerySchema, createTenantSchema } from '@/lib/server/validations'
 import { tenantController } from '@/lib/server/controllers/tenant.controller'
 
 export async function GET(request: NextRequest) {
   try {
-    // Parse and validate query parameters
     const { searchParams } = new URL(request.url)
     const queryParams = Object.fromEntries(searchParams.entries())
-    
-    const validation = validateRequest(basicTenantQuerySchema, queryParams)
-    
+
+    const validation = validateRequest(tenantQuerySchema, queryParams)
+
     if (!validation.success) {
       return NextResponse.json(
         createApiError('Invalid query parameters', validation.errors),
@@ -19,11 +18,33 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    // Delegate to controller with validated data
-    return tenantController.getTenants(request)
+    return tenantController.getTenants(validation.data!)
 
   } catch (error: any) {
-    console.error('❌ Tenants route error:', error)
+    console.error('❌ Tenants GET route error:', error)
+    return NextResponse.json(
+      createApiError('Internal server error'),
+      { status: 500 }
+    )
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const validation = validateRequest(createTenantSchema, body)
+
+    if (!validation.success) {
+      return NextResponse.json(
+        createApiError('Invalid request data', validation.errors),
+        { status: 400 }
+      )
+    }
+
+    return tenantController.createTenant(validation.data!)
+
+  } catch (error: any) {
+    console.error('❌ Tenants POST route error:', error)
     return NextResponse.json(
       createApiError('Internal server error'),
       { status: 500 }

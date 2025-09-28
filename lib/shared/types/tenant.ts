@@ -28,6 +28,8 @@ export interface CreateTenantRequest {
   slug: string
   address: string
   phone: string
+  currency: string
+  taxRate: number
   email?: string
   logo?: string
 }

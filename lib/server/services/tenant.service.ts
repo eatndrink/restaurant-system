@@ -1,9 +1,57 @@
+import {
+  CreateTenantRequest,
+  UpdateTenantRequest,
+  type TenantQuery,
+  UpdateTenantSettingsRequest
+} from '@/lib/server/validations/tenant.schema'
 import { prisma } from '@/lib/server/prisma'
 
 export class TenantService {
-  /**
-   * Get all active tenants (simple list)
-   */
+  static async getTenants(params: TenantQuery) {
+    const { page = 1, limit = 10, search, isActive } = params
+
+    const whereClause: any = {}
+
+    if (search) {
+      whereClause.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { address: { contains: search, mode: 'insensitive' } }
+      ]
+    }
+
+    if (isActive !== undefined) {
+      whereClause.isActive = isActive
+    }
+
+    const [tenants, total] = await Promise.all([
+      prisma.tenant.findMany({
+        where: whereClause,
+        include: {
+          settings: true,
+          _count: {
+            select: {
+              users: true
+            }
+          }
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' }
+      }),
+      prisma.tenant.count({ where: whereClause })
+    ])
+
+    return {
+      tenants,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit)
+      }
+    }
+  }
+
   static async getActiveTenants() {
     return await prisma.tenant.findMany({
       where: {
@@ -12,6 +60,70 @@ export class TenantService {
       orderBy: {
         name: 'asc',
       },
+    })
+  }
+
+  static async getTenantById(id: string) {
+    return await prisma.tenant.findUnique({
+      where: { id },
+      include: {
+        settings: true,
+        users: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      }
+    })
+  }
+
+  static async createTenant(data: CreateTenantRequest) {
+    return await prisma.tenant.create({
+      data: {
+        name: data.name,
+        slug: data.slug,
+        address: data.address,
+        phone: data.phone,
+        settings: {
+          create: {
+            currency: data.currency || 'PKR',
+            taxRate: data.taxRate || 0.0
+          }
+        }
+      },
+      include: { settings: true }
+    })
+  }
+
+  static async updateTenant(id: string, data: UpdateTenantRequest) {
+    return await prisma.tenant.update({
+      where: { id },
+      data: {
+        name: data.name,
+        slug: data.slug,
+        address: data.address,
+        phone: data.phone,
+        isActive: data.isActive
+      },
+      include: { settings: true }
+    })
+  }
+
+  static async disableTenant(id: string) {
+    return await prisma.tenant.update({
+      where: { id },
+      data: { isActive: false }
+    })
+  }
+
+  static async updateTenantSettings(tenantId: string, data: UpdateTenantSettingsRequest) {
+    return await prisma.tenantSettings.upsert({
+      where: { tenantId },
+      create: { tenantId, ...data },
+      update: data,
+      include: { tenant: true }
     })
   }
 }

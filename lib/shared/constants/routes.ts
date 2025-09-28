@@ -6,9 +6,8 @@ export const ROUTES = {
   ADMIN: {
     DASHBOARD: '/admin',
     USERS: '/admin/users',
-    USERS_CREATE: '/admin/users/create',
     ROLES: '/admin/roles',
-    ROLES_CREATE: '/admin/roles/create',
+    TENANTS: '/admin/tenants',
     REPORTS: '/admin/reports',
     PROFILE: '/admin/profile',
   },
@@ -46,6 +45,7 @@ export const API_ROUTES = {
   TENANTS: {
     BASE: '/tenants',
     BY_ID: (id: string) => `/tenants/${id}`,
+    SETTINGS: (id: string) => `/tenants/${id}/settings`,
   },
   PERMISSIONS: '/permissions',
 } as const

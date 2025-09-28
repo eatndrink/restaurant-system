@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { 
-  createRoleSchema, 
-  updateRoleSchema, 
+import {
   roleQuerySchema,
   roleIdParamSchema,
-  assignPermissionSchema
+  assignPermissionSchema,
+  CreateRoleRequest,
+  UpdateRoleRequest
 } from '@/lib/server/validations/role.schema'
 import { 
   createApiResponse, 
@@ -40,11 +40,8 @@ export const roleController = {
     }
   },
 
-  async createRole(request: NextRequest) {
+  async createRole(validatedData: CreateRoleRequest) {
     try {
-      const body = await request.json()
-      const validatedData = createRoleSchema.parse(body)
-      
       const role = await roleService.createRole(validatedData)
       
       return NextResponse.json(
@@ -83,12 +80,8 @@ export const roleController = {
     }
   },
 
-  async updateRole(request: NextRequest, { params }: { params: { id: string } }) {
+  async updateRole(id: string, validatedData: UpdateRoleRequest) {
     try {
-      const { id } = roleIdParamSchema.parse(params)
-      const body = await request.json()
-      const validatedData = updateRoleSchema.parse(body)
-      
       const role = await roleService.updateRole(id, validatedData)
 
       return NextResponse.json(createApiResponse(role, 'Role updated successfully'))
@@ -101,10 +94,8 @@ export const roleController = {
     }
   },
 
-  async deleteRole(request: NextRequest, { params }: { params: { id: string } }) {
+  async deleteRole(id: string) {
     try {
-      const { id } = roleIdParamSchema.parse(params)
-      
       await roleService.deleteRole(id)
 
       return NextResponse.json(createApiResponse(null, 'Role deleted successfully'))

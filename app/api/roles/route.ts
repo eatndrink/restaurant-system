@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     // Parse and validate request body
     const body = await request.json()
     const validation = validateRequest(createRoleSchema, body)
-    
+
     if (!validation.success) {
       return NextResponse.json(
         createApiError('Invalid request data', validation.errors),
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Delegate to controller with validated data
-    return roleController.createRole(request)
+    return roleController.createRole(validation.data!)
 
   } catch (error: any) {
     console.error('❌ Roles POST route error:', error)

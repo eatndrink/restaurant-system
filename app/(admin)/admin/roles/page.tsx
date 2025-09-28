@@ -17,7 +17,6 @@ import AddRoleModal from './components/add-role-modal'
 import EditRoleModal from './components/edit-role-modal'
 import RoleConfirmationModals from './components/role-confirmation-modals'
 
-import { DataTable } from '@/components/ui/data-table'
 import { useRoles, useDeleteRole } from '@/lib/client/queries/role.query'
 
 export default function RoleManagementPage() {

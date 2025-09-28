@@ -62,7 +62,7 @@ export async function PATCH(
     }
 
     // Delegate to controller with validated data
-    return roleController.updateRole(request, { params: resolvedParams })
+    return roleController.updateRole(resolvedParams.id, bodyValidation.data!)
 
   } catch (error: any) {
     console.error('❌ Role PATCH route error:', error)
@@ -91,7 +91,7 @@ export async function DELETE(
     }
 
     // Delegate to controller with validated data
-    return roleController.deleteRole(request, { params: resolvedParams })
+    return roleController.deleteRole(resolvedParams.id)
 
   } catch (error: any) {
     console.error('❌ Role DELETE route error:', error)

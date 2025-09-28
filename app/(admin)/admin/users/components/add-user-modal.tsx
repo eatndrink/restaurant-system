@@ -32,7 +32,7 @@ export default function AddUserModal({
 }: AddUserModalProps) {
   const createUserMutation = useCreateUser()
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
-  const { data: tenants = [], isLoading: loadingTenants } = useTenants()
+  const { data: tenantsData = { tenants: [] }, isLoading: loadingTenants } = useTenants()
 
   const {
     control,
@@ -182,7 +182,7 @@ export default function AddUserModal({
                     field.onChange(selectedValue)
                   }}
                 >
-                  {tenants.map((tenant) => (
+                  {tenantsData.tenants.map((tenant) => (
                     <SelectItem key={tenant.id}>
                       {tenant.name}
                     </SelectItem>

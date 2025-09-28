@@ -43,6 +43,9 @@ export async function seedPermissions() {
     // Settings
     { resource: 'settings', action: 'read', description: 'View settings' },
     { resource: 'settings', action: 'update', description: 'Update settings' },
+
+    // Outlets management
+    { resource: 'outlets', action: 'manage', description: 'Create, update, disable outlets and manage outlet settings' },
   ]
 
   for (const permission of permissions) {

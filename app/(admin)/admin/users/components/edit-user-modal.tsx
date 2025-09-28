@@ -39,7 +39,8 @@ export default function EditUserModal({
 }: EditUserModalProps) {
   const updateUserMutation = useUpdateUser()
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
-  const { data: tenants = [], isLoading: loadingTenants } = useTenants()
+  const { data: tenantsResponse, isLoading: loadingTenants } = useTenants()
+  const tenants = tenantsResponse?.tenants || []
 
   const {
     control,

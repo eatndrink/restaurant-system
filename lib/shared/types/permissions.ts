@@ -12,8 +12,8 @@ export interface Role {
   permissions: Permission[];
 }
 
-export type PermissionAction = 'create' | 'read' | 'update' | 'delete' | 'export';
-export type PermissionResource = 'users' | 'roles' | 'products' | 'orders' | 'tables' | 'reports' | 'settings';
+export type PermissionAction = 'create' | 'read' | 'update' | 'delete' | 'export' | 'manage';
+export type PermissionResource = 'users' | 'roles' | 'products' | 'orders' | 'tables' | 'reports' | 'settings' | 'outlets';
 
 export type PermissionString = `${PermissionResource}.${PermissionAction}`;
 

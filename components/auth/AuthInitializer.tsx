@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from 'react';
+import { Spinner } from '@heroui/spinner';
 
 import { useAuthStore } from '@/lib/client/stores';
-import { Spinner } from '@heroui/spinner';
 
 export function AuthInitializer({ children }: { children: React.ReactNode }) {
   const initialize = useAuthStore((state) => state.initialize);

@@ -42,7 +42,7 @@ export default function AdminDashboard() {
       icon: Building2,
       href: '/admin/tenants',
       color: 'success',
-      permission: 'settings.update',
+      permission: 'outlets.manage',
       superAdminOnly: true
     },
     {
@@ -176,26 +176,26 @@ export default function AdminDashboard() {
             <PermissionGate permission="users.create">
               <Button
                 as={Link}
-                href={ROUTES.ADMIN.USERS_CREATE}
+                href={ROUTES.ADMIN.USERS}
                 variant="flat"
                 color="primary"
                 startContent={<Users size={20} />}
                 className="justify-start"
               >
-                Add New User
+                Manage Users
               </Button>
             </PermissionGate>
 
             <PermissionGate permission="roles.create">
               <Button
                 as={Link}
-                href={ROUTES.ADMIN.ROLES_CREATE}
+                href={ROUTES.ADMIN.ROLES}
                 variant="flat"
                 color="secondary"
                 startContent={<Shield size={20} />}
                 className="justify-start"
               >
-                Create Role
+                Manage Roles
               </Button>
             </PermissionGate>
 
