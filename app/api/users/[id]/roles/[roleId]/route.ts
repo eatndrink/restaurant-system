@@ -29,8 +29,7 @@ export const DELETE = withPermission(
         )
       }
 
-      // Delegate to controller with validated data
-      return userController.removeRole(request, { params: resolvedParams })
+      return userController.removeRole(resolvedParams.id, resolvedParams.roleId, context)
 
     } catch (error: any) {
       console.error('❌ User remove role route error:', error)

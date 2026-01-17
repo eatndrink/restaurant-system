@@ -16,7 +16,7 @@ export const ROUTES = {
     ORDERS: '/orders',
     TABLES: '/tables',
     MENU: '/menu',
-    REPORTS: '/reports',
+    HISTORY: '/history',
     SETTINGS: '/settings',
   },
 } as const
@@ -46,6 +46,14 @@ export const API_ROUTES = {
     BASE: '/tenants',
     BY_ID: (id: string) => `/tenants/${id}`,
     SETTINGS: (id: string) => `/tenants/${id}/settings`,
+  },
+  ORDERS: {
+    BASE: '/api/orders',
+    BY_ID: (id: string) => `/api/orders/${id}`,
+    UPDATE_STATUS: (id: string) => `/api/orders/${id}`,
+    UPDATE_ITEMS: (id: string) => `/api/orders/${id}`,
+    PROCESS_PAYMENT: (id: string) => `/api/orders/${id}`,
+    CANCEL: (id: string) => `/api/orders/${id}`,
   },
   PERMISSIONS: '/permissions',
 } as const

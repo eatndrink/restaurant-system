@@ -1,17 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
+import { validateRequest, createApiError, parseQueryParams } from '@/lib/server/utils/api.utils'
 import { roleQuerySchema, createRoleSchema } from '@/lib/server/validations'
 import { roleController } from '@/lib/server/controllers/role.controller'
+import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export async function GET(request: NextRequest) {
+export const GET = withPermission('roles.read', async (request: NextRequest, context) => {
   try {
-    // Parse and validate query parameters
-    const { searchParams } = new URL(request.url)
-    const queryParams = Object.fromEntries(searchParams.entries())
-    
+    const queryParams = parseQueryParams(request)
     const validation = validateRequest(roleQuerySchema, queryParams)
-    
+
     if (!validation.success) {
       return NextResponse.json(
         createApiError('Invalid query parameters', validation.errors),
@@ -19,9 +17,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    // Delegate to controller with validated data
-    return roleController.getRoles(request)
-
+    return roleController.getRoles(validation.data!, context)
   } catch (error: any) {
     console.error('❌ Roles GET route error:', error)
     return NextResponse.json(
@@ -29,11 +25,10 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})
 
-export async function POST(request: NextRequest) {
+export const POST = withPermission('roles.create', async (request: NextRequest, context) => {
   try {
-    // Parse and validate request body
     const body = await request.json()
     const validation = validateRequest(createRoleSchema, body)
 
@@ -44,9 +39,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Delegate to controller with validated data
-    return roleController.createRole(validation.data!)
-
+    return roleController.createRole(validation.data!, context)
   } catch (error: any) {
     console.error('❌ Roles POST route error:', error)
     return NextResponse.json(
@@ -54,4 +47,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

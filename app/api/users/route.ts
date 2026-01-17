@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
+import { validateRequest, createApiError, parseQueryParams } from '@/lib/server/utils/api.utils'
 import { userQuerySchema, createUserSchema } from '@/lib/server/validations'
 import { userController } from '@/lib/server/controllers/user.controller'
 import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export const GET = withPermission('users.read', async (request: NextRequest, _context) => {
+export const GET = withPermission('users.read', async (request: NextRequest, context) => {
   try {
-    // Parse and validate query parameters
-    const { searchParams } = new URL(request.url)
-    const queryParams = Object.fromEntries(searchParams.entries())
-    
+    const queryParams = parseQueryParams(request)
     const validation = validateRequest(userQuerySchema, queryParams)
-    
+
     if (!validation.success) {
       return NextResponse.json(
         createApiError('Invalid query parameters', validation.errors),
@@ -20,8 +17,7 @@ export const GET = withPermission('users.read', async (request: NextRequest, _co
       )
     }
 
-    // Delegate to controller with validated data
-    return userController.getUsers(request)
+    return userController.getUsers(validation.data!, context)
 
   } catch (error: any) {
     console.error('❌ Users GET route error:', error)

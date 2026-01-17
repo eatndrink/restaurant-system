@@ -7,12 +7,12 @@ import {
   UpdateTenantSettingsRequest
 } from '@/lib/server/validations/tenant.schema'
 import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
-import { TenantService } from '@/lib/server/services/tenant.service'
+import { tenantService } from '@/lib/server/services/tenant.service'
 
 export const tenantController = {
   async getTenants(queryData: TenantQuery) {
     try {
-      const result = await TenantService.getTenants(queryData)
+      const result = await tenantService.getTenants(queryData)
       return NextResponse.json(createApiResponse(result, 'Tenants retrieved successfully'))
     } catch (error: any) {
       console.error('Error getting tenants:', error)
@@ -25,7 +25,7 @@ export const tenantController = {
 
   async createTenant(validatedData: CreateTenantRequest) {
     try {
-      const tenant = await TenantService.createTenant(validatedData)
+      const tenant = await tenantService.createTenant(validatedData)
       return NextResponse.json(
         createApiResponse(tenant, 'Outlet created successfully'),
         { status: 201 }
@@ -41,7 +41,7 @@ export const tenantController = {
 
   async getTenantById(id: string) {
     try {
-      const tenant = await TenantService.getTenantById(id)
+      const tenant = await tenantService.getTenantById(id)
       if (!tenant) {
         return NextResponse.json(
           createApiError('Outlet not found'),
@@ -60,7 +60,7 @@ export const tenantController = {
 
   async updateTenant(id: string, validatedData: UpdateTenantRequest) {
     try {
-      const tenant = await TenantService.updateTenant(id, validatedData)
+      const tenant = await tenantService.updateTenant(id, validatedData)
       return NextResponse.json(createApiResponse(tenant, 'Outlet updated successfully'))
     } catch (error: any) {
       console.error('Error updating tenant:', error)
@@ -73,7 +73,7 @@ export const tenantController = {
 
   async disableTenant(id: string) {
     try {
-      await TenantService.disableTenant(id)
+      await tenantService.disableTenant(id)
       return NextResponse.json(createApiResponse(null, 'Outlet disabled successfully'))
     } catch (error: any) {
       console.error('Error disabling tenant:', error)
@@ -86,7 +86,7 @@ export const tenantController = {
 
   async updateTenantSettings(tenantId: string, validatedData: UpdateTenantSettingsRequest) {
     try {
-      const settings = await TenantService.updateTenantSettings(tenantId, validatedData)
+      const settings = await tenantService.updateTenantSettings(tenantId, validatedData)
       return NextResponse.json(createApiResponse(settings, 'Outlet settings updated successfully'))
     } catch (error: any) {
       console.error('Error updating tenant settings:', error)

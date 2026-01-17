@@ -37,20 +37,24 @@ model TenantSettings {
   id              String  @id @default(uuid())
   tenantId        String  @unique
   tenant          Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
+
   // POS Settings
   currency        String  @default("PKR")
   taxRate         Float   @default(0.0)
   serviceCharge   Float   @default(0.0)
-  
+
   // Operational Settings
   autoLogoutMins  Int     @default(480) // 8 hours default
   requirePinDaily Boolean @default(true)
-  
+
   // Receipt Settings
   receiptHeader   String?
   receiptFooter   String?
-  
+
+  // Order Workflow Configuration
+  workflowTemplate WorkflowTemplate @default(STANDARD)
+  customWorkflow   Json? // Only used when template = CUSTOM
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -314,6 +318,13 @@ enum PaymentMethod {
   CARD
   BANK_TRANSFER
   DIGITAL_WALLET
+}
+
+enum WorkflowTemplate {
+  SIMPLE          // PENDING → CONFIRMED → COMPLETED (quick service)
+  STANDARD        // PENDING → CONFIRMED → PREPARING → READY → SERVED → COMPLETED
+  DELIVERY_FOCUSED // Optimized for delivery orders
+  CUSTOM          // Admin-defined custom workflow
 }
 
 // ==========================================

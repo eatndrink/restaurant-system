@@ -6,8 +6,8 @@ import {
 } from '@/lib/server/validations/tenant.schema'
 import { prisma } from '@/lib/server/prisma'
 
-export class TenantService {
-  static async getTenants(params: TenantQuery) {
+export const tenantService = {
+  async getTenants(params: TenantQuery) {
     const { page = 1, limit = 10, search, isActive } = params
 
     const whereClause: any = {}
@@ -50,9 +50,9 @@ export class TenantService {
         pages: Math.ceil(total / limit)
       }
     }
-  }
+  },
 
-  static async getActiveTenants() {
+  async getActiveTenants() {
     return await prisma.tenant.findMany({
       where: {
         isActive: true,
@@ -61,9 +61,9 @@ export class TenantService {
         name: 'asc',
       },
     })
-  }
+  },
 
-  static async getTenantById(id: string) {
+  async getTenantById(id: string) {
     return await prisma.tenant.findUnique({
       where: { id },
       include: {
@@ -77,9 +77,9 @@ export class TenantService {
         }
       }
     })
-  }
+  },
 
-  static async createTenant(data: CreateTenantRequest) {
+  async createTenant(data: CreateTenantRequest) {
     return await prisma.tenant.create({
       data: {
         name: data.name,
@@ -95,9 +95,9 @@ export class TenantService {
       },
       include: { settings: true }
     })
-  }
+  },
 
-  static async updateTenant(id: string, data: UpdateTenantRequest) {
+  async updateTenant(id: string, data: UpdateTenantRequest) {
     return await prisma.tenant.update({
       where: { id },
       data: {
@@ -109,16 +109,16 @@ export class TenantService {
       },
       include: { settings: true }
     })
-  }
+  },
 
-  static async disableTenant(id: string) {
+  async disableTenant(id: string) {
     return await prisma.tenant.update({
       where: { id },
       data: { isActive: false }
     })
-  }
+  },
 
-  static async updateTenantSettings(tenantId: string, data: UpdateTenantSettingsRequest) {
+  async updateTenantSettings(tenantId: string, data: UpdateTenantSettingsRequest) {
     return await prisma.tenantSettings.upsert({
       where: { tenantId },
       create: { tenantId, ...data },

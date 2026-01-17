@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { HeroUIProvider } from "@heroui/system";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -23,9 +24,11 @@ const queryClient = new QueryClient({
 })
 
 export function Providers({ children }: ProvidersProps) {
+  const router = useRouter();
+
   return (
     <QueryClientProvider client={queryClient}>
-      <HeroUIProvider>
+      <HeroUIProvider navigate={router.push}>
         <NextThemesProvider attribute="class" defaultTheme="dark">
           <ToastProvider
             maxVisibleToasts={3}

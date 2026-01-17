@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Users,
   Shield,
@@ -23,6 +23,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { PermissionGate } from '@/components/auth/PermissionGate'
 import { toast } from '@/lib/client/toast'
 import { useAuthStore } from '@/lib/client/stores'
+import { ROUTES } from '@/lib/shared/constants/routes'
 
 interface AdminLayoutProps {
   children: React.ReactNode
@@ -41,6 +42,7 @@ interface NavigationItem {
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const pathname = usePathname()
+  const router = useRouter()
   const { user, logout } = useAuthStore()
   const { hasPermission, hasAnyPermission, isSuperAdmin } = usePermissions()
 
@@ -92,6 +94,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     try {
       await logout()
       toast.success('Logged out', 'You have been successfully logged out.')
+      router.push(ROUTES.AUTH.LOGIN)
     } catch {
       toast.error('Logout Failed', 'Something went wrong during logout')
     }

@@ -8,6 +8,11 @@ const config = {
     "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}"
   ],
   theme: {
+    container: {
+      center: false,
+      padding: '1.5rem',
+      screens: {},
+    },
     extend: {
       fontFamily: {
       },

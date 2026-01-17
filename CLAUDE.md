@@ -59,6 +59,11 @@ React Components → TanStack Query → Client Services → API Routes
 - Users belong to tenants (outlets) or are global admins (tenantId: null)
 - All API queries filter by tenantId except for super admins
 - Frontend stores currentTenant in Zustand for context switching
+- **Workflow Customization**: Each tenant can configure order status transitions via workflow templates
+  - Templates: SIMPLE (quick service), STANDARD (full restaurant), DELIVERY_FOCUSED, CUSTOM
+  - Stored in `TenantSettings.workflowTemplate` enum
+  - WorkflowService validates transitions dynamically per tenant
+  - Allows product to be reusable across different vendor needs
 
 ## Development Conventions
 
@@ -68,29 +73,31 @@ Follow `resource.usecase.ts` pattern:
 - `auth.store.ts`, `tenant.service.ts`, `role.controller.ts`
 
 ### API Development Pattern
-Express-like architecture with clear separation:
+Express-like architecture with clear separation using **functional paradigm**:
 ```typescript
 // Route: app/api/users/route.ts - Handle HTTP, validate, delegate
-export async function POST(req: NextRequest) {
+export const POST = withPermission('users.create', async (req: NextRequest, context) => {
   const json = await req.json()
-  const parseResult = createUserSchema.safeParse(json)
-  if (!parseResult.success) {
-    return NextResponse.json({ error: parseResult.error.errors }, { status: 400 })
-  }
-  return UserController.create(parseResult.data)
-}
+  const validation = validateRequest(createUserSchema, json)
 
-// Controller: lib/server/controllers/ - Business logic only
-export class UserController {
-  static async create(validatedData: CreateUserInput) {
-    const user = await UserService.create(validatedData)
+  if (!validation.success) {
+    return NextResponse.json(createApiError('Invalid data', validation.errors), { status: 400 })
+  }
+
+  return userController.create(validation.data, context)
+})
+
+// Controller: lib/server/controllers/user.controller.ts - Business logic
+export const userController = {
+  create: async (validatedData: CreateUserInput, context: AuthContext) => {
+    const user = await userService.create(validatedData)
     return NextResponse.json(createApiResponse(user, 'User created'))
   }
 }
 
-// Service: lib/server/services/ - Database operations
-export class UserService {
-  static async create(data: CreateUserInput) {
+// Service: lib/server/services/user.service.ts - Database operations
+export const userService = {
+  create: async (data: CreateUserInput) => {
     return prisma.user.create({ data })
   }
 }
@@ -100,6 +107,7 @@ export class UserService {
 2. **Controllers** contain business logic and orchestration
 3. **Services** handle direct database operations via Prisma
 4. Always validate with Zod schemas before passing to controllers
+5. **Use functional paradigm** - object exports, NOT classes (except Prisma client)
 
 ### Client State Management
 - **TanStack Query** for all server state with optimistic updates
@@ -158,21 +166,82 @@ export const ROUTES = {
 }
 ```
 
-## Validation Strategy
-Zod schemas in `lib/shared/validations/` used by both client and server:
+## Type Management Strategy
+**Single Source of Truth**: All shared types live in `/lib/shared/types/`
+
+### Core Principles:
+1. **ONE type used by BOTH frontend AND backend** - no duplication
+2. Types in `/lib/shared/types/` are imported by both client and server code
+3. Prisma-generated types used internally within service layer only
+4. Services map Prisma results to shared types before returning to controllers
+
 ```typescript
-// Schema defines both validation and TypeScript types
-export const createUserSchema = z.object({...})
-export type CreateUserRequest = z.infer<typeof createUserSchema>
+// lib/shared/types/user.ts - SINGLE source of truth
+export interface User {
+  id: string
+  name: string
+  email: string
+  // ... fields
+}
+
+export interface CreateUserRequest {
+  name: string
+  email: string
+  // ... input fields
+}
+
+// Backend service uses shared types
+import { User, CreateUserRequest } from '@/lib/shared/types/user'
+
+export const userService = {
+  create: async (data: CreateUserRequest): Promise<User> => {
+    return prisma.user.create({ data }) // Maps to User type
+  }
+}
+
+// Frontend component uses same types
+import { User } from '@/lib/shared/types/user'
+
+export function UserCard({ user }: { user: User }) {
+  // Same type!
+}
 ```
 
+## Validation Strategy
+Zod schemas in `lib/server/validations/` for server-side validation:
+```typescript
+// Schema validates incoming data
+export const createUserSchema = z.object({...})
+export type CreateUserInput = z.infer<typeof createUserSchema>
+```
+
+Note: Validation schemas live in `/lib/server/` (server-only), but types live in `/lib/shared/types/` (shared)
+
+## Security & Best Practices
+
+### UUID Safety for Internal Systems
+- **UUIDs are safe for internal POS systems** - non-sequential, non-guessable
+- Always send IDs to frontend (needed for React `key` props, API calls, resource references)
+- Auth middleware + UUIDs = sufficient security for internal tools
+- **No serialization/obfuscation needed** (only required for public third-party APIs)
+
+### Order Status Workflow
+- **PENDING status is critical** - allows order editing before kitchen confirmation
+  - `PENDING` = Order being created, fully editable (like shopping cart)
+  - `CONFIRMED` = Order finalized and sent to kitchen, locked for editing
+  - This prevents kitchen from receiving constant updates while waiter builds order
+- Status transitions validated via WorkflowService per tenant configuration
+
 ## Common Anti-Patterns to Avoid
-- Don't put validation in controllers - validate in route handlers then pass clean data
-- Don't mix route group layouts - keep admin/POS interfaces separate
-- Don't forget tenant filtering in multi-tenant queries
-- Don't bypass Zod validation in API routes
-- Don't create unnecessary abstractions or utilities until actually needed (YAGNI)
-- Don't add excessive comments - write self-explanatory code instead
+- ❌ Don't use class-based services/controllers - use functional paradigm with object exports
+- ❌ Don't duplicate types between frontend/backend - use shared types in `/lib/shared/types/`
+- ❌ Don't put validation in controllers - validate in route handlers then pass clean data
+- ❌ Don't mix route group layouts - keep admin/POS interfaces separate
+- ❌ Don't forget tenant filtering in multi-tenant queries
+- ❌ Don't bypass Zod validation in API routes
+- ❌ Don't create unnecessary abstractions or utilities until actually needed (YAGNI)
+- ❌ Don't add excessive comments - write self-explanatory code instead
+- ❌ Don't hide/serialize UUIDs for internal systems - they're already secure
 
 ## AI Interaction Workflow
 **Always follow this 4-step process:**

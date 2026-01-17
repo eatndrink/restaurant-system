@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { activeEmployeesQuerySchema } from '@/lib/server/validations/employee.schema'
 import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
-import { EmployeeService } from '@/lib/server/services/employee.service'
+import { employeeService } from '@/lib/server/services/employee.service'
 
 export const employeeController = {
   async getActiveEmployees(request: NextRequest) {
@@ -14,7 +14,7 @@ export const employeeController = {
       const validatedParams = activeEmployeesQuerySchema.parse(queryParams)
       
       // Use service to get active employees
-      const employees = await EmployeeService.getActiveEmployees(validatedParams)
+      const employees = await employeeService.getActiveEmployees(validatedParams)
       
       return NextResponse.json(createApiResponse(employees, 'Active employees retrieved successfully'))
     } catch (error: any) {

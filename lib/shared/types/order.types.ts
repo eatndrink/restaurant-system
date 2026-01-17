@@ -1,0 +1,73 @@
+export type OrderType = "DINE_IN" | "TAKEAWAY" | "DELIVERY"
+export type OrderStatus = "PENDING" | "CONFIRMED" | "PREPARING" | "READY" | "SERVED" | "COMPLETED" | "CANCELLED"
+export type PaymentMethod = "CASH" | "CARD" | "BANK_TRANSFER" | "DIGITAL_WALLET"
+export type PaymentStatus = "PENDING" | "PARTIAL" | "PAID" | "REFUNDED"
+
+export interface OrderItem {
+  id: string
+  name: string
+  quantity: number
+  price: number
+  notes?: string
+  checked?: boolean
+}
+
+export interface Order {
+  id: string
+  orderNumber: string
+  type: OrderType
+  status: OrderStatus
+  customerName?: string
+  tableNumber?: string
+  tableId?: string
+  items: OrderItem[]
+  subtotal: number
+  taxAmount: number
+  serviceCharge: number
+  discount: number
+  total: number
+  paymentStatus: PaymentStatus
+  paymentMethod?: PaymentMethod
+  paidAmount?: number
+  createdAt: string
+  updatedAt: string
+  completedAt?: string
+  progress: number
+}
+
+// Request/Response types for API
+export interface CreateOrderItemInput {
+  productId: string
+  quantity: number
+  notes?: string
+}
+
+export interface CreateOrderRequest {
+  type: OrderType
+  customerName?: string
+  tableId?: string
+  items: CreateOrderItemInput[]
+}
+
+export interface UpdateOrderStatusRequest {
+  status: OrderStatus
+}
+
+export interface UpdateOrderItemsRequest {
+  items: CreateOrderItemInput[]
+}
+
+export interface ProcessPaymentRequest {
+  paymentMethod: PaymentMethod
+  paidAmount?: number
+}
+
+export interface OrderQuery {
+  status?: OrderStatus
+  type?: OrderType
+  search?: string
+  startDate?: string
+  endDate?: string
+  page?: number
+  limit?: number
+}

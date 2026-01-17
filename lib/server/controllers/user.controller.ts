@@ -1,35 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server'
+import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
 
-import { 
-  userQuerySchema,
+import { NextResponse } from 'next/server'
+
+import {
   userIdParamSchema,
-  assignRoleSchema,
   type CreateUserRequest,
-  type UpdateUserRequest
+  type UpdateUserRequest,
+  type UserQuery
 } from '@/lib/server/validations/user.schema'
-import { 
-  createApiResponse, 
+import {
+  createApiResponse,
   createApiError
 } from '@/lib/server/utils/api.utils'
-import { UserService } from '@/lib/server/services/user.service'
+import { userService } from '@/lib/server/services/user.service'
 
 export const userController = {
-  async getUsers(request: NextRequest) {
+  async getUsers(queryParams: UserQuery, _context: AuthContext) {
     try {
-      const { searchParams } = new URL(request.url)
-      const queryParams = Object.fromEntries(searchParams.entries())
-      
-      // Parse and validate query parameters
-      const validatedParams = userQuerySchema.parse(queryParams)
-      
-      // Use service to get users
-      const result = await UserService.getUsers(validatedParams)
-      
+      const result = await userService.getUsers(queryParams)
+
       return NextResponse.json(createApiResponse(result, 'Users retrieved successfully'))
     } catch (error: any) {
       console.error('Error getting users:', error)
       return NextResponse.json(
-        createApiError('Failed to retrieve users', error.message), 
+        createApiError('Failed to retrieve users', error.message),
         { status: 500 }
       )
     }
@@ -39,7 +33,7 @@ export const userController = {
     try {
       // Data is already validated in the route
       // Use service to create user
-      const user = await UserService.createUser(validatedData)
+      const user = await userService.createUser(validatedData)
       
       return NextResponse.json(
         createApiResponse(user, 'User created successfully'), 
@@ -54,25 +48,24 @@ export const userController = {
     }
   },
 
-  async getUserById(request: NextRequest, { params }: { params: { id: string } }) {
+  async getUserById(_context: AuthContext, params: { id: string }) {
     try {
       const { id } = userIdParamSchema.parse(params)
-      
-      // Use service to get user
-      const user = await UserService.getUserById(id)
-      
+
+      const user = await userService.getUserById(id)
+
       if (!user) {
         return NextResponse.json(
-          createApiError('User not found'), 
+          createApiError('User not found'),
           { status: 404 }
         )
       }
-      
+
       return NextResponse.json(createApiResponse(user, 'User retrieved successfully'))
     } catch (error: any) {
       console.error('Error getting user:', error)
       return NextResponse.json(
-        createApiError('Failed to retrieve user', error.message), 
+        createApiError('Failed to retrieve user', error.message),
         { status: 500 }
       )
     }
@@ -82,7 +75,7 @@ export const userController = {
     try {
       // Data is already validated in the route
       // Use service to update user
-      const user = await UserService.updateUser(id, validatedData)
+      const user = await userService.updateUser(id, validatedData)
       
       return NextResponse.json(createApiResponse(user, 'User updated successfully'))
     } catch (error: any) {
@@ -94,52 +87,45 @@ export const userController = {
     }
   },
 
-  async deleteUser(request: NextRequest, { params }: { params: { id: string } }) {
+  async deleteUser(_context: AuthContext, params: { id: string }) {
     try {
       const { id } = userIdParamSchema.parse(params)
-      
-      await UserService.deleteUser(id)
-      
+
+      await userService.deleteUser(id)
+
       return NextResponse.json(createApiResponse(null, 'User deleted successfully'))
     } catch (error: any) {
       console.error('Error deleting user:', error)
       return NextResponse.json(
-        createApiError('Failed to delete user', error.message), 
+        createApiError('Failed to delete user', error.message),
         { status: 500 }
       )
     }
   },
 
-  async assignRole(request: NextRequest, { params }: { params: { id: string } }) {
+  async assignRole(userId: string, roleId: string, _context: AuthContext) {
     try {
-      const { id } = userIdParamSchema.parse(params)
-      const body = await request.json()
-      const { roleId } = assignRoleSchema.parse(body)
-      
-      const user = await UserService.assignRole(id, roleId)
-      
+      const user = await userService.assignRole(userId, roleId)
+
       return NextResponse.json(createApiResponse(user, 'Role assigned successfully'))
     } catch (error: any) {
       console.error('Error assigning role:', error)
       return NextResponse.json(
-        createApiError('Failed to assign role', error.message), 
+        createApiError('Failed to assign role', error.message),
         { status: 400 }
       )
     }
   },
 
-  async removeRole(request: NextRequest, { params }: { params: { id: string; roleId: string } }) {
+  async removeRole(userId: string, roleId: string, _context: AuthContext) {
     try {
-      const { id } = userIdParamSchema.parse({ id: params.id })
-      const roleId = params.roleId
-      
-      const user = await UserService.removeRole(id, roleId)
-      
+      const user = await userService.removeRole(userId, roleId)
+
       return NextResponse.json(createApiResponse(user, 'Role removed successfully'))
     } catch (error: any) {
       console.error('Error removing role:', error)
       return NextResponse.json(
-        createApiError('Failed to remove role', error.message), 
+        createApiError('Failed to remove role', error.message),
         { status: 400 }
       )
     }

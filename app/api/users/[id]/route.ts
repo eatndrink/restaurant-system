@@ -21,8 +21,7 @@ export const GET = withPermission(
         )
       }
 
-      // Delegate to controller with validated data
-      return userController.getUserById(request, { params: resolvedParams })
+      return userController.getUserById(context, resolvedParams)
 
     } catch (error: any) {
       console.error('❌ User get route error:', error)
@@ -93,8 +92,7 @@ export const DELETE = withPermission(
         )
       }
 
-      // Delegate to controller with validated data
-      return userController.deleteUser(request, { params: resolvedParams })
+      return userController.deleteUser(context, resolvedParams)
 
     } catch (error: any) {
       console.error('❌ User delete route error:', error)

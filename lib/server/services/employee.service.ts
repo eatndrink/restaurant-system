@@ -1,15 +1,15 @@
 import { ActiveEmployeesQuery } from '@/lib/server/validations/employee.schema'
 import { prisma } from '@/lib/server/prisma'
 
-export class EmployeeService {
+export const employeeService = {
   /**
    * Get active employees with optional tenant filtering
    */
-  static async getActiveEmployees(params: ActiveEmployeesQuery) {
+  async getActiveEmployees(params: ActiveEmployeesQuery) {
     const { tenantId, includeGlobal, onlyGlobal } = params
-    
+
     let whereClause
-    
+
     if (onlyGlobal) {
       // Super Admin login - ONLY show global users (Super Admin)
       whereClause = {
@@ -35,7 +35,7 @@ export class EmployeeService {
         ...(tenantId && { tenantId }),
       }
     }
-    
+
     const employees = await prisma.userProfile.findMany({
       where: whereClause,
       include: {

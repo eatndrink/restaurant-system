@@ -32,8 +32,7 @@ export const POST = withPermission(
         )
       }
 
-      // Delegate to controller with validated data
-      return userController.assignRole(request, { params: resolvedParams })
+      return userController.assignRole(resolvedParams.id, bodyValidation.data!.roleId, context)
 
     } catch (error: any) {
       console.error('❌ User assign role route error:', error)
