@@ -11,9 +11,10 @@ import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
 export const GET = withPermission(
   'orders.read',
-  async (_request: NextRequest, context, { params }: { params: { id: string } }) => {
+  async (_request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
     try {
-      return orderController.getOrderById(context, params)
+      const resolvedParams = await params
+      return orderController.getOrderById(context, resolvedParams)
     } catch (error: any) {
       console.error('❌ Order GET route error:', error)
       return NextResponse.json(
@@ -26,8 +27,9 @@ export const GET = withPermission(
 
 export const PATCH = withPermission(
   'orders.update',
-  async (request: NextRequest, context, { params }: { params: { id: string } }) => {
+  async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
     try {
+      const resolvedParams = await params
       const body = await request.json()
 
       // Determine which type of update based on body content
@@ -42,7 +44,7 @@ export const PATCH = withPermission(
           )
         }
 
-        return orderController.updateOrderStatus(params.id, validation.data!, context)
+        return orderController.updateOrderStatus(resolvedParams.id, validation.data!, context)
       } else if (body.items) {
         // Items update
         const validation = validateRequest(updateOrderItemsSchema, body)
@@ -54,7 +56,7 @@ export const PATCH = withPermission(
           )
         }
 
-        return orderController.updateOrderItems(params.id, validation.data!, context)
+        return orderController.updateOrderItems(resolvedParams.id, validation.data!, context)
       } else if (body.paymentMethod) {
         // Payment processing
         const validation = validateRequest(processPaymentSchema, body)
@@ -66,7 +68,7 @@ export const PATCH = withPermission(
           )
         }
 
-        return orderController.processPayment(params.id, validation.data!, context)
+        return orderController.processPayment(resolvedParams.id, validation.data!, context)
       } else {
         return NextResponse.json(
           createApiError('Invalid update type'),
@@ -85,9 +87,10 @@ export const PATCH = withPermission(
 
 export const DELETE = withPermission(
   'orders.delete',
-  async (_request: NextRequest, context, { params }: { params: { id: string } }) => {
+  async (_request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
     try {
-      return orderController.cancelOrder(context, params)
+      const resolvedParams = await params
+      return orderController.cancelOrder(context, resolvedParams)
     } catch (error: any) {
       console.error('❌ Order DELETE route error:', error)
       return NextResponse.json(

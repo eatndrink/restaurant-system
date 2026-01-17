@@ -1,27 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
-import { getAllPermissionsSchema } from '@/lib/server/validations'
+import { createApiError } from '@/lib/server/utils/api.utils'
 import { roleController } from '@/lib/server/controllers/role.controller'
+import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export async function GET(request: NextRequest) {
+export const GET = withPermission('permissions.read', async (_request: NextRequest, context) => {
   try {
-    // Parse and validate query parameters (empty for this endpoint)
-    const { searchParams } = new URL(request.url)
-    const queryParams = Object.fromEntries(searchParams.entries())
-    
-    const validation = validateRequest(getAllPermissionsSchema, queryParams)
-    
-    if (!validation.success) {
-      return NextResponse.json(
-        createApiError('Invalid query parameters', validation.errors),
-        { status: 400 }
-      )
-    }
-
-    // Delegate to controller with validated data
-    return roleController.getAllPermissions(request)
-
+    return roleController.getAllPermissions(context)
   } catch (error: any) {
     console.error('❌ Permissions route error:', error)
     return NextResponse.json(
@@ -29,4 +14,4 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})
