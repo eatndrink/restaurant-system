@@ -30,9 +30,16 @@ export const authController = {
       logger.info('✅ PIN login successful for:', user!.name)
 
       // OPTIMIZATION: Run updateLastLogin and generateTokenPair in PARALLEL
+      // Pass full user with roles/permissions to embed in JWT
       const [, { accessToken, refreshToken, accessExpiresAt }] = await Promise.all([
         authService.updateLastLogin(userId),
-        authService.generateTokenPair({ id: user!.id, tenantId: user!.tenantId })
+        authService.generateTokenPair({
+          id: user!.id,
+          tenantId: user!.tenantId,
+          name: user!.name,
+          tenant: user!.tenant,
+          roles: user!.roles
+        })
       ])
 
       // Format user data - MUST match AuthUser type from @/lib/shared/types/user

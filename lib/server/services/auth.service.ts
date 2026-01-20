@@ -104,9 +104,21 @@ export const authService = {
 
   /**
    * Generate dual authentication tokens (access + refresh)
-   * OPTIMIZED: Pass user object to avoid redundant DB query
+   * OPTIMIZED: Embed user data & permissions in JWT to avoid DB queries
    */
-  async generateTokenPair(userIdOrUser: string | { id: string; tenantId: string | null }): Promise<{
+  async generateTokenPair(
+    userIdOrUser: string | {
+      id: string
+      tenantId: string | null
+      name?: string
+      tenant?: { id: string; name: string; slug: string } | null
+      roles?: Array<{
+        id: string
+        name: string
+        permissions: Array<{ resource: string; action: string }>
+      }>
+    }
+  ): Promise<{
     accessToken: string
     refreshToken: string
     accessExpiresAt: Date
@@ -114,6 +126,10 @@ export const authService = {
   }> {
     let userId: string
     let tenantId: string | null
+    let userName: string | undefined
+    let tenantName: string | undefined
+    let permissions: string[] = []
+    let isSuperAdmin = false
 
     // Support both userId string (legacy) and user object (optimized)
     if (typeof userIdOrUser === 'string') {
@@ -123,18 +139,49 @@ export const authService = {
       }
       userId = user.id
       tenantId = user.tenantId
+      userName = user.name
+      tenantName = user.tenant?.name
+
+      // Build permissions from roles
+      const permSet = new Set<string>()
+      user.roles.forEach(role => {
+        if (role.name === 'Super Admin') isSuperAdmin = true
+        role.permissions.forEach(perm => {
+          permSet.add(`${perm.resource}.${perm.action}`)
+        })
+      })
+      permissions = Array.from(permSet)
     } else {
       userId = userIdOrUser.id
       tenantId = userIdOrUser.tenantId
+      userName = userIdOrUser.name
+      tenantName = userIdOrUser.tenant?.name
+
+      // Build permissions if roles provided
+      if (userIdOrUser.roles) {
+        const permSet = new Set<string>()
+        userIdOrUser.roles.forEach(role => {
+          if (role.name === 'Super Admin') isSuperAdmin = true
+          role.permissions.forEach(perm => {
+            permSet.add(`${perm.resource}.${perm.action}`)
+          })
+        })
+        permissions = Array.from(permSet)
+      }
     }
 
     const now = Date.now()
 
     // Access token - short lived (15 minutes)
+    // OPTIMIZATION: Embed permissions to avoid DB query on every request
     const accessExpiresAt = new Date(now + 15 * 60 * 1000)
     const accessPayload = {
       userId,
-      tenantId, // 🔒 SECURITY: Embed tenantId in token
+      tenantId,
+      userName,
+      tenantName,
+      permissions, // 🚀 OPTIMIZATION: Cache permissions in token
+      isSuperAdmin, // 🚀 OPTIMIZATION: Cache super admin flag
       type: 'access',
       iat: Math.floor(now / 1000),
       exp: Math.floor(accessExpiresAt.getTime() / 1000)
@@ -144,7 +191,7 @@ export const authService = {
     const refreshExpiresAt = new Date(now + 7 * 24 * 60 * 60 * 1000)
     const refreshPayload = {
       userId,
-      tenantId, // 🔒 SECURITY: Embed tenantId in token
+      tenantId,
       type: 'refresh',
       iat: Math.floor(now / 1000),
       exp: Math.floor(refreshExpiresAt.getTime() / 1000)

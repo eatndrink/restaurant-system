@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 
-import { authService } from '../services'
+import { logger } from '../utils/logger'
 /**
  * Enhanced Authentication Middleware with HttpOnly Cookie Support
  * Verifies JWT tokens and attaches user data to request
@@ -42,73 +42,49 @@ export interface AuthContext {
   user: AuthenticatedRequest['user']
 }
 
-/**
- * Verify JWT token and extract auth context
- * Supports both httpOnly cookies and Authorization headers
- */
 export async function extractAuthContext(request: NextRequest): Promise<AuthContext | null> {
   try {
-    // Get access token from httpOnly cookie (preferred) or Authorization header (fallback)
-    const accessToken = request.cookies.get('access-token')?.value || 
+    const accessToken = request.cookies.get('access-token')?.value ||
                        request.headers.get('authorization')?.substring(7)
-    
+
     if (!accessToken) {
       return null
     }
 
-    // Verify token and get user data
-    const user = await authService.verifyToken(accessToken)
-    if (!user) {
+    const jwt = await import('jsonwebtoken')
+    const payload = jwt.verify(accessToken, process.env.JWT_SECRET!) as any
+
+    if (payload.type !== 'access') {
       return null
     }
 
-    // Extract tenantId from JWT payload (secure, immutable)
-    const jwt = await import('jsonwebtoken')
-    const payload = jwt.verify(accessToken, process.env.JWT_SECRET!) as any
-    const jwtTenantId = payload.tenantId || null
+    if (!payload.permissions || !Array.isArray(payload.permissions)) {
+      return null
+    }
 
-    // Build permissions array
-    const permissions = new Set<string>()
-    user.roles.forEach(role => {
-      role.permissions.forEach(permission => {
-        permissions.add(`${permission.resource}.${permission.action}`)
-      })
-    })
-
-    // Check if user is super admin
-    const isSuperAdmin = user.roles.some(role => role.name === 'Super Admin')
-
-    // Format user data
     const userData = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      avatar: user.avatar,
-      tenantId: user.tenantId,
-      tenant: user.tenant ? {
-        id: user.tenant.id,
-        name: user.tenant.name,
-        slug: user.tenant.slug
+      id: payload.userId,
+      name: payload.userName || 'Unknown',
+      email: '',
+      avatar: null,
+      tenantId: payload.tenantId,
+      tenant: payload.tenantName ? {
+        id: payload.tenantId || '',
+        name: payload.tenantName,
+        slug: ''
       } : null,
-      roles: user.roles.map(role => ({
-        id: role.id,
-        name: role.name,
-        permissions: role.permissions.map(permission => ({
-          resource: permission.resource,
-          action: permission.action
-        }))
-      }))
+      roles: []
     }
 
     return {
       userId: payload.userId,
-      tenantId: jwtTenantId, // 🔒 SECURE: From JWT, not frontend
-      permissions: Array.from(permissions),
-      isSuperAdmin,
+      tenantId: payload.tenantId || null,
+      permissions: payload.permissions,
+      isSuperAdmin: payload.isSuperAdmin || false,
       user: userData
     }
   } catch (error) {
-    console.error('❌ Auth context extraction failed:', error)
+    logger.error('Auth context extraction failed:', error)
     return null
   }
 }
