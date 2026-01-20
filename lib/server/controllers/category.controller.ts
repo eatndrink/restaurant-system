@@ -19,11 +19,32 @@ export const categoryController = {
 
       const categories = await categoryService.getCategories(tenantId)
 
-      return NextResponse.json(createApiResponse(categories, 'Categories retrieved successfully'))
+      return NextResponse.json(createApiResponse(categories))
     } catch (error: any) {
-      console.error('Error getting categories:', error)
       return NextResponse.json(
         createApiError('Failed to retrieve categories', error.message),
+        { status: 500 }
+      )
+    }
+  },
+
+  async getCategoriesWithProducts(context: AuthContext) {
+    try {
+      const tenantId = context.tenantId
+
+      if (!tenantId) {
+        return NextResponse.json(
+          createApiError('Tenant context required'),
+          { status: 400 }
+        )
+      }
+
+      const data = await categoryService.getCategoriesWithProducts(tenantId)
+
+      return NextResponse.json(createApiResponse(data))
+    } catch (error: any) {
+      return NextResponse.json(
+        createApiError('Failed to retrieve menu data', error.message),
         { status: 500 }
       )
     }

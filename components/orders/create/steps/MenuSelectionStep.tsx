@@ -13,7 +13,8 @@ import { CategoryTabs } from "../shared/CategoryTabs"
 import { ProductCard } from "../shared/ProductCard"
 import { OrderItemsList } from "../shared/OrderItemsList"
 
-import { useCategories, useProducts } from "@/lib/client/queries/product.query"
+import { useMenu } from "@/lib/client/queries/menu.query"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 interface MenuSelectionStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
@@ -23,13 +24,35 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
 
-  const { data: categories, isLoading: loadingCategories } = useCategories()
-  const { data: products, isLoading: loadingProducts } = useProducts(selectedCategory || undefined)
+  const { currentTenant } = useAuthStore()
+  const { data: menuData, isLoading } = useMenu(currentTenant?.id)
 
-  // Filter products by search
+  const categories = useMemo(() => {
+    if (!menuData) return []
+    return menuData.map(cat => ({
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug,
+      image: cat.image,
+      sortOrder: cat.sortOrder,
+      isActive: cat.isActive,
+      productCount: cat.productCount
+    }))
+  }, [menuData])
+
+  const allProducts = useMemo(() => {
+    if (!menuData) return []
+    return menuData.flatMap(cat => cat.products)
+  }, [menuData])
+
+  const products = useMemo(() => {
+    if (!allProducts.length) return []
+    if (!selectedCategory) return allProducts
+    return allProducts.filter(p => p.categoryId === selectedCategory)
+  }, [allProducts, selectedCategory])
+
   const filteredProducts = useMemo(() => {
     if (!products) return []
-
     if (!searchQuery.trim()) return products
 
     const query = searchQuery.toLowerCase()
@@ -41,7 +64,7 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
   }, [products, searchQuery])
 
   const handleAddProduct = (productId: string) => {
-    const product = products?.find((p) => p.id === productId)
+    const product = allProducts?.find((p) => p.id === productId)
     if (product) {
       orderCreation.addItem(product)
     }
@@ -79,7 +102,7 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
               />
 
               {/* Category Tabs */}
-              {loadingCategories ? (
+              {isLoading ? (
                 <div className="flex justify-center py-4">
                   <Spinner size="sm" />
                 </div>
@@ -94,9 +117,9 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
 
             {/* Products Grid */}
             <div className="flex-1 overflow-y-auto -mr-2 pr-2">
-              {loadingProducts ? (
+              {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Spinner size="lg" label="Loading products..." />
+                  <Spinner size="lg" label="Loading menu..." />
                 </div>
               ) : filteredProducts.length > 0 ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pb-4">

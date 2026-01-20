@@ -22,3 +22,9 @@ export interface Product {
   isActive: boolean
   isAvailable: boolean
 }
+
+export interface CategoryWithProducts extends Category {
+  products: Product[]
+}
+
+export type MenuData = CategoryWithProducts[]

@@ -48,11 +48,12 @@ export default function LoginPage() {
   const { data: tenantsResponse, isLoading: tenantsLoading } = useTenants()
   const tenants = tenantsResponse?.tenants ?? []
 
-  // For Super Admin mode, only get global users; for regular mode, get tenant-specific users
+  const shouldFetchEmployees = showSuperAdmin || !!watchedValues.tenantId
   const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(
-    showSuperAdmin ? undefined : (watchedValues.tenantId || undefined), // No tenantId for super admin
-    false, // includeGlobal - not needed since we use onlyGlobal for super admin
-    showSuperAdmin // onlyGlobal - only Super Admin users when in super admin mode
+    showSuperAdmin ? undefined : (watchedValues.tenantId || undefined),
+    false,
+    showSuperAdmin,
+    shouldFetchEmployees
   )
 
   // Mutations
