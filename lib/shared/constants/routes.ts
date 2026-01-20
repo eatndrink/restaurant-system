@@ -48,12 +48,21 @@ export const API_ROUTES = {
     SETTINGS: (id: string) => `/tenants/${id}/settings`,
   },
   ORDERS: {
-    BASE: '/api/orders',
-    BY_ID: (id: string) => `/api/orders/${id}`,
-    UPDATE_STATUS: (id: string) => `/api/orders/${id}`,
-    UPDATE_ITEMS: (id: string) => `/api/orders/${id}`,
-    PROCESS_PAYMENT: (id: string) => `/api/orders/${id}`,
-    CANCEL: (id: string) => `/api/orders/${id}`,
+    BASE: '/orders',
+    BY_ID: (id: string) => `/orders/${id}`,
+    UPDATE_STATUS: (id: string) => `/orders/${id}`,
+    UPDATE_ITEMS: (id: string) => `/orders/${id}`,
+    PROCESS_PAYMENT: (id: string) => `/orders/${id}`,
+    CANCEL: (id: string) => `/orders/${id}`,
+  },
+  PRODUCTS: {
+    BASE: '/products',
+  },
+  CATEGORIES: {
+    BASE: '/categories',
+  },
+  TABLES: {
+    BASE: '/tables',
   },
   PERMISSIONS: '/permissions',
 } as const

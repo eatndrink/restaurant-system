@@ -7,9 +7,10 @@ import { Receipt, MagnifyingGlass, Plus } from "@phosphor-icons/react"
 interface OrdersPageHeaderProps {
   searchQuery: string
   onSearchChange: (query: string) => void
+  onCreateOrder: () => void
 }
 
-export function OrdersPageHeader({ searchQuery, onSearchChange }: OrdersPageHeaderProps) {
+export function OrdersPageHeader({ searchQuery, onSearchChange, onCreateOrder }: OrdersPageHeaderProps) {
   return (
     <div className="flex items-center justify-between gap-4 mb-6">
       <div className="flex items-center gap-3 -ml-6 pl-6 py-2 pr-4 border border-l-transparent rounded-large bg-content1 rounded-l-none border-default-200">
@@ -36,6 +37,7 @@ export function OrdersPageHeader({ searchQuery, onSearchChange }: OrdersPageHead
           startContent={<Plus size={20} weight="bold" />}
           radius="lg"
           className="font-semibold"
+          onPress={onCreateOrder}
         >
           Create New Order
         </Button>

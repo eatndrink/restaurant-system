@@ -15,11 +15,13 @@ export function useLoginWithPin() {
     onSuccess: (data) => {
       // HttpOnly cookies are automatically set by server
       // Just update the store with user data
+      console.log("DATA IN LOGIN MUTATION", data)
       setAuth(data.user)
       // Invalidate and refetch user-related queries
       queryClient.invalidateQueries({ queryKey: ['user'] })
     },
-    onError: () => {
+    onError: (e) => {
+      console.log(`Login failed: ${e}`)
       clearAuth()
     },
   })

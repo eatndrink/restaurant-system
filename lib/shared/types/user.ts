@@ -27,7 +27,11 @@ export interface AuthUser {
   email: string
   avatar: string | null
   tenantId: string | null
-  tenant: import('./tenant').Tenant | null
+  tenant: {
+    id: string
+    name: string
+    slug: string
+  } | null
   roles: Array<{
     id: string
     name: string
@@ -37,7 +41,6 @@ export interface AuthUser {
       action: string
     }>
   }>
-  profile: UserProfile | null
 }
 
 export interface Employee {

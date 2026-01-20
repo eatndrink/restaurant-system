@@ -3,22 +3,23 @@
 import { Chip } from "@heroui/chip"
 import { Select, SelectItem } from "@heroui/select"
 
-export type OrderStatusFilter = "all" | "in_progress" | "ready_to_served" | "waiting_payment"
+import { OrderStatus } from "@/lib/shared/types/order.types"
+
 export type OrderSortOption = "latest" | "oldest" | "type"
 
 interface OrderFiltersProps {
-  selectedStatus: OrderStatusFilter
-  onStatusChange: (status: OrderStatusFilter) => void
+  selectedStatus: OrderStatus
+  onStatusChange: (status: OrderStatus) => void
   sortBy: OrderSortOption
   onSortChange: (sort: OrderSortOption) => void
-  statusCounts: Record<OrderStatusFilter, number>
+  statusCounts: Record<OrderStatus, number>
 }
 
 const STATUS_FILTERS = [
   { key: "all" as const, label: "All" },
-  { key: "in_progress" as const, label: "In Progress" },
-  { key: "ready_to_served" as const, label: "Ready to Served" },
-  { key: "waiting_payment" as const, label: "Waiting for Payment" }
+  { key: "PENDING" as const, label: "Pending" },
+  { key: "READY_TO_SERVE" as const, label: "Ready to Served" },
+  { key: "WAITING_PAYMENT" as const, label: "Waiting for Payment" }
 ]
 
 const SORT_OPTIONS = [

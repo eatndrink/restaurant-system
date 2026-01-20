@@ -1,7 +1,6 @@
 import type { NextRequest } from 'next/server'
 
-import { verifyToken } from '@/lib/server/services/auth.service'
-
+import { authService } from '../services'
 /**
  * Enhanced Authentication Middleware with HttpOnly Cookie Support
  * Verifies JWT tokens and attaches user data to request
@@ -58,7 +57,7 @@ export async function extractAuthContext(request: NextRequest): Promise<AuthCont
     }
 
     // Verify token and get user data
-    const user = await verifyToken(accessToken)
+    const user = await authService.verifyToken(accessToken)
     if (!user) {
       return null
     }

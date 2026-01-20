@@ -7,6 +7,7 @@ import { tokenBlacklistService } from './token-blacklist.service'
 
 import { prisma } from '@/lib/server/prisma'
 import { env } from '@/lib/server/env'
+import { logger } from '@/lib/server/utils/logger'
 
 
 export const authService = {
@@ -103,17 +104,28 @@ export const authService = {
 
   /**
    * Generate dual authentication tokens (access + refresh)
+   * OPTIMIZED: Pass user object to avoid redundant DB query
    */
-  async generateTokenPair(userId: string): Promise<{
+  async generateTokenPair(userIdOrUser: string | { id: string; tenantId: string | null }): Promise<{
     accessToken: string
     refreshToken: string
     accessExpiresAt: Date
     refreshExpiresAt: Date
   }> {
-    // Get user data to include tenantId in token
-    const user = await authService.findUserById(userId)
-    if (!user) {
-      throw new Error('User not found for token generation')
+    let userId: string
+    let tenantId: string | null
+
+    // Support both userId string (legacy) and user object (optimized)
+    if (typeof userIdOrUser === 'string') {
+      const user = await authService.findUserById(userIdOrUser)
+      if (!user) {
+        throw new Error('User not found for token generation')
+      }
+      userId = user.id
+      tenantId = user.tenantId
+    } else {
+      userId = userIdOrUser.id
+      tenantId = userIdOrUser.tenantId
     }
 
     const now = Date.now()
@@ -122,7 +134,7 @@ export const authService = {
     const accessExpiresAt = new Date(now + 15 * 60 * 1000)
     const accessPayload = {
       userId,
-      tenantId: user.tenantId, // 🔒 SECURITY: Embed tenantId in token
+      tenantId, // 🔒 SECURITY: Embed tenantId in token
       type: 'access',
       iat: Math.floor(now / 1000),
       exp: Math.floor(accessExpiresAt.getTime() / 1000)
@@ -132,7 +144,7 @@ export const authService = {
     const refreshExpiresAt = new Date(now + 7 * 24 * 60 * 60 * 1000)
     const refreshPayload = {
       userId,
-      tenantId: user.tenantId, // 🔒 SECURITY: Embed tenantId in token
+      tenantId, // 🔒 SECURITY: Embed tenantId in token
       type: 'refresh',
       iat: Math.floor(now / 1000),
       exp: Math.floor(refreshExpiresAt.getTime() / 1000)
@@ -164,7 +176,7 @@ export const authService = {
     try {
       // Check if token is blacklisted first (for instant user revocation)
       if (await tokenBlacklistService.isTokenBlacklisted(token)) {
-        console.log('Token is blacklisted')
+        logger.debug('Token is blacklisted')
         return null
       }
 
@@ -186,8 +198,7 @@ export const authService = {
 
       return user
     } catch (error) {
-      // Token is invalid, expired, or malformed
-      console.log('Token verification failed:', error instanceof Error ? error.message : 'Unknown error')
+      logger.debug('Token verification failed:', error instanceof Error ? error.message : 'Unknown error')
       return null
     }
   },
@@ -216,7 +227,7 @@ export const authService = {
 
       return user
     } catch (error) {
-      console.log('Refresh token verification failed:', error instanceof Error ? error.message : 'Unknown error')
+      logger.debug('Refresh token verification failed:', error instanceof Error ? error.message : 'Unknown error')
       return null
     }
   }

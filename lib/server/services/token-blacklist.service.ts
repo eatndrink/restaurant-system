@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 
 import { prisma } from '@/lib/server/prisma'
+import { logger } from '@/lib/server/utils/logger'
 
 export interface BlacklistedToken {
   token: string
@@ -40,10 +41,10 @@ export const tokenBlacklistService = {
         }
       })
 
-      console.log(`🚫 Token blacklisted: ${type} for user ${userId}`)
+      logger.debug(`🚫 Token blacklisted: ${type} for user ${userId}`)
       return true
     } catch (error) {
-      console.error('Failed to blacklist token:', error)
+      logger.error('Failed to blacklist token:', error)
       return false
     }
   },
@@ -62,7 +63,7 @@ export const tokenBlacklistService = {
 
       return !!blacklistedToken
     } catch (error) {
-      console.error('Failed to check token blacklist:', error)
+      logger.error('Failed to check token blacklist:', error)
       // Fail open for availability - if DB check fails, allow token
       return false
     }
@@ -73,12 +74,10 @@ export const tokenBlacklistService = {
    */
   async blacklistAllUserTokens(userId: string, reason: string = 'User revoked'): Promise<boolean> {
     try {
-      // Note: In a real implementation, you'd track active tokens
-      // For now, we rely on the user.isActive check in verifyToken
-      console.log(`🚫 User ${userId} marked for token revocation: ${reason}`)
+      logger.debug(`🚫 User ${userId} marked for token revocation: ${reason}`)
       return true
     } catch (error) {
-      console.error('Failed to blacklist user tokens:', error)
+      logger.error('Failed to blacklist user tokens:', error)
       return false
     }
   },
@@ -91,15 +90,15 @@ export const tokenBlacklistService = {
       const result = await prisma.tokenBlacklist.deleteMany({
         where: {
           expiresAt: {
-            lte: new Date() // Delete tokens that have already expired
+            lte: new Date()
           }
         }
       })
 
-      console.log(`🧹 Cleaned up ${result.count} expired blacklisted tokens`)
+      logger.info(`🧹 Cleaned up ${result.count} expired blacklisted tokens`)
       return result.count
     } catch (error) {
-      console.error('Failed to cleanup blacklisted tokens:', error)
+      logger.error('Failed to cleanup blacklisted tokens:', error)
       return 0
     }
   },
@@ -121,7 +120,7 @@ export const tokenBlacklistService = {
         }
       })
     } catch (error) {
-      console.error('Failed to get user blacklisted tokens:', error)
+      logger.error('Failed to get user blacklisted tokens:', error)
       return []
     }
   }

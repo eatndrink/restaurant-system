@@ -92,6 +92,7 @@ model UserProfile {
   // Security: Blacklisted tokens for this user
   blacklistedTokens TokenBlacklist[]
 
+  @@index([tenantId, isActive])
   @@map("user_profiles")
 }
 
@@ -178,6 +179,7 @@ model Product {
   updatedAt   DateTime @updatedAt
 
   @@unique([tenantId, slug])
+  @@index([tenantId, categoryId, isActive, isAvailable])
   @@map("products")
 }
 
@@ -206,6 +208,7 @@ model Table {
   updatedAt DateTime   @updatedAt
 
   @@unique([tenantId, number])
+  @@index([tenantId, status])
   @@map("tables")
 }
 
@@ -269,6 +272,9 @@ model Order {
   currentTable Table? @relation("TableCurrentOrder")
 
   @@unique([tenantId, orderNumber])
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+  @@index([tenantId, orderNumber])
   @@map("orders")
 }
 

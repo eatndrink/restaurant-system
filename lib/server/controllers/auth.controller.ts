@@ -1,22 +1,24 @@
 import type { LoginCredentials } from '@/lib/server/validations/auth.schema'
+import type { AuthUser } from '@/lib/shared/types/user'
 
 import { NextResponse, NextRequest } from 'next/server'
 
 import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
-import { validateLogin, updateLastLogin, generateTokenPair, verifyToken, verifyRefreshToken } from '@/lib/server/services/auth.service'
+import { authService, tokenBlacklistService } from '@/lib/server/services'
+import { logger } from '@/lib/server/utils/logger'
 
 export const authController = {
   async loginWithPin(validatedData: LoginCredentials) {
     try {
       const { userId, tenantId } = validatedData
 
-      console.log('🔐 PIN Login attempt:', { userId, tenantId })
+      logger.info('🔐 PIN Login attempt:', { userId, tenantId })
 
       // Use service to validate login
-      const loginResult = await validateLogin(validatedData)
+      const loginResult = await authService.validateLogin(validatedData)
 
       if (!loginResult.success) {
-        console.log('❌ Login failed:', loginResult.error)
+        logger.info('❌ Login failed:', loginResult.error)
         return NextResponse.json(
           createApiError(loginResult.error!),
           { status: 401 }
@@ -25,16 +27,16 @@ export const authController = {
 
       const { user } = loginResult
 
-      console.log('✅ PIN login successful for:', user!.name)
+      logger.info('✅ PIN login successful for:', user!.name)
 
-      // Update last login via service
-      await updateLastLogin(userId)
+      // OPTIMIZATION: Run updateLastLogin and generateTokenPair in PARALLEL
+      const [, { accessToken, refreshToken, accessExpiresAt }] = await Promise.all([
+        authService.updateLastLogin(userId),
+        authService.generateTokenPair({ id: user!.id, tenantId: user!.tenantId })
+      ])
 
-      // Generate token pair via service
-      const { accessToken, refreshToken, accessExpiresAt, refreshExpiresAt } = await generateTokenPair(userId)
-
-      // Format user data for response - only send necessary fields
-      const userData = {
+      // Format user data - MUST match AuthUser type from @/lib/shared/types/user
+      const userData: AuthUser = {
         id: user!.id,
         name: user!.name,
         email: user!.email,
@@ -49,6 +51,7 @@ export const authController = {
           id: role.id,
           name: role.name,
           permissions: role.permissions.map(permission => ({
+            id: permission.id,
             resource: permission.resource,
             action: permission.action
           }))
@@ -56,11 +59,13 @@ export const authController = {
       }
 
       // Create response with httpOnly cookies
-      const response = NextResponse.json(createApiResponse({ 
+      const responseData = {
         user: userData,
-        accessToken, // Still send in response for now (transition period)
+        token: accessToken,
         expiresAt: accessExpiresAt
-      }))
+      }
+
+      const response = NextResponse.json(createApiResponse(responseData))
 
       // Set httpOnly cookies for secure token storage
       response.cookies.set('access-token', accessToken, {
@@ -76,13 +81,13 @@ export const authController = {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
         maxAge: 7 * 24 * 60 * 60, // 7 days
-        path: '/api/auth' // Only send to auth endpoints
+        path: '/api/auth'
       })
 
       return response
 
     } catch (error: any) {
-      console.error('❌ PIN login error:', error)
+      logger.error('❌ PIN login error:', error)
       return NextResponse.json(
         createApiError('Login failed', { error: error.message }),
         { status: 500 }
@@ -103,7 +108,7 @@ export const authController = {
         )
       }
 
-      const user = await verifyToken(accessToken)
+      const user = await authService.verifyToken(accessToken)
 
       if (!user) {
         return NextResponse.json(
@@ -147,7 +152,7 @@ export const authController = {
       }
 
       // Verify refresh token specifically
-      const user = await verifyRefreshToken(refreshToken)
+      const user = await authService.verifyRefreshToken(refreshToken)
 
       if (!user) {
         return NextResponse.json(
@@ -157,10 +162,10 @@ export const authController = {
       }
 
       // Generate new token pair
-      const { accessToken, refreshToken: newRefreshToken, accessExpiresAt } = await generateTokenPair(user.id)
+      const { accessToken, refreshToken: newRefreshToken, accessExpiresAt } = await authService.generateTokenPair(user.id)
 
-      // Format user data for response
-      const userData = {
+      // Format user data - MUST match AuthUser type from @/lib/shared/types/user
+      const userData: AuthUser = {
         id: user.id,
         name: user.name,
         email: user.email,
@@ -175,6 +180,7 @@ export const authController = {
           id: role.id,
           name: role.name,
           permissions: role.permissions.map(permission => ({
+            id: permission.id,
             resource: permission.resource,
             action: permission.action
           }))
@@ -184,7 +190,7 @@ export const authController = {
       // Create response with new tokens
       const response = NextResponse.json(createApiResponse({
         user: userData,
-        accessToken, // Still send in response for transition
+        token: accessToken, // Match LoginResponse interface
         expiresAt: accessExpiresAt
       }))
 
@@ -224,13 +230,12 @@ export const authController = {
 
       // Blacklist tokens for immediate revocation
       if (accessToken || refreshToken) {
-        const { blacklistToken } = await import('@/lib/server/services/token-blacklist.service')
         const jwt = await import('jsonwebtoken')
         
         try {
           if (accessToken) {
             const accessPayload = jwt.verify(accessToken, process.env.JWT_SECRET!) as any
-            await blacklistToken(
+            await tokenBlacklistService.blacklistToken(
               accessToken, 
               accessPayload.userId, 
               'ACCESS',
@@ -241,7 +246,7 @@ export const authController = {
           
           if (refreshToken) {
             const refreshPayload = jwt.verify(refreshToken, process.env.JWT_SECRET!) as any
-            await blacklistToken(
+            await tokenBlacklistService.blacklistToken(
               refreshToken, 
               refreshPayload.userId, 
               'REFRESH',
