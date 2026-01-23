@@ -154,6 +154,39 @@ The codebase follows "You Aren't Gonna Need It" - build only what's currently ne
 - HeroUI components with consistent `radius="lg"` and `shadow="sm"`
 - Phosphor Icons for consistency
 - Tailwind with HeroUI design tokens
+- **Spinner components**: Always use `variant="wave"` for better visual consistency
+  ```typescript
+  <Spinner size="lg" label="Loading..." variant="wave" />
+  ```
+
+### Logging
+Always use the centralized logger utility instead of direct console calls:
+```typescript
+import { logger } from '@/lib/shared/utils/logger'
+
+// Use logger methods
+logger.info('User created:', user)
+logger.warn('Cache miss for key:', key)
+logger.error('Failed to fetch data:', error)
+logger.debug('Debug info:', data)
+
+// Performance timing (dev only)
+logger.time('database-query')
+// ... operation
+logger.timeEnd('database-query')
+
+// Grouped logs (dev only)
+logger.group('Order Creation')
+logger.info('Step 1: Validate input')
+logger.info('Step 2: Create order')
+logger.groupEnd()
+```
+
+**Benefits:**
+- Automatic environment-based filtering (dev vs production)
+- Errors always logged, other levels only in development
+- Consistent logging format across the codebase
+- Easy to grep/search in logs
 
 ## Navigation Constants
 Use centralized route constants for consistency:
@@ -165,6 +198,58 @@ export const ROUTES = {
   POS: { DASHBOARD: '/dashboard', ORDERS: '/orders' }
 }
 ```
+
+## Constants & Lookup Tables
+**Prefer lookup tables over switch statements** for status/type mappings:
+
+### Structure:
+```
+lib/shared/constants/
+  ├── routes.ts           # Navigation routes
+  ├── order.constants.ts  # Order status/type labels, colors, progress
+  └── table.constants.ts  # Table status labels, colors
+```
+
+### Pattern:
+1. Define types in `lib/shared/types/`
+2. Define constants in `lib/shared/constants/`
+3. Use lookup tables instead of switch statements
+4. Keep icons in component (if component-specific)
+
+### Example:
+```typescript
+// lib/shared/constants/order.constants.ts
+import type { OrderStatus } from "../types/order.types"
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  PREPARING: "In Progress",
+  READY: "Ready",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled"
+}
+
+export const ORDER_STATUS_COLORS: Record<OrderStatus, "warning" | "primary" | "success" | "danger"> = {
+  PENDING: "warning",
+  CONFIRMED: "primary",
+  // ...
+}
+
+// Usage in component - lookup instead of switch
+const getStatusLabel = (status: string) =>
+  ORDER_STATUS_LABELS[status as OrderStatus] ?? status
+
+const getStatusColor = (status: string) =>
+  ORDER_STATUS_COLORS[status as OrderStatus] ?? 'default'
+```
+
+**Benefits:**
+- Single source of truth for labels/colors
+- Easier to maintain and extend
+- Type-safe with TypeScript
+- Reduces code duplication across components
+- More readable than switch statements
 
 ## Type Management Strategy
 **Single Source of Truth**: All shared types live in `/lib/shared/types/`
@@ -207,6 +292,68 @@ export function UserCard({ user }: { user: User }) {
 }
 ```
 
+### Service Layer Transformations
+When Prisma results don't match shared types exactly, **add transform functions in the service layer**:
+
+```typescript
+// lib/server/services/order.service.ts
+
+import type { Order, OrderItem, OrderStatus } from '@/lib/shared/types'
+
+// Transform functions - Map Prisma results to frontend types
+function calculateOrderProgress(status: string): number {
+  const progressMap: Record<string, number> = {
+    PENDING: 10, CONFIRMED: 25, PREPARING: 50,
+    READY: 75, SERVED: 90, COMPLETED: 100, CANCELLED: 0
+  }
+  return progressMap[status] ?? 0
+}
+
+function toOrderItem(prismaItem: any): OrderItem {
+  return {
+    id: prismaItem.id,
+    name: prismaItem.product?.name ?? 'Unknown Product',
+    quantity: prismaItem.quantity,
+    price: prismaItem.unitPrice,
+    notes: prismaItem.notes ?? undefined
+  }
+}
+
+function toOrder(prismaOrder: any): Order {
+  return {
+    id: prismaOrder.id,
+    orderNumber: prismaOrder.orderNumber,
+    type: prismaOrder.type,
+    status: prismaOrder.status as OrderStatus,
+    items: prismaOrder.items?.map(toOrderItem) ?? [],
+    discount: prismaOrder.discount ?? 0,
+    progress: calculateOrderProgress(prismaOrder.status),
+    createdAt: prismaOrder.createdAt.toISOString(),
+    // ... map all fields
+  }
+}
+
+// Use in service methods
+export const orderService = {
+  getOrders: async (params, tenantId) => {
+    const orders = await prisma.order.findMany({ ... })
+    return { orders: orders.map(toOrder) }  // Transform before returning
+  },
+
+  getOrderById: async (id, tenantId): Promise<Order | null> => {
+    const order = await prisma.order.findFirst({ ... })
+    return order ? toOrder(order) : null
+  }
+}
+```
+
+**When to use transformations:**
+- Adding computed fields (e.g., `progress` from status)
+- Providing defaults for optional fields (e.g., `discount ?? 0`)
+- Converting Date objects to ISO strings
+- Flattening nested relations (e.g., `product.name` → `name`)
+- Ensuring frontend receives ready-to-use data
+
 ## Validation Strategy
 Zod schemas in `lib/server/validations/` for server-side validation:
 ```typescript
@@ -242,6 +389,7 @@ Note: Validation schemas live in `/lib/server/` (server-only), but types live in
 - ❌ Don't create unnecessary abstractions or utilities until actually needed (YAGNI)
 - ❌ Don't add excessive comments - write self-explanatory code instead
 - ❌ Don't hide/serialize UUIDs for internal systems - they're already secure
+- ❌ Don't use switch statements for status/type mappings - use lookup tables in constants
 
 ## AI Interaction Workflow
 **Always follow this 4-step process:**

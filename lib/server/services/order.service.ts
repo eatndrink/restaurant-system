@@ -1,4 +1,4 @@
-import { OrderStatus } from '@prisma/client'
+import type { Order, OrderItem, OrderStatus } from '@/lib/shared/types'
 
 import { workflowService } from './workflow.service'
 
@@ -11,10 +11,64 @@ import {
 } from '@/lib/server/validations/order.schema'
 import { prisma } from '@/lib/server/prisma'
 
+// ============================================================================
+// Transform Functions - Map Prisma results to frontend types
+// ============================================================================
+
+function calculateOrderProgress(status: string): number {
+  const progressMap: Record<string, number> = {
+    PENDING: 10,
+    CONFIRMED: 25,
+    PREPARING: 50,
+    READY: 75,
+    SERVED: 90,
+    COMPLETED: 100,
+    CANCELLED: 0
+  }
+  return progressMap[status] ?? 0
+}
+
+function toOrderItem(prismaItem: any): OrderItem {
+  return {
+    id: prismaItem.id,
+    name: prismaItem.product?.name ?? 'Unknown Product',
+    quantity: prismaItem.quantity,
+    price: prismaItem.unitPrice,
+    notes: prismaItem.notes ?? undefined
+  }
+}
+
+function toOrder(prismaOrder: any): Order {
+  return {
+    id: prismaOrder.id,
+    orderNumber: prismaOrder.orderNumber,
+    type: prismaOrder.type,
+    status: prismaOrder.status as OrderStatus,
+    customerName: prismaOrder.customerName ?? undefined,
+    tableNumber: prismaOrder.tableNumber ?? prismaOrder.table?.number ?? undefined,
+    tableId: prismaOrder.tableId ?? undefined,
+    items: prismaOrder.items?.map(toOrderItem) ?? [],
+    subtotal: prismaOrder.subtotal,
+    taxAmount: prismaOrder.taxAmount,
+    serviceCharge: prismaOrder.serviceCharge,
+    discount: prismaOrder.discount ?? 0,
+    total: prismaOrder.total,
+    paymentStatus: prismaOrder.paymentStatus,
+    paymentMethod: prismaOrder.paymentMethod ?? undefined,
+    paidAmount: prismaOrder.paidAmount ?? undefined,
+    createdAt: prismaOrder.createdAt.toISOString(),
+    updatedAt: prismaOrder.updatedAt.toISOString(),
+    completedAt: prismaOrder.completedAt?.toISOString() ?? undefined,
+    progress: calculateOrderProgress(prismaOrder.status)
+  }
+}
+
+
+// ============================================================================
+// Order Service
+// ============================================================================
+
 export const orderService = {
-  /**
-   * Generate unique order number for tenant
-   */
   async generateOrderNumber(tenantId: string): Promise<string> {
     const count = await prisma.order.count({
       where: { tenantId }
@@ -24,14 +78,10 @@ export const orderService = {
     return `ORD-${orderNum}`
   },
 
-  /**
-   * Calculate order totals based on items and tenant settings
-   */
   async calculateOrderTotals(
     items: Array<{ productId: string; quantity: number }>,
     tenantId: string
   ) {
-    // Fetch product prices
     const productIds = items.map(item => item.productId)
     const products = await prisma.product.findMany({
       where: {
@@ -76,9 +126,6 @@ export const orderService = {
     }
   },
 
-  /**
-   * Get orders with filtering and pagination
-   */
   async getOrders(params: OrderQueryInput, tenantId: string) {
     const { page = 1, limit = 10, status, type, search, startDate, endDate } = params
 
@@ -131,7 +178,7 @@ export const orderService = {
     ])
 
     return {
-      orders,
+      orders: orders.map(toOrder),
       pagination: {
         page,
         limit,
@@ -144,8 +191,8 @@ export const orderService = {
   /**
    * Get order by ID
    */
-  async getOrderById(id: string, tenantId: string) {
-    return await prisma.order.findFirst({
+  async getOrderById(id: string, tenantId: string): Promise<Order | null> {
+    const order = await prisma.order.findFirst({
       where: { id, tenantId },
       include: {
         items: {
@@ -163,6 +210,8 @@ export const orderService = {
         }
       }
     })
+
+    return order ? toOrder(order) : null
   },
 
   /**
@@ -235,7 +284,7 @@ export const orderService = {
       })
     }
 
-    return order
+    return toOrder(order)
   },
 
   /**
@@ -282,7 +331,7 @@ export const orderService = {
       }
     })
 
-    return updatedOrder
+    return toOrder(updatedOrder)
   },
 
   /**
@@ -344,7 +393,7 @@ export const orderService = {
       }
     })
 
-    return updatedOrder
+    return toOrder(updatedOrder)
   },
 
   /**
@@ -401,7 +450,7 @@ export const orderService = {
       })
     }
 
-    return updatedOrder
+    return toOrder(updatedOrder)
   },
 
   /**
@@ -424,7 +473,14 @@ export const orderService = {
     // Update order to cancelled
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
-      data: { status: 'CANCELLED' }
+      data: { status: 'CANCELLED' },
+      include: {
+        items: {
+          include: {
+            product: { select: { name: true } }
+          }
+        }
+      }
     })
 
     // Release table if applicable
@@ -438,6 +494,6 @@ export const orderService = {
       })
     }
 
-    return updatedOrder
+    return toOrder(updatedOrder)
   }
 }

@@ -1,7 +1,7 @@
 import crypto from 'crypto'
 
 import { prisma } from '@/lib/server/prisma'
-import { logger } from '@/lib/server/utils/logger'
+import { logger } from '@/lib/shared/utils/logger'
 
 export interface BlacklistedToken {
   token: string

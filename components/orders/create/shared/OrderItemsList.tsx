@@ -33,10 +33,10 @@ export function OrderItemsList({
   if (items.length === 0) {
     return (
       <div className={className}>
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="text-6xl mb-3">🛒</div>
-          <p className="text-default-500">No items added yet</p>
-          <p className="text-sm text-default-400 mt-1">
+        <div className="flex flex-col items-center justify-center py-8 text-center">
+          <div className="text-5xl mb-2">🛒</div>
+          <p className="text-sm text-default-500">No items added yet</p>
+          <p className="text-xs text-default-400 mt-1">
             Select items from the menu
           </p>
         </div>
@@ -47,49 +47,52 @@ export function OrderItemsList({
   return (
     <div className={className}>
       {/* Items List */}
-      <div className="space-y-3 mb-4">
+      <div className="space-y-1.5 lg:space-y-2 mb-2 lg:mb-3">
         {items.map((item) => {
           const itemTotal = item.product.price * item.quantity
 
           return (
             <div
               key={item.product.id}
-              className="flex gap-3 p-3 rounded-lg bg-default-50 hover:bg-default-100 transition-colors"
+              className="flex gap-1.5 lg:gap-2 p-1.5 lg:p-2 rounded-lg bg-default-50 hover:bg-default-100 transition-colors"
             >
               {/* Product Image */}
-              <div className="w-16 h-16 rounded-lg bg-default-200 overflow-hidden flex-shrink-0">
+              <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-lg bg-default-200 overflow-hidden flex-shrink-0">
                 {item.product.image ? (
                   <Image
                     src={item.product.image}
                     alt={item.product.name}
-
+                    width={48}
+                    height={48}
+                    className="object-cover"
                   />
                 ) : (
                   <div className="flex items-center justify-center w-full h-full text-default-400">
-                    <span className="text-2xl">🍽️</span>
+                    <span className="text-lg lg:text-xl">🍽️</span>
                   </div>
                 )}
               </div>
 
               {/* Product Details */}
               <div className="flex-1 min-w-0">
-                <h5 className="font-semibold text-sm line-clamp-1">
+                <h5 className="font-semibold text-xs line-clamp-1 leading-tight">
                   {item.product.name}
                 </h5>
-                <p className="text-xs text-default-500">
+                <p className="text-xs text-default-500 leading-tight">
                   ${item.product.price.toFixed(2)} each
                 </p>
 
                 {/* Quantity Controls */}
-                <div className="flex items-center gap-2 mt-2">
+                <div className="flex items-center gap-1 mt-1">
                   <Button
                     isIconOnly
                     size="sm"
                     variant="flat"
                     radius="lg"
                     onPress={() => onUpdateQuantity(item.product.id, item.quantity - 1)}
+                    className="min-w-5 w-5 h-5 lg:min-w-6 lg:w-6 lg:h-6"
                   >
-                    <Minus size={14} weight="bold" />
+                    <Minus size={10} weight="bold" className="lg:w-3 lg:h-3" />
                   </Button>
 
                   <Input
@@ -102,9 +105,9 @@ export function OrderItemsList({
                     size="sm"
                     radius="lg"
                     classNames={{
-                      base: "w-16",
-                      input: "text-center",
-                      inputWrapper: "h-8",
+                      base: "w-10 lg:w-12",
+                      input: "text-center text-xs",
+                      inputWrapper: "h-5 lg:h-6",
                     }}
                   />
 
@@ -114,8 +117,9 @@ export function OrderItemsList({
                     variant="flat"
                     radius="lg"
                     onPress={() => onUpdateQuantity(item.product.id, item.quantity + 1)}
+                    className="min-w-5 w-5 h-5 lg:min-w-6 lg:w-6 lg:h-6"
                   >
-                    <Plus size={14} weight="bold" />
+                    <Plus size={10} weight="bold" className="lg:w-3 lg:h-3" />
                   </Button>
 
                   <Button
@@ -125,50 +129,50 @@ export function OrderItemsList({
                     color="danger"
                     radius="lg"
                     onPress={() => onRemove(item.product.id)}
-                    className="ml-auto"
+                    className="ml-auto min-w-5 w-5 h-5 lg:min-w-6 lg:w-6 lg:h-6"
                   >
-                    <Trash size={14} weight="bold" />
+                    <Trash size={10} weight="bold" className="lg:w-3 lg:h-3" />
                   </Button>
                 </div>
               </div>
 
               {/* Item Total */}
               <div className="text-right flex-shrink-0">
-                <p className="font-bold text-sm">${itemTotal.toFixed(2)}</p>
+                <p className="font-bold text-xs">${itemTotal.toFixed(2)}</p>
               </div>
             </div>
           )
         })}
       </div>
 
-      <Divider className="my-4" />
+      <Divider className="my-1.5 lg:my-2" />
 
       {/* Price Summary */}
-      <div className="space-y-2">
-        <div className="flex justify-between text-sm">
+      <div className="space-y-1 lg:space-y-1.5">
+        <div className="flex justify-between text-xs">
           <span className="text-default-600">Subtotal</span>
           <span className="font-semibold">${subtotal.toFixed(2)}</span>
         </div>
 
         {taxAmount > 0 && (
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between text-xs">
             <span className="text-default-600">Tax</span>
             <span className="font-semibold">${taxAmount.toFixed(2)}</span>
           </div>
         )}
 
         {serviceCharge > 0 && (
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between text-xs">
             <span className="text-default-600">Service Charge</span>
             <span className="font-semibold">${serviceCharge.toFixed(2)}</span>
           </div>
         )}
 
-        <Divider className="my-2" />
+        <Divider className="my-1 lg:my-1.5" />
 
-        <div className="flex justify-between text-base">
+        <div className="flex justify-between text-xs lg:text-sm">
           <span className="font-bold">Total</span>
-          <span className="font-bold text-primary text-lg">${total.toFixed(2)}</span>
+          <span className="font-bold text-primary">${total.toFixed(2)}</span>
         </div>
       </div>
     </div>

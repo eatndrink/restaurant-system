@@ -1,13 +1,13 @@
 "use client"
 
-import type { OrderStatus, Order } from "@/lib/shared/types/order.types"
+import type { Order, OrderStatus, OrderStatusFilter, OrderSortOption, OrderQuery } from "@/lib/shared/types"
 
 import { useState, useMemo } from "react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 
 import { OrdersPageHeader } from "@/components/orders/OrdersPageHeader"
-import { OrderFilters, OrderStatusFilter, OrderSortOption } from "@/components/orders/OrderFilters"
+import { OrderFilters } from "@/components/orders/OrderFilters"
 import { OrderCard } from "@/components/orders/OrderCard"
 import { CreateOrderDrawer } from "@/components/orders/create/CreateOrderDrawer"
 import { useOrders } from "@/lib/client/queries/order.query"
@@ -19,11 +19,12 @@ export default function OrdersPage() {
   const [isCreateDrawerOpen, setIsCreateDrawerOpen] = useState(false)
 
   // Build API filters
-  const apiFilters = useMemo(() => {
-    const filters: any = {}
+  const apiFilters = useMemo((): OrderQuery => {
+    const filters: OrderQuery = {}
 
+    // Only add status filter if not "all"
     if (selectedStatus !== "all") {
-      filters.status = selectedStatus.toUpperCase() as OrderStatus
+      filters.status = selectedStatus as OrderStatus
     }
 
     if (searchQuery) {
@@ -56,14 +57,14 @@ export default function OrdersPage() {
 
   // Calculate status counts
   const statusCounts = useMemo(() => {
-    if (!data?.orders) return {}
+    if (!data?.orders) return { all: 0 }
 
     const counts: Record<string, number> = {
       all: data.orders.length
     }
 
     data.orders.forEach((order: Order) => {
-      const status = order.status.toLowerCase()
+      const status = order.status
       counts[status] = (counts[status] || 0) + 1
     })
 
@@ -93,7 +94,7 @@ export default function OrdersPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Spinner size="lg" label="Loading orders..." variant="wave"/>
+          <Spinner size="lg" label="Loading orders..." variant="wave" />
         </div>
       ) : error ? (
         <Card radius="lg" shadow="sm">

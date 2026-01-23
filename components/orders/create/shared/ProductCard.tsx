@@ -24,35 +24,41 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
       shadow="sm"
       classNames={{
         base: cn(
-          "transition-all duration-200",
+          "transition-all duration-200 h-full",
           product.isAvailable
             ? "hover:shadow-md hover:scale-[1.02] cursor-pointer"
             : "opacity-60 cursor-not-allowed"
         ),
       }}
     >
-      <CardBody className="p-0">
+      <CardBody className="p-0 flex flex-col h-full">
         {/* Product Image */}
-        <div className="relative w-full aspect-square bg-default-100 overflow-hidden rounded-t-lg">
+        <div className="relative w-full aspect-square bg-default-100 overflow-hidden rounded-t-lg flex-shrink-0">
           {product.image ? (
             <Image
               src={product.image}
               alt={product.name}
+              fill
+              className="object-cover"
             />
           ) : (
             <div className="flex items-center justify-center w-full h-full text-default-300">
-              <span className="text-4xl">🍽️</span>
+              <span className="text-2xl">🍽️</span>
             </div>
           )}
 
           {/* Availability Badge */}
-          <div className="absolute top-2 right-2">
+          <div className="absolute top-1 right-1">
             {product.isAvailable ? (
               <Chip
                 size="sm"
                 variant="flat"
                 color="success"
-                startContent={<CheckCircle size={14} weight="fill" />}
+                startContent={<CheckCircle size={10} weight="fill" />}
+                classNames={{
+                  base: "h-5 px-1",
+                  content: "text-xs px-0.5"
+                }}
               >
                 Available
               </Chip>
@@ -61,32 +67,36 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
                 size="sm"
                 variant="flat"
                 color="danger"
-                startContent={<XCircle size={14} weight="fill" />}
+                startContent={<XCircle size={10} weight="fill" />}
+                classNames={{
+                  base: "h-5 px-1",
+                  content: "text-xs px-0.5"
+                }}
               >
-                Not Available
+                Unavailable
               </Chip>
             )}
           </div>
         </div>
 
         {/* Product Info */}
-        <div className="p-3 space-y-2">
-          <div>
-            <h4 className="font-semibold text-sm line-clamp-1">{product.name}</h4>
+        <div className="p-1.5 space-y-0.5 flex-grow flex flex-col justify-between">
+          <div className="min-h-0">
+            <h4 className="font-semibold text-xs line-clamp-1 leading-tight">{product.name}</h4>
             {product.description && (
-              <p className="text-xs text-default-500 line-clamp-2 mt-0.5">
+              <p className="text-xs text-default-500 line-clamp-1 mt-0.5 leading-tight">
                 {product.description}
               </p>
             )}
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-primary font-bold">
+          <div className="flex items-center justify-between mt-auto pt-0.5">
+            <span className="text-primary font-bold text-xs">
               ${product.price.toFixed(2)}
             </span>
             {product.stockQuantity !== null && product.stockQuantity !== undefined && (
               <span className="text-xs text-default-400">
-                Stock: {product.stockQuantity}
+                {product.stockQuantity}
               </span>
             )}
           </div>

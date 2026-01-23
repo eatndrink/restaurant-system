@@ -1,6 +1,6 @@
 "use client"
 
-import type { Order } from "@/lib/shared/types/order.types"
+import type { Order } from "@/lib/shared/types"
 
 import { Card, CardHeader, CardBody, CardFooter } from "@heroui/card"
 import { Avatar } from "@heroui/avatar"

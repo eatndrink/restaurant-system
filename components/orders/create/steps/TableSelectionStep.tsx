@@ -1,134 +1,139 @@
 "use client"
 
 import type { useOrderCreation } from "../useOrderCreation"
+import type { TableStatus } from "@/lib/shared/types/table.types"
 
 import { Button } from "@heroui/button"
-import { Select, SelectItem } from "@heroui/select"
+import { RadioGroup, Radio } from "@heroui/radio"
+import { Chip } from "@heroui/chip"
 import { ArrowRight, CheckCircle, Clock, XCircle } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 
 import { useTables } from "@/lib/client/queries/table.query"
+import { TABLE_STATUS_LABELS, TABLE_STATUS_COLORS } from "@/lib/shared/constants/table.constants"
 
 interface TableSelectionStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
+}
+
+// Table status icons configuration
+const TABLE_STATUS_ICONS: Record<TableStatus, React.ReactNode> = {
+  AVAILABLE: <CheckCircle size={14} weight="fill" />,
+  OCCUPIED: <XCircle size={14} weight="fill" />,
+  RESERVED: <Clock size={14} weight="fill" />,
+  CLEANING: null,
+  OUT_OF_ORDER: null
 }
 
 export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
   const { data: tables, isLoading, error } = useTables()
 
   const handleContinue = () => {
-    if (orderCreation.canProceed) {
-      orderCreation.nextStep()
-    }
+    orderCreation.nextStep()
   }
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'AVAILABLE':
-        return <CheckCircle size={16} weight="fill" className="text-success" />
-      case 'OCCUPIED':
-        return <XCircle size={16} weight="fill" className="text-danger" />
-      case 'RESERVED':
-        return <Clock size={16} weight="fill" className="text-warning" />
-      default:
-        return null
-    }
-  }
+  const getStatusColor = (status: string) =>
+    TABLE_STATUS_COLORS[status as TableStatus] ?? 'default'
 
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'AVAILABLE':
-        return 'Available'
-      case 'OCCUPIED':
-        return 'Occupied'
-      case 'RESERVED':
-        return 'Reserved'
-      case 'CLEANING':
-        return 'Cleaning'
-      case 'OUT_OF_ORDER':
-        return 'Out of Order'
-      default:
-        return status
-    }
-  }
+  const getStatusIcon = (status: string) =>
+    TABLE_STATUS_ICONS[status as TableStatus] ?? null
+
+  const getStatusLabel = (status: string) =>
+    TABLE_STATUS_LABELS[status as TableStatus] ?? status
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 px-6 py-8 space-y-8">
-        <div className="max-w-2xl mx-auto space-y-8">
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="max-w-2xl mx-auto space-y-4">
           <div>
-            <h3 className="text-2xl font-bold mb-2">Select Table</h3>
-            <p className="text-default-500">Choose an available table for this dine-in order</p>
+            <h3 className="text-lg font-bold mb-1">Select Table</h3>
+            <p className="text-sm text-default-500">Choose an available table for this dine-in order</p>
           </div>
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Spinner size="lg" label="Loading tables..." />
+              <Spinner size="lg" label="Loading tables..." variant="wave" />
             </div>
           ) : error ? (
-            <div className="p-6 rounded-lg bg-danger-50 border border-danger-200">
-              <p className="text-danger text-center">Failed to load tables. Please try again.</p>
+            <div className="p-4 rounded-lg bg-danger-50 border border-danger-200">
+              <p className="text-danger text-sm text-center">Failed to load tables. Please try again.</p>
             </div>
           ) : !tables || tables.length === 0 ? (
-            <div className="p-6 rounded-lg bg-warning-50 border border-warning-200">
-              <p className="text-warning text-center">No tables available. Please add tables in settings.</p>
+            <div className="p-4 rounded-lg bg-warning-50 border border-warning-200">
+              <p className="text-warning text-sm text-center">No tables available. Please add tables in settings.</p>
             </div>
           ) : (
-            <div className="space-y-3">
-              <p className="text-sm font-semibold text-foreground">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-foreground">
                 Table <span className="text-danger">*</span>
               </p>
-              <Select
-                label="Select a table"
-                placeholder="Choose a table"
-                selectedKeys={orderCreation.tableId ? [orderCreation.tableId] : []}
-                onSelectionChange={(keys) => {
-                  const selectedId = Array.from(keys)[0] as string
-                  orderCreation.setTableId(selectedId || '')
-                }}
-                radius="lg"
-                size="lg"
+              <RadioGroup
+                value={orderCreation.tableId}
+                onValueChange={orderCreation.setTableId}
                 classNames={{
-                  trigger: "bg-default-100",
-                  value: "text-base",
+                  wrapper: "gap-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
                 }}
               >
-                {tables.map((table) => (
-                  <SelectItem key={table.id}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold">{table.number}</span>
-                        {table.name && (
-                          <span className="text-sm text-default-500">{table.name}</span>
-                        )}
+                {tables.map((table) => {
+                  const isAvailable = table.status === 'AVAILABLE'
+
+                  return (
+                    <Radio
+                      key={table.id}
+                      value={table.id}
+                      isDisabled={!isAvailable}
+                      classNames={{
+                        base: `inline-flex m-0 bg-content1 hover:bg-content2 items-center justify-between flex-row-reverse max-w-full cursor-pointer rounded-lg gap-3 p-3 border-2 border-default-200 data-[selected=true]:border-primary ${!isAvailable ? 'opacity-60' : ''}`,
+                        label: "text-sm font-medium",
+                      }}
+                    >
+                      <div className="flex flex-col gap-1.5 w-full">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-sm">Table {table.number}</span>
+                            {table.name && (
+                              <span className="text-xs text-default-500">({table.name})</span>
+                            )}
+                          </div>
+                          <Chip
+                            size="sm"
+                            variant="flat"
+                            color={getStatusColor(table.status) as any}
+                            startContent={getStatusIcon(table.status)}
+                            classNames={{
+                              base: "h-5 px-1",
+                              content: "text-xs px-0.5"
+                            }}
+                          >
+                            {getStatusLabel(table.status)}
+                          </Chip>
+                        </div>
+                        <span className="text-xs text-default-400">{table.capacity} seats</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-default-500">{table.capacity} seats</span>
-                        {getStatusIcon(table.status)}
-                      </div>
-                    </div>
-                  </SelectItem>
-                ))}
-              </Select>
+                    </Radio>
+                  )
+                })}
+              </RadioGroup>
               <p className="text-xs text-default-500">
-                Only available tables are shown
+                Select an available table to continue
               </p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Footer Actions */}
-      <div className="px-6 py-4 border-t border-default-200 bg-content1">
+      {/* Fixed Footer Actions */}
+      <div className="px-6 py-3 border-t border-default-200 bg-content1 flex-shrink-0">
         <div className="flex justify-end max-w-2xl mx-auto">
           <Button
             color="primary"
-            size="lg"
+            size="md"
             radius="lg"
-            endContent={<ArrowRight size={20} weight="bold" />}
+            endContent={<ArrowRight size={18} weight="bold" />}
             onPress={handleContinue}
-            isDisabled={!orderCreation.canProceed || isLoading}
-            className="font-semibold min-w-40"
+            isDisabled={isLoading}
+            className="font-semibold"
           >
             Continue
           </Button>

@@ -5,6 +5,7 @@ import type { Product } from '@/lib/shared/types/product.types'
 import { useState, useMemo } from 'react'
 
 import { OrderType } from '@/lib/shared/types/order.types'
+import { toast } from '@/lib/client/toast'
 
 export interface CartItem {
   product: Product
@@ -65,20 +66,59 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     return subtotal + taxAmount + serviceCharge
   }, [subtotal, taxAmount, serviceCharge])
 
-  // Validation
-  const canProceedFromStep = (step: number): boolean => {
-    switch (step) {
-      case 1: // Order Info
-        return state.orderType !== null
-      case 2: // Table Selection (only for dine-in)
-        return state.orderType !== 'DINE_IN' || state.tableId !== ''
-      case 3: // Menu Selection
-        return state.items.size > 0
-      case 4: // Summary
-        return true
-      default:
-        return true
+  // Helper to determine which logical step we're on
+  const getCurrentLogicalStep = (stepNumber: number): string => {
+    if (stepNumber === 1) return 'ORDER_INFO'
+    if (state.orderType === 'DINE_IN') {
+      if (stepNumber === 2) return 'TABLE_SELECTION'
+      if (stepNumber === 3) return 'MENU_SELECTION'
+      if (stepNumber === 4) return 'SUMMARY'
+      if (stepNumber === 5) return 'PAYMENT'
+    } else {
+      if (stepNumber === 2) return 'MENU_SELECTION'
+      if (stepNumber === 3) return 'SUMMARY'
+      if (stepNumber === 4) return 'PAYMENT'
     }
+    return 'UNKNOWN'
+  }
+
+  // Validation with error messages
+  const validateCurrentStep = (): { isValid: boolean; message?: string } => {
+    const logicalStep = getCurrentLogicalStep(state.currentStep)
+
+    switch (logicalStep) {
+      case 'ORDER_INFO':
+        if (!state.orderType) {
+          return { isValid: false, message: 'Please select an order type' }
+        }
+        return { isValid: true }
+
+      case 'TABLE_SELECTION':
+        if (!state.tableId) {
+          return { isValid: false, message: 'Please select a table for dine-in orders' }
+        }
+        return { isValid: true }
+
+      case 'MENU_SELECTION':
+        if (state.items.size === 0) {
+          return { isValid: false, message: 'Please add at least one item to your order' }
+        }
+        return { isValid: true }
+
+      case 'SUMMARY':
+        return { isValid: true }
+
+      case 'PAYMENT':
+        return { isValid: true }
+
+      default:
+        return { isValid: true }
+    }
+  }
+
+  // Legacy function for compatibility
+  const canProceedFromStep = (): boolean => {
+    return validateCurrentStep().isValid
   }
 
   // Actions
@@ -142,18 +182,23 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
   }
 
   const nextStep = () => {
-    setState((prev) => {
-      if (canProceedFromStep(prev.currentStep)) {
-        const newCompleted = new Set(prev.completedSteps)
-        newCompleted.add(prev.currentStep)
+    const validation = validateCurrentStep()
 
-        return {
-          ...prev,
-          currentStep: prev.currentStep + 1,
-          completedSteps: newCompleted,
-        }
+    if (!validation.isValid) {
+      toast.error('Validation Error', validation.message)
+      return
+    }
+
+    setState((prev) => {
+      const newCompleted = new Set(prev.completedSteps)
+      newCompleted.add(prev.currentStep)
+      const newStep = prev.currentStep + 1
+
+      return {
+        ...prev,
+        currentStep: newStep,
+        completedSteps: newCompleted,
       }
-      return prev
     })
   }
 
@@ -198,8 +243,10 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     totalQuantity: Array.from(state.items.values()).reduce((sum, item) => sum + item.quantity, 0),
 
     // Validation
+    getCurrentLogicalStep,
+    validateCurrentStep,
     canProceedFromStep,
-    canProceed: canProceedFromStep(state.currentStep),
+    canProceed: canProceedFromStep(),
 
     // Actions
     setOrderType,

@@ -71,9 +71,7 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
   }
 
   const handleContinue = () => {
-    if (orderCreation.canProceed) {
-      orderCreation.nextStep()
-    }
+    orderCreation.nextStep()
   }
 
   const itemsArray = Array.from(orderCreation.items.values())
@@ -81,48 +79,45 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-hidden">
-        <div className="h-full flex flex-col lg:flex-row gap-4 p-6">
+        <div className="h-full flex flex-col lg:flex-row gap-3 p-4">
           {/* Left Side: Menu Selection */}
           <div className="flex-1 flex flex-col min-h-0 lg:w-2/3">
-            <div className="mb-4">
-              <h3 className="text-2xl font-bold mb-4">Select Menu Items</h3>
+            <div className="mb-3">
+              <h3 className="text-lg font-bold mb-2">Select Menu Items</h3>
 
               {/* Search */}
               <Input
                 placeholder="Search items..."
                 value={searchQuery}
                 onValueChange={setSearchQuery}
-                startContent={<MagnifyingGlass size={20} className="text-default-400" />}
+                startContent={<MagnifyingGlass size={18} className="text-default-400" />}
                 radius="lg"
+                size="sm"
                 classNames={{
                   input: "text-sm",
                   inputWrapper: "bg-default-100",
                 }}
-                className="mb-4"
+                className="mb-3"
               />
 
               {/* Category Tabs */}
-              {isLoading ? (
-                <div className="flex justify-center py-4">
-                  <Spinner size="sm" />
-                </div>
-              ) : categories && categories.length > 0 ? (
+              {categories && categories.length > 0 && (
                 <CategoryTabs
                   categories={categories}
                   selectedCategory={selectedCategory}
                   onCategoryChange={setSelectedCategory}
                 />
-              ) : null}
+              )}
             </div>
 
             {/* Products Grid */}
             <div className="flex-1 overflow-y-auto -mr-2 pr-2">
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Spinner size="lg" label="Loading menu..." />
+                  <Spinner size="lg" label="Loading menu..." variant="wave" />
                 </div>
               ) : filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pb-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 pb-4 auto-rows-fr">
                   {filteredProducts.map((product) => (
                     <ProductCard
                       key={product.id}
@@ -133,7 +128,7 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="text-6xl mb-3">🔍</div>
+                  <div className="text-5xl mb-2">🔍</div>
                   <p className="text-default-500">No products found</p>
                   {searchQuery && (
                     <p className="text-sm text-default-400 mt-1">
@@ -147,15 +142,15 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
 
           {/* Right Side: Order Details */}
           <div className="lg:w-1/3 flex flex-col min-h-0">
-            <div className="p-4 rounded-lg border-2 border-default-200 bg-content1 flex flex-col h-full">
-              <div className="mb-4">
-                <h4 className="font-bold text-lg">Order Details</h4>
-                <p className="text-sm text-default-500">
+            <div className="p-2 lg:p-3 rounded-lg border-2 border-default-200 bg-content1 flex flex-col h-full">
+              <div className="mb-2 lg:mb-3">
+                <h4 className="font-bold text-sm lg:text-base">Order Details</h4>
+                <p className="text-xs text-default-500">
                   {itemsArray.length} {itemsArray.length === 1 ? 'item' : 'items'} • {orderCreation.totalQuantity} total
                 </p>
               </div>
 
-              <div className="flex-1 overflow-y-auto -mr-2 pr-2">
+              <div className="flex-1 overflow-y-auto -mr-1 pr-1 lg:-mr-2 lg:pr-2">
                 <OrderItemsList
                   items={itemsArray}
                   onUpdateQuantity={orderCreation.updateItemQuantity}
@@ -172,25 +167,24 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
       </div>
 
       {/* Footer Actions */}
-      <div className="px-6 py-4 border-t border-default-200 bg-content1">
+      <div className="px-4 py-3 border-t border-default-200 bg-content1">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-default-500">
+            <p className="text-xs text-default-500">
               {itemsArray.length} {itemsArray.length === 1 ? 'item' : 'items'} added
             </p>
-            <p className="font-bold text-lg text-primary">
+            <p className="font-bold text-base text-primary">
               Total: ${orderCreation.total.toFixed(2)}
             </p>
           </div>
 
           <Button
             color="primary"
-            size="lg"
+            size="md"
             radius="lg"
-            endContent={<ArrowRight size={20} weight="bold" />}
+            endContent={<ArrowRight size={18} weight="bold" />}
             onPress={handleContinue}
-            isDisabled={!orderCreation.canProceed}
-            className="font-semibold min-w-40"
+            className="font-semibold"
           >
             Continue
           </Button>

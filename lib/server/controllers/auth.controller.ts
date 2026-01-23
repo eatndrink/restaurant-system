@@ -5,7 +5,7 @@ import { NextResponse, NextRequest } from 'next/server'
 
 import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
 import { authService, tokenBlacklistService } from '@/lib/server/services'
-import { logger } from '@/lib/server/utils/logger'
+import { logger } from '@/lib/shared/utils/logger'
 
 export const authController = {
   async loginWithPin(validatedData: LoginCredentials) {

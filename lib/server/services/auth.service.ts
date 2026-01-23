@@ -7,7 +7,7 @@ import { tokenBlacklistService } from './token-blacklist.service'
 
 import { prisma } from '@/lib/server/prisma'
 import { env } from '@/lib/server/env'
-import { logger } from '@/lib/server/utils/logger'
+import { logger } from '@/lib/shared/utils/logger'
 
 
 export const authService = {

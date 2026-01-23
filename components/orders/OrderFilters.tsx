@@ -1,25 +1,23 @@
 "use client"
 
+import type { OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
+
 import { Chip } from "@heroui/chip"
 import { Select, SelectItem } from "@heroui/select"
 
-import { OrderStatus } from "@/lib/shared/types/order.types"
-
-export type OrderSortOption = "latest" | "oldest" | "type"
-
 interface OrderFiltersProps {
-  selectedStatus: OrderStatus
-  onStatusChange: (status: OrderStatus) => void
+  selectedStatus: OrderStatusFilter
+  onStatusChange: (status: OrderStatusFilter) => void
   sortBy: OrderSortOption
   onSortChange: (sort: OrderSortOption) => void
-  statusCounts: Record<OrderStatus, number>
+  statusCounts: Record<string, number>
 }
 
-const STATUS_FILTERS = [
-  { key: "all" as const, label: "All" },
-  { key: "PENDING" as const, label: "Pending" },
-  { key: "READY_TO_SERVE" as const, label: "Ready to Served" },
-  { key: "WAITING_PAYMENT" as const, label: "Waiting for Payment" }
+const STATUS_FILTERS: Array<{ key: OrderStatusFilter; label: string }> = [
+  { key: "all", label: "All" },
+  { key: "PENDING", label: "Pending" },
+  { key: "READY", label: "Ready" },
+  { key: "COMPLETED", label: "Completed" }
 ]
 
 const SORT_OPTIONS = [
@@ -76,7 +74,7 @@ export function OrderFilters({
         }}
       >
         {SORT_OPTIONS.map((option) => (
-          <SelectItem key={option.key} value={option.key}>
+          <SelectItem key={option.key}>
             {option.label}
           </SelectItem>
         ))}

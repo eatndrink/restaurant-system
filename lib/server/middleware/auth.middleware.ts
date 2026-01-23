@@ -1,6 +1,8 @@
 import type { NextRequest } from 'next/server'
 
-import { logger } from '../utils/logger'
+import { logger } from '@/lib/shared/utils/logger'
+
+
 /**
  * Enhanced Authentication Middleware with HttpOnly Cookie Support
  * Verifies JWT tokens and attaches user data to request

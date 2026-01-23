@@ -1,5 +1,7 @@
 export type OrderType = "DINE_IN" | "TAKEAWAY" | "DELIVERY"
 export type OrderStatus = "PENDING" | "CONFIRMED" | "PREPARING" | "READY" | "SERVED" | "COMPLETED" | "CANCELLED"
+export type OrderStatusFilter = OrderStatus | "all"
+export type OrderSortOption = "latest" | "oldest" | "type"
 export type PaymentMethod = "CASH" | "CARD" | "BANK_TRANSFER" | "DIGITAL_WALLET"
 export type PaymentStatus = "PENDING" | "PARTIAL" | "PAID" | "REFUNDED"
 

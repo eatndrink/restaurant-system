@@ -1,17 +1,17 @@
 "use client"
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
-import { Button } from "@heroui/button"
-import { X, CaretLeft } from "@phosphor-icons/react"
+import { Breadcrumbs, BreadcrumbItem } from "@heroui/breadcrumbs"
 import { useMemo } from "react"
 
 import { useOrderCreation } from "./useOrderCreation"
-import { StepIndicator } from "./shared/StepIndicator"
 import { OrderInfoStep } from "./steps/OrderInfoStep"
 import { TableSelectionStep } from "./steps/TableSelectionStep"
 import { MenuSelectionStep } from "./steps/MenuSelectionStep"
 import { OrderSummaryStep } from "./steps/OrderSummaryStep"
 import { PaymentStep } from "./steps/PaymentStep"
+
+import { ALL_ORDER_STEPS } from "@/lib/shared/constants"
 
 interface CreateOrderDrawerProps {
   isOpen: boolean
@@ -19,88 +19,55 @@ interface CreateOrderDrawerProps {
 }
 
 export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
-  const orderCreation = useOrderCreation({ taxRate: 0.12, serviceCharge: 0.1 }) // TODO: Get from tenant settings
+  const orderCreation = useOrderCreation({ taxRate: 0.12, serviceCharge: 0.1 })
 
-  // Build steps - always show all steps but mark some as disabled
-  const steps = useMemo(() => {
-    const allSteps = [
-      {
-        number: 1,
-        label: "Order Info",
-        isActive: false,
-        isCompleted: false,
-        isDisabled: false,
-      },
-      {
-        number: 2,
-        label: "Table",
-        isActive: false,
-        isCompleted: false,
-        isDisabled: orderCreation.orderType !== 'DINE_IN', // Disable for non-dine-in
-      },
-      {
-        number: 3,
-        label: "Menu",
-        isActive: false,
-        isCompleted: false,
-        isDisabled: false,
-      },
-      {
-        number: 4,
-        label: "Summary",
-        isActive: false,
-        isCompleted: false,
-        isDisabled: false,
-      },
-      {
-        number: 5,
-        label: "Payment",
-        isActive: false,
-        isCompleted: false,
-        isDisabled: !orderCreation.includePayment,
-      },
-    ]
+  const activeSteps = useMemo(() => {
+    const steps = new Set<string>(['ORDER_INFO', 'MENU_SELECTION', 'SUMMARY'])
 
-    // Set active and completed states
-    return allSteps.map((step, index) => ({
-      ...step,
-      isActive: index + 1 === orderCreation.currentStep,
-      isCompleted: orderCreation.completedSteps.has(index + 1),
-    }))
-  }, [orderCreation.orderType, orderCreation.currentStep, orderCreation.completedSteps, orderCreation.includePayment])
+    if (orderCreation.orderType === 'DINE_IN') {
+      steps.add('TABLE_SELECTION')
+    }
+
+    if (orderCreation.includePayment) {
+      steps.add('PAYMENT')
+    }
+
+    return steps
+  }, [orderCreation.orderType, orderCreation.includePayment])
+
+  const currentLogicalStep = orderCreation.getCurrentLogicalStep(orderCreation.currentStep)
+  const currentStepIndex = ALL_ORDER_STEPS.findIndex(
+    step => step.logicalName === currentLogicalStep
+  )
 
   const handleClose = () => {
     orderCreation.reset()
     onClose()
   }
 
-  const handleBack = () => {
-    if (orderCreation.currentStep === 1) {
-      handleClose()
-    } else {
-      orderCreation.previousStep()
+  const handleStepClick = (stepIndex: number, stepLogicalName: string) => {
+    const isStepActive = activeSteps.has(stepLogicalName)
+    const isPastStep = stepIndex < currentStepIndex
+
+    if (isStepActive && isPastStep) {
+      const stepsBack = currentStepIndex - stepIndex
+      for (let i = 0; i < stepsBack; i++) {
+        orderCreation.previousStep()
+      }
     }
   }
 
-  // Render current step
   const renderStep = () => {
-    let actualStep = orderCreation.currentStep
-
-    // Adjust step number if no table selection (takeaway/delivery)
-    if (orderCreation.orderType !== 'DINE_IN' && orderCreation.currentStep >= 2) {
-      actualStep = orderCreation.currentStep + 1
-    }
-
-    switch (actualStep) {
-      case 1:
+    switch (currentLogicalStep) {
+      case 'ORDER_INFO':
         return <OrderInfoStep orderCreation={orderCreation} />
-      case 2:
+      case 'TABLE_SELECTION':
         return <TableSelectionStep orderCreation={orderCreation} />
-      case 3:
+      case 'MENU_SELECTION':
         return <MenuSelectionStep orderCreation={orderCreation} />
-      case 4:
+      case 'SUMMARY':
         return <OrderSummaryStep orderCreation={orderCreation} onClose={handleClose} />
-      case 5:
+      case 'PAYMENT':
         return <PaymentStep orderCreation={orderCreation} onClose={handleClose} />
       default:
         return null
@@ -120,36 +87,57 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
       }}
     >
       <DrawerContent>
-        <DrawerHeader className="flex items-center justify-between px-6 py-4 border-b border-default-200">
-          <Button
-            isIconOnly
-            variant="light"
-            radius="lg"
-            onPress={handleBack}
-          >
-            {orderCreation.currentStep === 1 ? (
-              <X size={24} weight="bold" />
-            ) : (
-              <CaretLeft size={24} weight="bold" />
-            )}
-          </Button>
-
-          <h2 className="text-xl font-bold">Create New Order</h2>
-
-          {/* <Button
-            isIconOnly
-            variant="light"
-            radius="lg"
-            onPress={handleClose}
-          >
-            <X size={24} weight="bold" />
-          </Button> */}
+        <DrawerHeader className="flex items-center justify-start px-4 py-2 border-b border-default-200">
+          <h2 className="text-lg font-bold">Create New Order</h2>
         </DrawerHeader>
 
-        {/* Step Indicator */}
-        <StepIndicator steps={steps} />
+        <div className="px-4 py-3 border-b border-default-200 flex justify-start">
+          <Breadcrumbs
+            size="lg"
+            radius="lg"
+            underline="hover"
+            variant="solid"
+            itemClasses={{
+              item: [
+                "text-primary-foreground/60 data-[current=true]:text-primary-foreground",
+                "data-[disabled=true]:text-primary-foreground/30 data-[disabled=true]:pointer-events-none",
+                "px-6 py-1",
+              ].join(" "),
+              separator: "text-primary-foreground/40",
+            }}
+          >
+            {ALL_ORDER_STEPS.map((step, index) => {
+              const isCurrent = index === currentStepIndex
+              const isPast = index < currentStepIndex
+              const isFuture = index > currentStepIndex
+              const isActive = activeSteps.has(step.logicalName)
+              const isDisabled = !isActive || isFuture
 
-        {/* Step Content */}
+              return (
+                <BreadcrumbItem
+                  key={step.key}
+                  isCurrent={isCurrent && isActive}
+                  isDisabled={isDisabled}
+                  startContent={step.icon}
+                  onPress={() => handleStepClick(index, step.logicalName)}
+                  classNames={{
+                    item: [
+                      isActive && isPast ? "cursor-pointer hover:text-primary-foreground" : "",
+                      !isActive ? "opacity-40" : "",
+                      isFuture ? "pointer-events-none" : "",
+                      isPast ? "text-primary-foreground" : "",
+                      isCurrent ? "font-bold" : "",
+                      isDisabled ? "pointer-events-none text-danger-500" : "",
+                    ].join(" "),
+                  }}
+                >
+                  <span className="hidden sm:inline">{step.label}</span>
+                </BreadcrumbItem>
+              )
+            })}
+          </Breadcrumbs>
+        </div>
+
         <DrawerBody className="overflow-y-auto">
           {renderStep()}
         </DrawerBody>

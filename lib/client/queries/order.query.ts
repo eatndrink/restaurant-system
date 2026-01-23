@@ -5,7 +5,7 @@ import type {
   UpdateOrderStatusRequest,
   UpdateOrderItemsRequest,
   ProcessPaymentRequest
-} from '@/lib/shared/types/order.types'
+} from '@/lib/shared/types'
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
