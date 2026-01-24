@@ -10,6 +10,7 @@ import { ShoppingCart, CreditCard, Storefront, Package, Truck } from "@phosphor-
 import { OrderItemsList } from "../shared/OrderItemsList"
 
 import { useCreateOrder } from "@/lib/client/queries/order.query"
+import { logger } from "@/lib/shared/utils/logger"
 
 interface OrderSummaryStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
@@ -42,6 +43,8 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
   }
 
   const handleCreateOrder = async () => {
+    logger.group('OrderSummaryStep: handleCreateOrder')
+    logger.info('1. Starting mutation...')
     try {
       const orderData = {
         type: orderCreation.orderType,
@@ -55,9 +58,15 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
       }
 
       await createOrderMutation.mutateAsync(orderData)
+      logger.info('2. Mutation succeeded, calling reset...')
       orderCreation.reset()
+      logger.info('3. Reset done, calling onClose...')
       onClose()
+      logger.info('4. onClose called')
+      logger.groupEnd()
     } catch {
+      logger.error('Mutation failed')
+      logger.groupEnd()
       // Error handled by mutation
     }
   }
@@ -102,10 +111,10 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
                 </div>
               )}
 
-              {orderCreation.tableId && (
+              {orderCreation.tableName && (
                 <div>
                   <p className="text-xs text-default-500 mb-1">Table</p>
-                  <p className="font-semibold text-sm">Table {orderCreation.tableId}</p>
+                  <p className="font-semibold text-sm">{orderCreation.tableName}</p>
                 </div>
               )}
             </div>

@@ -17,6 +17,32 @@ export interface Role {
   updatedAt: Date
 }
 
+export interface TokenTenantSettings {
+  taxRate: number
+  serviceCharge: number
+}
+
+export interface AccessTokenPayload {
+  userId: string
+  tenantId: string | null
+  userName?: string
+  tenantName?: string
+  tenantSettings?: TokenTenantSettings | null
+  permissions: string[]
+  isSuperAdmin: boolean
+  type: 'access'
+  iat: number
+  exp: number
+}
+
+export interface RefreshTokenPayload {
+  userId: string
+  tenantId: string | null
+  type: 'refresh'
+  iat: number
+  exp: number
+}
+
 export interface CreateRoleRequest {
   name: string
   description?: string

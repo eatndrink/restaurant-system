@@ -45,7 +45,7 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
     <div className="flex flex-col h-full">
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto px-6 py-4">
-        <div className="max-w-2xl mx-auto space-y-4">
+        <div className="max-w-4xl mx-auto space-y-4">
           <div>
             <h3 className="text-lg font-bold mb-1">Select Table</h3>
             <p className="text-sm text-default-500">Choose an available table for this dine-in order</p>
@@ -70,7 +70,11 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
               </p>
               <RadioGroup
                 value={orderCreation.tableId}
-                onValueChange={orderCreation.setTableId}
+                onValueChange={(id) => {
+                  const selectedTable = tables.find(t => t.id === id)
+                  const displayName = selectedTable?.name || `Table ${selectedTable?.number}` || ''
+                  orderCreation.setTableId(id, displayName)
+                }}
                 classNames={{
                   wrapper: "gap-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
                 }}
@@ -89,11 +93,11 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
                       }}
                     >
                       <div className="flex flex-col gap-1.5 w-full">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-sm">Table {table.number}</span>
+                        <div className="flex items-start justify-between w-full">
+                          <div className="flex items-start gap-1.5 flex-col justify-center">
+                            <span className="font-bold text-sm">{table.number}</span>
                             {table.name && (
-                              <span className="text-xs text-default-500">({table.name})</span>
+                              <span className="text-xs text-default-500 w-20 line-clamp-1">({table.name})</span>
                             )}
                           </div>
                           <Chip

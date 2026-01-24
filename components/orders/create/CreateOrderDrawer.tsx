@@ -12,6 +12,7 @@ import { OrderSummaryStep } from "./steps/OrderSummaryStep"
 import { PaymentStep } from "./steps/PaymentStep"
 
 import { ALL_ORDER_STEPS } from "@/lib/shared/constants"
+import { logger } from "@/lib/shared/utils/logger"
 
 interface CreateOrderDrawerProps {
   isOpen: boolean
@@ -41,8 +42,11 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
   )
 
   const handleClose = () => {
+    logger.info('CreateOrderDrawer: handleClose called')
     orderCreation.reset()
+    logger.info('CreateOrderDrawer: reset done, calling parent onClose')
     onClose()
+    logger.info('CreateOrderDrawer: parent onClose called')
   }
 
   const handleStepClick = (stepIndex: number, stepLogicalName: string) => {
@@ -127,7 +131,7 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
                       isFuture ? "pointer-events-none" : "",
                       isPast ? "text-primary-foreground" : "",
                       isCurrent ? "font-bold" : "",
-                      isDisabled ? "pointer-events-none text-danger-500" : "",
+                      isDisabled ? "pointer-events-none" : "",
                     ].join(" "),
                   }}
                 >

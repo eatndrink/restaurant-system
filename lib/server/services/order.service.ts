@@ -65,67 +65,74 @@ function toOrder(prismaOrder: any): Order {
 
 
 // ============================================================================
+// Helper Functions
+// ============================================================================
+
+function calculateTotalsFromProducts(
+  items: Array<{ productId: string; quantity: number }>,
+  products: Array<{ id: string; price: number }>,
+  tenantSettings: { taxRate: number; serviceCharge: number }
+) {
+  let subtotal = 0
+  items.forEach(item => {
+    const product = products.find(p => p.id === item.productId)
+    if (product) {
+      subtotal += product.price * item.quantity
+    }
+  })
+
+  const taxAmount = subtotal * (tenantSettings.taxRate / 100)
+  const serviceCharge = subtotal * (tenantSettings.serviceCharge / 100)
+  const total = subtotal + taxAmount + serviceCharge
+
+  return { subtotal, taxAmount, serviceCharge, total }
+}
+
+async function fetchOrderPrerequisites(
+  items: Array<{ productId: string; quantity: number }>,
+  tenantId: string,
+  tenantSettings: { taxRate: number; serviceCharge: number },
+  tableId?: string
+) {
+  const productIds = items.map(item => item.productId)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  const [products, orderCount, table] = await Promise.all([
+    prisma.product.findMany({
+      where: { id: { in: productIds }, tenantId },
+      select: { id: true, price: true }
+    }),
+    prisma.order.count({
+      where: { tenantId, createdAt: { gte: today } }
+    }),
+    tableId 
+      ? prisma.table.findFirst({ where: { id: tableId, tenantId }, select: { number: true } })
+      : null
+  ])
+
+  if (products.length !== items.length) {
+    throw new Error('Some products not found or do not belong to this tenant')
+  }
+
+  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+  const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(3, '0')}`
+
+  const totals = calculateTotalsFromProducts(items, products, tenantSettings)
+
+  return {
+    products,
+    orderNumber,
+    tableNumber: table?.number,
+    ...totals
+  }
+}
+
+// ============================================================================
 // Order Service
 // ============================================================================
 
 export const orderService = {
-  async generateOrderNumber(tenantId: string): Promise<string> {
-    const count = await prisma.order.count({
-      where: { tenantId }
-    })
-
-    const orderNum = (count + 1).toString().padStart(3, '0')
-    return `ORD-${orderNum}`
-  },
-
-  async calculateOrderTotals(
-    items: Array<{ productId: string; quantity: number }>,
-    tenantId: string
-  ) {
-    const productIds = items.map(item => item.productId)
-    const products = await prisma.product.findMany({
-      where: {
-        id: { in: productIds },
-        tenantId
-      },
-      select: { id: true, price: true }
-    })
-
-    if (products.length !== items.length) {
-      throw new Error('Some products not found or do not belong to this tenant')
-    }
-
-    // Calculate subtotal
-    let subtotal = 0
-    items.forEach(item => {
-      const product = products.find(p => p.id === item.productId)
-      if (product) {
-        subtotal += product.price * item.quantity
-      }
-    })
-
-    // Get tenant settings for tax and service charge
-    const settings = await prisma.tenantSettings.findUnique({
-      where: { tenantId },
-      select: { taxRate: true, serviceCharge: true }
-    })
-
-    const taxRate = settings?.taxRate || 0
-    const serviceChargeRate = settings?.serviceCharge || 0
-
-    const taxAmount = subtotal * (taxRate / 100)
-    const serviceCharge = subtotal * (serviceChargeRate / 100)
-    const total = subtotal + taxAmount + serviceCharge
-
-    return {
-      subtotal,
-      taxAmount,
-      serviceCharge,
-      total,
-      products
-    }
-  },
-
   async getOrders(params: OrderQueryInput, tenantId: string) {
     const { page = 1, limit = 10, status, type, search, startDate, endDate } = params
 
@@ -188,9 +195,6 @@ export const orderService = {
     }
   },
 
-  /**
-   * Get order by ID
-   */
   async getOrderById(id: string, tenantId: string): Promise<Order | null> {
     const order = await prisma.order.findFirst({
       where: { id, tenantId },
@@ -214,75 +218,120 @@ export const orderService = {
     return order ? toOrder(order) : null
   },
 
-  /**
-   * Create new order
-   */
   async createOrder(
     data: CreateOrderInput,
     userId: string,
-    tenantId: string
+    tenantId: string,
+    tenantSettings: { taxRate: number; serviceCharge: number }
   ) {
-    const { subtotal, taxAmount, serviceCharge, total, products } =
-      await this.calculateOrderTotals(data.items, tenantId)
+    const { products, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
+      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
 
-    const orderNumber = await this.generateOrderNumber(tenantId)
-
-    // Get table number if tableId provided
-    let tableNumber: string | undefined
-    if (data.tableId) {
-      const table = await prisma.table.findFirst({
-        where: { id: data.tableId, tenantId },
-        select: { number: true }
-      })
-      tableNumber = table?.number
-    }
-
-    // Create order with items
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        type: data.type,
-        customerName: data.customerName,
-        tableId: data.tableId,
-        tableNumber,
-        tenantId,
-        createdById: userId,
-        subtotal,
-        taxAmount,
-        serviceCharge,
-        total,
-        items: {
-          create: data.items.map(item => {
-            const product = products.find(p => p.id === item.productId)!
-            return {
-              productId: item.productId,
-              quantity: item.quantity,
-              unitPrice: product.price,
-              total: product.price * item.quantity,
-              notes: item.notes
+    const order = await prisma.$transaction(async (tx) => {
+      const newOrder = await tx.order.create({
+        data: {
+          orderNumber,
+          type: data.type,
+          customerName: data.customerName,
+          tableId: data.tableId,
+          tableNumber,
+          tenantId,
+          createdById: userId,
+          subtotal,
+          taxAmount,
+          serviceCharge,
+          total,
+          items: {
+            create: data.items.map(item => {
+              const product = products.find((p: { id: string; price: number }) => p.id === item.productId)!
+              return {
+                productId: item.productId,
+                quantity: item.quantity,
+                unitPrice: product.price,
+                total: product.price * item.quantity,
+                notes: item.notes
+              }
+            })
+          }
+        },
+        include: {
+          items: {
+            include: {
+              product: { select: { name: true } }
             }
-          })
-        }
-      },
-      include: {
-        items: {
-          include: {
-            product: { select: { name: true } }
           }
         }
+      })
+
+      if (data.tableId && data.type === 'DINE_IN') {
+        await tx.table.update({
+          where: { id: data.tableId },
+          data: { status: 'OCCUPIED', currentOrderId: newOrder.id }
+        })
       }
+
+      return newOrder
     })
 
-    // Update table status if dine-in
-    if (data.tableId && data.type === 'DINE_IN') {
-      await prisma.table.update({
-        where: { id: data.tableId },
+    return toOrder(order)
+  },
+
+  async createOrderWithPayment(
+    data: CreateOrderInput & { paymentMethod: string; paidAmount?: number },
+    userId: string,
+    tenantId: string,
+    tenantSettings: { taxRate: number; serviceCharge: number }
+  ) {
+    const { products, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
+      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
+
+    if (data.paymentMethod === 'CASH' && data.paidAmount && data.paidAmount < total) {
+      throw new Error('Paid amount is less than order total')
+    }
+
+    const order = await prisma.$transaction(async (tx) => {
+      const newOrder = await tx.order.create({
         data: {
-          status: 'OCCUPIED',
-          currentOrderId: order.id
+          orderNumber,
+          type: data.type,
+          customerName: data.customerName,
+          tableId: data.tableId,
+          tableNumber,
+          tenantId,
+          createdById: userId,
+          subtotal,
+          taxAmount,
+          serviceCharge,
+          total,
+          status: 'COMPLETED',
+          paymentStatus: 'PAID',
+          paymentMethod: data.paymentMethod as any,
+          paidAmount: data.paidAmount,
+          completedAt: new Date(),
+          items: {
+            create: data.items.map(item => {
+              const product = products.find((p: { id: string; price: number }) => p.id === item.productId)!
+              return {
+                productId: item.productId,
+                quantity: item.quantity,
+                unitPrice: product.price,
+                total: product.price * item.quantity,
+                notes: item.notes
+              }
+            })
+          }
+        },
+        include: {
+          items: {
+            include: {
+              product: { select: { name: true } }
+            }
+          }
         }
       })
-    }
+
+      return newOrder
+    })
 
     return toOrder(order)
   },
@@ -334,15 +383,12 @@ export const orderService = {
     return toOrder(updatedOrder)
   },
 
-  /**
-   * Update order items (only if status is PENDING)
-   */
   async updateOrderItems(
     orderId: string,
     data: UpdateOrderItemsInput,
-    tenantId: string
+    tenantId: string,
+    tenantSettings: { taxRate: number; serviceCharge: number }
   ) {
-    // Check order status
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
       select: { status: true }
@@ -356,13 +402,19 @@ export const orderService = {
       throw new Error('Can only update items for pending orders')
     }
 
-    const { subtotal, taxAmount, serviceCharge, total, products } =
-      await this.calculateOrderTotals(data.items, tenantId)
-
-    // Delete existing items and create new ones
-    await prisma.orderItem.deleteMany({
-      where: { orderId }
+    const productIds = data.items.map(item => item.productId)
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds }, tenantId },
+      select: { id: true, price: true }
     })
+
+    if (products.length !== data.items.length) {
+      throw new Error('Some products not found or do not belong to this tenant')
+    }
+
+    const { subtotal, taxAmount, serviceCharge, total } = calculateTotalsFromProducts(data.items, products, tenantSettings)
+
+    await prisma.orderItem.deleteMany({ where: { orderId } })
 
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
@@ -373,7 +425,7 @@ export const orderService = {
         total,
         items: {
           create: data.items.map(item => {
-            const product = products.find(p => p.id === item.productId)!
+            const product = products.find((p: { id: string; price: number }) => p.id === item.productId)!
             return {
               productId: item.productId,
               quantity: item.quantity,

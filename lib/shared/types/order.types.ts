@@ -51,6 +51,15 @@ export interface CreateOrderRequest {
   items: CreateOrderItemInput[]
 }
 
+export interface CreateOrderWithPaymentRequest {
+  type: OrderType
+  customerName?: string
+  tableId?: string
+  items: CreateOrderItemInput[]
+  paymentMethod: PaymentMethod
+  paidAmount?: number
+}
+
 export interface UpdateOrderStatusRequest {
   status: OrderStatus
 }

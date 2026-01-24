@@ -2,6 +2,7 @@ import type {
   Order,
   OrderQuery,
   CreateOrderRequest,
+  CreateOrderWithPaymentRequest,
   UpdateOrderStatusRequest,
   UpdateOrderItemsRequest,
   ProcessPaymentRequest
@@ -46,6 +47,21 @@ export function useCreateOrder() {
     onSuccess: (newOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       toast.success(`Order ${newOrder.orderNumber} created successfully`)
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to create order')
+    },
+  })
+}
+
+export function useCreateOrderWithPayment() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (data: CreateOrderWithPaymentRequest) => orderService.createWithPayment(data),
+    onSuccess: (newOrder) => {
+      queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      toast.success(`Order ${newOrder.orderNumber} created and paid`)
     },
     onError: (error: any) => {
       toast.error(error.message || 'Failed to create order')

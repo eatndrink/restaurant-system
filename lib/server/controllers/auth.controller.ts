@@ -1,5 +1,4 @@
 import type { LoginCredentials } from '@/lib/server/validations/auth.schema'
-import type { AuthUser } from '@/lib/shared/types/user'
 
 import { NextResponse, NextRequest } from 'next/server'
 
@@ -29,8 +28,6 @@ export const authController = {
 
       logger.info('✅ PIN login successful for:', user!.name)
 
-      // OPTIMIZATION: Run updateLastLogin and generateTokenPair in PARALLEL
-      // Pass full user with roles/permissions to embed in JWT
       const [, { accessToken, refreshToken, accessExpiresAt }] = await Promise.all([
         authService.updateLastLogin(userId),
         authService.generateTokenPair({
@@ -42,30 +39,8 @@ export const authController = {
         })
       ])
 
-      // Format user data - MUST match AuthUser type from @/lib/shared/types/user
-      const userData: AuthUser = {
-        id: user!.id,
-        name: user!.name,
-        email: user!.email,
-        avatar: user!.avatar,
-        tenantId: user!.tenantId,
-        tenant: user!.tenant ? {
-          id: user!.tenant.id,
-          name: user!.tenant.name,
-          slug: user!.tenant.slug
-        } : null,
-        roles: user!.roles.map(role => ({
-          id: role.id,
-          name: role.name,
-          permissions: role.permissions.map(permission => ({
-            id: permission.id,
-            resource: permission.resource,
-            action: permission.action
-          }))
-        }))
-      }
+      const userData = authService.toAuthUser(user!)
 
-      // Create response with httpOnly cookies
       const responseData = {
         user: userData,
         token: accessToken,
@@ -169,30 +144,15 @@ export const authController = {
       }
 
       // Generate new token pair
-      const { accessToken, refreshToken: newRefreshToken, accessExpiresAt } = await authService.generateTokenPair(user.id)
+      const { accessToken, refreshToken: newRefreshToken, accessExpiresAt } = await authService.generateTokenPair({
+        id: user!.id,
+        tenantId: user!.tenantId,
+        name: user!.name,
+        tenant: user!.tenant,
+        roles: user!.roles
+      })
 
-      // Format user data - MUST match AuthUser type from @/lib/shared/types/user
-      const userData: AuthUser = {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-        tenantId: user.tenantId,
-        tenant: user.tenant ? {
-          id: user.tenant.id,
-          name: user.tenant.name,
-          slug: user.tenant.slug
-        } : null,
-        roles: user.roles.map(role => ({
-          id: role.id,
-          name: role.name,
-          permissions: role.permissions.map(permission => ({
-            id: permission.id,
-            resource: permission.resource,
-            action: permission.action
-          }))
-        }))
-      }
+      const userData = authService.toAuthUser(user)
 
       // Create response with new tokens
       const response = NextResponse.json(createApiResponse({

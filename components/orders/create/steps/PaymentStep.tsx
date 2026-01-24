@@ -11,8 +11,7 @@ import { Divider } from "@heroui/divider"
 import { Money, CreditCard, CheckCircle } from "@phosphor-icons/react"
 
 
-import { useCreateOrder, useProcessPayment } from "@/lib/client/queries/order.query"
-import { toast } from "@/lib/client/toast"
+import { useCreateOrderWithPayment } from "@/lib/client/queries/order.query"
 
 interface PaymentStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
@@ -23,15 +22,13 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH')
   const [cashReceived, setCashReceived] = useState('')
 
-  const createOrderMutation = useCreateOrder()
-  const processPaymentMutation = useProcessPayment()
+  const createOrderWithPaymentMutation = useCreateOrderWithPayment()
 
   const cashAmount = parseFloat(cashReceived) || 0
   const change = cashAmount - orderCreation.total
 
   const handleConfirmPayment = async () => {
     try {
-      // Step 1: Create the order first
       const orderData = {
         type: orderCreation.orderType,
         customerName: orderCreation.customerName || undefined,
@@ -41,26 +38,15 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
           quantity: item.quantity,
           notes: item.notes,
         })),
-      }
-
-      const newOrder = await createOrderMutation.mutateAsync(orderData)
-
-      // Step 2: Process payment
-      const paymentData = {
         paymentMethod,
         paidAmount: paymentMethod === 'CASH' ? cashAmount : undefined,
       }
 
-      await processPaymentMutation.mutateAsync({
-        id: newOrder.id,
-        data: paymentData,
-      })
-
-      toast.success('Order created and payment processed!')
+      await createOrderWithPaymentMutation.mutateAsync(orderData)
       orderCreation.reset()
       onClose()
     } catch {
-      // Errors handled by mutations
+      // Error handled by mutation
     }
   }
 
@@ -68,7 +54,7 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
     paymentMethod === 'CARD' ||
     (paymentMethod === 'CASH' && cashAmount >= orderCreation.total)
 
-  const isProcessing = createOrderMutation.isPending || processPaymentMutation.isPending
+  const isProcessing = createOrderWithPaymentMutation.isPending
 
   return (
     <div className="flex flex-col h-full">

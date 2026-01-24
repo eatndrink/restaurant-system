@@ -54,6 +54,7 @@ export const API_ROUTES = {
     UPDATE_ITEMS: (id: string) => `/orders/${id}`,
     PROCESS_PAYMENT: (id: string) => `/orders/${id}`,
     CANCEL: (id: string) => `/orders/${id}`,
+    CREATE_WITH_PAYMENT: '/orders/create-with-payment',
   },
   PRODUCTS: {
     BASE: '/products',

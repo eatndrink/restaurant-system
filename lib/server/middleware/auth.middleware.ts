@@ -1,13 +1,7 @@
 import type { NextRequest } from 'next/server'
+import type { AccessTokenPayload, TokenTenantSettings } from '@/lib/shared/types'
 
 import { logger } from '@/lib/shared/utils/logger'
-
-
-/**
- * Enhanced Authentication Middleware with HttpOnly Cookie Support
- * Verifies JWT tokens and attaches user data to request
- * Includes tenantId in JWT payload for security
- */
 
 export interface AuthenticatedRequest extends NextRequest {
   user?: {
@@ -30,15 +24,13 @@ export interface AuthenticatedRequest extends NextRequest {
       }>
     }>
   }
-  tenantId?: string | null // Direct access to tenantId from JWT (immutable)
+  tenantId?: string | null
 }
 
-/**
- * Enhanced auth context with secure tenantId from JWT
- */
 export interface AuthContext {
   userId: string
-  tenantId: string | null // From JWT payload - trusted source
+  tenantId: string | null
+  tenantSettings: TokenTenantSettings | null
   permissions: string[]
   isSuperAdmin: boolean
   user: AuthenticatedRequest['user']
@@ -54,7 +46,7 @@ export async function extractAuthContext(request: NextRequest): Promise<AuthCont
     }
 
     const jwt = await import('jsonwebtoken')
-    const payload = jwt.verify(accessToken, process.env.JWT_SECRET!) as any
+    const payload = jwt.verify(accessToken, process.env.JWT_SECRET!) as AccessTokenPayload
 
     if (payload.type !== 'access') {
       return null
@@ -81,6 +73,7 @@ export async function extractAuthContext(request: NextRequest): Promise<AuthCont
     return {
       userId: payload.userId,
       tenantId: payload.tenantId || null,
+      tenantSettings: payload.tenantSettings || null,
       permissions: payload.permissions,
       isSuperAdmin: payload.isSuperAdmin || false,
       user: userData

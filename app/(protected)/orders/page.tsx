@@ -11,6 +11,7 @@ import { OrderFilters } from "@/components/orders/OrderFilters"
 import { OrderCard } from "@/components/orders/OrderCard"
 import { CreateOrderDrawer } from "@/components/orders/create/CreateOrderDrawer"
 import { useOrders } from "@/lib/client/queries/order.query"
+import { logger } from "@/lib/shared/utils/logger"
 
 export default function OrdersPage() {
   const [selectedStatus, setSelectedStatus] = useState<OrderStatusFilter>("all")
@@ -81,7 +82,10 @@ export default function OrdersPage() {
 
       <CreateOrderDrawer
         isOpen={isCreateDrawerOpen}
-        onClose={() => setIsCreateDrawerOpen(false)}
+        onClose={() => {
+          logger.info('OrdersPage: setIsCreateDrawerOpen(false) called')
+          setIsCreateDrawerOpen(false)
+        }}
       />
 
       <OrderFilters

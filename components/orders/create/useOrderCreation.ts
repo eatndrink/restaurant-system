@@ -6,6 +6,7 @@ import { useState, useMemo } from 'react'
 
 import { OrderType } from '@/lib/shared/types/order.types'
 import { toast } from '@/lib/client/toast'
+import { logger } from '@/lib/shared/utils/logger'
 
 export interface CartItem {
   product: Product
@@ -22,6 +23,7 @@ export interface OrderCreationState {
   orderType: OrderType
   customerName: string
   tableId: string
+  tableName: string
   items: Map<string, CartItem>
 
   // Payment (optional step)
@@ -35,6 +37,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     orderType: 'DINE_IN',
     customerName: '',
     tableId: '',
+    tableName: '',
     items: new Map(),
     includePayment: false,
   })
@@ -130,8 +133,8 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setState((prev) => ({ ...prev, customerName: name }))
   }
 
-  const setTableId = (id: string) => {
-    setState((prev) => ({ ...prev, tableId: id }))
+  const setTableId = (id: string, name?: string) => {
+    setState((prev) => ({ ...prev, tableId: id, tableName: name || '' }))
   }
 
   const addItem = (product: Product, quantity: number = 1) => {
@@ -218,12 +221,14 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
   }
 
   const reset = () => {
+    logger.info('useOrderCreation: reset() called')
     setState({
       currentStep: 1,
       completedSteps: new Set(),
       orderType: 'DINE_IN',
       customerName: '',
       tableId: '',
+      tableName: '',
       items: new Map(),
       includePayment: false,
     })

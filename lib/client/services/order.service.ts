@@ -1,6 +1,7 @@
 import type {
   Order,
   CreateOrderRequest,
+  CreateOrderWithPaymentRequest,
   UpdateOrderStatusRequest,
   UpdateOrderItemsRequest,
   ProcessPaymentRequest,
@@ -45,6 +46,11 @@ export const orderService = {
    */
   create: async (data: CreateOrderRequest): Promise<Order> => {
     const response = await apiClient.post(API_ROUTES.ORDERS.BASE, data)
+    return response.data
+  },
+
+  createWithPayment: async (data: CreateOrderWithPaymentRequest): Promise<Order> => {
+    const response = await apiClient.post(API_ROUTES.ORDERS.CREATE_WITH_PAYMENT, data)
     return response.data
   },
 

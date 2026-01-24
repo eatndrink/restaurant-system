@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 
 import {
   CreateOrderInput,
+  CreateOrderWithPaymentInput,
   UpdateOrderStatusInput,
   UpdateOrderItemsInput,
   ProcessPaymentInput,
@@ -41,15 +42,16 @@ export const orderController = {
     try {
       const userId = context.userId
       const tenantId = context.tenantId
+      const tenantSettings = context.tenantSettings
 
-      if (!tenantId) {
+      if (!tenantId || !tenantSettings) {
         return NextResponse.json(
           createApiError('Tenant context required'),
           { status: 400 }
         )
       }
 
-      const order = await orderService.createOrder(validatedData, userId, tenantId)
+      const order = await orderService.createOrder(validatedData, userId, tenantId, tenantSettings)
 
       return NextResponse.json(
         createApiResponse(order, 'Order created successfully'),
@@ -57,6 +59,34 @@ export const orderController = {
       )
     } catch (error: any) {
       console.error('Error creating order:', error)
+      return NextResponse.json(
+        createApiError('Failed to create order', error.message),
+        { status: 400 }
+      )
+    }
+  },
+
+  async createOrderWithPayment(validatedData: CreateOrderWithPaymentInput, context: AuthContext) {
+    try {
+      const userId = context.userId
+      const tenantId = context.tenantId
+      const tenantSettings = context.tenantSettings
+
+      if (!tenantId || !tenantSettings) {
+        return NextResponse.json(
+          createApiError('Tenant context required'),
+          { status: 400 }
+        )
+      }
+
+      const order = await orderService.createOrderWithPayment(validatedData, userId, tenantId, tenantSettings)
+
+      return NextResponse.json(
+        createApiResponse(order, 'Order created and payment processed'),
+        { status: 201 }
+      )
+    } catch (error: any) {
+      console.error('Error creating order with payment:', error)
       return NextResponse.json(
         createApiError('Failed to create order', error.message),
         { status: 400 }
@@ -129,15 +159,16 @@ export const orderController = {
   ) {
     try {
       const tenantId = context.tenantId
+      const tenantSettings = context.tenantSettings
 
-      if (!tenantId) {
+      if (!tenantId || !tenantSettings) {
         return NextResponse.json(
           createApiError('Tenant context required'),
           { status: 400 }
         )
       }
 
-      const order = await orderService.updateOrderItems(orderId, validatedData, tenantId)
+      const order = await orderService.updateOrderItems(orderId, validatedData, tenantId, tenantSettings)
 
       return NextResponse.json(createApiResponse(order, 'Order items updated successfully'))
     } catch (error: any) {
