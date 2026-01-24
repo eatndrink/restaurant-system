@@ -1,5 +1,7 @@
 'use client'
 
+import type { WorkflowTemplate } from '@prisma/client'
+
 import React, { useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -13,10 +15,17 @@ import {
 import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
 import { Textarea } from '@heroui/input'
-import { FloppyDisk as FloppyDiskIcon } from '@phosphor-icons/react'
+import { Tabs, Tab } from '@heroui/tabs'
+import { RadioGroup, Radio } from '@heroui/radio'
+import { FloppyDiskIcon, ArrowRightIcon } from '@phosphor-icons/react'
 
 import { useUpdateTenantSettings } from '@/lib/client/queries/tenant.query'
 import { tenantSettingsFormSchema, type TenantSettingsFormData } from '@/lib/client/validations/tenant-form.schema'
+import {
+    WORKFLOW_TEMPLATE_OPTIONS,
+    WORKFLOW_STATUS_FLOWS,
+    ORDER_STATUS_LABELS
+} from '@/lib/shared/constants'
 
 interface OutletSettingsModalProps {
     isOpen: boolean
@@ -38,7 +47,7 @@ export default function OutletSettingsModal({
         handleSubmit,
         reset,
         watch,
-        formState: { errors, isSubmitting },
+        formState: { errors, isSubmitting, isDirty },
     } = useForm<TenantSettingsFormData>({
         resolver: zodResolver(tenantSettingsFormSchema),
         defaultValues: {
@@ -46,7 +55,8 @@ export default function OutletSettingsModal({
             taxRate: 0.0,
             serviceCharge: 0.0,
             receiptHeader: '',
-            receiptFooter: ''
+            receiptFooter: '',
+            workflowTemplate: 'STANDARD'
         }
     })
 
@@ -57,7 +67,8 @@ export default function OutletSettingsModal({
                 taxRate: tenant.settings.taxRate || 0.0,
                 serviceCharge: tenant.settings.serviceCharge || 0.0,
                 receiptHeader: tenant.settings.receiptHeader || '',
-                receiptFooter: tenant.settings.receiptFooter || ''
+                receiptFooter: tenant.settings.receiptFooter || '',
+                workflowTemplate: tenant.settings.workflowTemplate || 'STANDARD'
             })
         }
     }, [tenant, isOpen, reset])
@@ -81,6 +92,7 @@ export default function OutletSettingsModal({
     }
 
     const isLoading = isSubmitting || updateSettingsMutation.isPending
+    const selectedWorkflow = watch('workflowTemplate') || 'STANDARD'
 
     if (!tenant) return null
 
@@ -88,7 +100,7 @@ export default function OutletSettingsModal({
         <Modal
             isOpen={isOpen}
             onClose={handleClose}
-            size="2xl"
+            size="3xl"
             scrollBehavior="inside"
             isDismissable={!isLoading}
             isKeyboardDismissDisabled={isLoading}
@@ -98,142 +110,224 @@ export default function OutletSettingsModal({
                     <ModalHeader className="flex flex-col gap-1">
                         <h2 className="text-xl font-semibold">Outlet Settings</h2>
                         <p className="text-sm text-default-500 font-normal">
-                            Configure {tenant.name} outlet preferences and receipt templates
+                            Configure {tenant.name} outlet preferences and workflows
                         </p>
                     </ModalHeader>
 
                     <ModalBody className="gap-6">
-                        <div className="space-y-6">
-                            <div>
-                                <h4 className="text-sm font-medium mb-4">Financial Settings</h4>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <Controller
-                                        name="currency"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <Input
-                                                label="Currency"
-                                                placeholder="PKR"
-                                                value={field.value}
-                                                onChange={field.onChange}
-                                                onBlur={field.onBlur}
-                                                errorMessage={errors.currency?.message}
-                                                isInvalid={!!errors.currency}
-                                                variant="flat"
-                                                description="Default currency for this outlet"
+                        <Tabs
+                            variant="solid"
+                            radius="lg"
+                        >
+                            <Tab key="financial" title="Financial">
+                                <div className="space-y-6 py-4">
+                                    <div>
+                                        <h4 className="text-sm font-medium mb-4">Financial Settings</h4>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <Controller
+                                                name="currency"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        label="Currency"
+                                                        placeholder="PKR"
+                                                        value={field.value}
+                                                        onChange={field.onChange}
+                                                        onBlur={field.onBlur}
+                                                        errorMessage={errors.currency?.message}
+                                                        isInvalid={!!errors.currency}
+                                                        variant="flat"
+                                                        description="Default currency for this outlet"
+                                                    />
+                                                )}
                                             />
-                                        )}
-                                    />
 
-                                    <Controller
-                                        name="taxRate"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <Input
-                                                label="Tax Rate"
-                                                placeholder="0.15"
-                                                type="number"
-                                                step="0.01"
-                                                value={field.value?.toString() || '0'}
-                                                onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                                                onBlur={field.onBlur}
-                                                errorMessage={errors.taxRate?.message}
-                                                isInvalid={!!errors.taxRate}
-                                                variant="flat"
-                                                description="Tax rate as decimal (0.15 = 15%)"
-                                                endContent={
-                                                    <span className="text-default-400 text-sm">
-                                                        {((field.value || 0) * 100).toFixed(1)}%
-                                                    </span>
-                                                }
+                                            <Controller
+                                                name="taxRate"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        label="Tax Rate"
+                                                        placeholder="0.15"
+                                                        type="number"
+                                                        step="0.01"
+                                                        value={field.value?.toString() || '0'}
+                                                        onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                                                        onBlur={field.onBlur}
+                                                        errorMessage={errors.taxRate?.message}
+                                                        isInvalid={!!errors.taxRate}
+                                                        variant="flat"
+                                                        description="Tax rate as decimal (0.15 = 15%)"
+                                                        endContent={
+                                                            <span className="text-default-400 text-sm">
+                                                                {((field.value || 0) * 100).toFixed(1)}%
+                                                            </span>
+                                                        }
+                                                    />
+                                                )}
                                             />
-                                        )}
-                                    />
+                                        </div>
+
+                                        <div className="mt-4">
+                                            <Controller
+                                                name="serviceCharge"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        label="Service Charge"
+                                                        placeholder="0.10"
+                                                        type="number"
+                                                        min="0"
+                                                        max="1"
+                                                        step="0.01"
+                                                        value={field.value?.toString() || '0'}
+                                                        onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                                                        onBlur={field.onBlur}
+                                                        errorMessage={errors.serviceCharge?.message}
+                                                        isInvalid={!!errors.serviceCharge}
+                                                        variant="flat"
+                                                        description="Service charge as decimal (0.10 = 10%)"
+                                                        endContent={
+                                                            <span className="text-default-400 text-sm">
+                                                                {((field.value || 0) * 100).toFixed(1)}%
+                                                            </span>
+                                                        }
+                                                        className="max-w-sm"
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="p-4 bg-default-50 rounded-lg">
+                                        <h5 className="text-sm font-medium mb-2">Settings Preview</h5>
+                                        <div className="text-sm text-default-600 space-y-1">
+                                            <div>Currency: {watch('currency') || 'PKR'}</div>
+                                            <div>Tax Rate: {((watch('taxRate') || 0) * 100).toFixed(1)}%</div>
+                                            <div>Service Charge: {((watch('serviceCharge') || 0) * 100).toFixed(1)}%</div>
+                                        </div>
+                                    </div>
                                 </div>
+                            </Tab>
 
-                                <div className="mt-4">
-                                    <Controller
-                                        name="serviceCharge"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <Input
-                                                label="Service Charge"
-                                                placeholder="0.10"
-                                                type="number"
-                                                min="0"
-                                                max="1"
-                                                step="0.01"
-                                                value={field.value?.toString() || '0'}
-                                                onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                                                onBlur={field.onBlur}
-                                                errorMessage={errors.serviceCharge?.message}
-                                                isInvalid={!!errors.serviceCharge}
-                                                variant="flat"
-                                                description="Service charge as decimal (0.10 = 10%)"
-                                                endContent={
-                                                    <span className="text-default-400 text-sm">
-                                                        {((field.value || 0) * 100).toFixed(1)}%
-                                                    </span>
-                                                }
-                                                className="max-w-sm"
-                                            />
-                                        )}
-                                    />
+                            <Tab key="workflow" title="Workflow">
+                                <div className="space-y-6 py-4">
+                                    <div>
+                                        <h4 className="text-sm font-medium mb-2">Order Workflow Configuration</h4>
+                                        <p className="text-xs text-default-500 mb-4">
+                                            Select the order status flow that best matches your operations
+                                        </p>
+
+                                        <Controller
+                                            name="workflowTemplate"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <RadioGroup
+                                                    value={field.value}
+                                                    onValueChange={field.onChange}
+                                                    classNames={{
+                                                        wrapper: "gap-3",
+                                                    }}
+                                                >
+                                                    {WORKFLOW_TEMPLATE_OPTIONS.map((option) => {
+                                                        const Icon = option.icon
+                                                        return (
+                                                            <Radio
+                                                                key={option.value}
+                                                                value={option.value}
+                                                                isDisabled={option.disabled}
+                                                                classNames={{
+                                                                    base: `inline-flex m-0 bg-content1 hover:bg-content2 items-center justify-between
+                                                                    flex-row-reverse max-w-full cursor-pointer rounded-lg gap-3 p-3 border-2
+                                                                    border-default-200 data-[selected=true]:border-primary ${option.disabled ? 'opacity-50' : ''}`,
+                                                                    label: "text-sm font-medium",
+                                                                }}
+                                                            >
+                                                                <div className="flex items-center gap-3 w-full">
+                                                                    <div className={`p-2 rounded-lg bg-${option.color}/10 flex-shrink-0`}>
+                                                                        <Icon size={20} weight="duotone" className={`text-${option.color}`} />
+                                                                    </div>
+                                                                    <div className="flex-1">
+                                                                        <div className="font-semibold text-sm">{option.label}</div>
+                                                                        <div className="text-xs text-default-500">{option.description}</div>
+                                                                    </div>
+                                                                </div>
+                                                            </Radio>
+                                                        )
+                                                    })}
+                                                </RadioGroup>
+                                            )}
+                                        />
+                                    </div>
+
+                                    <div className="p-4 bg-default-50 rounded-lg">
+                                        <h5 className="text-sm font-medium mb-3">Workflow Preview</h5>
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            {WORKFLOW_STATUS_FLOWS[selectedWorkflow as WorkflowTemplate]?.map((status, index, array) => (
+                                                <React.Fragment key={status}>
+                                                    <div className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-lg">
+                                                        {ORDER_STATUS_LABELS[status as keyof typeof ORDER_STATUS_LABELS]}
+                                                    </div>
+                                                    {index < array.length - 1 && (
+                                                        <ArrowRightIcon size={14} className="text-default-400" weight="bold" />
+                                                    )}
+                                                </React.Fragment>
+                                            ))}
+                                        </div>
+                                        <p className="text-xs text-default-500 mt-3">
+                                            {WORKFLOW_STATUS_FLOWS[selectedWorkflow as WorkflowTemplate]?.length || 0} steps total
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
+                            </Tab>
 
-                            <div>
-                                <h4 className="text-sm font-medium mb-4">Receipt Templates</h4>
-                                <div className="space-y-4">
-                                    <Controller
-                                        name="receiptHeader"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <Textarea
-                                                label="Receipt Header"
-                                                placeholder="Enter header text for receipts"
-                                                value={field.value || ''}
-                                                onChange={field.onChange}
-                                                onBlur={field.onBlur}
-                                                errorMessage={errors.receiptHeader?.message}
-                                                isInvalid={!!errors.receiptHeader}
-                                                variant="flat"
-                                                minRows={3}
-                                                description="Text that appears at the top of receipts"
+                            <Tab key="receipts" title="Receipts">
+                                <div className="space-y-6 py-4">
+                                    <div>
+                                        <h4 className="text-sm font-medium mb-4">Receipt Templates</h4>
+                                        <div className="space-y-4">
+                                            <Controller
+                                                name="receiptHeader"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Textarea
+                                                        label="Receipt Header"
+                                                        placeholder="Enter header text for receipts"
+                                                        value={field.value || ''}
+                                                        onChange={field.onChange}
+                                                        onBlur={field.onBlur}
+                                                        errorMessage={errors.receiptHeader?.message}
+                                                        isInvalid={!!errors.receiptHeader}
+                                                        variant="flat"
+                                                        minRows={3}
+                                                        description="Text that appears at the top of receipts"
+                                                    />
+                                                )}
                                             />
-                                        )}
-                                    />
 
-                                    <Controller
-                                        name="receiptFooter"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <Textarea
-                                                label="Receipt Footer"
-                                                placeholder="Enter footer text for receipts"
-                                                value={field.value || ''}
-                                                onChange={field.onChange}
-                                                onBlur={field.onBlur}
-                                                errorMessage={errors.receiptFooter?.message}
-                                                isInvalid={!!errors.receiptFooter}
-                                                variant="flat"
-                                                minRows={3}
-                                                description="Text that appears at the bottom of receipts"
+                                            <Controller
+                                                name="receiptFooter"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Textarea
+                                                        label="Receipt Footer"
+                                                        placeholder="Enter footer text for receipts"
+                                                        value={field.value || ''}
+                                                        onChange={field.onChange}
+                                                        onBlur={field.onBlur}
+                                                        errorMessage={errors.receiptFooter?.message}
+                                                        isInvalid={!!errors.receiptFooter}
+                                                        variant="flat"
+                                                        minRows={3}
+                                                        description="Text that appears at the bottom of receipts"
+                                                    />
+                                                )}
                                             />
-                                        )}
-                                    />
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div className="p-4 bg-default-50 rounded-lg">
-                                <h5 className="text-sm font-medium mb-2">Settings Preview</h5>
-                                <div className="text-sm text-default-600 space-y-1">
-                                    <div>Currency: {watch('currency') || 'PKR'}</div>
-                                    <div>Tax Rate: {((watch('taxRate') || 0) * 100).toFixed(1)}%</div>
-                                    <div>Service Charge: {((watch('serviceCharge') || 0) * 100).toFixed(1)}%</div>
-                                </div>
-                            </div>
-                        </div>
+                            </Tab>
+                        </Tabs>
                     </ModalBody>
 
                     <ModalFooter>
@@ -250,6 +344,7 @@ export default function OutletSettingsModal({
                             type="submit"
                             startContent={<FloppyDiskIcon size={16} />}
                             isLoading={isLoading}
+                            isDisabled={!isDirty || isLoading}
                         >
                             Save Settings
                         </Button>

@@ -12,7 +12,7 @@ export const tableController = {
   getAll: async (context: AuthContext) => {
     const { user } = context
 
-    if (!user.tenantId) {
+    if (!user?.tenantId) {
       return NextResponse.json(
         createApiError('No tenant associated with user'),
         { status: 403 }

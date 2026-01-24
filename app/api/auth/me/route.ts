@@ -1,14 +1,20 @@
 import { NextRequest } from 'next/server'
 
 import { withAuth } from '@/lib/server/middleware/auth.middleware'
-import { createApiResponse } from '@/lib/server/utils/api.utils'
+import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
+import { userService } from '@/lib/server/services/user.service'
 
-/**
- * GET /api/auth/me - Get current user from httpOnly cookie
- * Used by frontend to validate authentication state
- */
-export const GET = withAuth(async (request: NextRequest, context) => {
+export const GET = withAuth(async (_request: NextRequest, context) => {
+  const user = await userService.getUserById(context.userId)
+
+  if (!user) {
+    return Response.json(
+      createApiError('User not found'),
+      { status: 404 }
+    )
+  }
+
   return Response.json(
-    createApiResponse(context.user, 'User authenticated successfully')
+    createApiResponse(user, 'User authenticated successfully')
   )
 })

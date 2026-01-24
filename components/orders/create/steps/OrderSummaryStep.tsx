@@ -58,11 +58,9 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
       }
 
       await createOrderMutation.mutateAsync(orderData)
-      logger.info('2. Mutation succeeded, calling reset...')
-      orderCreation.reset()
-      logger.info('3. Reset done, calling onClose...')
+      logger.info('2. Mutation succeeded, calling onClose (which handles reset)...')
       onClose()
-      logger.info('4. onClose called')
+      logger.info('3. onClose called')
       logger.groupEnd()
     } catch {
       logger.error('Mutation failed')

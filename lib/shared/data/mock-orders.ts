@@ -19,8 +19,11 @@ export const MOCK_ORDERS: Order[] = [
     subtotal: 156.00,
     taxAmount: 7.80,
     serviceCharge: 15.60,
+    discount: 0,
     total: 156.00,
+    paymentStatus: "PENDING",
     createdAt: "2025-02-17T12:24:00",
+    updatedAt: "2025-02-17T12:24:00",
     progress: ORDER_STATUS_PROGRESS.PREPARING
   },
   {
@@ -36,8 +39,11 @@ export const MOCK_ORDERS: Order[] = [
     subtotal: 72.00,
     taxAmount: 3.60,
     serviceCharge: 7.20,
+    discount: 0,
     total: 72.00,
+    paymentStatus: "PENDING",
     createdAt: "2025-02-17T10:20:00",
+    updatedAt: "2025-02-17T10:20:00",
     progress: ORDER_STATUS_PROGRESS.READY
   },
   {
@@ -55,8 +61,11 @@ export const MOCK_ORDERS: Order[] = [
     subtotal: 123.00,
     taxAmount: 6.15,
     serviceCharge: 12.30,
+    discount: 0,
     total: 123.00,
+    paymentStatus: "PENDING",
     createdAt: "2025-02-17T11:15:00",
+    updatedAt: "2025-02-17T11:15:00",
     progress: ORDER_STATUS_PROGRESS.CONFIRMED
   },
   {
@@ -73,8 +82,11 @@ export const MOCK_ORDERS: Order[] = [
     subtotal: 50.00,
     taxAmount: 2.50,
     serviceCharge: 5.00,
+    discount: 0,
     total: 50.00,
+    paymentStatus: "PENDING",
     createdAt: "2025-02-17T13:45:00",
+    updatedAt: "2025-02-17T13:45:00",
     progress: ORDER_STATUS_PROGRESS.PREPARING
   },
   {
@@ -89,8 +101,11 @@ export const MOCK_ORDERS: Order[] = [
     subtotal: 56.00,
     taxAmount: 2.80,
     serviceCharge: 5.60,
+    discount: 0,
     total: 56.00,
+    paymentStatus: "PENDING",
     createdAt: "2025-02-17T09:30:00",
+    updatedAt: "2025-02-17T09:30:00",
     progress: ORDER_STATUS_PROGRESS.SERVED
   }
 ]

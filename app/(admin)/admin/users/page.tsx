@@ -11,8 +11,6 @@ import UserTableSkeleton from './components/user-table-skeleton'
 import ConfirmationModals from './components/user-confirmation-modals'
 
 import { DataTable } from '@/components/ui/data-table'
-
-// Hooks and queries
 import { useUsers, useUpdateUser, useDeleteUser } from '@/lib/client/queries/user.query'
 
 export default function UserManagementPage() {

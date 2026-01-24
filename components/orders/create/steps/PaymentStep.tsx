@@ -43,7 +43,6 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
       }
 
       await createOrderWithPaymentMutation.mutateAsync(orderData)
-      orderCreation.reset()
       onClose()
     } catch {
       // Error handled by mutation

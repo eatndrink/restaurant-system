@@ -16,7 +16,8 @@ import { Card, CardBody, CardHeader } from '@heroui/card'
 import { Spinner } from '@heroui/spinner'
 import { MagnifyingGlass } from '@phosphor-icons/react'
 
-export interface Column<TData> {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export interface Column<TData = unknown> {
   uid: string
   name: string
   sortable?: boolean

@@ -1,22 +1,24 @@
 
-import type { Order, OrderStatus } from "@/lib/shared/types/order.types"
-import type { OrderStatusFilter, OrderSortOption } from "@/components/orders/OrderFilters"
+import type { Order, OrderSortOption, OrderStatus } from "@/lib/shared/types"
 
 import { useMemo } from "react"
 
+// Local filter type for this hook's specific filter groupings
+type LocalOrderStatusFilter = "all" | "in_progress" | "ready_to_served" | "waiting_payment"
+
 interface UseOrderFiltersParams {
   orders: Order[]
-  statusFilter: OrderStatusFilter
+  statusFilter: LocalOrderStatusFilter
   searchQuery: string
   sortBy: OrderSortOption
 }
 
 interface UseOrderFiltersReturn {
   filteredOrders: Order[]
-  statusCounts: Record<OrderStatusFilter, number>
+  statusCounts: Record<LocalOrderStatusFilter, number>
 }
 
-const STATUS_FILTER_MAP: Record<OrderStatusFilter, OrderStatus[]> = {
+const STATUS_FILTER_MAP: Record<LocalOrderStatusFilter, OrderStatus[]> = {
   all: ["PENDING", "CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"],
   in_progress: ["PREPARING"],
   ready_to_served: ["READY"],

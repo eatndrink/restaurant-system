@@ -1,15 +1,22 @@
-import type { AuthUser, Tenant } from '@/lib/shared/types'
+import type { AuthUser } from '@/lib/shared/types'
 
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { authService } from '@/lib/client/services/auth.service'
 
+// Simple tenant info from AuthUser
+type SimpleTenant = {
+  id: string
+  name: string
+  slug: string
+} | null
+
 interface AuthState {
   // State
   user: AuthUser | null
   isAuthenticated: boolean
-  currentTenant: Tenant | null
+  currentTenant: SimpleTenant
   isInitialized: boolean
   isValidating: boolean
   
