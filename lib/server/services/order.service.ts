@@ -31,6 +31,7 @@ function calculateOrderProgress(status: string): number {
 function toOrderItem(prismaItem: any): OrderItem {
   return {
     id: prismaItem.id,
+    productId: prismaItem.productId,
     name: prismaItem.product?.name ?? 'Unknown Product',
     quantity: prismaItem.quantity,
     price: prismaItem.unitPrice,

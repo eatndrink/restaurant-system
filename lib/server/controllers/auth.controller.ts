@@ -3,7 +3,7 @@ import type { LoginCredentials } from '@/lib/server/validations/auth.schema'
 import { NextResponse, NextRequest } from 'next/server'
 
 import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
-import { authService, tokenBlacklistService } from '@/lib/server/services'
+import { authService, tokenBlacklistService, tenantService } from '@/lib/server/services'
 import { logger } from '@/lib/shared/utils/logger'
 
 export const authController = {
@@ -28,7 +28,7 @@ export const authController = {
 
       logger.info('✅ PIN login successful for:', user!.name)
 
-      const [, { accessToken, refreshToken, accessExpiresAt }] = await Promise.all([
+      const [, { accessToken, refreshToken, accessExpiresAt }, tenantSettings] = await Promise.all([
         authService.updateLastLogin(userId),
         authService.generateTokenPair({
           id: user!.id,
@@ -36,13 +36,17 @@ export const authController = {
           name: user!.name,
           tenant: user!.tenant,
           roles: user!.roles
-        })
+        }),
+        user!.tenantId
+          ? tenantService.getTenantSettings(user!.tenantId)
+          : Promise.resolve(null)
       ])
 
       const userData = authService.toAuthUser(user!)
 
       const responseData = {
         user: userData,
+        tenantSettings,
         token: accessToken,
         expiresAt: accessExpiresAt
       }

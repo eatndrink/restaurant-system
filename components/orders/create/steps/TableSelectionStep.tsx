@@ -72,8 +72,9 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
                 value={orderCreation.tableId}
                 onValueChange={(id) => {
                   const selectedTable = tables.find(t => t.id === id)
-                  const displayName = selectedTable?.name || `Table ${selectedTable?.number}` || ''
-                  orderCreation.setTableId(id, displayName)
+                  const displayName = `Table ${selectedTable?.number}`
+                  console.log("DISPLAY NAMER",displayName)
+                  orderCreation.setTable(id, displayName)
                 }}
                 classNames={{
                   wrapper: "gap-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3",

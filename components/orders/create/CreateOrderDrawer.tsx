@@ -11,16 +11,23 @@ import { MenuSelectionStep } from "./steps/MenuSelectionStep"
 import { OrderSummaryStep } from "./steps/OrderSummaryStep"
 import { PaymentStep } from "./steps/PaymentStep"
 
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { ALL_ORDER_STEPS } from "@/lib/shared/constants"
 import { logger } from "@/lib/shared/utils/logger"
 
 interface CreateOrderDrawerProps {
   isOpen: boolean
-  onClose: () => void
+  onOpenChange: (isOpen: boolean) => void
 }
 
-export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
-  const orderCreation = useOrderCreation({ taxRate: 0.12, serviceCharge: 0.1 })
+export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerProps) {
+  // Get tenant settings from auth store
+  const { tenantSettings } = useAuthStore()
+
+  const orderCreation = useOrderCreation({
+    taxRate: tenantSettings?.taxRate ?? 0.12,
+    serviceCharge: tenantSettings?.serviceCharge ?? 0.1
+  })
 
   const activeSteps = useMemo(() => {
     const steps = new Set<string>(['ORDER_INFO', 'MENU_SELECTION', 'SUMMARY'])
@@ -41,12 +48,15 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
     step => step.logicalName === currentLogicalStep
   )
 
-  const handleClose = () => {
-    logger.info('CreateOrderDrawer: handleClose called')
-    orderCreation.reset()
-    logger.info('CreateOrderDrawer: reset done, calling parent onClose')
-    onClose()
-    logger.info('CreateOrderDrawer: parent onClose called')
+  const handleOpenChangeInternal = (open: boolean) => {
+    logger.info('CreateOrderDrawer: onOpenChange called with:', open)
+    onOpenChange(open)
+
+    // Reset state when drawer closes
+    if (!open) {
+      logger.info('CreateOrderDrawer: Resetting state after close')
+      orderCreation.reset()
+    }
   }
 
   const handleStepClick = (stepIndex: number, stepLogicalName: string) => {
@@ -61,7 +71,7 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
     }
   }
 
-  const renderStep = () => {
+  const renderStep = (onClose: () => void) => {
     switch (currentLogicalStep) {
       case 'ORDER_INFO':
         return <OrderInfoStep orderCreation={orderCreation} />
@@ -70,9 +80,9 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
       case 'MENU_SELECTION':
         return <MenuSelectionStep orderCreation={orderCreation} />
       case 'SUMMARY':
-        return <OrderSummaryStep orderCreation={orderCreation} onClose={handleClose} />
+        return <OrderSummaryStep orderCreation={orderCreation} onClose={onClose} />
       case 'PAYMENT':
-        return <PaymentStep orderCreation={orderCreation} onClose={handleClose} />
+        return <PaymentStep orderCreation={orderCreation} onClose={onClose} />
       default:
         return null
     }
@@ -81,21 +91,23 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
   return (
     <Drawer
       isOpen={isOpen}
-      onClose={handleClose}
+      onOpenChange={handleOpenChangeInternal}
       placement="bottom"
       size="5xl"
-      hideCloseButton
+      backdrop="blur"
       classNames={{
         base: "h-[95vh]",
         body: "p-0",
       }}
     >
       <DrawerContent>
-        <DrawerHeader className="flex items-center justify-start px-4 py-2 border-b border-default-200">
-          <h2 className="text-lg font-bold">Create New Order</h2>
-        </DrawerHeader>
+        {(onClose) => (
+          <>
+            <DrawerHeader className="flex items-center justify-start px-4 py-2 border-b border-default-200">
+              <h2 className="text-lg font-bold">Create New Order</h2>
+            </DrawerHeader>
 
-        <div className="px-4 py-3 border-b border-default-200 flex justify-start">
+            <div className="px-4 py-3 border-b border-default-200 flex justify-start">
           <Breadcrumbs
             size="lg"
             radius="lg"
@@ -140,11 +152,13 @@ export function CreateOrderDrawer({ isOpen, onClose }: CreateOrderDrawerProps) {
               )
             })}
           </Breadcrumbs>
-        </div>
+            </div>
 
-        <DrawerBody className="overflow-y-auto">
-          {renderStep()}
-        </DrawerBody>
+            <DrawerBody className="overflow-y-auto">
+              {renderStep(onClose)}
+            </DrawerBody>
+          </>
+        )}
       </DrawerContent>
     </Drawer>
   )

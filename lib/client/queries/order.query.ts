@@ -89,10 +89,25 @@ export function useUpdateOrderStatus() {
 
       return { previousOrder }
     },
-    onSuccess: (updatedOrder) => {
+    onSuccess: (updatedOrder, _variables, context) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
-      toast.success('Order status updated')
+
+      const previousStatus = context?.previousOrder?.status
+
+      toast.success(
+        'Order status updated',
+        undefined,
+        previousStatus ? {
+          label: 'Undo',
+          onClick: async () => {
+            await orderService.updateStatus(updatedOrder.id, { status: previousStatus })
+            queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+            queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.detail(updatedOrder.id) })
+            toast.success('Status change undone')
+          }
+        } : undefined
+      )
     },
     onError: (error: any, variables, context) => {
       if (context?.previousOrder) {

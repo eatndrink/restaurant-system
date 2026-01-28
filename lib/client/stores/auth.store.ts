@@ -1,4 +1,4 @@
-import type { AuthUser } from '@/lib/shared/types'
+import type { AuthUser, TenantSettings } from '@/lib/shared/types'
 
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -17,16 +17,17 @@ interface AuthState {
   user: AuthUser | null
   isAuthenticated: boolean
   currentTenant: SimpleTenant
+  tenantSettings: TenantSettings | null
   isInitialized: boolean
   isValidating: boolean
-  
+
   // Actions
   initialize: () => Promise<void>
-  setAuth: (user: AuthUser) => void
+  setAuth: (user: AuthUser, tenantSettings?: TenantSettings | null) => void
   clearAuth: () => void
   logout: () => Promise<void>
   validateAuth: () => Promise<boolean>
-  
+
   // Helpers
   hasPermission: (resource: string, action: string) => boolean
   hasRole: (roleName: string) => boolean
@@ -40,6 +41,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isAuthenticated: false,
       currentTenant: null,
+      tenantSettings: null,
       isInitialized: false,
       isValidating: false,
 
@@ -65,15 +67,16 @@ export const useAuthStore = create<AuthState>()(
 
       validateAuth: async () => {
         if (get().isValidating) return false
-        
+
         set({ isValidating: true })
         try {
-          const user = await authService.getCurrentUser()
-          if (user) {
+          const response = await authService.getCurrentUser()
+          if (response) {
             set({
-              user,
+              user: response.user,
+              tenantSettings: response.tenantSettings,
               isAuthenticated: true,
-              currentTenant: user.tenant,
+              currentTenant: response.user.tenant,
               isValidating: false
             })
             return true
@@ -94,9 +97,10 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      setAuth: (user: AuthUser) => {
+      setAuth: (user: AuthUser, tenantSettings?: TenantSettings | null) => {
         set({
           user,
+          tenantSettings: tenantSettings || null,
           isAuthenticated: true,
           currentTenant: user.tenant,
         })
@@ -107,6 +111,7 @@ export const useAuthStore = create<AuthState>()(
           user: null,
           isAuthenticated: false,
           currentTenant: null,
+          tenantSettings: null,
         })
       },
 

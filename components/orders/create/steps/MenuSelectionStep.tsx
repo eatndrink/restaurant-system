@@ -6,7 +6,7 @@ import { useState, useMemo } from "react"
 import { Button } from "@heroui/button"
 import { Input } from "@heroui/input"
 import { Spinner } from "@heroui/spinner"
-import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react"
+import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr"
 
 
 import { CategoryTabs } from "../shared/CategoryTabs"
@@ -18,9 +18,10 @@ import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 interface MenuSelectionStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
+  hideFooter?: boolean
 }
 
-export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
+export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSelectionStepProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -167,29 +168,31 @@ export function MenuSelectionStep({ orderCreation }: MenuSelectionStepProps) {
       </div>
 
       {/* Footer Actions */}
-      <div className="px-4 py-3 border-t border-default-200 bg-content1">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs text-default-500">
-              {itemsArray.length} {itemsArray.length === 1 ? 'item' : 'items'} added
-            </p>
-            <p className="font-bold text-base text-primary">
-              Total: ${orderCreation.total.toFixed(2)}
-            </p>
-          </div>
+      {!hideFooter && (
+        <div className="px-4 py-3 border-t border-default-200 bg-content1">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs text-default-500">
+                {itemsArray.length} {itemsArray.length === 1 ? 'item' : 'items'} added
+              </p>
+              <p className="font-bold text-base text-primary">
+                Total: ${orderCreation.total.toFixed(2)}
+              </p>
+            </div>
 
-          <Button
-            color="primary"
-            size="md"
-            radius="lg"
-            endContent={<ArrowRight size={18} weight="bold" />}
-            onPress={handleContinue}
-            className="font-semibold"
-          >
-            Continue
-          </Button>
+            <Button
+              color="primary"
+              size="md"
+              radius="lg"
+              endContent={<ArrowRight size={18} weight="bold" />}
+              onPress={handleContinue}
+              className="font-semibold"
+            >
+              Continue
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

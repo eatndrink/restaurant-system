@@ -118,6 +118,12 @@ export const tenantService = {
     })
   },
 
+  async getTenantSettings(tenantId: string) {
+    return await prisma.tenantSettings.findUnique({
+      where: { tenantId }
+    })
+  },
+
   async updateTenantSettings(tenantId: string, data: UpdateTenantSettingsRequest) {
     return await prisma.tenantSettings.upsert({
       where: { tenantId },

@@ -23,7 +23,7 @@ export interface OrderCreationState {
   orderType: OrderType
   customerName: string
   tableId: string
-  tableName: string
+  tableNumber: string
   items: Map<string, CartItem>
 
   // Payment (optional step)
@@ -37,7 +37,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     orderType: 'DINE_IN',
     customerName: '',
     tableId: '',
-    tableName: '',
+    tableNumber: '',
     items: new Map(),
     includePayment: false,
   })
@@ -133,8 +133,8 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setState((prev) => ({ ...prev, customerName: name }))
   }
 
-  const setTableId = (id: string, name?: string) => {
-    setState((prev) => ({ ...prev, tableId: id, tableName: name || '' }))
+  const setTable = (id: string, number?: string) => {
+    setState((prev) => ({ ...prev, tableId: id, tableNumber: number || '' }))
   }
 
   const addItem = (product: Product, quantity: number = 1) => {
@@ -228,7 +228,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
       orderType: 'DINE_IN',
       customerName: '',
       tableId: '',
-      tableName: '',
+      tableNumber: '',
       items: new Map(),
       includePayment: false,
     })
@@ -256,7 +256,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     // Actions
     setOrderType,
     setCustomerName,
-    setTableId,
+    setTable,
     addItem,
     updateItemQuantity,
     removeItem,

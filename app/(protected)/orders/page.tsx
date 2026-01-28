@@ -5,19 +5,25 @@ import type { Order, OrderStatus, OrderStatusFilter, OrderSortOption, OrderQuery
 import { useState, useMemo } from "react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
+import { useDisclosure } from "@heroui/use-disclosure"
 
 import { OrdersPageHeader } from "@/components/orders/OrdersPageHeader"
 import { OrderFilters } from "@/components/orders/OrderFilters"
 import { OrderCard } from "@/components/orders/OrderCard"
 import { CreateOrderDrawer } from "@/components/orders/create/CreateOrderDrawer"
 import { useOrders } from "@/lib/client/queries/order.query"
-import { logger } from "@/lib/shared/utils/logger"
+import { useOrdersRealtime } from "@/lib/client/hooks/useOrdersRealtime"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 export default function OrdersPage() {
+  const { currentTenant } = useAuthStore()
   const [selectedStatus, setSelectedStatus] = useState<OrderStatusFilter>("all")
   const [sortBy, setSortBy] = useState<OrderSortOption>("latest")
   const [searchQuery, setSearchQuery] = useState("")
-  const [isCreateDrawerOpen, setIsCreateDrawerOpen] = useState(false)
+  const { isOpen, onOpen, onOpenChange } = useDisclosure()
+
+  // Subscribe to realtime order updates
+  useOrdersRealtime(currentTenant?.id)
 
   // Build API filters
   const apiFilters = useMemo((): OrderQuery => {
@@ -77,15 +83,12 @@ export default function OrdersPage() {
       <OrdersPageHeader
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onCreateOrder={() => setIsCreateDrawerOpen(true)}
+        onCreateOrder={onOpen}
       />
 
       <CreateOrderDrawer
-        isOpen={isCreateDrawerOpen}
-        onClose={() => {
-          logger.info('OrdersPage: setIsCreateDrawerOpen(false) called')
-          setIsCreateDrawerOpen(false)
-        }}
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
       />
 
       <OrderFilters

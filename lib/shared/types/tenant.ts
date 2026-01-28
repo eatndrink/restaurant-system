@@ -21,6 +21,9 @@ export interface TenantSettings {
   autoCloseOrder: boolean
   allowDiscount: boolean
   maxDiscountPercent: number
+  workflowTemplate: "SIMPLE" | "STANDARD" | "DELIVERY_FOCUSED" | "CUSTOM"
+  receiptHeader: string | null
+  receiptFooter: string | null
 }
 
 export interface CreateTenantRequest {

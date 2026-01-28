@@ -58,7 +58,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
       }
 
       await createOrderMutation.mutateAsync(orderData)
-      logger.info('2. Mutation succeeded, calling onClose (which handles reset)...')
+      logger.info('2. Mutation succeeded, calling onClose...')
       onClose()
       logger.info('3. onClose called')
       logger.groupEnd()
@@ -109,10 +109,10 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
                 </div>
               )}
 
-              {orderCreation.tableName && (
+              {orderCreation.tableNumber && (
                 <div>
                   <p className="text-xs text-default-500 mb-1">Table</p>
-                  <p className="font-semibold text-sm">{orderCreation.tableName}</p>
+                  <p className="font-semibold text-sm">{orderCreation.tableNumber}</p>
                 </div>
               )}
             </div>

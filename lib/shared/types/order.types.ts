@@ -7,6 +7,7 @@ export type PaymentStatus = "PENDING" | "PARTIAL" | "PAID" | "REFUNDED"
 
 export interface OrderItem {
   id: string
+  productId: string
   name: string
   quantity: number
   price: number
@@ -35,6 +36,7 @@ export interface Order {
   updatedAt: string
   completedAt?: string
   progress: number
+  validNextStatuses?: OrderStatus[]
 }
 
 // Request/Response types for API

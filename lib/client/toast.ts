@@ -1,15 +1,37 @@
-import { addToast } from '@heroui/toast'
+import { type ReactNode, createElement } from 'react'
+import { addToast, closeToast } from '@heroui/toast'
+import { Button } from '@heroui/button'
+
+type ToastAction = {
+  label: string
+  onClick: () => void
+}
 
 // Simple toast variants - one source of truth
 export const toast = {
-  success: (title: string, description?: string) => {
+  success: (title: string, description?: string, action?: ToastAction) => {
+    const endContent: ReactNode | undefined = action ? createElement(
+      Button,
+      {
+        size: 'sm',
+        variant: 'flat',
+        onPress: () => {
+          action.onClick()
+          const toastId = addToast({ title, description, color: 'success' })
+          if (toastId) closeToast(toastId)
+        }
+      },
+      action.label
+    ) : undefined
+
     return addToast({
       title,
       description,
       color: 'success',
       variant: 'solid',
       radius: 'lg',
-      timeout: 4000,
+      timeout: action ? 5000 : 4000,
+      endContent
     })
   },
 
