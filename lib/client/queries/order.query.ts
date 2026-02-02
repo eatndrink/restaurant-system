@@ -26,8 +26,22 @@ export const ORDER_QUERY_KEYS = {
 export function useOrders(filters?: OrderQuery) {
   return useQuery({
     queryKey: ORDER_QUERY_KEYS.list(filters),
-    queryFn: () => orderService.getAll(filters),
-    staleTime: 30000,
+    queryFn: () => {
+      // Default to today if no dates provided
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      const endOfDay = new Date()
+      endOfDay.setHours(23, 59, 59, 999)
+
+      const queryFilters: OrderQuery = {
+        limit: 10000, // Fetch all for today
+        startDate: filters?.startDate || today.toISOString(),
+        endDate: filters?.endDate || endOfDay.toISOString(),
+        ...filters
+      }
+      return orderService.getAll(queryFilters)
+    },
+    staleTime: 1000 * 60, // 1 minute stale time as we'll use sockets for updates
   })
 }
 

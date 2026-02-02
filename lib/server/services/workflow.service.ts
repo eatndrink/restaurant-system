@@ -1,62 +1,7 @@
 import { OrderStatus, WorkflowTemplate } from '@prisma/client'
 
 import { prisma } from '@/lib/server/prisma'
-
-type WorkflowConfig = {
-  statuses: OrderStatus[]
-  transitions: Record<OrderStatus, OrderStatus[]>
-}
-
-const WORKFLOW_TEMPLATES: Record<WorkflowTemplate, WorkflowConfig> = {
-  SIMPLE: {
-    statuses: ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'],
-    transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
-      CONFIRMED: ['COMPLETED', 'CANCELLED'],
-      PREPARING: [],
-      READY: [],
-      SERVED: [],
-      COMPLETED: [],
-      CANCELLED: []
-    }
-  },
-  STANDARD: {
-    statuses: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'],
-    transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
-      CONFIRMED: ['PREPARING', 'CANCELLED'],
-      PREPARING: ['READY', 'CANCELLED'],
-      READY: ['SERVED', 'CANCELLED'],
-      SERVED: ['COMPLETED'],
-      COMPLETED: [],
-      CANCELLED: []
-    }
-  },
-  DELIVERY_FOCUSED: {
-    statuses: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'COMPLETED', 'CANCELLED'],
-    transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
-      CONFIRMED: ['PREPARING', 'CANCELLED'],
-      PREPARING: ['READY', 'CANCELLED'],
-      READY: ['COMPLETED', 'CANCELLED'],
-      SERVED: [],
-      COMPLETED: [],
-      CANCELLED: []
-    }
-  },
-  CUSTOM: {
-    statuses: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'],
-    transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
-      CONFIRMED: ['PREPARING', 'CANCELLED'],
-      PREPARING: ['READY', 'CANCELLED'],
-      READY: ['SERVED', 'CANCELLED'],
-      SERVED: ['COMPLETED'],
-      COMPLETED: [],
-      CANCELLED: []
-    }
-  }
-}
+import { WORKFLOW_TEMPLATES, WorkflowConfig } from '@/lib/shared/constants/workflow-data.constants'
 
 export const workflowService = {
   WORKFLOW_TEMPLATES,

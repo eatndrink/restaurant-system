@@ -1,6 +1,6 @@
 "use client"
 
-import type { Order, OrderStatus, OrderStatusFilter, OrderSortOption, OrderQuery } from "@/lib/shared/types"
+import type { Order, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
 
 import { useState, useMemo } from "react"
 import { Spinner } from "@heroui/spinner"
@@ -12,7 +12,7 @@ import { OrderFilters } from "@/components/orders/OrderFilters"
 import { OrderCard } from "@/components/orders/OrderCard"
 import { CreateOrderDrawer } from "@/components/orders/create/CreateOrderDrawer"
 import { useOrders } from "@/lib/client/queries/order.query"
-import { useOrdersRealtime } from "@/lib/client/hooks/useOrdersRealtime"
+import { useOrdersSocket } from "@/lib/client/hooks/useOrdersSocket"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 export default function OrdersPage() {
@@ -22,33 +22,43 @@ export default function OrdersPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
 
-  // Subscribe to realtime order updates
-  useOrdersRealtime(currentTenant?.id)
+  // Subscribe to realtime order updates via Socket.io
+  useOrdersSocket(currentTenant?.id)
 
-  // Build API filters
-  const apiFilters = useMemo((): OrderQuery => {
-    const filters: OrderQuery = {}
 
-    // Only add status filter if not "all"
-    if (selectedStatus !== "all") {
-      filters.status = selectedStatus as OrderStatus
-    }
 
-    if (searchQuery) {
-      filters.search = searchQuery
-    }
+  // Fetch all orders for today (filtering handled client-side)
+  const { data, isLoading, error } = useOrders({})
 
-    return filters
-  }, [selectedStatus, searchQuery])
+  // Filter orders client-side
+  const filteredOrders = useMemo(() => {
+    if (!data?.orders) return []
 
-  // Fetch orders from API
-  const { data, isLoading, error } = useOrders(apiFilters)
+    return data.orders.filter((order: Order) => {
+      // 1. Status Filter
+      if (selectedStatus !== "all" && order.status !== selectedStatus) {
+        return false
+      }
+
+      // 2. Search Filter
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase()
+        const matchOrderNumber = order.orderNumber.toLowerCase().includes(query)
+        const matchCustomer = order.customerName?.toLowerCase().includes(query)
+        const matchTable = order.tableNumber?.toLowerCase().includes(query)
+
+        return matchOrderNumber || matchCustomer || matchTable
+      }
+
+      return true
+    })
+  }, [data?.orders, selectedStatus, searchQuery])
 
   // Client-side sorting
   const sortedOrders = useMemo(() => {
     if (!data?.orders) return []
 
-    const orders = [...data.orders]
+    const orders = [...filteredOrders]
 
     switch (sortBy) {
       case "latest":

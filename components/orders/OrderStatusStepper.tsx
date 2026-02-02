@@ -6,7 +6,7 @@ import type { WorkflowTemplate } from "@prisma/client"
 import { useMemo } from "react"
 import { CheckCircle, Circle, Clock } from "@phosphor-icons/react"
 
-import { WORKFLOW_STATUS_FLOWS } from "@/lib/shared/constants/workflow.constants"
+import { WORKFLOW_STATUS_FLOWS } from "@/lib/shared/constants/workflow-data.constants"
 import { ORDER_STATUS_LABELS } from "@/lib/shared/constants/order.constants"
 
 interface OrderStatusStepperProps {
@@ -52,13 +52,12 @@ export function OrderStatusStepper({ currentStatus, workflowTemplate }: OrderSta
                   {getStepIcon(state)}
                 </div>
                 <span
-                  className={`mt-2 text-xs font-medium text-center ${
-                    state === "current"
+                  className={`mt-2 text-xs font-medium text-center ${state === "current"
                       ? "text-primary"
                       : state === "completed"
-                      ? "text-success"
-                      : "text-default-400"
-                  }`}
+                        ? "text-success"
+                        : "text-default-400"
+                    }`}
                 >
                   {ORDER_STATUS_LABELS[status]}
                 </span>
@@ -67,9 +66,8 @@ export function OrderStatusStepper({ currentStatus, workflowTemplate }: OrderSta
               {!isLast && (
                 <div className="flex-1 h-0.5 mx-2 bg-default-200 relative top-[-20px]">
                   <div
-                    className={`h-full transition-all ${
-                      state === "completed" ? "bg-success" : "bg-default-200"
-                    }`}
+                    className={`h-full transition-all ${state === "completed" ? "bg-success" : "bg-default-200"
+                      }`}
                     style={{
                       width: state === "completed" ? "100%" : "0%"
                     }}

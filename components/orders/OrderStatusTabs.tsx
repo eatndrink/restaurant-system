@@ -30,7 +30,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
   return (
     <Tabs
       selectedKey={currentStatus}
-      variant="underlined"
+      // variant=""
       radius="lg"
       classNames={{
         tabList: "w-full justify-center",
