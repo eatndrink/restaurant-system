@@ -64,6 +64,7 @@ export const API_ROUTES = {
   },
   TABLES: {
     BASE: '/tables',
+    BY_ID: (id: string) => `/tables/${id}`,
   },
   PERMISSIONS: '/permissions',
 } as const

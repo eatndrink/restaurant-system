@@ -16,7 +16,7 @@ import { useOrdersSocket } from "@/lib/client/hooks/useOrdersSocket"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 export default function OrdersPage() {
-  const { currentTenant } = useAuthStore()
+  const { currentTenant, tenantSettings } = useAuthStore()
   const [selectedStatus, setSelectedStatus] = useState<OrderStatusFilter>("all")
   const [sortBy, setSortBy] = useState<OrderSortOption>("latest")
   const [searchQuery, setSearchQuery] = useState("")
@@ -56,8 +56,6 @@ export default function OrdersPage() {
 
   // Client-side sorting
   const sortedOrders = useMemo(() => {
-    if (!data?.orders) return []
-
     const orders = [...filteredOrders]
 
     switch (sortBy) {
@@ -70,7 +68,7 @@ export default function OrdersPage() {
       default:
         return orders
     }
-  }, [data?.orders, sortBy])
+  }, [filteredOrders, sortBy])
 
   // Calculate status counts
   const statusCounts = useMemo(() => {
@@ -107,6 +105,7 @@ export default function OrdersPage() {
         sortBy={sortBy}
         onSortChange={setSortBy}
         statusCounts={statusCounts}
+        workflowTemplate={tenantSettings?.workflowTemplate}
       />
 
       {isLoading ? (

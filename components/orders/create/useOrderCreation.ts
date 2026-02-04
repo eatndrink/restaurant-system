@@ -1,6 +1,7 @@
 "use client"
 
 import type { Product } from '@/lib/shared/types/product.types'
+import type { OrderItem } from '@/lib/shared/types/order.types'
 
 import { useState, useMemo } from 'react'
 
@@ -234,6 +235,37 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     })
   }
 
+  const initializeFromOrderItems = (orderItems: OrderItem[]) => {
+    logger.info('useOrderCreation: initializeFromOrderItems() called with', orderItems.length, 'items')
+    const newItems = new Map<string, CartItem>()
+
+    orderItems.forEach((item) => {
+      // Create a minimal Product object from OrderItem data
+      const product: Product = {
+        id: item.productId,
+        categoryId: '',
+        categoryName: '',
+        name: item.name,
+        slug: '',
+        description: null,
+        image: null,
+        price: item.price,
+        sku: null,
+        stockQuantity: null,
+        isActive: true,
+        isAvailable: true
+      }
+
+      newItems.set(item.productId, {
+        product,
+        quantity: item.quantity,
+        notes: item.notes
+      })
+    })
+
+    setState((prev) => ({ ...prev, items: newItems }))
+  }
+
   return {
     // State
     ...state,
@@ -266,5 +298,6 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     goToStep,
     setIncludePayment,
     reset,
+    initializeFromOrderItems,
   }
 }

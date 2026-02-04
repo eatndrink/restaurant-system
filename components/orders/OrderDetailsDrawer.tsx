@@ -10,6 +10,7 @@ import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
 import { OrderItemsManager } from "./OrderItemsManager"
 import { OrderSummary } from "./OrderSummary"
+import { OrderStatusGate } from "./OrderStatusGate"
 import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
 import { useOrderDetailsDrawer } from "./useOrderDetailsDrawer"
 
@@ -97,158 +98,164 @@ export function OrderDetailsDrawer({
               </Button>
             </DrawerHeader>
 
-        <DrawerBody className="overflow-y-auto">
-          {isLoading && (
-            <div className="flex items-center justify-center h-full">
-              <Spinner size="lg" label="Loading order details..." variant="wave" />
-            </div>
-          )}
+            <DrawerBody className="overflow-y-auto">
+              {isLoading && (
+                <div className="flex items-center justify-center h-full">
+                  <Spinner size="lg" label="Loading order details..." variant="wave" />
+                </div>
+              )}
 
-          {error && (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center">
-                <p className="text-danger font-semibold">Failed to load order</p>
-                <p className="text-sm text-default-500 mt-2">Please try again</p>
-              </div>
-            </div>
-          )}
+              {error && (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center">
+                    <p className="text-danger font-semibold">Failed to load order</p>
+                    <p className="text-sm text-default-500 mt-2">Please try again</p>
+                  </div>
+                </div>
+              )}
 
-          {order && !isAddingItems && (
-            <div className="px-6 py-6 space-y-6 max-w-6xl mx-auto">
-              {/* Status Tabs + Action Button */}
-              <div className="space-y-4">
-                <OrderStatusTabs
-                  currentStatus={order.status}
-                  workflowTemplate={workflowTemplate as any}
-                />
+              {order && !isAddingItems && (
+                <div className="px-6 py-6 space-y-6 max-w-6xl mx-auto">
+                  {/* Status Tabs + Action Button */}
+                  <div className="space-y-4">
+                    <OrderStatusTabs
+                      currentStatus={order.status}
+                      workflowTemplate={workflowTemplate as any}
+                    />
 
-                {/* Status Action Button */}
-                {validNextStatuses.length > 0 && (
-                  <div className="flex justify-center">
-                    {validNextStatuses.length === 1 ? (
-                      <Button
-                        color="primary"
-                        size="lg"
-                        radius="lg"
-                        endContent={<ArrowRight size={20} weight="bold" />}
-                        onPress={() => handleStatusChange(validNextStatuses[0])}
-                        isLoading={updateStatusMutation.isPending}
-                      >
-                        {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
-                      </Button>
-                    ) : (
-                      <div className="flex gap-2">
-                        {validNextStatuses.map((status) => (
+                    {/* Status Action Button */}
+                    {validNextStatuses.length > 0 && (
+                      <div className="flex justify-center">
+                        {validNextStatuses.length === 1 ? (
                           <Button
-                            key={status}
                             color="primary"
-                            variant="flat"
+                            size="lg"
                             radius="lg"
-                            onPress={() => handleStatusChange(status)}
+                            endContent={<ArrowRight size={20} weight="bold" />}
+                            onPress={() => handleStatusChange(validNextStatuses[0])}
                             isLoading={updateStatusMutation.isPending}
                           >
-                            {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
+                            {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
                           </Button>
-                        ))}
+                        ) : (
+                          <div className="flex gap-2">
+                            {validNextStatuses.map((status) => (
+                              <Button
+                                key={status}
+                                color="primary"
+                                variant="flat"
+                                radius="lg"
+                                onPress={() => handleStatusChange(status)}
+                                isLoading={updateStatusMutation.isPending}
+                              >
+                                {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
+                              </Button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
-              </div>
 
-              {/* Responsive Grid for Info + Summary */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <OrderInfoCard order={order} />
-                <OrderSummary order={order} />
-              </div>
+                  {/* Responsive Grid for Info + Summary */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <OrderInfoCard order={order} />
+                    <OrderSummary order={order} />
+                  </div>
 
-              {/* Order Items - Full Width (Read-only) */}
-              <OrderItemsManager
-                order={order}
-                isEditable={false}
-              />
-            </div>
-          )}
-
-          {order && isAddingItems && (
-            <div className="h-full flex flex-col">
-              {/* Warning Banner */}
-              {order.status !== "PENDING" && (
-                <div className="px-6 pt-6">
-                  <Alert
-                    color="warning"
-                    radius="lg"
-                    title="Warning"
-                    description="This order has been confirmed. Modifying items may cause kitchen confusion."
+                  {/* Order Items - Full Width (Read-only) */}
+                  <OrderItemsManager
+                    order={order}
+                    isEditable={false}
                   />
                 </div>
               )}
 
-              <div className="flex-1 overflow-hidden">
-                <MenuSelectionStep orderCreation={orderCreation} hideFooter />
-              </div>
-            </div>
-          )}
-        </DrawerBody>
+              {order && isAddingItems && (
+                <div className="h-full flex flex-col">
+                  {/* Warning Banner */}
+                  {order.status !== "PENDING" && (
+                    <div className="px-6 pt-6">
+                      <Alert
+                        color="warning"
+                        radius="lg"
+                        title="Warning"
+                        description="This order has been confirmed. Modifying items may cause kitchen confusion."
+                      />
+                    </div>
+                  )}
 
-        {order && !isAddingItems && (
-          <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-            <div className="flex items-center justify-between w-full max-w-6xl mx-auto gap-4">
-              {/* Modify Order Button */}
-              <Button
-                variant="bordered"
-                size="lg"
-                radius="lg"
-                startContent={<PencilSimple size={20} weight="bold" />}
-                onPress={handleAddItems}
-              >
-                Modify Order
-              </Button>
-
-              {/* Payment Button */}
-              {order.paymentStatus !== "PAID" && (
-                <Button
-                  color="success"
-                  size="lg"
-                  radius="lg"
-                  startContent={<CreditCard size={20} weight="bold" />}
-                  onPress={() => handlePayBill(onClose)}
-                  className="font-semibold"
-                >
-                  Pay Bills
-                </Button>
+                  <div className="flex-1 overflow-hidden">
+                    <MenuSelectionStep orderCreation={orderCreation} hideFooter />
+                  </div>
+                </div>
               )}
-            </div>
-          </DrawerFooter>
-        )}
+            </DrawerBody>
 
-        {order && isAddingItems && (
-          <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-            <div className="flex items-center justify-between w-full max-w-6xl mx-auto">
-              <div className="text-sm text-default-600">
-                {orderCreation.items.size} items selected
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  variant="flat"
-                  radius="lg"
-                  onPress={handleCancelAddItems}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  color="primary"
-                  radius="lg"
-                  onPress={handleConfirmAddItems}
-                  isDisabled={orderCreation.items.size === 0}
-                  isLoading={updateItemsMutation.isPending}
-                >
-                  Save Changes
-                </Button>
-              </div>
-            </div>
-          </DrawerFooter>
-        )}
+            {order && !isAddingItems && (
+              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                <div className="flex items-center justify-between w-full max-w-6xl mx-auto gap-4">
+                  {/* Modify Order Button - hide for completed/cancelled orders */}
+                  <OrderStatusGate status={order.status} hideWhenFinalized>
+                    <Button
+                      variant="bordered"
+                      size="lg"
+                      radius="lg"
+                      startContent={<PencilSimple size={20} weight="bold" />}
+                      onPress={handleAddItems}
+                    >
+                      Modify Order
+                    </Button>
+                  </OrderStatusGate>
+
+                  {/* Payment Button */}
+                  <OrderStatusGate
+                    status={order.status}
+                    paymentStatus={order.paymentStatus}
+                    onlyWhenUnpaid
+                  >
+                    <Button
+                      color="success"
+                      size="lg"
+                      radius="lg"
+                      startContent={<CreditCard size={20} weight="bold" />}
+                      onPress={() => handlePayBill(onClose)}
+                      className="font-semibold"
+                    >
+                      Pay Bills
+                    </Button>
+                  </OrderStatusGate>
+                </div>
+              </DrawerFooter>
+            )}
+
+            {order && isAddingItems && (
+              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                <div className="flex items-center justify-between w-full max-w-6xl mx-auto">
+                  <div className="text-sm text-default-600">
+                    {orderCreation.items.size} items selected
+                  </div>
+                  <div className="flex gap-3">
+                    <Button
+                      variant="flat"
+                      radius="lg"
+                      onPress={handleCancelAddItems}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      color="primary"
+                      radius="lg"
+                      onPress={handleConfirmAddItems}
+                      isDisabled={orderCreation.items.size === 0}
+                      isLoading={updateItemsMutation.isPending}
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </div>
+              </DrawerFooter>
+            )}
           </>
         )}
       </DrawerContent>

@@ -8,3 +8,19 @@ export interface Table {
   status: TableStatus
   currentOrderId: string | null
 }
+
+export interface TableWithOrder extends Table {
+  currentOrder: {
+    id: string
+    orderNumber: string
+    customerName: string | null
+    itemCount: number
+    total: number
+    status: string
+    createdAt: string
+  } | null
+}
+
+export interface UpdateTableStatusRequest {
+  status: TableStatus
+}

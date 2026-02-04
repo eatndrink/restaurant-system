@@ -1,9 +1,14 @@
 "use client"
 
-import type { OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
+import type { OrderStatus, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
+import type { TenantSettings } from "@/lib/shared/types/tenant"
 
+import { useMemo } from "react"
 import { Chip } from "@heroui/chip"
 import { Select, SelectItem } from "@heroui/select"
+
+import { ORDER_STATUS_LABELS } from "@/lib/shared/constants/order.constants"
+import { getWorkflowStatuses } from "@/lib/shared/utils/workflow.utils"
 
 interface OrderFiltersProps {
   selectedStatus: OrderStatusFilter
@@ -11,14 +16,8 @@ interface OrderFiltersProps {
   sortBy: OrderSortOption
   onSortChange: (sort: OrderSortOption) => void
   statusCounts: Record<string, number>
+  workflowTemplate?: TenantSettings['workflowTemplate']
 }
-
-const STATUS_FILTERS: Array<{ key: OrderStatusFilter; label: string }> = [
-  { key: "all", label: "All" },
-  { key: "PENDING", label: "Pending" },
-  { key: "READY", label: "Ready" },
-  { key: "COMPLETED", label: "Completed" }
-]
 
 const SORT_OPTIONS = [
   { key: "latest" as const, label: "Latest Order" },
@@ -31,14 +30,40 @@ export function OrderFilters({
   onStatusChange,
   sortBy,
   onSortChange,
-  statusCounts
+  statusCounts,
+  workflowTemplate = "STANDARD"
 }: OrderFiltersProps) {
+  // Generate status filters based on tenant's workflow template
+  const statusFilters = useMemo(() => {
+    const workflowStatuses = getWorkflowStatuses(workflowTemplate)
+
+    // Always include "all" as first option, plus CANCELLED
+    const filters: Array<{ key: OrderStatusFilter; label: string }> = [
+      { key: "all", label: "All" }
+    ]
+
+    // Add statuses from workflow
+    workflowStatuses.forEach((status: OrderStatus) => {
+      filters.push({
+        key: status,
+        label: ORDER_STATUS_LABELS[status] || status
+      })
+    })
+
+    // Add CANCELLED if not already included (it's always valid)
+    if (!workflowStatuses.includes("CANCELLED")) {
+      filters.push({ key: "CANCELLED", label: "Cancelled" })
+    }
+
+    return filters
+  }, [workflowTemplate])
+
   return (
     <div className="flex items-center justify-between gap-4 mb-6">
-      <div className="flex items-center gap-2">
-        {STATUS_FILTERS.map((filter) => {
+      <div className="flex items-center gap-2 flex-wrap">
+        {statusFilters.map((filter) => {
           const isSelected = selectedStatus === filter.key
-          const count = statusCounts[filter.key]
+          const count = statusCounts[filter.key] ?? 0
 
           return (
             <Chip

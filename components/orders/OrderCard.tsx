@@ -9,7 +9,6 @@ import { Chip } from "@heroui/chip"
 import { Button } from "@heroui/button"
 import { Checkbox } from "@heroui/checkbox"
 import { CircularProgress } from "@heroui/progress"
-import { ArrowRight } from "@phosphor-icons/react"
 
 import { OrderDetailsDrawer } from "./OrderDetailsDrawer"
 import { PaymentModal } from "./PaymentModal"
@@ -69,7 +68,7 @@ export function OrderCard({ order }: OrderCardProps) {
                 showValueLabel={true}
                 aria-label="Order progress"
                 classNames={{
-                  svg: "w-10 h-10",
+                  svg: "w-12 h-12",
                   value: "text-xs font-semibold"
                 }}
               />
@@ -84,7 +83,6 @@ export function OrderCard({ order }: OrderCardProps) {
             </div>
             <div className="flex items-center gap-1 text-warning-600 dark:text-warning-500">
               <span className="text-sm font-medium">{order.items.length} Items</span>
-              <ArrowRight size={16} weight="bold" />
             </div>
           </div>
 
@@ -150,7 +148,7 @@ export function OrderCard({ order }: OrderCardProps) {
 
       <PaymentModal
         isOpen={paymentModalOpen}
-        onClose={() => setPaymentModalOpen(false)}
+        onOpenChange={setPaymentModalOpen}
         order={order}
       />
     </>

@@ -31,6 +31,9 @@ export function useOrderDetailsDrawer(orderId: string | null) {
   }, [order, workflowTemplate])
 
   const handleAddItems = () => {
+    if (order) {
+      orderCreation.initializeFromOrderItems(order.items)
+    }
     setIsAddingItems(true)
   }
 

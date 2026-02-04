@@ -117,10 +117,13 @@ export function withAuth<T extends any[]>(
 }
 
 /**
- * Middleware to require specific permission
+ * Middleware to require specific permission(s)
+ * Accepts either a single permission string OR an array of permissions
+ * - Single string: User must have that exact permission
+ * - Array: User must have ANY one of the permissions (OR logic)
  */
 export function withPermission<T extends any[]>(
-  permission: string,
+  permission: string | string[],
   handler: (request: AuthenticatedRequest, context: AuthContext, ...args: T) => Promise<Response>
 ) {
   return withAuth(async (request: AuthenticatedRequest, context: AuthContext, ...args: T) => {
@@ -129,14 +132,18 @@ export function withPermission<T extends any[]>(
       return handler(request, context, ...args)
     }
 
-    // Check if user has the required permission
-    if (!context.permissions.includes(permission)) {
+    // Check if user has the required permission(s)
+    const hasPermission = Array.isArray(permission)
+      ? permission.some(p => context.permissions.includes(p))
+      : context.permissions.includes(permission)
+
+    if (!hasPermission) {
       return new Response(
         JSON.stringify({
           success: false,
           error: 'Insufficient permissions'
         }),
-        { 
+        {
           status: 403,
           headers: { 'Content-Type': 'application/json' }
         }
