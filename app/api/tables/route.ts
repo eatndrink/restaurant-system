@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { withPermission } from '@/lib/server/middleware/auth.middleware'
 import { tableController } from '@/lib/server/controllers/table.controller'
-import { validateRequest } from '@/lib/server/utils/validation.utils'
 import { createTableSchema } from '@/lib/server/validations/table.schema'
-import { createApiError } from '@/lib/server/utils/api.utils'
+import { createApiError, validateRequest } from '@/lib/server/utils/api.utils'
 
 export const GET = withPermission(['tables.read', 'orders.create'], async (request: NextRequest, context) => {
   return tableController.getAll(context)
@@ -21,5 +20,5 @@ export const POST = withPermission('tables.create', async (request: NextRequest,
     )
   }
 
-  return tableController.create(validation.data, context)
+  return tableController.create(validation.data!, context)
 })

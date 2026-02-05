@@ -2,12 +2,12 @@ import type { Icon } from "@phosphor-icons/react"
 import type { PermissionString } from '../types/permissions'
 
 import {
-  House,
-  Receipt,
-  Table,
-  ForkKnife,
-  ClockCounterClockwise,
-  Gear
+  HouseIcon,
+  ForkKnifeIcon,
+  ClockCounterClockwiseIcon,
+  GearIcon,
+  TableIcon,
+  ReceiptIcon
 } from "@phosphor-icons/react"
 
 import { ROUTES } from './routes'
@@ -25,38 +25,38 @@ export const POS_TABS: POSTab[] = [
     key: 'dashboard',
     label: 'Dashboard',
     href: ROUTES.POS.DASHBOARD,
-    icon: House,
+    icon: HouseIcon,
   },
   {
     key: 'orders',
     label: 'Orders',
     href: ROUTES.POS.ORDERS,
-    icon: Receipt,
+    icon: ReceiptIcon,
     permission: 'orders.read',
   },
   {
     key: 'tables',
     label: 'Tables',
     href: ROUTES.POS.TABLES,
-    icon: Table,
+    icon: TableIcon,
     permission: 'tables.read',
   },
   {
     key: 'menu',
     label: 'Menu',
-    href: ROUTES.POS.DASHBOARD,
-    icon: ForkKnife,
+    href: ROUTES.POS.MENU,
+    icon: ForkKnifeIcon,
   },
   {
     key: 'history',
     label: 'History',
-    href: ROUTES.POS.DASHBOARD,
-    icon: ClockCounterClockwise,
+    href: ROUTES.POS.HISTORY,
+    icon: ClockCounterClockwiseIcon,
   },
   {
     key: 'settings',
     label: 'Settings',
-    href: ROUTES.POS.DASHBOARD,
-    icon: Gear,
+    href: ROUTES.POS.SETTINGS,
+    icon: GearIcon,
   },
 ]

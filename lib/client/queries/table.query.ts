@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { tableService } from "@/lib/client/services/table.service"
 import { useOptimisticMutation } from "@/lib/client/hooks/use-optimistic-mutation"
+import { handleApiError, handleApiSuccess } from "@/lib/client/utils/error-handler"
 
 export const TABLE_QUERY_KEYS = {
   all: ["tables"] as const,
@@ -47,9 +48,13 @@ export function useCreateTable() {
 
   return useMutation({
     mutationFn: (data: CreateTableRequest) => tableService.create(data),
-    onSuccess: () => {
+    onSuccess: (table) => {
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
-    }
+      handleApiSuccess(table, `Table ${table.number} has been successfully created`, 'Table Created')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Create Table')
+    },
   })
 }
 
@@ -59,9 +64,13 @@ export function useUpdateTable() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateTableRequest }) =>
       tableService.update(id, data),
-    onSuccess: () => {
+    onSuccess: (table) => {
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
-    }
+      handleApiSuccess(table, `Table ${table.number} has been successfully updated`, 'Table Updated')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Update Table')
+    },
   })
 }
 

@@ -1,6 +1,10 @@
 import { NextRequest } from 'next/server'
 import { ZodSchema } from 'zod'
 
+import { logger } from '@/lib/shared/utils/logger'
+
+import { mapPrismaError, isPrismaError } from './prisma-error.utils'
+
 export interface ApiResponse<T = any> {
   success: boolean
   data?: T
@@ -78,10 +82,19 @@ export function createApiResponse<T>(data: T, message?: string): ApiResponse<T> 
 }
 
 // Create error response
-export function createApiError(message: string, errors?: Record<string, string[]>): ApiResponse {
+export function createApiError(message: string | unknown, errors?: Record<string, string[]>): ApiResponse {
+  if (typeof message !== 'string' && isPrismaError(message)) {
+    const prismaError = mapPrismaError(message)
+    return {
+      success: false,
+      error: prismaError.message,
+      errors: prismaError.field ? { [prismaError.field]: [prismaError.message] } : errors
+    }
+  }
+
   return {
     success: false,
-    error: message,
+    error: typeof message === 'string' ? message : 'An unexpected error occurred',
     errors
   }
 }
@@ -94,8 +107,17 @@ export function withErrorHandler<T extends any[], R>(
     try {
       return await handler(...args)
     } catch (error: any) {
-      console.error('API Error:', error)
+      logger.error('API Error:', error)
       throw error
     }
   }
+}
+
+// Get appropriate HTTP status code for errors
+export function getErrorStatusCode(error: unknown): number {
+  if (isPrismaError(error)) {
+    const { statusCode } = mapPrismaError(error)
+    return statusCode
+  }
+  return 500
 }
