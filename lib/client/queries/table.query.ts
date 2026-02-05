@@ -1,58 +1,77 @@
-import type { Table, TableWithOrder, TableStatus } from "@/lib/shared/types/table.types"
+import type { Table, TableStatus } from "@/lib/shared/types/table.types"
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 
-import  apiClient  from "@/lib/client/api-client"
-import { API_ROUTES } from "@/lib/shared/constants/routes"
+import { tableService } from "@/lib/client/services/table.service"
+import { toast } from "@/lib/client/toast"
 
-// Keys for cache management
-export const tableKeys = {
+export const TABLE_QUERY_KEYS = {
   all: ["tables"] as const,
-  lists: () => [...tableKeys.all, "list"] as const,
-  detail: (id: string) => [...tableKeys.all, "detail", id] as const,
+  lists: () => [...TABLE_QUERY_KEYS.all, "list"] as const,
+  details: () => [...TABLE_QUERY_KEYS.all, "detail"] as const,
+  detail: (id: string) => [...TABLE_QUERY_KEYS.details(), id] as const,
 }
 
-// Fetch all tables
 export function useTables() {
   return useQuery({
-    queryKey: tableKeys.lists(),
-    queryFn: async () => {
-      const response = await apiClient.get<{ data: Table[] }>(API_ROUTES.TABLES.BASE)
-      return response.data
-    },
+    queryKey: TABLE_QUERY_KEYS.lists(),
+    queryFn: () => tableService.getAll(),
   })
 }
 
-// Fetch single table with current order
 export function useTable(id: string) {
   return useQuery({
-    queryKey: tableKeys.detail(id),
-    queryFn: async () => {
-      const response = await apiClient.get<{ data: TableWithOrder }>(API_ROUTES.TABLES.BY_ID(id))
-      return response.data
-    },
+    queryKey: TABLE_QUERY_KEYS.detail(id),
+    queryFn: () => tableService.getById(id),
     enabled: !!id,
   })
 }
 
-// Update table status
 export function useUpdateTableStatus() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: TableStatus }) => {
-      const response = await apiClient.patch<{ data: Table }>(
-        API_ROUTES.TABLES.BY_ID(id),
-        { status }
-      )
-      return response.data
+    mutationFn: ({ id, status }: { id: string; status: TableStatus }) =>
+      tableService.updateStatus(id, status),
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: TABLE_QUERY_KEYS.detail(id) })
+
+      const previousTable = queryClient.getQueryData<Table>(TABLE_QUERY_KEYS.detail(id))
+
+      if (previousTable) {
+        queryClient.setQueryData<Table>(TABLE_QUERY_KEYS.detail(id), {
+          ...previousTable,
+          status,
+        })
+      }
+
+      return { previousTable }
     },
-    onSuccess: (updatedTable) => {
-      // Invalidate list to update grid
-      queryClient.invalidateQueries({ queryKey: tableKeys.lists() })
-      
-      // Update individual table cache
-      queryClient.invalidateQueries({ queryKey: tableKeys.detail(updatedTable.id) })
+    onSuccess: (updatedTable, _variables, context) => {
+      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
+      queryClient.setQueryData(TABLE_QUERY_KEYS.detail(updatedTable.id), updatedTable)
+
+      const previousStatus = context?.previousTable?.status
+
+      toast.success(
+        'Table status updated',
+        undefined,
+        previousStatus ? {
+          label: 'Undo',
+          onClick: async () => {
+            await tableService.updateStatus(updatedTable.id, previousStatus)
+            queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
+            queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.detail(updatedTable.id) })
+            toast.success('Status change undone')
+          }
+        } : undefined
+      )
+    },
+    onError: (error: any, variables, context) => {
+      if (context?.previousTable) {
+        queryClient.setQueryData(TABLE_QUERY_KEYS.detail(variables.id), context.previousTable)
+      }
+      toast.error(error.message || 'Failed to update table status')
     },
   })
 }

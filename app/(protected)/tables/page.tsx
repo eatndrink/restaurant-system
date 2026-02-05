@@ -6,16 +6,16 @@ import { useState, useMemo } from "react"
 import { useDisclosure } from "@heroui/use-disclosure"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
-import { Button } from "@heroui/button"
-import { Plus } from "@phosphor-icons/react"
 
 import { useTables } from "@/lib/client/queries/table.query"
 import { TableCard } from "@/components/tables/TableCard"
 import { TableFilters } from "@/components/tables/TableFilters"
 import { TableDetailsDrawer } from "@/components/tables/TableDetailsDrawer"
+import { TablesPageHeader } from "@/components/tables/TablesPageHeader"
 
 export default function TablesPage() {
   const [selectedStatus, setSelectedStatus] = useState<TableStatus | "ALL">("ALL")
+  const [searchQuery, setSearchQuery] = useState("")
   const [selectedTable, setSelectedTable] = useState<Table | null>(null)
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
 
@@ -23,9 +23,25 @@ export default function TablesPage() {
 
   const filteredTables = useMemo(() => {
     if (!tables) return []
-    if (selectedStatus === "ALL") return tables
-    return tables.filter(table => table.status === selectedStatus)
-  }, [tables, selectedStatus])
+
+    return tables.filter(table => {
+      // Status filter
+      if (selectedStatus !== "ALL" && table.status !== selectedStatus) {
+        return false
+      }
+
+      // Search filter
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase()
+        const matchNumber = table.number.toLowerCase().includes(query)
+        const matchName = table.name?.toLowerCase().includes(query)
+
+        return matchNumber || matchName
+      }
+
+      return true
+    })
+  }, [tables, selectedStatus, searchQuery])
 
   const handleTableClick = (table: Table) => {
     setSelectedTable(table)
@@ -42,7 +58,7 @@ export default function TablesPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-100px)]">
-        <Spinner size="lg" label="Loading tables..." />
+        <Spinner size="lg" label="Loading tables..." variant="wave" />
       </div>
     )
   }
@@ -58,17 +74,15 @@ export default function TablesPage() {
   }
 
   return (
-    <div className="p-6 h-[calc(100vh-64px)] overflow-y-auto">
+    <div className="space-y-6">
       <div className="flex flex-col gap-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-default-900">Tables</h1>
-            <p className="text-default-500">Manage restaurant tables and status</p>
-          </div>
-          <Button color="primary" startContent={<Plus weight="bold" />}>
-            Add Table
-          </Button>
-        </div>
+        <TablesPageHeader
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onAddTable={() => {
+            // TODO: Implement add table functionality
+          }}
+        />
 
         <TableFilters
           selectedStatus={selectedStatus}

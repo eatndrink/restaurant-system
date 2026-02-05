@@ -118,7 +118,7 @@ export function TableDetailsDrawer({ isOpen, onOpenChange, table }: TableDetails
                         <DrawerBody className="pt-6 gap-6">
                             {isLoading ? (
                                 <div className="flex justify-center py-10">
-                                    <Spinner size="lg" />
+                                    <Spinner size="lg" variant="wave" />
                                 </div>
                             ) : (
                                 <>
