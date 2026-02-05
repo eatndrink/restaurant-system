@@ -81,6 +81,10 @@ export function useDeleteTable() {
     mutationFn: (id: string) => tableService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
-    }
+      handleApiSuccess(null, 'Table has been successfully deleted', 'Table Deleted')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Delete Table')
+    },
   })
 }
