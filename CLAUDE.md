@@ -158,6 +158,14 @@ The codebase follows "You Aren't Gonna Need It" - build only what's currently ne
   ```typescript
   <Spinner size="lg" label="Loading..." variant="wave" />
   ```
+- **Phosphor Icons**: Always import with `Icon` postfix to avoid deprecation warnings
+  ```typescript
+  // ✅ Correct
+  import { TableIcon, ReceiptIcon, PlusIcon } from "@phosphor-icons/react"
+
+  // ❌ Wrong - causes deprecation warnings
+  import { Table, Receipt, Plus } from "@phosphor-icons/react"
+  ```
 
 ### Logging
 Always use the centralized logger utility instead of direct console calls:
@@ -379,10 +387,205 @@ Note: Validation schemas live in `/lib/server/` (server-only), but types live in
   - This prevents kitchen from receiving constant updates while waiter builds order
 - Status transitions validated via WorkflowService per tenant configuration
 
+## POS Feature Architecture Pattern (NEW - Tables Implementation)
+
+### Overview
+Clean, maintainable architecture for POS features (tables, orders, menu, history). Separates concerns with dedicated hooks, organized components, and permission utilities.
+
+### Folder Structure
+```
+components/pos/{feature}/
+├── components/           # All UI components
+│   ├── {Feature}Card.tsx
+│   ├── {Feature}Filters.tsx
+│   ├── {Feature}Drawer.tsx    # Unified drawer with mode switching
+│   └── {Feature}Form.tsx      # Shared form for create/edit
+└── index.ts             # Barrel export
+
+lib/client/hooks/{feature}/
+├── use{Feature}Page.ts   # Page state: filters, search, sorting
+├── use{Feature}Drawer.ts # Drawer orchestration: CRUD operations
+└── index.ts             # Barrel export
+
+lib/shared/utils/permissions/
+├── {feature}.permissions.ts # Permission constants & helpers
+└── index.ts                 # Barrel export
+```
+
+### Component Patterns
+
+#### 1. Unified Drawer with Mode Switching
+Single drawer component handles view/edit/create modes:
+```typescript
+// components/pos/tables/components/TableDrawer.tsx
+type DrawerMode = 'view' | 'edit' | 'create'
+
+interface TableDrawerProps {
+  mode: DrawerMode
+  table: Table | null
+  isOpen: boolean
+  onOpenChange: () => void
+  onEdit?: (table: Table) => void
+  onCreate?: (data: CreateInput) => Promise<void>
+  onUpdate?: (id: string, data: UpdateInput) => Promise<void>
+  onDelete?: (id: string) => Promise<void>
+  isLoading?: boolean
+}
+
+// IMPORTANT: Use onClose from DrawerContent render prop
+<Drawer isOpen={isOpen} onOpenChange={onOpenChange}>
+  <DrawerContent>
+    {(onClose) => (
+      <>
+        {/* Use onClose to close drawer after actions */}
+        <Button onPress={() => handleDelete(onClose)}>Delete</Button>
+      </>
+    )}
+  </DrawerContent>
+</Drawer>
+```
+
+#### 2. Page State Hook (use{Feature}Page)
+Encapsulates page-level filtering, search, and sorting:
+```typescript
+// lib/client/hooks/tables/useTablesPage.ts
+export function useTablesPage({ tables }: { tables: Table[] | undefined }) {
+  const [selectedStatus, setSelectedStatus] = useState<Status | "ALL">("ALL")
+  const [searchQuery, setSearchQuery] = useState("")
+
+  const filteredItems = useMemo(() => {
+    // Filter logic
+  }, [tables, selectedStatus, searchQuery])
+
+  return {
+    selectedStatus,
+    searchQuery,
+    filteredItems,
+    setSelectedStatus,
+    setSearchQuery,
+  }
+}
+```
+
+#### 3. Drawer Orchestration Hook (use{Feature}Drawer)
+Manages drawer state and CRUD operations:
+```typescript
+// lib/client/hooks/tables/useTableDrawer.ts
+export function useTableDrawer() {
+  const [mode, setMode] = useState<DrawerMode>('view')
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+  const { isOpen, onOpen, onClose } = useDisclosure()
+
+  const createMutation = useCreate()
+  const updateMutation = useUpdate()
+  const deleteMutation = useDelete()
+
+  const openView = (item: Item) => { setSelectedItem(item); setMode('view'); onOpen() }
+  const openEdit = (item: Item) => { setSelectedItem(item); setMode('edit'); onOpen() }
+  const openCreate = () => { setSelectedItem(null); setMode('create'); onOpen() }
+
+  // IMPORTANT: Let drawer handle onClose via render prop, just track state cleanup
+  const handleOpenChange = () => {
+    const wasOpen = isOpen
+    if (wasOpen) {
+      onClose()
+      setTimeout(() => { setSelectedItem(null); setMode('view') }, 300)
+    } else {
+      onOpen()
+    }
+  }
+
+  return {
+    mode, selectedItem, isOpen,
+    openView, openEdit, openCreate,
+    onOpenChange: handleOpenChange,
+    handleCreate: (data) => createMutation.mutateAsync(data),
+    handleUpdate: (id, data) => updateMutation.mutateAsync({ id, data }),
+    handleDelete: (id) => deleteMutation.mutateAsync(id),
+  }
+}
+```
+
+#### 4. Permission Utilities
+Helper functions for permission logic:
+```typescript
+// lib/shared/utils/permissions/table.permissions.ts
+export const TABLE_PERMISSIONS = {
+  READ: 'tables.read' as PermissionString,
+  CREATE: 'tables.create' as PermissionString,
+  UPDATE: 'tables.update' as PermissionString,
+  DELETE: 'tables.delete' as PermissionString,
+}
+
+export const canManageTables = (hasPermission: HasPermissionFn): boolean => {
+  return hasPermission(TABLE_PERMISSIONS.CREATE) ||
+         hasPermission(TABLE_PERMISSIONS.UPDATE) ||
+         hasPermission(TABLE_PERMISSIONS.DELETE)
+}
+```
+
+#### 5. Generic Tab Permission Filtering
+Navigation constants with optional permission field:
+```typescript
+// lib/shared/constants/navigation.ts
+export interface POSTab {
+  key: string
+  label: string
+  href: string
+  icon: Icon
+  permission?: PermissionString  // Optional permission check
+}
+
+// components/pos/POSHeader.tsx
+const visibleTabs = POS_TABS.filter(tab => {
+  if (!tab.permission) return true  // No permission = always visible
+  return hasPermission(tab.permission)
+})
+```
+
+#### 6. Thin Page Components
+Pages orchestrate hooks, minimal logic:
+```typescript
+export default function TablesPage() {
+  const { hasPermission } = usePermissions()
+  const { data, isLoading, error } = useTables()
+
+  // Page state hook
+  const { filteredItems, ... } = useTablesPage({ tables: data })
+
+  // Drawer hook
+  const { mode, selectedItem, openView, openCreate, ... } = useTableDrawer()
+
+  return (
+    <>
+      <PageHeader
+        actionLabel={hasPermission(PERMISSIONS.CREATE) ? 'Add' : undefined}
+        onAction={hasPermission(PERMISSIONS.CREATE) ? openCreate : undefined}
+      />
+      {/* Render filtered items */}
+      <Drawer mode={mode} item={selectedItem} ... />
+    </>
+  )
+}
+```
+
+### Key Benefits
+- **Separation of Concerns**: UI (components) vs Logic (hooks) vs Permissions (utils)
+- **Reusability**: Hooks can be tested independently, reused across features
+- **Discoverability**: Clear folder structure, easy to find related code
+- **Maintainability**: Changes to logic don't require touching UI components
+- **Scalability**: Pattern scales to new features (menu, history, etc.)
+
+### Migration Notes
+- **Tables**: Fully implemented with new pattern (reference implementation)
+- **Orders**: Uses older pattern, will be refactored incrementally
+- **Future Features**: Follow tables pattern from the start
+
 ## Common Anti-Patterns to Avoid
 - ❌ Don't use class-based services/controllers - use functional paradigm with object exports
 - ❌ Don't duplicate types between frontend/backend - use shared types in `/lib/shared/types/`
 - ❌ Don't put validation in controllers - validate in route handlers then pass clean data
+- ❌ Don't check `user.tenantId` in controllers - middleware already validates auth context
 - ❌ Don't mix route group layouts - keep admin/POS interfaces separate
 - ❌ Don't forget tenant filtering in multi-tenant queries
 - ❌ Don't bypass Zod validation in API routes
@@ -390,6 +593,8 @@ Note: Validation schemas live in `/lib/server/` (server-only), but types live in
 - ❌ Don't add excessive comments - write self-explanatory code instead
 - ❌ Don't hide/serialize UUIDs for internal systems - they're already secure
 - ❌ Don't use switch statements for status/type mappings - use lookup tables in constants
+- ❌ Don't manage drawer close manually - use `onClose` from DrawerContent render prop
+- ❌ Don't put hooks in components directory - use `/lib/client/hooks/{feature}/`
 
 ## AI Interaction Workflow
 **Always follow this 4-step process:**

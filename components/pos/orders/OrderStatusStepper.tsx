@@ -4,7 +4,7 @@ import type { OrderStatus } from "@/lib/shared/types"
 import type { WorkflowTemplate } from "@prisma/client"
 
 import { useMemo } from "react"
-import { CheckCircle, Circle, Clock } from "@phosphor-icons/react"
+import { CheckCircleIcon, CircleIcon, ClockIcon } from "@phosphor-icons/react"
 
 import { WORKFLOW_STATUS_FLOWS } from "@/lib/shared/constants/workflow-data.constants"
 import { ORDER_STATUS_LABELS } from "@/lib/shared/constants/order.constants"
@@ -30,11 +30,11 @@ export function OrderStatusStepper({ currentStatus, workflowTemplate }: OrderSta
   const getStepIcon = (state: "completed" | "current" | "upcoming") => {
     switch (state) {
       case "completed":
-        return <CheckCircle size={24} weight="fill" className="text-success" />
+        return <CheckCircleIcon size={24} weight="fill" className="text-success" />
       case "current":
-        return <Clock size={24} weight="fill" className="text-primary" />
+        return <ClockIcon size={24} weight="fill" className="text-primary" />
       case "upcoming":
-        return <Circle size={24} weight="regular" className="text-default-300" />
+        return <CircleIcon size={24} weight="regular" className="text-default-300" />
     }
   }
 

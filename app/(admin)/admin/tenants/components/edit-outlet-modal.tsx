@@ -14,7 +14,7 @@ import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
 import { Textarea } from '@heroui/input'
 import { Switch } from '@heroui/switch'
-import { FloppyDisk as FloppyDiskIcon } from '@phosphor-icons/react'
+import { FloppyDiskIcon } from '@phosphor-icons/react'
 
 import { useUpdateTenant } from '@/lib/client/queries/tenant.query'
 import { editTenantFormSchema, type EditTenantFormData } from '@/lib/client/validations/tenant-form.schema'

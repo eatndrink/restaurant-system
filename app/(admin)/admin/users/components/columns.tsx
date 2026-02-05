@@ -6,7 +6,7 @@ import type { User as BaseUser } from '@/lib/shared/types'
 import React from 'react'
 import { Avatar } from '@heroui/avatar'
 import { Button } from '@heroui/button'
-import { Crown, Pencil as Edit, Trash } from '@phosphor-icons/react'
+import { CrownIcon, PencilIcon as Edit, TrashIcon } from '@phosphor-icons/react'
 // Import types
 
 // Extend the basic User type with optional display properties
@@ -87,7 +87,7 @@ export const renderUserCell = (
             <div className="flex items-center gap-2">
               <span className="font-medium">{user.name}</span>
               {user.roles?.some((role) => role.name === 'Super Admin') && (
-                <Crown size={16} className="text-warning" />
+                <CrownIcon size={16} className="text-warning" />
               )}
             </div>
             <span className="text-sm text-default-500">{user.email}</span>
@@ -192,7 +192,7 @@ export const renderUserCell = (
             size="sm"
             variant="flat"
             color="danger"
-            startContent={isDeleting ? undefined : <Trash size={16} />}
+            startContent={isDeleting ? undefined : <TrashIcon size={16} />}
             onPress={() => onDelete?.(user)}
             isLoading={isDeleting}
             spinner={<div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}

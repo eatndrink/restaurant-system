@@ -4,12 +4,12 @@ import React, { useState, useCallback } from 'react'
 import { Button } from '@heroui/button'
 import { Card, CardBody, CardHeader } from '@heroui/card'
 import {
-  Shield,
-  Plus,
-  Pencil as Edit,
-  Trash,
-  Crown,
-  Users,
+  ShieldIcon as Shield,
+  PlusIcon as Plus,
+  PencilIcon as Edit,
+  TrashIcon as Trash,
+  CrownIcon as Crown,
+  UsersIcon as Users,
 } from '@phosphor-icons/react'
 
 import { RolesPageSkeleton } from './components/roles-page-skeleton'

@@ -4,8 +4,8 @@ import React, { useState, useCallback } from 'react'
 import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
 import {
-  Plus,
-  MagnifyingGlass as Search,
+  PlusIcon as Plus,
+  MagnifyingGlassIcon as Search,
 } from '@phosphor-icons/react'
 
 import OutletCardsSection from './components/outlet-cards-section'

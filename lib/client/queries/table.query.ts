@@ -1,9 +1,9 @@
-import type { Table, TableStatus } from "@/lib/shared/types/table.types"
+import type { Table, TableStatus, CreateTableRequest, UpdateTableRequest } from "@/lib/shared/types"
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { tableService } from "@/lib/client/services/table.service"
-import { toast } from "@/lib/client/toast"
+import { useOptimisticMutation } from "@/lib/client/hooks/use-optimistic-mutation"
 
 export const TABLE_QUERY_KEYS = {
   all: ["tables"] as const,
@@ -28,50 +28,50 @@ export function useTable(id: string) {
 }
 
 export function useUpdateTableStatus() {
+  return useOptimisticMutation<Table, { id: string; status: TableStatus }, Table>({
+    mutationFn: ({ id, status }) => tableService.updateStatus(id, status),
+    queryKey: (variables) => TABLE_QUERY_KEYS.detail(variables.id),
+    optimisticUpdateFn: (variables, previousData) => ({
+      ...previousData,
+      status: variables.status
+    }),
+    successMessage: 'Table status updated',
+    errorMessage: 'Failed to update table status',
+    undoDelay: 5000,
+    generateActionId: (variables) => `table-status-${variables.id}`
+  })
+}
+
+export function useCreateTable() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: TableStatus }) =>
-      tableService.updateStatus(id, status),
-    onMutate: async ({ id, status }) => {
-      await queryClient.cancelQueries({ queryKey: TABLE_QUERY_KEYS.detail(id) })
-
-      const previousTable = queryClient.getQueryData<Table>(TABLE_QUERY_KEYS.detail(id))
-
-      if (previousTable) {
-        queryClient.setQueryData<Table>(TABLE_QUERY_KEYS.detail(id), {
-          ...previousTable,
-          status,
-        })
-      }
-
-      return { previousTable }
-    },
-    onSuccess: (updatedTable, _variables, context) => {
+    mutationFn: (data: CreateTableRequest) => tableService.create(data),
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
-      queryClient.setQueryData(TABLE_QUERY_KEYS.detail(updatedTable.id), updatedTable)
+    }
+  })
+}
 
-      const previousStatus = context?.previousTable?.status
+export function useUpdateTable() {
+  const queryClient = useQueryClient()
 
-      toast.success(
-        'Table status updated',
-        undefined,
-        previousStatus ? {
-          label: 'Undo',
-          onClick: async () => {
-            await tableService.updateStatus(updatedTable.id, previousStatus)
-            queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
-            queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.detail(updatedTable.id) })
-            toast.success('Status change undone')
-          }
-        } : undefined
-      )
-    },
-    onError: (error: any, variables, context) => {
-      if (context?.previousTable) {
-        queryClient.setQueryData(TABLE_QUERY_KEYS.detail(variables.id), context.previousTable)
-      }
-      toast.error(error.message || 'Failed to update table status')
-    },
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateTableRequest }) =>
+      tableService.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
+    }
+  })
+}
+
+export function useDeleteTable() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => tableService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
+    }
   })
 }

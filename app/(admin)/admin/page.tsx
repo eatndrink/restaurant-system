@@ -4,12 +4,12 @@ import Link from 'next/link'
 import { Card, CardBody } from '@heroui/card'
 import { Button } from '@heroui/button'
 import {
-  Users,
-  Shield,
-  Buildings as Building2,
-  ChartBar as BarChart3,
-  ShoppingCart,
-  Gear as Settings
+  UsersIcon as Users,
+  ShieldIcon as Shield,
+  BuildingsIcon as Building2,
+  ChartBarIcon as BarChart3,
+  ShoppingCartIcon as ShoppingCart,
+  GearIcon as Settings
 } from '@phosphor-icons/react'
 
 import { ROUTES } from '@/lib/shared/constants/routes'

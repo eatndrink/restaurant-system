@@ -13,7 +13,7 @@ import {
 import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
 import { Textarea } from '@heroui/input'
-import { FloppyDisk as FloppyDiskIcon } from '@phosphor-icons/react'
+import { FloppyDiskIcon } from '@phosphor-icons/react'
 
 import { useCreateTenant } from '@/lib/client/queries/tenant.query'
 import { tenantFormSchema, type TenantFormData } from '@/lib/client/validations/tenant-form.schema'

@@ -9,7 +9,7 @@ import {
     ModalFooter,
 } from '@heroui/modal'
 import { Button } from '@heroui/button'
-import { XCircle as X } from '@phosphor-icons/react'
+import { XCircleIcon as X } from '@phosphor-icons/react'
 
 interface ConfirmAction {
     type: 'disable' | null

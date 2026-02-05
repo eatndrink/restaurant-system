@@ -3,7 +3,7 @@
 import type { OrderStatus } from "@/lib/shared/types"
 
 import { Tabs, Tab } from "@heroui/tabs"
-import { Check } from "@phosphor-icons/react/dist/ssr"
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { ORDER_STATUS_LABELS } from "@/lib/shared/constants/order.constants"
 
@@ -45,7 +45,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="PENDING"
             title={
               <div className="flex items-center gap-2">
-                {isStatusPassed("PENDING", currentStatus) && <Check size={16} weight="bold" className="text-success" />}
+                {isStatusPassed("PENDING", currentStatus) && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.PENDING}</span>
               </div>
             }
@@ -54,7 +54,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="COMPLETED"
             title={
               <div className="flex items-center gap-2">
-                {currentStatus === "COMPLETED" && <Check size={16} weight="bold" className="text-success" />}
+                {currentStatus === "COMPLETED" && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.COMPLETED}</span>
               </div>
             }
@@ -66,7 +66,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="PENDING"
             title={
               <div className="flex items-center gap-2">
-                {isStatusPassed("PENDING", currentStatus) && <Check size={16} weight="bold" className="text-success" />}
+                {isStatusPassed("PENDING", currentStatus) && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.PENDING}</span>
               </div>
             }
@@ -75,7 +75,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="CONFIRMED"
             title={
               <div className="flex items-center gap-2">
-                {isStatusPassed("CONFIRMED", currentStatus) && <Check size={16} weight="bold" className="text-success" />}
+                {isStatusPassed("CONFIRMED", currentStatus) && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.CONFIRMED}</span>
               </div>
             }
@@ -84,7 +84,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="PREPARING"
             title={
               <div className="flex items-center gap-2">
-                {isStatusPassed("PREPARING", currentStatus) && <Check size={16} weight="bold" className="text-success" />}
+                {isStatusPassed("PREPARING", currentStatus) && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.PREPARING}</span>
               </div>
             }
@@ -93,7 +93,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="READY"
             title={
               <div className="flex items-center gap-2">
-                {isStatusPassed("READY", currentStatus) && <Check size={16} weight="bold" className="text-success" />}
+                {isStatusPassed("READY", currentStatus) && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.READY}</span>
               </div>
             }
@@ -102,7 +102,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="SERVED"
             title={
               <div className="flex items-center gap-2">
-                {isStatusPassed("SERVED", currentStatus) && <Check size={16} weight="bold" className="text-success" />}
+                {isStatusPassed("SERVED", currentStatus) && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.SERVED}</span>
               </div>
             }
@@ -111,7 +111,7 @@ export function OrderStatusTabs({ currentStatus, workflowTemplate }: OrderStatus
             key="COMPLETED"
             title={
               <div className="flex items-center gap-2">
-                {currentStatus === "COMPLETED" && <Check size={16} weight="bold" className="text-success" />}
+                {currentStatus === "COMPLETED" && <CheckIcon size={16} weight="bold" className="text-success" />}
                 <span>{ORDER_STATUS_LABELS.COMPLETED}</span>
               </div>
             }

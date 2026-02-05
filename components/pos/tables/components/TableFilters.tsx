@@ -54,10 +54,13 @@ export function TableFilters({ selectedStatus, onStatusChange, tables }: TableFi
                         key={filter.key}
                         variant={isSelected ? "solid" : "flat"}
                         color={isSelected ? "primary" : "default"}
-                        className="cursor-pointer transition-colors"
+                        radius="lg"
+                        className="cursor-pointer px-4"
                         onClick={() => onStatusChange(filter.key)}
                     >
-                        {filter.label} <span className="ml-1 font-semibold">{count}</span>
+                        <span className="font-medium">
+                            {filter.label} <span className="ml-1">{count}</span>
+                        </span>
                     </Chip>
                 )
             })}

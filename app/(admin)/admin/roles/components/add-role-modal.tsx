@@ -13,7 +13,7 @@ import {
 import { Button } from '@heroui/button'
 import { Input } from '@heroui/input'
 import { Textarea } from '@heroui/input'
-import { PlusIcon, FloppyDiskIcon, Check } from '@phosphor-icons/react'
+import { PlusIcon, FloppyDiskIcon, CheckIcon } from '@phosphor-icons/react'
 
 import { useCreateRole, usePermissions } from '@/lib/client/queries/role.query'
 import { roleFormSchema, type RoleFormData } from '@/lib/client/validations/role-form.schema'
@@ -234,7 +234,7 @@ export default function AddRoleModal({
                                                                 color={isSelected ? "primary" : "default"}
                                                                 size="sm"
                                                                 className="justify-start"
-                                                                startContent={isSelected ? <Check size={12} /> : <PlusIcon size={12} />}
+                                                                startContent={isSelected ? <CheckIcon size={12} /> : <PlusIcon size={12} />}
                                                                 onPress={() => togglePermission(permission.id)}
                                                             >
                                                                 {permission.action.charAt(0).toUpperCase() + permission.action.slice(1)}

@@ -4,7 +4,7 @@ import type { Order } from "@/lib/shared/types"
 
 import { Card, CardBody } from "@heroui/card"
 import { Chip } from "@heroui/chip"
-import { User, Table as TableIcon, Clock, Receipt } from "@phosphor-icons/react"
+import { UserIcon, TableIcon, ClockIcon, ReceiptIcon } from "@phosphor-icons/react"
 
 import { ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
@@ -22,7 +22,7 @@ export function OrderInfoCard({ order }: OrderInfoCardProps) {
         <div className="grid grid-cols-2 gap-4">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
-              <Receipt size={20} weight="duotone" className="text-primary" />
+              <ReceiptIcon size={20} weight="duotone" className="text-primary" />
             </div>
             <div>
               <p className="text-xs text-default-500">Order Type</p>
@@ -45,7 +45,7 @@ export function OrderInfoCard({ order }: OrderInfoCardProps) {
           {order.customerName && (
             <div className="flex items-start gap-3">
               <div className="p-2 rounded-lg bg-success/10">
-                <User size={20} weight="duotone" className="text-success" />
+                <UserIcon size={20} weight="duotone" className="text-success" />
               </div>
               <div>
                 <p className="text-xs text-default-500">Customer Name</p>
@@ -56,7 +56,7 @@ export function OrderInfoCard({ order }: OrderInfoCardProps) {
 
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-default-100">
-              <Clock size={20} weight="duotone" className="text-default-600" />
+              <ClockIcon size={20} weight="duotone" className="text-default-600" />
             </div>
             <div>
               <p className="text-xs text-default-500">Order Time</p>

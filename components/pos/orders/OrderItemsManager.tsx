@@ -6,7 +6,7 @@ import { Card, CardHeader, CardBody } from "@heroui/card"
 import { Button } from "@heroui/button"
 import { Input } from "@heroui/input"
 import { Divider } from "@heroui/divider"
-import { Trash, Minus, Plus, ShoppingCart } from "@phosphor-icons/react"
+import { TrashIcon, MinusIcon, PlusIcon, ShoppingCartIcon } from "@phosphor-icons/react"
 
 interface OrderItemsManagerProps {
   order: Order
@@ -35,7 +35,7 @@ export function OrderItemsManager({
             color="primary"
             variant="flat"
             radius="lg"
-            startContent={<ShoppingCart size={16} weight="bold" />}
+            startContent={<ShoppingCartIcon size={16} weight="bold" />}
             onPress={onAddItems}
           >
             Add Items
@@ -88,7 +88,7 @@ export function OrderItemsManager({
                           isDisabled={item.quantity <= 1}
                           className="min-w-6 w-6 h-6"
                         >
-                          <Minus size={12} weight="bold" />
+                          <MinusIcon size={12} weight="bold" />
                         </Button>
 
                         <Input
@@ -115,7 +115,7 @@ export function OrderItemsManager({
                           onPress={() => onUpdateQuantity(item.id, item.quantity + 1)}
                           className="min-w-6 w-6 h-6"
                         >
-                          <Plus size={12} weight="bold" />
+                          <PlusIcon size={12} weight="bold" />
                         </Button>
 
                         {canEdit && onRemoveItem && (
@@ -128,7 +128,7 @@ export function OrderItemsManager({
                             onPress={() => onRemoveItem(item.id)}
                             className="ml-auto min-w-6 w-6 h-6"
                           >
-                            <Trash size={12} weight="bold" />
+                            <TrashIcon size={12} weight="bold" />
                           </Button>
                         )}
                       </div>

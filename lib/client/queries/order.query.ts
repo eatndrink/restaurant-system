@@ -13,6 +13,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '../toast'
 
 import { orderService } from '@/lib/client/services/order.service'
+import { useOptimisticMutation } from '@/lib/client/hooks/use-optimistic-mutation'
 
 
 export const ORDER_QUERY_KEYS = {
@@ -84,51 +85,17 @@ export function useCreateOrderWithPayment() {
 }
 
 export function useUpdateOrderStatus() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateOrderStatusRequest }) =>
-      orderService.updateStatus(id, data),
-    onMutate: async ({ id, data }) => {
-      await queryClient.cancelQueries({ queryKey: ORDER_QUERY_KEYS.detail(id) })
-
-      const previousOrder = queryClient.getQueryData<Order>(ORDER_QUERY_KEYS.detail(id))
-
-      if (previousOrder) {
-        queryClient.setQueryData<Order>(ORDER_QUERY_KEYS.detail(id), {
-          ...previousOrder,
-          status: data.status,
-        })
-      }
-
-      return { previousOrder }
-    },
-    onSuccess: (updatedOrder, _variables, context) => {
-      queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
-      queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
-
-      const previousStatus = context?.previousOrder?.status
-
-      toast.success(
-        'Order status updated',
-        undefined,
-        previousStatus ? {
-          label: 'Undo',
-          onClick: async () => {
-            await orderService.updateStatus(updatedOrder.id, { status: previousStatus })
-            queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
-            queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.detail(updatedOrder.id) })
-            toast.success('Status change undone')
-          }
-        } : undefined
-      )
-    },
-    onError: (error: any, variables, context) => {
-      if (context?.previousOrder) {
-        queryClient.setQueryData(ORDER_QUERY_KEYS.detail(variables.id), context.previousOrder)
-      }
-      toast.error(error.message || 'Failed to update order status')
-    },
+  return useOptimisticMutation<Order, { id: string; data: UpdateOrderStatusRequest }, Order>({
+    mutationFn: ({ id, data }) => orderService.updateStatus(id, data),
+    queryKey: (variables) => ORDER_QUERY_KEYS.detail(variables.id),
+    optimisticUpdateFn: (variables, previousData) => ({
+      ...previousData,
+      status: variables.data.status
+    }),
+    successMessage: 'Order status updated',
+    errorMessage: 'Failed to update order status',
+    undoDelay: 5000,
+    generateActionId: (variables) => `order-status-${variables.id}`
   })
 }
 

@@ -3,7 +3,7 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@heroui/drawer"
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
-import { X, ArrowRight, CreditCard, PencilSimple } from "@phosphor-icons/react/dist/ssr"
+import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon } from "@phosphor-icons/react/dist/ssr"
 import { Alert } from "@heroui/alert"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
@@ -94,7 +94,7 @@ export function OrderDetailsDrawer({
                 radius="lg"
                 onPress={onClose}
               >
-                <X size={24} weight="bold" />
+                <XIcon size={24} weight="bold" />
               </Button>
             </DrawerHeader>
 
@@ -131,7 +131,7 @@ export function OrderDetailsDrawer({
                             color="primary"
                             size="lg"
                             radius="lg"
-                            endContent={<ArrowRight size={20} weight="bold" />}
+                            endContent={<ArrowRightIcon size={20} weight="bold" />}
                             onPress={() => handleStatusChange(validNextStatuses[0])}
                             isLoading={updateStatusMutation.isPending}
                           >
@@ -201,7 +201,7 @@ export function OrderDetailsDrawer({
                       variant="bordered"
                       size="lg"
                       radius="lg"
-                      startContent={<PencilSimple size={20} weight="bold" />}
+                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
                       onPress={handleAddItems}
                     >
                       Modify Order
@@ -218,7 +218,7 @@ export function OrderDetailsDrawer({
                       color="success"
                       size="lg"
                       radius="lg"
-                      startContent={<CreditCard size={20} weight="bold" />}
+                      startContent={<CreditCardIcon size={20} weight="bold" />}
                       onPress={() => handlePayBill(onClose)}
                       className="font-semibold"
                     >

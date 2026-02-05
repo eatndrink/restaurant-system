@@ -71,7 +71,6 @@ export function OrderFilters({
               variant={isSelected ? "solid" : "flat"}
               color={isSelected ? "primary" : "default"}
               radius="lg"
-              size="lg"
               className="cursor-pointer px-4"
               onClick={() => onStatusChange(filter.key)}
             >

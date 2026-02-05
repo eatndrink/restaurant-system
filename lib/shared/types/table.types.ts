@@ -24,3 +24,13 @@ export interface TableWithOrder extends Table {
 export interface UpdateTableStatusRequest {
   status: TableStatus
 }
+
+export interface CreateTableRequest {
+  number: string
+  name?: string
+  capacity: number
+}
+
+export interface UpdateTableRequest extends Partial<CreateTableRequest> {
+  status?: TableStatus
+}

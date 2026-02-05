@@ -6,11 +6,11 @@ import { Button } from '@heroui/button'
 import { Chip } from '@heroui/chip'
 import {
   BuildingsIcon as Building2,
-  Pencil as Edit,
-  Gear as Settings,
-  XCircle as X,
-  Users,
-  Plus,
+  PencilIcon as Edit,
+  GearIcon as Settings,
+  XCircleIcon as X,
+  UsersIcon as Users,
+  PlusIcon as Plus,
 } from '@phosphor-icons/react'
 
 import { Skeleton } from '@/components/ui/skeleton'

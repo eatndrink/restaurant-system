@@ -2,20 +2,27 @@
 
 import { usePathname, useRouter } from "next/navigation"
 import { Tabs, Tab } from "@heroui/tabs"
-import { Bell } from "@phosphor-icons/react"
+import { BellIcon } from "@phosphor-icons/react"
 import { Button } from "@heroui/button"
 
 import { UserMenu } from "./UserMenu"
 
+import { usePermissions } from "@/hooks/usePermissions"
 import { POS_TABS } from "@/lib/shared/constants/navigation"
 
 export function POSHeader() {
   const pathname = usePathname()
   const router = useRouter()
+  const { hasPermission } = usePermissions()
 
   const handleTabChange = (key: React.Key) => {
     router.push(key.toString())
   }
+
+  const visibleTabs = POS_TABS.filter(tab => {
+    if (!tab.permission) return true
+    return hasPermission(tab.permission)
+  })
 
   return (
     <header className="border-b border-default-200">
@@ -29,7 +36,7 @@ export function POSHeader() {
           radius="lg"
           color="primary"
         >
-          {POS_TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const IconComponent = tab.icon
             return (
               <Tab
@@ -52,7 +59,7 @@ export function POSHeader() {
             size="sm"
             radius="lg"
           >
-            <Bell size={20} />
+            <BellIcon size={20} />
           </Button>
           <UserMenu />
         </div>

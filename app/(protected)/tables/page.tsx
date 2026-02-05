@@ -1,59 +1,44 @@
 "use client"
 
-import type { Table, TableStatus } from "@/lib/shared/types/table.types"
-
-import { useState, useMemo } from "react"
-import { useDisclosure } from "@heroui/use-disclosure"
+import { TableIcon } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 
 import { useTables } from "@/lib/client/queries/table.query"
-import { TableCard } from "@/components/tables/TableCard"
-import { TableFilters } from "@/components/tables/TableFilters"
-import { TableDetailsDrawer } from "@/components/tables/TableDetailsDrawer"
-import { TablesPageHeader } from "@/components/tables/TablesPageHeader"
+import { useTablesPage, useTableDrawer } from "@/lib/client/hooks/tables"
+import { usePermissions } from "@/hooks/usePermissions"
+import { PageHeader } from "@/components/pos/ui/PageHeader"
+import { TableCard, TableFilters, TableDrawer } from "@/components/pos/tables"
+import { TABLE_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function TablesPage() {
-  const [selectedStatus, setSelectedStatus] = useState<TableStatus | "ALL">("ALL")
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedTable, setSelectedTable] = useState<Table | null>(null)
-  const { isOpen, onOpen, onOpenChange } = useDisclosure()
-
+  const { hasPermission } = usePermissions()
   const { data: tables, isLoading, error } = useTables()
 
-  const filteredTables = useMemo(() => {
-    if (!tables) return []
+  const {
+    selectedStatus,
+    searchQuery,
+    filteredTables,
+    setSelectedStatus,
+    setSearchQuery,
+  } = useTablesPage({ tables })
 
-    return tables.filter(table => {
-      // Status filter
-      if (selectedStatus !== "ALL" && table.status !== selectedStatus) {
-        return false
-      }
-
-      // Search filter
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase()
-        const matchNumber = table.number.toLowerCase().includes(query)
-        const matchName = table.name?.toLowerCase().includes(query)
-
-        return matchNumber || matchName
-      }
-
-      return true
-    })
-  }, [tables, selectedStatus, searchQuery])
-
-  const handleTableClick = (table: Table) => {
-    setSelectedTable(table)
-    onOpen()
-  }
-
-  const handleDrawerOpenChange = (open: boolean) => {
-    onOpenChange()
-    if (!open) {
-      setTimeout(() => setSelectedTable(null), 300) // Clear after animation
-    }
-  }
+  const {
+    mode,
+    selectedTable,
+    isOpen,
+    onOpenChange,
+    resetState,
+    isCreating,
+    isUpdating,
+    isDeleting,
+    openView,
+    openEdit,
+    openCreate,
+    handleCreate,
+    handleUpdate,
+    handleDelete,
+  } = useTableDrawer()
 
   if (isLoading) {
     return (
@@ -74,14 +59,16 @@ export default function TablesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-6">
-        <TablesPageHeader
+    <>
+      <div className="space-y-6">
+        <PageHeader
+          icon={<TableIcon size={32} weight="duotone" className="text-foreground" />}
+          title="Tables"
+          searchPlaceholder="Search Table Number or Name"
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onAddTable={() => {
-            // TODO: Implement add table functionality
-          }}
+          actionLabel={hasPermission(TABLE_PERMISSIONS.CREATE) ? 'Add Table' : undefined}
+          onAction={hasPermission(TABLE_PERMISSIONS.CREATE) ? openCreate : undefined}
         />
 
         <TableFilters
@@ -96,7 +83,7 @@ export default function TablesPage() {
               <TableCard
                 key={table.id}
                 table={table}
-                onClick={handleTableClick}
+                onClick={openView}
               />
             ))}
           </div>
@@ -108,11 +95,18 @@ export default function TablesPage() {
         )}
       </div>
 
-      <TableDetailsDrawer
-        isOpen={isOpen}
-        onOpenChange={handleDrawerOpenChange}
+      <TableDrawer
+        mode={mode}
         table={selectedTable}
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        resetState={resetState}
+        onEdit={openEdit}
+        onCreate={handleCreate}
+        onUpdate={handleUpdate}
+        onDelete={handleDelete}
+        isLoading={isCreating || isUpdating || isDeleting}
       />
-    </div>
+    </>
   )
 }

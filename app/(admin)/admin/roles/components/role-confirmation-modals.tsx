@@ -9,7 +9,7 @@ import {
     ModalFooter,
 } from '@heroui/modal'
 import { Button } from '@heroui/button'
-import { Trash, WarningCircle, Users } from '@phosphor-icons/react'
+import { TrashIcon, WarningCircleIcon, UsersIcon } from '@phosphor-icons/react'
 
 interface ConfirmAction {
     type: 'delete' | null
@@ -49,9 +49,9 @@ export default function RoleConfirmationModals({
                     <ModalHeader className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
                             {cannotDelete ? (
-                                <WarningCircle size={24} className="text-warning" />
+                                <WarningCircleIcon size={24} className="text-warning" />
                             ) : (
-                                <Trash size={24} className="text-danger" />
+                                <TrashIcon size={24} className="text-danger" />
                             )}
                             <h2 className="text-xl font-semibold">
                                 {cannotDelete ? 'Cannot Delete Role' : 'Delete Role'}
@@ -75,7 +75,7 @@ export default function RoleConfirmationModals({
                                     Cannot delete <strong>{role.name}</strong> because it is assigned to users.
                                 </p>
                                 <div className="flex items-center gap-2 p-3 bg-warning/10 rounded-lg">
-                                    <Users size={16} className="text-warning" />
+                                    <UsersIcon size={16} className="text-warning" />
                                     <span className="text-sm text-warning-700">
                                         {role._count.users} user{role._count.users !== 1 ? 's' : ''} currently assigned
                                     </span>
@@ -115,7 +115,7 @@ export default function RoleConfirmationModals({
                         {!cannotDelete && (
                             <Button
                                 color="danger"
-                                startContent={<Trash size={16} />}
+                                startContent={<TrashIcon size={16} />}
                                 onPress={onConfirmDelete}
                                 isLoading={isDeleting}
                             >

@@ -67,4 +67,36 @@ export const toast = {
       timeout: 4000,
     })
   },
+
+  successWithUndo: (
+    title: string,
+    onUndo: () => void,
+    options?: {
+      description?: string
+      delay?: number
+    }
+  ) => {
+    const toastId = addToast({
+      title,
+      description: options?.description,
+      color: 'success',
+      variant: 'solid',
+      radius: 'lg',
+      timeout: options?.delay ?? 5000,
+      endContent: createElement(
+        Button,
+        {
+          size: 'sm',
+          variant: 'flat',
+          onPress: () => {
+            onUndo()
+            if (toastId) closeToast(toastId)
+          }
+        },
+        'Undo'
+      )
+    })
+
+    return toastId
+  }
 }

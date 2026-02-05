@@ -6,14 +6,15 @@ import { useState, useMemo } from "react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 import { useDisclosure } from "@heroui/use-disclosure"
+import { ReceiptIcon } from "@phosphor-icons/react"
 
-import { OrdersPageHeader } from "@/components/orders/OrdersPageHeader"
-import { OrderFilters } from "@/components/orders/OrderFilters"
-import { OrderCard } from "@/components/orders/OrderCard"
-import { CreateOrderDrawer } from "@/components/orders/create/CreateOrderDrawer"
+import { OrderFilters } from "@/components/pos/orders/OrderFilters"
+import { OrderCard } from "@/components/pos/orders/OrderCard"
+import { CreateOrderDrawer } from "@/components/pos/orders/create/CreateOrderDrawer"
 import { useOrders } from "@/lib/client/queries/order.query"
 import { useOrdersSocket } from "@/lib/client/hooks/useOrdersSocket"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { PageHeader } from "@/components/pos/ui/PageHeader"
 
 export default function OrdersPage() {
   const { currentTenant, tenantSettings } = useAuthStore()
@@ -88,10 +89,14 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <OrdersPageHeader
+      <PageHeader
+        icon={<ReceiptIcon size={32} weight="duotone" className="text-foreground" />}
+        title="Orders"
+        searchPlaceholder="Search Order ID or Customer Name"
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onCreateOrder={onOpen}
+        actionLabel="Create New Order"
+        onAction={onOpen}
       />
 
       <CreateOrderDrawer

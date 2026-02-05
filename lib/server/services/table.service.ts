@@ -1,4 +1,4 @@
-import type { Table, TableWithOrder, TableStatus } from '@/lib/shared/types/table.types'
+import type { Table, TableWithOrder, TableStatus, CreateTableRequest, UpdateTableRequest } from '@/lib/shared/types'
 
 import { prisma } from '@/lib/server/prisma'
 
@@ -84,5 +84,48 @@ export const tableService = {
     })
 
     return table
+  },
+
+  create: async (data: CreateTableRequest, tenantId: string): Promise<Table> => {
+    const table = await prisma.table.create({
+      data: {
+        ...data,
+        tenantId,
+        status: 'AVAILABLE',
+      },
+      select: {
+        id: true,
+        number: true,
+        name: true,
+        capacity: true,
+        status: true,
+        currentOrderId: true,
+      }
+    })
+
+    return table
+  },
+
+  update: async (id: string, data: UpdateTableRequest, tenantId: string): Promise<Table> => {
+    const table = await prisma.table.update({
+      where: { id, tenantId },
+      data,
+      select: {
+        id: true,
+        number: true,
+        name: true,
+        capacity: true,
+        status: true,
+        currentOrderId: true,
+      }
+    })
+
+    return table
+  },
+
+  delete: async (id: string, tenantId: string): Promise<void> => {
+    await prisma.table.deleteMany({
+      where: { id, tenantId }
+    })
   }
 }
