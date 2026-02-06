@@ -24,7 +24,7 @@ export function PageHeader({
   onAction
 }: PageHeaderProps) {
   return (
-    <div className="flex items-center justify-between gap-4 mb-6">
+    <div className="flex items-center justify-between gap-4 mb-4">
       <div className="flex items-center gap-3 -ml-6 pl-6 py-2 pr-4 border border-l-transparent rounded-large bg-content1 rounded-l-none border-default-200">
         {icon}
         <h1 className="text-2xl font-bold">{title}</h1>

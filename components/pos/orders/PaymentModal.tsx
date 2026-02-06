@@ -29,25 +29,20 @@ const DIGITAL_PAYMENT_METHODS = [
 const QUICK_AMOUNTS = [20, 50, 100, 200, 500, 1000]
 
 export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps) {
+  if (!isOpen || !order) return null
+
+  return <PaymentModalContent onOpenChange={onOpenChange} order={order} />
+}
+
+function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: boolean) => void; order: Order }) {
   const [paymentType, setPaymentType] = useState<PaymentMethod>("CASH")
   const [cashAmount, setCashAmount] = useState("")
   const [digitalMethod, setDigitalMethod] = useState("")
 
   const processPaymentMutation = useProcessPayment()
 
-  const handleOpenChangeInternal = (open: boolean) => {
-    onOpenChange(open)
-
-    // Reset form state when modal closes
-    if (!open) {
-      setCashAmount("")
-      setDigitalMethod("")
-      setPaymentType("CASH")
-    }
-  }
-
   const cash = parseFloat(cashAmount) || 0
-  const change = cash - (order?.total || 0)
+  const change = cash - order.total
 
   const handleNumberClick = (num: string) => {
     if (num === "." && cashAmount.includes(".")) return
@@ -63,8 +58,6 @@ export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps)
   }
 
   const handleConfirmPayment = async (closeModal: () => void) => {
-    if (!order) return
-
     const paymentData = {
       paymentMethod: paymentType,
       paidAmount: paymentType === "CASH" ? cash : order.total
@@ -83,18 +76,16 @@ export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps)
 
   const canPay =
     paymentType === "CASH"
-      ? cash >= (order?.total || 0)
+      ? cash >= order.total
       : digitalMethod !== ""
-
-  if (!order) return null
 
   const orderDate = formatOrderDate(order.createdAt)
   const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
 
   return (
     <Modal
-      isOpen={isOpen}
-      onOpenChange={handleOpenChangeInternal}
+      isOpen
+      onOpenChange={onOpenChange}
       size="5xl"
       scrollBehavior="inside"
       hideCloseButton

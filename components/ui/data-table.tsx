@@ -39,6 +39,7 @@ export interface DataTableProps<TData> {
   enablePagination?: boolean
   enableSearch?: boolean
   enableSorting?: boolean
+  hoverable?: boolean
   mode?: 'client' | 'server'  // New: determines filtering strategy
   // Server mode props
   onSearchChange?: (value: string) => void
@@ -65,6 +66,7 @@ export function DataTable<TData extends Record<string, any>>({
   enablePagination = true,
   enableSearch = true,
   enableSorting = true,
+  hoverable = false,
   mode = 'client',
   // Server mode props
   onSearchChange: serverSearchChange,
@@ -363,7 +365,7 @@ export function DataTable<TData extends Record<string, any>>({
             items={itemsWithIds as any}
           >
             {(item: any) => (
-              <TableRow key={item.id}>
+              <TableRow key={item.id} className={hoverable ? 'hover:bg-default-100 cursor-pointer transition-colors' : ''}>
                 {(columnKey: any) => (
                   <TableCell>
                     {renderCell(item as TData, columnKey as string)}

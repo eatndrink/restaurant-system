@@ -14,6 +14,7 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@heroui/accordion": "^2.2.27",
     "@heroui/alert": "^2.2.29",
     "@heroui/avatar": "^2.2.19",
     "@heroui/breadcrumbs": "^2.2.24",

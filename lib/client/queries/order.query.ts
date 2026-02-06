@@ -14,6 +14,7 @@ import { toast } from '../toast'
 
 import { orderService } from '@/lib/client/services/order.service'
 import { useOptimisticMutation } from '@/lib/client/hooks/use-optimistic-mutation'
+import { TABLE_QUERY_KEYS } from '@/lib/client/queries/table.query'
 
 
 export const ORDER_QUERY_KEYS = {
@@ -61,6 +62,7 @@ export function useCreateOrder() {
     mutationFn: (data: CreateOrderRequest) => orderService.create(data),
     onSuccess: (newOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
       toast.success(`Order ${newOrder.orderNumber} created successfully`)
     },
     onError: (error: any) => {
@@ -76,6 +78,7 @@ export function useCreateOrderWithPayment() {
     mutationFn: (data: CreateOrderWithPaymentRequest) => orderService.createWithPayment(data),
     onSuccess: (newOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
       toast.success(`Order ${newOrder.orderNumber} created and paid`)
     },
     onError: (error: any) => {
@@ -124,6 +127,7 @@ export function useProcessPayment() {
       orderService.processPayment(id, data),
     onSuccess: (updatedOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
       toast.success('Payment processed successfully')
     },
@@ -140,6 +144,7 @@ export function useCancelOrder() {
     mutationFn: (id: string) => orderService.cancel(id),
     onSuccess: (cancelledOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(cancelledOrder.id), cancelledOrder)
       toast.success('Order cancelled')
     },

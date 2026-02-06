@@ -13,7 +13,6 @@ import { PaymentStep } from "./steps/PaymentStep"
 
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { ALL_ORDER_STEPS } from "@/lib/shared/constants"
-import { logger } from "@/lib/shared/utils/logger"
 
 interface CreateOrderDrawerProps {
   isOpen: boolean
@@ -21,7 +20,12 @@ interface CreateOrderDrawerProps {
 }
 
 export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerProps) {
-  // Get tenant settings from auth store
+  if (!isOpen) return null
+
+  return <CreateOrderDrawerContent onOpenChange={onOpenChange} />
+}
+
+function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boolean) => void }) {
   const { tenantSettings } = useAuthStore()
 
   const orderCreation = useOrderCreation({
@@ -47,17 +51,6 @@ export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerPro
   const currentStepIndex = ALL_ORDER_STEPS.findIndex(
     step => step.logicalName === currentLogicalStep
   )
-
-  const handleOpenChangeInternal = (open: boolean) => {
-    logger.info('CreateOrderDrawer: onOpenChange called with:', open)
-    onOpenChange(open)
-
-    // Reset state when drawer closes
-    if (!open) {
-      logger.info('CreateOrderDrawer: Resetting state after close')
-      orderCreation.reset()
-    }
-  }
 
   const handleStepClick = (stepIndex: number, stepLogicalName: string) => {
     const isStepActive = activeSteps.has(stepLogicalName)
@@ -90,8 +83,8 @@ export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerPro
 
   return (
     <Drawer
-      isOpen={isOpen}
-      onOpenChange={handleOpenChangeInternal}
+      isOpen
+      onOpenChange={onOpenChange}
       placement="bottom"
       size="5xl"
       backdrop="blur"
@@ -108,50 +101,50 @@ export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerPro
             </DrawerHeader>
 
             <div className="px-4 py-3 border-b border-default-200 flex justify-start">
-          <Breadcrumbs
-            size="lg"
-            radius="lg"
-            underline="hover"
-            variant="solid"
-            itemClasses={{
-              item: [
-                "text-primary-foreground/60 data-[current=true]:text-primary-foreground",
-                "data-[disabled=true]:text-primary-foreground/30 data-[disabled=true]:pointer-events-none",
-                "px-6 py-1",
-              ].join(" "),
-              separator: "text-primary-foreground/40",
-            }}
-          >
-            {ALL_ORDER_STEPS.map((step, index) => {
-              const isCurrent = index === currentStepIndex
-              const isPast = index < currentStepIndex
-              const isFuture = index > currentStepIndex
-              const isActive = activeSteps.has(step.logicalName)
-              const isDisabled = !isActive || isFuture
+              <Breadcrumbs
+                size="lg"
+                radius="lg"
+                underline="hover"
+                variant="solid"
+                itemClasses={{
+                  item: [
+                    "text-primary-foreground/60 data-[current=true]:text-primary-foreground",
+                    "data-[disabled=true]:text-primary-foreground/30 data-[disabled=true]:pointer-events-none",
+                    "px-6 py-1",
+                  ].join(" "),
+                  separator: "text-primary-foreground/40",
+                }}
+              >
+                {ALL_ORDER_STEPS.map((step, index) => {
+                  const isCurrent = index === currentStepIndex
+                  const isPast = index < currentStepIndex
+                  const isFuture = index > currentStepIndex
+                  const isActive = activeSteps.has(step.logicalName)
+                  const isDisabled = !isActive || isFuture
 
-              return (
-                <BreadcrumbItem
-                  key={step.key}
-                  isCurrent={isCurrent && isActive}
-                  isDisabled={isDisabled}
-                  startContent={step.icon}
-                  onPress={() => handleStepClick(index, step.logicalName)}
-                  classNames={{
-                    item: [
-                      isActive && isPast ? "cursor-pointer hover:text-primary-foreground" : "",
-                      !isActive ? "opacity-40" : "",
-                      isFuture ? "pointer-events-none" : "",
-                      isPast ? "text-primary-foreground" : "",
-                      isCurrent ? "font-bold" : "",
-                      isDisabled ? "pointer-events-none" : "",
-                    ].join(" "),
-                  }}
-                >
-                  <span className="hidden sm:inline">{step.label}</span>
-                </BreadcrumbItem>
-              )
-            })}
-          </Breadcrumbs>
+                  return (
+                    <BreadcrumbItem
+                      key={step.key}
+                      isCurrent={isCurrent && isActive}
+                      isDisabled={isDisabled}
+                      startContent={step.icon}
+                      onPress={() => handleStepClick(index, step.logicalName)}
+                      classNames={{
+                        item: [
+                          isActive && isPast ? "cursor-pointer hover:text-primary-foreground" : "",
+                          !isActive ? "opacity-40" : "",
+                          isFuture ? "pointer-events-none" : "",
+                          isPast ? "text-primary-foreground" : "",
+                          isCurrent ? "font-bold" : "",
+                          isDisabled ? "pointer-events-none" : "",
+                        ].join(" "),
+                      }}
+                    >
+                      <span className="hidden sm:inline">{step.label}</span>
+                    </BreadcrumbItem>
+                  )
+                })}
+              </Breadcrumbs>
             </div>
 
             <DrawerBody className="overflow-y-auto">

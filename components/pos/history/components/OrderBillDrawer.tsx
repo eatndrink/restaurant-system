@@ -28,7 +28,7 @@ export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawer
   }
 
   return (
-    <Drawer isOpen={isOpen} onOpenChange={onOpenChange} size="md" placement="bottom">
+    <Drawer isOpen={isOpen} onOpenChange={onOpenChange} size="lg" placement="right">
       <DrawerContent>
         {() => (
           <>

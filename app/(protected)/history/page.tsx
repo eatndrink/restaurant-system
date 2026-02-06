@@ -2,16 +2,17 @@
 
 import type { Order } from "@/lib/shared/types"
 
-import { useState, useMemo } from "react"
-import { ClockCounterClockwiseIcon } from "@phosphor-icons/react"
-import { Chip } from "@heroui/chip"
+import { useState, useMemo, useCallback } from "react"
+import { ClockCounterClockwiseIcon, FunnelIcon } from "@phosphor-icons/react"
+import { Accordion, AccordionItem } from "@heroui/accordion"
 
 import { useOrders } from "@/lib/client/queries/order.query"
 import { useHistoryPage, useHistoryDrawer } from "@/lib/client/hooks/history"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { DataTable } from "@/components/ui/data-table"
 import { HistoryFilters, HistoryDateRange, OrderBillDrawer } from "@/components/pos/history"
-import { HISTORY_COLUMNS } from "@/lib/shared/constants/history.constants"
+import { renderOrderCell } from "@/components/pos/history/components/columns"
+import { HISTORY_COLUMNS, DATE_PRESETS, HISTORY_STATUS_OPTIONS, PAYMENT_STATUS_OPTIONS } from "@/lib/shared/constants/history.constants"
 import { ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
 
 export default function HistoryPage() {
@@ -53,6 +54,9 @@ export default function HistoryPage() {
     if (datePreset === 'custom' && customDateRange) {
       return customDateRange
     }
+    if (datePreset === 'custom') {
+      return getDatePreset('last7days')
+    }
     return getDatePreset(datePreset)
   }, [datePreset, customDateRange])
 
@@ -75,63 +79,26 @@ export default function HistoryPage() {
 
   const { selectedOrder, isOpen, onOpenChange, openView } = useHistoryDrawer()
 
-  const renderCell = (order: Order, columnKey: string): React.ReactNode => {
-    const cellContent = (() => {
-      switch (columnKey) {
-        case "orderNumber":
-          return <span className="font-semibold text-primary">{order.orderNumber}</span>
+  const filterSummary = useMemo(() => {
+    const parts: string[] = []
 
-        case "type":
-          return (
-            <Chip size="sm" variant="flat" radius="lg">
-              {ORDER_TYPE_LABELS[order.type]}
-            </Chip>
-          )
+    const presetLabel = DATE_PRESETS.find(p => p.key === datePreset)?.label
+    parts.push(presetLabel ?? 'Custom Range')
 
-        case "tableNumber":
-          return order.tableNumber ? (
-            <span className="font-medium">{order.tableNumber}</span>
-          ) : (
-            <span className="text-default-400">-</span>
-          )
+    if (selectedType !== "ALL") parts.push(ORDER_TYPE_LABELS[selectedType])
+    if (selectedStatus !== "ALL") parts.push(HISTORY_STATUS_OPTIONS.find(o => o.key === selectedStatus)?.label ?? selectedStatus)
+    if (selectedPaymentStatus !== "ALL") parts.push(PAYMENT_STATUS_OPTIONS.find(o => o.key === selectedPaymentStatus)?.label ?? selectedPaymentStatus)
 
-        case "customerName":
-          return order.customerName ? (
-            <span>{order.customerName}</span>
-          ) : (
-            <span className="text-default-400">-</span>
-          )
+    return parts.join(" · ")
+  }, [datePreset, selectedType, selectedStatus, selectedPaymentStatus])
 
-        case "total":
-          return <span className="font-semibold">${order.total.toFixed(2)}</span>
-
-        case "createdAt":
-          return (
-            <span className="text-sm">
-              {new Date(order.createdAt).toLocaleString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true,
-              })}
-            </span>
-          )
-
-        default:
-          return "-"
-      }
-    })()
-
-    return (
-      <div className="cursor-pointer" onClick={() => openView(order)}>
-        {cellContent}
-      </div>
-    )
-  }
+  const renderCell = useCallback(
+    (order: Order, columnKey: string) => renderOrderCell(order, columnKey, openView),
+    [openView]
+  )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         icon={<ClockCounterClockwiseIcon size={32} weight="duotone" />}
         title="History"
@@ -140,20 +107,41 @@ export default function HistoryPage() {
         onSearchChange={setSearchQuery}
       />
 
-      <HistoryDateRange
-        datePreset={datePreset}
-        onPresetChange={setDatePreset}
-        onCustomRangeChange={setCustomDateRange}
-      />
+      <Accordion
+        variant="splitted"
+        defaultExpandedKeys={["filters"]}
+        className="px-0"
+        isCompact
+      >
+        <AccordionItem
+          key="filters"
+          aria-label="Filters"
+          title={
+            <div className="flex items-center gap-3">
+              <span className="font-medium">Filters</span>
+              <span className="text-sm text-default-400">{filterSummary}</span>
+            </div>
+          }
+          startContent={<FunnelIcon size={20} weight="duotone" className="text-default-500" />}
+        >
+          <div className="space-y-4 pb-2">
+            <HistoryDateRange
+              datePreset={datePreset}
+              onPresetChange={setDatePreset}
+              onCustomRangeChange={setCustomDateRange}
+            />
 
-      <HistoryFilters
-        selectedType={selectedType}
-        selectedStatus={selectedStatus}
-        selectedPaymentStatus={selectedPaymentStatus}
-        onTypeChange={setSelectedType}
-        onStatusChange={setSelectedStatus}
-        onPaymentStatusChange={setSelectedPaymentStatus}
-      />
+            <HistoryFilters
+              selectedType={selectedType}
+              selectedStatus={selectedStatus}
+              selectedPaymentStatus={selectedPaymentStatus}
+              onTypeChange={setSelectedType}
+              onStatusChange={setSelectedStatus}
+              onPaymentStatusChange={setSelectedPaymentStatus}
+            />
+          </div>
+        </AccordionItem>
+      </Accordion>
 
       <DataTable<Order>
         columns={HISTORY_COLUMNS}

@@ -6,7 +6,7 @@ import type { TableStatus } from "@/lib/shared/types/table.types"
 import { Button } from "@heroui/button"
 import { RadioGroup, Radio } from "@heroui/radio"
 import { Chip } from "@heroui/chip"
-import { ArrowRight, CheckCircle, Clock, XCircle } from "@phosphor-icons/react"
+import { ArrowRightIcon, CheckCircleIcon, ClockIcon, XCircleIcon } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 
 import { useTables } from "@/lib/client/queries/table.query"
@@ -18,9 +18,9 @@ interface TableSelectionStepProps {
 
 // Table status icons configuration
 const TABLE_STATUS_ICONS: Record<TableStatus, React.ReactNode> = {
-  AVAILABLE: <CheckCircle size={14} weight="fill" />,
-  OCCUPIED: <XCircle size={14} weight="fill" />,
-  RESERVED: <Clock size={14} weight="fill" />,
+  AVAILABLE: <CheckCircleIcon size={14} weight="fill" />,
+  OCCUPIED: <XCircleIcon size={14} weight="fill" />,
+  RESERVED: <ClockIcon size={14} weight="fill" />,
   CLEANING: null,
   OUT_OF_ORDER: null
 }
@@ -73,7 +73,6 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
                 onValueChange={(id) => {
                   const selectedTable = tables.find(t => t.id === id)
                   const displayName = `Table ${selectedTable?.number}`
-                  console.log("DISPLAY NAMER",displayName)
                   orderCreation.setTable(id, displayName)
                 }}
                 classNames={{
@@ -135,7 +134,7 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
             color="primary"
             size="md"
             radius="lg"
-            endContent={<ArrowRight size={18} weight="bold" />}
+            endContent={<ArrowRightIcon size={18} weight="bold" />}
             onPress={handleContinue}
             isDisabled={isLoading}
             className="font-semibold"

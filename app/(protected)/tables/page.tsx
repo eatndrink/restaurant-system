@@ -60,7 +60,7 @@ export default function TablesPage() {
 
   return (
     <>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader
           icon={<TableIcon size={32} weight="duotone" className="text-foreground" />}
           title="Tables"
