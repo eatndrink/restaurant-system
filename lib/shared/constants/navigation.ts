@@ -52,6 +52,7 @@ export const POS_TABS: POSTab[] = [
     label: 'History',
     href: ROUTES.POS.HISTORY,
     icon: ClockCounterClockwiseIcon,
+    permission: 'orders.read',
   },
   {
     key: 'settings',
