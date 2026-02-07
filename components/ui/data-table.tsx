@@ -365,7 +365,7 @@ export function DataTable<TData extends Record<string, any>>({
             items={itemsWithIds as any}
           >
             {(item: any) => (
-              <TableRow key={item.id} className={hoverable ? 'hover:bg-default-100 cursor-pointer transition-colors' : ''}>
+              <TableRow key={item.id} className={hoverable ? 'hover:bg-default-100 transition-colors' : ''}>
                 {(columnKey: any) => (
                   <TableCell>
                     {renderCell(item as TData, columnKey as string)}
