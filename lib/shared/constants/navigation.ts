@@ -3,7 +3,7 @@ import type { PermissionString } from '../types/permissions.types'
 
 import {
   HouseIcon,
-  ForkKnifeIcon,
+  PackageIcon,
   ClockCounterClockwiseIcon,
   GearIcon,
   TableIcon,
@@ -42,10 +42,11 @@ export const POS_TABS: POSTab[] = [
     permission: 'tables.read',
   },
   {
-    key: 'menu',
-    label: 'Menu',
-    href: ROUTES.POS.MENU,
-    icon: ForkKnifeIcon,
+    key: 'inventory',
+    label: 'Inventory',
+    href: ROUTES.POS.INVENTORY,
+    icon: PackageIcon,
+    permission: 'products.read',
   },
   {
     key: 'history',

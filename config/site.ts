@@ -17,8 +17,8 @@ export const siteConfig = {
       href: "/tables",
     },
     {
-      label: "Menu",
-      href: "/menu",
+      label: "Inventory",
+      href: "/inventory",
     },
     {
       label: "Reports",
@@ -43,8 +43,8 @@ export const siteConfig = {
       href: "/tables",
     },
     {
-      label: "Menu",
-      href: "/menu",
+      label: "Inventory",
+      href: "/inventory",
     },
     {
       label: "Reports",

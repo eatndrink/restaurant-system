@@ -15,7 +15,7 @@ export const ROUTES = {
     DASHBOARD: '/dashboard',
     ORDERS: '/orders',
     TABLES: '/tables',
-    MENU: '/menu',
+    INVENTORY: '/inventory',
     HISTORY: '/history',
     SETTINGS: '/settings',
   },
