@@ -1,4 +1,4 @@
-import type { PermissionAction, PermissionResource, PermissionString } from '@/lib/shared/types/permissions'
+import type { PermissionAction, PermissionResource, PermissionString } from '@/lib/shared/types/permissions.types'
 
 import { useAuthStore } from '@/lib/client/stores'
 

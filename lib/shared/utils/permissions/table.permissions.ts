@@ -1,4 +1,4 @@
-import type { PermissionString } from '@/lib/shared/types/permissions'
+import type { PermissionString } from '@/lib/shared/types/permissions.types'
 
 export const TABLE_PERMISSIONS = {
   READ: 'tables.read' as PermissionString,

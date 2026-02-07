@@ -31,6 +31,9 @@ export interface CreateTableRequest {
   capacity: number
 }
 
-export interface UpdateTableRequest extends Partial<CreateTableRequest> {
+export interface UpdateTableRequest {
+  number?: string
+  name?: string | null
+  capacity?: number
   status?: TableStatus
 }

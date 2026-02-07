@@ -1,5 +1,5 @@
 import type { Icon } from "@phosphor-icons/react"
-import type { PermissionString } from '../types/permissions'
+import type { PermissionString } from '../types/permissions.types'
 
 import {
   HouseIcon,

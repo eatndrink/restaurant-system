@@ -33,7 +33,7 @@ export interface AuthContext {
   tenantSettings: TokenTenantSettings | null
   permissions: string[]
   isSuperAdmin: boolean
-  user: AuthenticatedRequest['user']
+  user: NonNullable<AuthenticatedRequest['user']>
 }
 
 export async function extractAuthContext(request: NextRequest): Promise<AuthContext | null> {

@@ -15,8 +15,8 @@ function createUndoManager() {
     })
   }
 
-  const scheduleAction = <TData = any, TPrevData = any>(
-    config: UndoActionConfig<TData, TPrevData>
+  const scheduleAction = <TData = any>(
+    config: UndoActionConfig<TData>
   ): string => {
     const actionId = config.id
     const delay = config.delay ?? DEFAULT_UNDO_DELAY
@@ -40,7 +40,7 @@ function createUndoManager() {
       commit(actionId)
     }, delay)
 
-    const pendingAction: PendingAction<TData, TPrevData> = {
+    const pendingAction: PendingAction<TData> = {
       id: actionId,
       timerId,
       config,

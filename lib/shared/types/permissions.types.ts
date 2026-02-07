@@ -1,17 +1,3 @@
-export interface Permission {
-  id: string;
-  resource: string;
-  action: string;
-  description?: string;
-}
-
-export interface Role {
-  id: string;
-  name: string;
-  description?: string;
-  permissions: Permission[];
-}
-
 export type PermissionAction = 'create' | 'read' | 'update' | 'delete' | 'export' | 'manage';
 export type PermissionResource = 'users' | 'roles' | 'products' | 'orders' | 'tables' | 'reports' | 'settings' | 'outlets';
 
