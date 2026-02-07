@@ -12,8 +12,8 @@ import { OrderItemsManager } from "./OrderItemsManager"
 import { OrderSummary } from "./OrderSummary"
 import { OrderStatusGate } from "./OrderStatusGate"
 import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
-import { useOrderDetailsDrawer } from "./useOrderDetailsDrawer"
 
+import { useOrderDetailsDrawer } from "@/lib/client/hooks/orders"
 import { ORDER_STATUS_NEXT_ACTIONS } from "@/lib/shared/constants/order.constants"
 
 interface OrderDetailsDrawerProps {

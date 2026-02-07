@@ -1,6 +1,6 @@
 "use client"
 
-import type { CartItem } from "../useOrderCreation"
+import type { CartItem } from "@/lib/client/hooks/orders"
 
 import { Button } from "@heroui/button"
 import { Input } from "@heroui/input"

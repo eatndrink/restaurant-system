@@ -4,13 +4,13 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
 import { Breadcrumbs, BreadcrumbItem } from "@heroui/breadcrumbs"
 import { useMemo } from "react"
 
-import { useOrderCreation } from "./useOrderCreation"
 import { OrderInfoStep } from "./steps/OrderInfoStep"
 import { TableSelectionStep } from "./steps/TableSelectionStep"
 import { MenuSelectionStep } from "./steps/MenuSelectionStep"
 import { OrderSummaryStep } from "./steps/OrderSummaryStep"
 import { PaymentStep } from "./steps/PaymentStep"
 
+import { useOrderCreation } from "@/lib/client/hooks/orders"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { ALL_ORDER_STEPS } from "@/lib/shared/constants"
 

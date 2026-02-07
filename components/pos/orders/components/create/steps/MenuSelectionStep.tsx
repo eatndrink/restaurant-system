@@ -1,6 +1,6 @@
 "use client"
 
-import type { useOrderCreation } from "../useOrderCreation"
+import type { useOrderCreation } from "@/lib/client/hooks/orders"
 
 import { useState, useMemo } from "react"
 import { Button } from "@heroui/button"

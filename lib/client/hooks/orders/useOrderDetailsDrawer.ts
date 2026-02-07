@@ -2,7 +2,7 @@ import type { CreateOrderItemInput, OrderStatus } from "@/lib/shared/types"
 
 import { useState, useMemo } from "react"
 
-import { useOrderCreation } from "./create/useOrderCreation"
+import { useOrderCreation } from "./useOrderCreation"
 
 import { useOrder, useUpdateOrderItems, useUpdateOrderStatus } from "@/lib/client/queries/order.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"

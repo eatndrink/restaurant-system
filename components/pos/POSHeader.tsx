@@ -7,7 +7,7 @@ import { Button } from "@heroui/button"
 
 import { UserMenu } from "./UserMenu"
 
-import { usePermissions } from "@/hooks/usePermissions"
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { POS_TABS } from "@/lib/shared/constants/navigation"
 
 export function POSHeader() {

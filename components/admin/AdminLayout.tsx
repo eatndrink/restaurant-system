@@ -19,7 +19,7 @@ import {
 import { Button } from '@heroui/button'
 import { Avatar } from '@heroui/avatar'
 
-import { usePermissions } from '@/hooks/usePermissions'
+import { usePermissions } from '@/lib/client/hooks/usePermissions'
 import { PermissionGate } from '@/components/auth/PermissionGate'
 import { toast } from '@/lib/client/toast'
 import { useAuthStore } from '@/lib/client/stores'

@@ -1,6 +1,6 @@
 "use client"
 
-import type { useOrderCreation } from "../useOrderCreation"
+import type { useOrderCreation } from "@/lib/client/hooks/orders"
 import type { TableStatus } from "@/lib/shared/types/table.types"
 
 import { Button } from "@heroui/button"

@@ -1,6 +1,6 @@
 "use client"
 
-import type { useOrderCreation } from "../useOrderCreation"
+import type { useOrderCreation } from "@/lib/client/hooks/orders"
 import type { PaymentMethod } from "@/lib/shared/types/order.types"
 
 import { useState } from "react"

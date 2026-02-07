@@ -1,5 +1,7 @@
 import type { Column } from "@/components/ui/data-table"
-import type { Order } from "@/lib/shared/types"
+import type { Order, OrderType } from "@/lib/shared/types"
+
+import { ORDER_TYPE_LABELS } from "./order.constants"
 
 export const HISTORY_COLUMNS: Column<Order>[] = [
   {
@@ -58,3 +60,7 @@ export const PAYMENT_STATUS_OPTIONS: Array<{ key: string; label: string }> = [
   { key: 'PENDING', label: 'Unpaid' },
   { key: 'PARTIAL', label: 'Partial' },
 ]
+
+export const ORDER_TYPE_OPTIONS: Array<{ key: OrderType; label: string }> = (
+  Object.entries(ORDER_TYPE_LABELS) as [OrderType, string][]
+).map(([key, label]) => ({ key, label }))
