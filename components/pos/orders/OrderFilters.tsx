@@ -1,7 +1,7 @@
 "use client"
 
 import type { OrderStatus, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
-import type { TenantSettings } from "@/lib/shared/types/tenant"
+import type { TenantSettings } from "@/lib/shared/types/tenant.types"
 
 import { useMemo } from "react"
 import { Chip } from "@heroui/chip"

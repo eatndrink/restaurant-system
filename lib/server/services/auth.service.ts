@@ -1,6 +1,6 @@
 import type { LoginCredentials } from '@/lib/server/validations/auth.schema'
 import type { AccessTokenPayload, RefreshTokenPayload, TokenTenantSettings } from '@/lib/shared/types'
-import type { AuthUser } from '@/lib/shared/types/user'
+import type { AuthUser } from '@/lib/shared/types/user.types'
 
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'

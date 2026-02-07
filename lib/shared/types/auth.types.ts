@@ -11,7 +11,7 @@ export interface Role {
   id: string
   name: string
   description: string | null
-  isGlobal: boolean
+  isSystem: boolean
   permissions: Permission[]
   createdAt: Date
   updatedAt: Date
@@ -46,7 +46,7 @@ export interface RefreshTokenPayload {
 export interface CreateRoleRequest {
   name: string
   description?: string
-  isGlobal?: boolean
+  isSystem?: boolean
   permissionIds: string[]
 }
 

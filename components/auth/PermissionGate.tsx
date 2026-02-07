@@ -1,6 +1,6 @@
 'use client'
 
-import type { PermissionString, PermissionAction, PermissionResource } from '@/lib/shared/types/permissions'
+import type { PermissionString, PermissionAction, PermissionResource } from '@/lib/shared/types/permissions.types'
 
 import { ReactNode } from 'react'
 

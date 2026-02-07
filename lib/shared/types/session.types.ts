@@ -5,7 +5,7 @@ export interface LoginCredentials {
 }
 
 export interface LoginResponse {
-  user: import('./user').AuthUser
+  user: import('./user.types').AuthUser
   token: string
   expiresAt: Date
 }

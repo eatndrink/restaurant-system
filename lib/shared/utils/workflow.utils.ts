@@ -1,5 +1,5 @@
 import type { OrderStatus } from '../types/order.types'
-import type { TenantSettings } from '../types/tenant'
+import type { TenantSettings } from '../types/tenant.types'
 
 type WorkflowTemplate = TenantSettings['workflowTemplate']
 

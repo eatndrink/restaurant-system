@@ -1,4 +1,4 @@
-export interface UndoActionConfig<TData = any, TPrevData = any> {
+export interface UndoActionConfig<TData = any> {
   id: string
   optimisticUpdate: () => void
   rollback: () => void
@@ -13,10 +13,10 @@ export interface UndoActionConfig<TData = any, TPrevData = any> {
   }
 }
 
-export interface PendingAction<TData = any, TPrevData = any> {
+export interface PendingAction<TData = any> {
   id: string
   timerId: NodeJS.Timeout
-  config: UndoActionConfig<TData, TPrevData>
+  config: UndoActionConfig<TData>
   expiresAt: Date
 }
 
