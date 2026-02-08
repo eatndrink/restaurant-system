@@ -36,6 +36,12 @@ export async function seedPermissions() {
     { resource: 'products', action: 'update', description: 'Update menu items' },
     { resource: 'products', action: 'delete', description: 'Remove menu items' },
     
+    // Ingredient management
+    { resource: 'ingredients', action: 'create', description: 'Add ingredients' },
+    { resource: 'ingredients', action: 'read', description: 'View ingredients' },
+    { resource: 'ingredients', action: 'update', description: 'Update ingredients and stock' },
+    { resource: 'ingredients', action: 'delete', description: 'Remove ingredients' },
+
     // Reports
     { resource: 'reports', action: 'read', description: 'View reports' },
     { resource: 'reports', action: 'export', description: 'Export reports' },

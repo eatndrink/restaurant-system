@@ -23,12 +23,16 @@ model Tenant {
   updatedAt   DateTime @updatedAt
 
   // Tenant-scoped relationships
-  users       UserProfile[]
-  categories  Category[]
-  products    Product[]
-  tables      Table[]
-  orders      Order[]
-  settings    TenantSettings?
+  users            UserProfile[]
+  categories       Category[]
+  products         Product[]
+  tables           Table[]
+  orders           Order[]
+  settings         TenantSettings?
+  ingredients      Ingredient[]
+  inventoryLogs    InventoryLog[]
+  dailyInventories DailyInventory[]
+  dailyDemands     DailyDemand[]
 
   @@map("tenants")
 }
@@ -88,9 +92,13 @@ model UserProfile {
   
   // Orders created by this user
   orders    Order[]
-  
+
   // Security: Blacklisted tokens for this user
   blacklistedTokens TokenBlacklist[]
+
+  // Inventory
+  inventoryLogs  InventoryLog[]
+  demandsCreated DailyDemand[] @relation("DemandCreatedBy")
 
   @@index([tenantId, isActive])
   @@map("user_profiles")
@@ -173,8 +181,9 @@ model Product {
   isAvailable Boolean  @default(true)
   
   // Ordering
-  orderItems  OrderItem[]
-  
+  orderItems         OrderItem[]
+  productIngredients ProductIngredient[]
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -331,6 +340,164 @@ enum WorkflowTemplate {
   STANDARD        // PENDING → CONFIRMED → PREPARING → READY → SERVED → COMPLETED
   DELIVERY_FOCUSED // Optimized for delivery orders
   CUSTOM          // Admin-defined custom workflow
+}
+
+// ==========================================
+// INVENTORY MANAGEMENT (TENANT-SCOPED)
+// ==========================================
+
+model Ingredient {
+  id                String   @id @default(uuid())
+  tenantId          String
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name              String
+  intakeUnit        String   // Purchase unit: "pack", "box", "kg"
+  usageUnit         String   // Recipe/internal unit: "pieces", "g", "ml"
+  conversionRate    Float    // 1 intakeUnit = N usageUnits
+
+  currentStock      Float    @default(0)   // Always stored in usageUnit
+  lowStockThreshold Float    @default(0)   // In usageUnit
+
+  costPerIntakeUnit Float?   // Cost for 1 intake unit
+  supplier          String?
+
+  isActive          Boolean  @default(true)
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  productIngredients ProductIngredient[]
+  inventoryLogs      InventoryLog[]
+  dailyInventories   DailyInventory[]
+  dailyDemandItems   DailyDemandItem[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isActive])
+  @@map("ingredients")
+}
+
+model ProductIngredient {
+  id            String     @id @default(uuid())
+  productId     String
+  product       Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ingredientId  String
+  ingredient    Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  quantityNeeded Float     // In usageUnit (e.g., 1 piece of chicken per burger)
+
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([productId, ingredientId])
+  @@map("product_ingredients")
+}
+
+model InventoryLog {
+  id            String           @id @default(uuid())
+  tenantId      String
+  tenant        Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ingredientId  String
+  ingredient    Ingredient       @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  type          InventoryLogType
+  quantity      Float            // In usageUnit, signed: positive=in, negative=out
+  previousStock Float            // Stock before this operation
+  newStock      Float            // Stock after this operation
+
+  orderId       String?          // For USAGE type: which order consumed this
+  notes         String?
+
+  performedById String
+  performedBy   UserProfile      @relation(fields: [performedById], references: [id])
+
+  createdAt     DateTime         @default(now())
+
+  @@index([tenantId, ingredientId])
+  @@index([tenantId, createdAt])
+  @@index([ingredientId, type])
+  @@map("inventory_logs")
+}
+
+model DailyInventory {
+  id            String     @id @default(uuid())
+  tenantId      String
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ingredientId  String
+  ingredient    Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  businessDate  DateTime   @db.Date
+
+  openingStock  Float
+  totalIntake   Float      @default(0)
+  totalUsage    Float      @default(0)
+  totalWaste    Float      @default(0)
+  adjustments   Float      @default(0)
+  closingStock  Float
+
+  closedAt      DateTime?
+  closedById    String?
+
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([tenantId, ingredientId, businessDate])
+  @@index([tenantId, businessDate])
+  @@map("daily_inventories")
+}
+
+model DailyDemand {
+  id          String       @id @default(uuid())
+  tenantId    String
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  demandDate  DateTime     @db.Date
+  status      DemandStatus @default(PENDING)
+  notes       String?
+
+  createdById String
+  createdBy   UserProfile  @relation("DemandCreatedBy", fields: [createdById], references: [id])
+
+  items       DailyDemandItem[]
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([tenantId, demandDate])
+  @@index([tenantId, status])
+  @@map("daily_demands")
+}
+
+model DailyDemandItem {
+  id                String      @id @default(uuid())
+  dailyDemandId     String
+  dailyDemand       DailyDemand @relation(fields: [dailyDemandId], references: [id], onDelete: Cascade)
+  ingredientId      String
+  ingredient        Ingredient  @relation(fields: [ingredientId], references: [id])
+
+  quantityNeeded    Float       // In usageUnit
+  quantityFulfilled Float       @default(0)
+  notes             String?
+
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([dailyDemandId, ingredientId])
+  @@map("daily_demand_items")
+}
+
+enum InventoryLogType {
+  RESTOCK
+  USAGE
+  ADJUSTMENT
+  WASTE
+}
+
+enum DemandStatus {
+  PENDING
+  PARTIAL
+  FULFILLED
+  CANCELLED
 }
 
 // ==========================================

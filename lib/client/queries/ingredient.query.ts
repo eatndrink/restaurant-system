@@ -1,0 +1,116 @@
+import type {
+  IngredientQueryParams,
+  CreateIngredientRequest,
+  UpdateIngredientRequest,
+  RestockIngredientRequest,
+  AdjustStockRequest,
+} from '@/lib/shared/types'
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+import { ingredientService } from '@/lib/client/services/ingredient.service'
+import { handleApiError, handleApiSuccess } from '@/lib/client/utils/error-handler'
+
+export const INGREDIENT_QUERY_KEYS = {
+  all: ['ingredients'] as const,
+  lists: () => [...INGREDIENT_QUERY_KEYS.all, 'list'] as const,
+  list: (params?: IngredientQueryParams) => [...INGREDIENT_QUERY_KEYS.lists(), params] as const,
+  details: () => [...INGREDIENT_QUERY_KEYS.all, 'detail'] as const,
+  detail: (id: string) => [...INGREDIENT_QUERY_KEYS.details(), id] as const,
+}
+
+export function useIngredients(params?: IngredientQueryParams) {
+  return useQuery({
+    queryKey: INGREDIENT_QUERY_KEYS.list(params),
+    queryFn: () => ingredientService.getAll(params),
+  })
+}
+
+export function useIngredient(id: string) {
+  return useQuery({
+    queryKey: INGREDIENT_QUERY_KEYS.detail(id),
+    queryFn: () => ingredientService.getById(id),
+    enabled: !!id,
+  })
+}
+
+export function useCreateIngredient() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (data: CreateIngredientRequest) => ingredientService.create(data),
+    onSuccess: (ingredient) => {
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
+      handleApiSuccess(ingredient, `${ingredient.name} has been created`, 'Ingredient Created')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Create Ingredient')
+    },
+  })
+}
+
+export function useUpdateIngredient() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateIngredientRequest }) =>
+      ingredientService.update(id, data),
+    onSuccess: (ingredient) => {
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.detail(ingredient.id) })
+      handleApiSuccess(ingredient, `${ingredient.name} has been updated`, 'Ingredient Updated')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Update Ingredient')
+    },
+  })
+}
+
+export function useDeleteIngredient() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => ingredientService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
+      handleApiSuccess(null, 'Ingredient has been deleted', 'Ingredient Deleted')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Delete Ingredient')
+    },
+  })
+}
+
+export function useRestockIngredient() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: RestockIngredientRequest }) =>
+      ingredientService.restock(id, data),
+    onSuccess: (ingredient) => {
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.detail(ingredient.id) })
+      handleApiSuccess(ingredient, `${ingredient.name} stock updated`, 'Restocked')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Restock Ingredient')
+    },
+  })
+}
+
+export function useAdjustIngredientStock() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: AdjustStockRequest }) =>
+      ingredientService.adjustStock(id, data),
+    onSuccess: (ingredient) => {
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.detail(ingredient.id) })
+      handleApiSuccess(ingredient, `${ingredient.name} stock adjusted`, 'Stock Adjusted')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Adjust Stock')
+    },
+  })
+}

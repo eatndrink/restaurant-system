@@ -66,6 +66,12 @@ export const API_ROUTES = {
     BASE: '/tables',
     BY_ID: (id: string) => `/tables/${id}`,
   },
+  INGREDIENTS: {
+    BASE: '/ingredients',
+    BY_ID: (id: string) => `/ingredients/${id}`,
+    RESTOCK: (id: string) => `/ingredients/${id}/restock`,
+    ADJUST: (id: string) => `/ingredients/${id}/adjust`,
+  },
   PERMISSIONS: '/permissions',
 } as const
 

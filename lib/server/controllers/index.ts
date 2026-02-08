@@ -5,3 +5,4 @@ export { employeeController } from './employee.controller'
 export { authController } from './auth.controller'
 export { orderController } from './order.controller'
 export {tableController} from "./table.controller"
+export { ingredientController } from './ingredient.controller'
