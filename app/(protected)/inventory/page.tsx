@@ -6,6 +6,7 @@ import { Card, CardBody } from "@heroui/card"
 import { Tab, Tabs } from "@heroui/tabs"
 
 import { useProducts, useCategories } from "@/lib/client/queries/product.query"
+import { useIngredients } from "@/lib/client/queries/ingredient.query"
 import {
   useInventoryPage,
   useProductsView,
@@ -28,6 +29,7 @@ export default function InventoryPage() {
   const { hasPermission } = usePermissions()
   const { data: products, isLoading: isLoadingProducts, error: productsError } = useProducts()
   const { data: categories } = useCategories()
+  const { data: ingredientsData, isLoading: isLoadingIngredients, error: ingredientsError } = useIngredients()
 
   const {
     activeTab,
@@ -56,11 +58,12 @@ export default function InventoryPage() {
   } = useProductDrawer()
 
   const {
-    selectedCategory: ingredientCategory,
     selectedStockLevel,
-    setSelectedCategory: setIngredientCategory,
+    selectedActive,
+    filteredIngredients,
     setSelectedStockLevel,
-  } = useIngredientsView()
+    setSelectedActive,
+  } = useIngredientsView({ ingredients: ingredientsData?.ingredients, searchQuery })
 
   const {
     mode: ingredientMode,
@@ -68,9 +71,15 @@ export default function InventoryPage() {
     isOpen: isIngredientDrawerOpen,
     onOpenChange: onIngredientDrawerChange,
     resetState: resetIngredientState,
+    isCreating: isCreatingIngredient,
+    isUpdating: isUpdatingIngredient,
+    isDeleting: isDeletingIngredient,
     openView: openIngredientView,
     openEdit: openIngredientEdit,
     openCreate: openIngredientCreate,
+    handleCreate: handleIngredientCreate,
+    handleUpdate: handleIngredientUpdate,
+    handleDelete: handleIngredientDelete,
   } = useIngredientDrawer()
 
   const actionLabel = activeTab === 'products'
@@ -81,7 +90,10 @@ export default function InventoryPage() {
     ? (hasPermission(PRODUCT_PERMISSIONS.CREATE) ? openProductCreate : undefined)
     : (hasPermission(INGREDIENT_PERMISSIONS.CREATE) ? openIngredientCreate : undefined)
 
-  if (isLoadingProducts && activeTab === 'products') {
+  const isLoadingTab = activeTab === 'products' ? isLoadingProducts : isLoadingIngredients
+  const tabError = activeTab === 'products' ? productsError : ingredientsError
+
+  if (isLoadingTab) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-100px)]">
         <Spinner size="lg" label="Loading inventory..." variant="wave" />
@@ -89,15 +101,17 @@ export default function InventoryPage() {
     )
   }
 
-  if (productsError && activeTab === 'products') {
+  if (tabError) {
     return (
       <Card className="m-6">
         <CardBody className="py-8 text-center text-danger">
-          Failed to load products. Please try again later.
+          Failed to load {activeTab}. Please try again later.
         </CardBody>
       </Card>
     )
   }
+
+  const ingredientLoading = isCreatingIngredient || isUpdatingIngredient || isDeletingIngredient
 
   return (
     <>
@@ -157,10 +171,12 @@ export default function InventoryPage() {
 
         {activeTab === 'ingredients' && (
           <IngredientsTable
-            selectedCategory={ingredientCategory}
-            onCategoryChange={setIngredientCategory}
+            ingredients={filteredIngredients}
+            isLoading={isLoadingIngredients}
             selectedStockLevel={selectedStockLevel}
             onStockLevelChange={setSelectedStockLevel}
+            selectedActive={selectedActive}
+            onActiveChange={setSelectedActive}
             onView={openIngredientView}
           />
         )}
@@ -182,6 +198,10 @@ export default function InventoryPage() {
         onOpenChange={onIngredientDrawerChange}
         resetState={resetIngredientState}
         onEdit={openIngredientEdit}
+        onCreate={handleIngredientCreate}
+        onUpdate={handleIngredientUpdate}
+        onDelete={handleIngredientDelete}
+        isLoading={ingredientLoading}
       />
     </>
   )

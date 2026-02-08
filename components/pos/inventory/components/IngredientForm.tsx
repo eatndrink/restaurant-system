@@ -1,62 +1,94 @@
 "use client"
 
+import type { Ingredient, CreateIngredientRequest, UpdateIngredientRequest } from "@/lib/shared/types"
+
+import { useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Input } from "@heroui/input"
 import { Select, SelectItem } from "@heroui/select"
+import { Switch } from "@heroui/switch"
 import { Button } from "@heroui/button"
 
 import {
-  INGREDIENT_CATEGORY_OPTIONS,
-  UNIT_OPTIONS,
-} from "@/lib/shared/constants/inventory.constants"
-
-interface IngredientFormData {
-  name: string
-  category: string
-  unit: string
-  currentStock: number
-  lowStockThreshold: number
-  supplier: string
-}
+  createIngredientFormSchema,
+  updateIngredientFormSchema,
+  type CreateIngredientFormData,
+  type UpdateIngredientFormData,
+} from '@/lib/client/validations/ingredient-form.schema'
+import { UNIT_OPTIONS } from "@/lib/shared/constants/inventory.constants"
 
 interface IngredientFormProps {
-  initialData?: { id: string; name: string }
-  onSubmit: (data: IngredientFormData) => Promise<void>
+  initialData?: Ingredient
+  onSubmit: (data: CreateIngredientRequest | UpdateIngredientRequest) => Promise<void>
   isLoading?: boolean
+  portalContainer?: HTMLElement | null
 }
 
-export function IngredientForm({ initialData, onSubmit, isLoading }: IngredientFormProps) {
+export function IngredientForm({ initialData, onSubmit, isLoading, portalContainer }: IngredientFormProps) {
   const isEditMode = !!initialData
 
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors },
-  } = useForm<IngredientFormData>({
+  } = useForm<CreateIngredientFormData | UpdateIngredientFormData>({
+    resolver: zodResolver(isEditMode ? updateIngredientFormSchema : createIngredientFormSchema),
     mode: "onSubmit",
     reValidateMode: "onChange",
-    defaultValues: {
-      name: initialData?.name ?? '',
-      category: '',
-      unit: 'kg',
-      currentStock: 0,
-      lowStockThreshold: 0,
-      supplier: '',
-    },
+    defaultValues: isEditMode
+      ? {
+          name: initialData.name,
+          intakeUnit: initialData.intakeUnit,
+          usageUnit: initialData.usageUnit,
+          conversionRate: initialData.conversionRate,
+          lowStockThreshold: initialData.lowStockThreshold,
+          costPerIntakeUnit: initialData.costPerIntakeUnit ?? undefined,
+          supplier: initialData.supplier ?? undefined,
+          isActive: initialData.isActive,
+        }
+      : {
+          name: '',
+          intakeUnit: '',
+          usageUnit: '',
+          conversionRate: 1,
+          currentStock: 0,
+          lowStockThreshold: 0,
+          costPerIntakeUnit: undefined,
+          supplier: '',
+        },
   })
 
-  const onSubmitForm = async (data: IngredientFormData) => {
-    await onSubmit(data)
-  }
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        name: initialData.name,
+        intakeUnit: initialData.intakeUnit,
+        usageUnit: initialData.usageUnit,
+        conversionRate: initialData.conversionRate,
+        lowStockThreshold: initialData.lowStockThreshold,
+        costPerIntakeUnit: initialData.costPerIntakeUnit ?? undefined,
+        supplier: initialData.supplier ?? undefined,
+        isActive: initialData.isActive,
+      })
+    }
+  }, [initialData, reset])
 
-  const categoryOptions = INGREDIENT_CATEGORY_OPTIONS.filter(o => o.key !== 'ALL')
+  const onSubmitForm = async (data: CreateIngredientFormData | UpdateIngredientFormData) => {
+    const cleaned = {
+      ...data,
+      supplier: data.supplier || undefined,
+      costPerIntakeUnit: data.costPerIntakeUnit || undefined,
+    }
+    await onSubmit(cleaned as CreateIngredientRequest | UpdateIngredientRequest)
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-4">
       <Controller
         name="name"
         control={control}
-        rules={{ required: 'Ingredient name is required' }}
         render={({ field }) => (
           <Input
             {...field}
@@ -69,85 +101,138 @@ export function IngredientForm({ initialData, onSubmit, isLoading }: IngredientF
         )}
       />
 
-      <Controller
-        name="category"
-        control={control}
-        rules={{ required: 'Category is required' }}
-        render={({ field }) => (
-          <Select
-            label="Category"
-            placeholder="Select category"
-            selectedKeys={field.value ? new Set([field.value]) : new Set()}
-            onSelectionChange={(keys) => {
-              const selected = Array.from(keys as Set<string>)[0]
-              field.onChange(selected)
-            }}
-            isInvalid={!!errors.category}
-            errorMessage={errors.category?.message}
-            radius="lg"
-          >
-            {categoryOptions.map((option) => (
-              <SelectItem key={option.key}>{option.label}</SelectItem>
-            ))}
-          </Select>
-        )}
-      />
+      <div className="grid grid-cols-2 gap-3">
+        <Controller
+          name="intakeUnit"
+          control={control}
+          render={({ field }) => (
+            <Select
+              label="Intake Unit"
+              placeholder="Buy in..."
+              selectedKeys={field.value ? new Set([field.value]) : new Set()}
+              onSelectionChange={(keys) => {
+                const selected = Array.from(keys as Set<string>)[0]
+                field.onChange(selected)
+              }}
+              isInvalid={!!errors.intakeUnit}
+              errorMessage={errors.intakeUnit?.message}
+              radius="lg"
+              {...(portalContainer && { popoverProps: { portalContainer } })}
+            >
+              {UNIT_OPTIONS.map((option) => (
+                <SelectItem key={option.key}>{option.label}</SelectItem>
+              ))}
+            </Select>
+          )}
+        />
+
+        <Controller
+          name="usageUnit"
+          control={control}
+          render={({ field }) => (
+            <Select
+              label="Usage Unit"
+              placeholder="Use in..."
+              selectedKeys={field.value ? new Set([field.value]) : new Set()}
+              onSelectionChange={(keys) => {
+                const selected = Array.from(keys as Set<string>)[0]
+                field.onChange(selected)
+              }}
+              isInvalid={!!errors.usageUnit}
+              errorMessage={errors.usageUnit?.message}
+              radius="lg"
+              {...(portalContainer && { popoverProps: { portalContainer } })}
+            >
+              {UNIT_OPTIONS.map((option) => (
+                <SelectItem key={option.key}>{option.label}</SelectItem>
+              ))}
+            </Select>
+          )}
+        />
+      </div>
 
       <Controller
-        name="unit"
+        name="conversionRate"
         control={control}
-        render={({ field }) => (
-          <Select
-            label="Unit"
-            placeholder="Select unit"
-            selectedKeys={field.value ? new Set([field.value]) : new Set()}
-            onSelectionChange={(keys) => {
-              const selected = Array.from(keys as Set<string>)[0]
-              field.onChange(selected)
-            }}
-            radius="lg"
-          >
-            {UNIT_OPTIONS.map((option) => (
-              <SelectItem key={option.key}>{option.label}</SelectItem>
-            ))}
-          </Select>
-        )}
-      />
-
-      <Controller
-        name="currentStock"
-        control={control}
-        rules={{ min: { value: 0, message: 'Stock must be positive' } }}
         render={({ field }) => (
           <Input
             {...field}
             type="number"
-            label="Current Stock"
-            placeholder="0"
+            label="Conversion Rate"
+            description="1 intake unit = N usage units"
+            placeholder="e.g., 1000"
             value={field.value?.toString() || ''}
             onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-            isInvalid={!!errors.currentStock}
-            errorMessage={errors.currentStock?.message}
+            isInvalid={!!errors.conversionRate}
+            errorMessage={errors.conversionRate?.message}
             radius="lg"
+            min={0}
+            step="any"
+          />
+        )}
+      />
+
+      {!isEditMode && (
+        <Controller
+          name="currentStock"
+          control={control}
+          render={({ field }) => (
+            <Input
+              {...field}
+              type="number"
+              label="Initial Stock (in usage units)"
+              placeholder="0"
+              value={field.value?.toString() || '0'}
+              onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+              isInvalid={!!(errors as Record<string, { message?: string }>).currentStock}
+              errorMessage={(errors as Record<string, { message?: string }>).currentStock?.message}
+              radius="lg"
+              min={0}
+              step="any"
+            />
+          )}
+        />
+      )}
+
+      <Controller
+        name="lowStockThreshold"
+        control={control}
+        render={({ field }) => (
+          <Input
+            {...field}
+            type="number"
+            label="Low Stock Threshold (in usage units)"
+            placeholder="0"
+            value={field.value?.toString() || '0'}
+            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+            isInvalid={!!errors.lowStockThreshold}
+            errorMessage={errors.lowStockThreshold?.message}
+            radius="lg"
+            min={0}
+            step="any"
           />
         )}
       />
 
       <Controller
-        name="lowStockThreshold"
+        name="costPerIntakeUnit"
         control={control}
-        rules={{ min: { value: 0, message: 'Threshold must be positive' } }}
         render={({ field }) => (
           <Input
             {...field}
             type="number"
-            label="Low Stock Threshold"
-            placeholder="0"
+            label="Cost per Intake Unit (Optional)"
+            placeholder="0.00"
             value={field.value?.toString() || ''}
-            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-            isInvalid={!!errors.lowStockThreshold}
-            errorMessage={errors.lowStockThreshold?.message}
+            onChange={(e) => {
+              const val = parseFloat(e.target.value)
+              field.onChange(isNaN(val) ? undefined : val)
+            }}
+            isInvalid={!!errors.costPerIntakeUnit}
+            errorMessage={errors.costPerIntakeUnit?.message}
             radius="lg"
+            min={0}
+            step="any"
           />
         )}
       />
@@ -158,12 +243,30 @@ export function IngredientForm({ initialData, onSubmit, isLoading }: IngredientF
         render={({ field }) => (
           <Input
             {...field}
+            value={field.value || ''}
             label="Supplier (Optional)"
             placeholder="e.g., Fresh Foods Co."
             radius="lg"
           />
         )}
       />
+
+      {isEditMode && (
+        <Controller
+          name="isActive"
+          control={control}
+          render={({ field }) => (
+            <div className="flex items-center justify-between py-2">
+              <span className="text-sm">Active</span>
+              <Switch
+                isSelected={field.value as boolean}
+                onValueChange={field.onChange}
+                size="sm"
+              />
+            </div>
+          )}
+        />
+      )}
 
       <Button
         type="submit"
