@@ -1,52 +1,130 @@
-import type { Category, MenuData } from '@/lib/shared/types/product.types'
+import type { Category, CategoryListResponse, MenuData } from '@/lib/shared/types'
+import type { CreateCategoryInput, UpdateCategoryInput, CategoryQueryInput } from '@/lib/server/validations/category.schema'
 
 import { prisma } from '@/lib/server/prisma'
 
-export const categoryService = {
-  async getCategories(tenantId: string): Promise<Category[]> {
-    const categories = await prisma.category.findMany({
-      where: {
-        tenantId,
-        isActive: true
-      },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        image: true,
-        sortOrder: true,
-        isActive: true,
-        _count: {
-          select: {
-            products: {
-              where: {
-                isActive: true,
-                isAvailable: true
-              }
-            }
-          }
-        }
-      },
-      orderBy: { sortOrder: 'asc' }
-    })
+function slugify(name: string): string {
+  return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+}
 
-    return categories.map(cat => ({
-      id: cat.id,
-      name: cat.name,
-      slug: cat.slug,
-      image: cat.image,
-      sortOrder: cat.sortOrder,
-      isActive: cat.isActive,
-      productCount: cat._count.products
-    }))
+function toCategory(prismaCat: any): Category {
+  return {
+    id: prismaCat.id,
+    name: prismaCat.name,
+    slug: prismaCat.slug,
+    image: prismaCat.image,
+    sortOrder: prismaCat.sortOrder,
+    isActive: prismaCat.isActive,
+    productCount: prismaCat._count?.products ?? 0,
+  }
+}
+
+const categorySelect = {
+  id: true,
+  name: true,
+  slug: true,
+  image: true,
+  sortOrder: true,
+  isActive: true,
+  _count: {
+    select: { products: true },
+  },
+}
+
+export const categoryService = {
+  getAll: async (params: CategoryQueryInput, tenantId: string): Promise<CategoryListResponse> => {
+    const { search, isActive, page, limit } = params
+
+    const where: any = { tenantId }
+
+    if (isActive !== undefined) {
+      where.isActive = isActive
+    }
+
+    if (search) {
+      where.name = { contains: search, mode: 'insensitive' }
+    }
+
+    const [categories, total] = await Promise.all([
+      prisma.category.findMany({
+        where,
+        select: categorySelect,
+        orderBy: { sortOrder: 'asc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.category.count({ where }),
+    ])
+
+    return {
+      categories: categories.map(toCategory),
+      total,
+      page,
+      limit,
+    }
   },
 
-  async getCategoriesWithProducts(tenantId: string): Promise<MenuData> {
-    const categories = await prisma.category.findMany({
-      where: {
+  getById: async (id: string, tenantId: string): Promise<Category | null> => {
+    const category = await prisma.category.findFirst({
+      where: { id, tenantId },
+      select: categorySelect,
+    })
+
+    return category ? toCategory(category) : null
+  },
+
+  create: async (data: CreateCategoryInput, tenantId: string): Promise<Category> => {
+    const slug = slugify(data.name)
+
+    const category = await prisma.category.create({
+      data: {
         tenantId,
-        isActive: true
+        name: data.name,
+        slug,
+        image: data.image,
+        sortOrder: data.sortOrder ?? 0,
       },
+      select: categorySelect,
+    })
+
+    return toCategory(category)
+  },
+
+  update: async (id: string, data: UpdateCategoryInput, tenantId: string): Promise<Category> => {
+    const updateData: any = { ...data }
+
+    if (data.name) {
+      updateData.slug = slugify(data.name)
+    }
+
+    const category = await prisma.category.update({
+      where: { id, tenantId },
+      data: updateData,
+      select: categorySelect,
+    })
+
+    return toCategory(category)
+  },
+
+  delete: async (id: string, tenantId: string): Promise<void> => {
+    await prisma.category.deleteMany({
+      where: { id, tenantId },
+    })
+  },
+
+  getCategories: async (tenantId: string): Promise<Category[]> => {
+    const categories = await prisma.category.findMany({
+      where: { tenantId, isActive: true },
+      select: categorySelect,
+      orderBy: { sortOrder: 'asc' },
+    })
+
+    return categories.map(toCategory)
+  },
+
+  getCategoriesWithProducts: async (tenantId: string): Promise<MenuData> => {
+    const categories = await prisma.category.findMany({
+      where: { tenantId, isActive: true },
       select: {
         id: true,
         name: true,
@@ -55,10 +133,7 @@ export const categoryService = {
         sortOrder: true,
         isActive: true,
         products: {
-          where: {
-            isActive: true,
-            isAvailable: true
-          },
+          where: { isActive: true, isAvailable: true },
           select: {
             id: true,
             categoryId: true,
@@ -66,16 +141,26 @@ export const categoryService = {
             slug: true,
             description: true,
             image: true,
-            price: true,
-            sku: true,
-            stockQuantity: true,
             isActive: true,
-            isAvailable: true
+            isAvailable: true,
+            productVariants: {
+              where: { isAvailable: true },
+              select: {
+                id: true,
+                variantId: true,
+                price: true,
+                costPrice: true,
+                sku: true,
+                isAvailable: true,
+                variant: { select: { name: true } },
+              },
+              orderBy: { variant: { sortOrder: 'asc' } },
+            },
           },
-          orderBy: { name: 'asc' }
-        }
+          orderBy: { name: 'asc' },
+        },
       },
-      orderBy: { sortOrder: 'asc' }
+      orderBy: { sortOrder: 'asc' },
     })
 
     return categories.map(cat => ({
@@ -94,12 +179,18 @@ export const categoryService = {
         slug: p.slug,
         description: p.description,
         image: p.image,
-        price: p.price,
-        sku: p.sku,
-        stockQuantity: p.stockQuantity,
         isActive: p.isActive,
-        isAvailable: p.isAvailable
-      }))
+        isAvailable: p.isAvailable,
+        variants: p.productVariants.map(pv => ({
+          id: pv.id,
+          variantId: pv.variantId,
+          variantName: pv.variant.name,
+          price: pv.price,
+          costPrice: pv.costPrice,
+          sku: pv.sku,
+          isAvailable: pv.isAvailable,
+        })),
+      })),
     }))
-  }
+  },
 }

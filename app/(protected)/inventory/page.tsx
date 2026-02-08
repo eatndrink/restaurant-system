@@ -1,16 +1,25 @@
 "use client"
 
+import type { InventoryTab } from "@/lib/shared/constants/inventory.constants"
+import type { PermissionString } from "@/lib/shared/types/permissions.types"
+
 import { PackageIcon } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 import { Tab, Tabs } from "@heroui/tabs"
 
-import { useProducts, useCategories } from "@/lib/client/queries/product.query"
+import { useProducts } from "@/lib/client/queries/product.query"
+import { useCategories } from "@/lib/client/queries/category.query"
+import { useVariants } from "@/lib/client/queries/variant.query"
 import { useIngredients } from "@/lib/client/queries/ingredient.query"
 import {
   useInventoryPage,
   useProductsView,
   useProductDrawer,
+  useCategoriesView,
+  useCategoryDrawer,
+  useVariantsView,
+  useVariantDrawer,
   useIngredientsView,
   useIngredientDrawer,
 } from "@/lib/client/hooks/inventory"
@@ -20,15 +29,40 @@ import {
   ProductCard,
   ProductFilters,
   ProductDrawer,
+  CategoriesTable,
+  CategoryDrawer,
+  VariantsTable,
+  VariantDrawer,
   IngredientsTable,
   IngredientDrawer,
 } from "@/components/pos/inventory"
-import { PRODUCT_PERMISSIONS, INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
+import {
+  PRODUCT_PERMISSIONS,
+  CATEGORY_PERMISSIONS,
+  VARIANT_PERMISSIONS,
+  INGREDIENT_PERMISSIONS,
+} from "@/lib/shared/utils/permissions"
+
+const SEARCH_PLACEHOLDERS: Record<InventoryTab, string> = {
+  products: "Search products...",
+  categories: "Search categories...",
+  variants: "Search variants...",
+  ingredients: "Search ingredients...",
+}
+
+const ACTION_LABELS: Record<InventoryTab, string> = {
+  products: "Add Product",
+  categories: "Add Category",
+  variants: "Add Variant",
+  ingredients: "Add Ingredient",
+}
 
 export default function InventoryPage() {
   const { hasPermission } = usePermissions()
-  const { data: products, isLoading: isLoadingProducts, error: productsError } = useProducts()
-  const { data: categories } = useCategories()
+
+  const { data: productsData, isLoading: isLoadingProducts, error: productsError } = useProducts()
+  const { data: categoriesData, isLoading: isLoadingCategories, error: categoriesError } = useCategories()
+  const { data: variantsData, isLoading: isLoadingVariants, error: variantsError } = useVariants()
   const { data: ingredientsData, isLoading: isLoadingIngredients, error: ingredientsError } = useIngredients()
 
   const {
@@ -38,13 +72,14 @@ export default function InventoryPage() {
     setSearchQuery,
   } = useInventoryPage()
 
+  // Products
   const {
     selectedCategory,
     selectedAvailability,
     filteredProducts,
     setSelectedCategory,
     setSelectedAvailability,
-  } = useProductsView({ products, searchQuery })
+  } = useProductsView({ products: productsData?.products, searchQuery })
 
   const {
     mode: productMode,
@@ -55,14 +90,69 @@ export default function InventoryPage() {
     openView: openProductView,
     openEdit: openProductEdit,
     openCreate: openProductCreate,
+    handleCreate: handleProductCreate,
+    handleUpdate: handleProductUpdate,
+    handleDelete: handleProductDelete,
+    isCreating: isCreatingProduct,
+    isUpdating: isUpdatingProduct,
+    isDeleting: isDeletingProduct,
   } = useProductDrawer()
 
+  // Categories
+  const {
+    selectedActive: selectedCategoryActive,
+    filteredCategories,
+    setSelectedActive: setCategoryActive,
+  } = useCategoriesView({ categories: categoriesData?.categories, searchQuery })
+
+  const {
+    mode: categoryMode,
+    selectedCategory: selectedCategoryItem,
+    isOpen: isCategoryDrawerOpen,
+    onOpenChange: onCategoryDrawerChange,
+    resetState: resetCategoryState,
+    openView: openCategoryView,
+    openEdit: openCategoryEdit,
+    openCreate: openCategoryCreate,
+    handleCreate: handleCategoryCreate,
+    handleUpdate: handleCategoryUpdate,
+    handleDelete: handleCategoryDelete,
+    isCreating: isCreatingCategory,
+    isUpdating: isUpdatingCategory,
+    isDeleting: isDeletingCategory,
+  } = useCategoryDrawer()
+
+  // Variants
+  const {
+    selectedActive: selectedVariantActive,
+    filteredVariants,
+    setSelectedActive: setVariantActive,
+  } = useVariantsView({ variants: variantsData?.variants, searchQuery })
+
+  const {
+    mode: variantMode,
+    selectedVariant,
+    isOpen: isVariantDrawerOpen,
+    onOpenChange: onVariantDrawerChange,
+    resetState: resetVariantState,
+    openView: openVariantView,
+    openEdit: openVariantEdit,
+    openCreate: openVariantCreate,
+    handleCreate: handleVariantCreate,
+    handleUpdate: handleVariantUpdate,
+    handleDelete: handleVariantDelete,
+    isCreating: isCreatingVariant,
+    isUpdating: isUpdatingVariant,
+    isDeleting: isDeletingVariant,
+  } = useVariantDrawer()
+
+  // Ingredients
   const {
     selectedStockLevel,
-    selectedActive,
+    selectedActive: selectedIngredientActive,
     filteredIngredients,
     setSelectedStockLevel,
-    setSelectedActive,
+    setSelectedActive: setIngredientActive,
   } = useIngredientsView({ ingredients: ingredientsData?.ingredients, searchQuery })
 
   const {
@@ -71,27 +161,44 @@ export default function InventoryPage() {
     isOpen: isIngredientDrawerOpen,
     onOpenChange: onIngredientDrawerChange,
     resetState: resetIngredientState,
-    isCreating: isCreatingIngredient,
-    isUpdating: isUpdatingIngredient,
-    isDeleting: isDeletingIngredient,
     openView: openIngredientView,
     openEdit: openIngredientEdit,
     openCreate: openIngredientCreate,
     handleCreate: handleIngredientCreate,
     handleUpdate: handleIngredientUpdate,
     handleDelete: handleIngredientDelete,
+    isCreating: isCreatingIngredient,
+    isUpdating: isUpdatingIngredient,
+    isDeleting: isDeletingIngredient,
   } = useIngredientDrawer()
 
-  const actionLabel = activeTab === 'products'
-    ? (hasPermission(PRODUCT_PERMISSIONS.CREATE) ? 'Add Product' : undefined)
-    : (hasPermission(INGREDIENT_PERMISSIONS.CREATE) ? 'Add Ingredient' : undefined)
+  const CREATE_PERMISSIONS: Record<InventoryTab, { permission: PermissionString; handler: () => void }> = {
+    products: { permission: PRODUCT_PERMISSIONS.CREATE, handler: openProductCreate },
+    categories: { permission: CATEGORY_PERMISSIONS.CREATE, handler: openCategoryCreate },
+    variants: { permission: VARIANT_PERMISSIONS.CREATE, handler: openVariantCreate },
+    ingredients: { permission: INGREDIENT_PERMISSIONS.CREATE, handler: openIngredientCreate },
+  }
 
-  const onAction = activeTab === 'products'
-    ? (hasPermission(PRODUCT_PERMISSIONS.CREATE) ? openProductCreate : undefined)
-    : (hasPermission(INGREDIENT_PERMISSIONS.CREATE) ? openIngredientCreate : undefined)
+  const tabConfig = CREATE_PERMISSIONS[activeTab]
+  const actionLabel = hasPermission(tabConfig.permission) ? ACTION_LABELS[activeTab] : undefined
+  const onAction = hasPermission(tabConfig.permission) ? tabConfig.handler : undefined
 
-  const isLoadingTab = activeTab === 'products' ? isLoadingProducts : isLoadingIngredients
-  const tabError = activeTab === 'products' ? productsError : ingredientsError
+  const loadingMap: Record<InventoryTab, boolean> = {
+    products: isLoadingProducts,
+    categories: isLoadingCategories,
+    variants: isLoadingVariants,
+    ingredients: isLoadingIngredients,
+  }
+
+  const errorMap: Record<InventoryTab, Error | null> = {
+    products: productsError,
+    categories: categoriesError,
+    variants: variantsError,
+    ingredients: ingredientsError,
+  }
+
+  const isLoadingTab = loadingMap[activeTab]
+  const tabError = errorMap[activeTab]
 
   if (isLoadingTab) {
     return (
@@ -111,6 +218,9 @@ export default function InventoryPage() {
     )
   }
 
+  const productLoading = isCreatingProduct || isUpdatingProduct || isDeletingProduct
+  const categoryLoading = isCreatingCategory || isUpdatingCategory || isDeletingCategory
+  const variantLoading = isCreatingVariant || isUpdatingVariant || isDeletingVariant
   const ingredientLoading = isCreatingIngredient || isUpdatingIngredient || isDeletingIngredient
 
   return (
@@ -119,7 +229,7 @@ export default function InventoryPage() {
         <PageHeader
           icon={<PackageIcon size={32} weight="duotone" className="text-foreground" />}
           title="Inventory"
-          searchPlaceholder={activeTab === 'products' ? "Search products..." : "Search ingredients..."}
+          searchPlaceholder={SEARCH_PLACEHOLDERS[activeTab]}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           actionLabel={actionLabel}
@@ -128,15 +238,15 @@ export default function InventoryPage() {
 
         <Tabs
           selectedKey={activeTab}
-          onSelectionChange={(key) => setActiveTab(key as 'products' | 'ingredients')}
-          variant="underlined"
+          onSelectionChange={(key) => setActiveTab(key as InventoryTab)}
+          variant="solid"
+          size="sm"
+          radius="lg"
           color="primary"
-          classNames={{
-            tabList: "gap-6",
-            tab: "px-0 h-10",
-          }}
         >
           <Tab key="products" title="Products" />
+          <Tab key="categories" title="Categories" />
+          <Tab key="variants" title="Variants" />
           <Tab key="ingredients" title="Ingredients" />
         </Tabs>
 
@@ -147,7 +257,7 @@ export default function InventoryPage() {
               onCategoryChange={setSelectedCategory}
               selectedAvailability={selectedAvailability}
               onAvailabilityChange={setSelectedAvailability}
-              categories={categories || []}
+              categories={categoriesData?.categories || []}
             />
 
             {filteredProducts.length > 0 ? (
@@ -169,14 +279,34 @@ export default function InventoryPage() {
           </div>
         )}
 
+        {activeTab === 'categories' && (
+          <CategoriesTable
+            categories={filteredCategories}
+            isLoading={isLoadingCategories}
+            selectedActive={selectedCategoryActive}
+            onActiveChange={setCategoryActive}
+            onView={openCategoryView}
+          />
+        )}
+
+        {activeTab === 'variants' && (
+          <VariantsTable
+            variants={filteredVariants}
+            isLoading={isLoadingVariants}
+            selectedActive={selectedVariantActive}
+            onActiveChange={setVariantActive}
+            onView={openVariantView}
+          />
+        )}
+
         {activeTab === 'ingredients' && (
           <IngredientsTable
             ingredients={filteredIngredients}
             isLoading={isLoadingIngredients}
             selectedStockLevel={selectedStockLevel}
             onStockLevelChange={setSelectedStockLevel}
-            selectedActive={selectedActive}
-            onActiveChange={setSelectedActive}
+            selectedActive={selectedIngredientActive}
+            onActiveChange={setIngredientActive}
             onView={openIngredientView}
           />
         )}
@@ -189,6 +319,38 @@ export default function InventoryPage() {
         onOpenChange={onProductDrawerChange}
         resetState={resetProductState}
         onEdit={openProductEdit}
+        onCreate={handleProductCreate}
+        onUpdate={handleProductUpdate}
+        onDelete={handleProductDelete}
+        isLoading={productLoading}
+        categories={categoriesData?.categories || []}
+        availableVariants={variantsData?.variants || []}
+      />
+
+      <CategoryDrawer
+        mode={categoryMode}
+        category={selectedCategoryItem}
+        isOpen={isCategoryDrawerOpen}
+        onOpenChange={onCategoryDrawerChange}
+        resetState={resetCategoryState}
+        onEdit={openCategoryEdit}
+        onCreate={handleCategoryCreate}
+        onUpdate={handleCategoryUpdate}
+        onDelete={handleCategoryDelete}
+        isLoading={categoryLoading}
+      />
+
+      <VariantDrawer
+        mode={variantMode}
+        variant={selectedVariant}
+        isOpen={isVariantDrawerOpen}
+        onOpenChange={onVariantDrawerChange}
+        resetState={resetVariantState}
+        onEdit={openVariantEdit}
+        onCreate={handleVariantCreate}
+        onUpdate={handleVariantUpdate}
+        onDelete={handleVariantDelete}
+        isLoading={variantLoading}
       />
 
       <IngredientDrawer

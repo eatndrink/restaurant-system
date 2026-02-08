@@ -91,7 +91,7 @@ export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawer
                 {order.items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <div className="flex-1">
-                      <span className="font-medium">{item.quantity}x {item.name}</span>
+                      <span className="font-medium">{item.quantity}x {item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}</span>
                       {item.notes && (
                         <p className="text-xs text-default-400 mt-1">{item.notes}</p>
                       )}

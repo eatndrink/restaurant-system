@@ -11,6 +11,17 @@ export async function seedMenuData() {
   for (const tenant of tenants) {
     console.log(`📋 Creating menu for ${tenant.name}...`)
 
+    // Create a "Default" variant for this tenant
+    const defaultVariant = await prisma.variant.upsert({
+      where: { tenantId_name: { tenantId: tenant.id, name: 'Default' } },
+      update: {},
+      create: {
+        tenantId: tenant.id,
+        name: 'Default',
+        sortOrder: 0,
+      },
+    })
+
     // Create categories for this tenant
     const categories = [
       { name: 'Appetizers', slug: 'appetizers', sortOrder: 1 },
@@ -107,21 +118,33 @@ export async function seedMenuData() {
     ]
 
     for (const itemData of menuItems) {
-      const { categorySlug, ...productData } = itemData
+      const { categorySlug, price, costPrice, sku, ...productFields } = itemData
       const category = createdCategories.find(c => c.slug === categorySlug)
-      
+
       if (category) {
-        await prisma.product.upsert({
-          where: { tenantId_slug: { tenantId: tenant.id, slug: productData.slug } },
-          update: productData,
+        const product = await prisma.product.upsert({
+          where: { tenantId_slug: { tenantId: tenant.id, slug: productFields.slug } },
+          update: productFields,
           create: {
-            ...productData,
+            ...productFields,
             tenantId: tenant.id,
             categoryId: category.id,
-            stockQuantity: 100,
-            lowStockAlert: 10
           }
         })
+
+        // Create ProductVariant with the Default variant
+        await prisma.productVariant.upsert({
+          where: { productId_variantId: { productId: product.id, variantId: defaultVariant.id } },
+          update: { price, costPrice, sku },
+          create: {
+            productId: product.id,
+            variantId: defaultVariant.id,
+            price,
+            costPrice,
+            sku,
+          },
+        })
+
         totalItems++
       }
     }

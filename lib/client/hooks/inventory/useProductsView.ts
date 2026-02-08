@@ -30,9 +30,9 @@ export function useProductsView({ products, searchQuery }: UseProductsViewOption
       if (searchQuery) {
         const query = searchQuery.toLowerCase()
         const matchName = product.name.toLowerCase().includes(query)
-        const matchSku = product.sku?.toLowerCase().includes(query)
         const matchCategory = product.categoryName.toLowerCase().includes(query)
-        return matchName || matchSku || matchCategory
+        const matchVariantSku = product.variants.some(v => v.sku?.toLowerCase().includes(query))
+        return matchName || matchCategory || matchVariantSku
       }
 
       return true

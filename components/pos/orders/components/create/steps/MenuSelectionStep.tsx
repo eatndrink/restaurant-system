@@ -66,8 +66,8 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSel
 
   const handleAddProduct = (productId: string) => {
     const product = allProducts?.find((p) => p.id === productId)
-    if (product) {
-      orderCreation.addItem(product)
+    if (product && product.variants.length > 0) {
+      orderCreation.addItem(product, product.variants[0])
     }
   }
 

@@ -1,0 +1,54 @@
+import { z } from 'zod'
+
+export const productIdParamSchema = z.object({
+  id: z.string().uuid('Invalid product ID format'),
+})
+
+const productVariantInputSchema = z.object({
+  variantId: z.string().uuid('Invalid variant ID'),
+  price: z.number().positive('Price must be positive'),
+  costPrice: z.number().positive('Cost price must be positive').optional(),
+  sku: z.string().max(50).optional(),
+  isAvailable: z.boolean().default(true),
+})
+
+export const createProductSchema = z.object({
+  name: z.string().min(1, 'Name is required').max(200, 'Name must be 200 characters or less'),
+  categoryId: z.string().uuid('Invalid category ID'),
+  description: z.string().max(1000).optional(),
+  image: z.string().url('Must be a valid URL').optional(),
+  isAvailable: z.boolean().default(true),
+  variants: z.array(productVariantInputSchema).min(1, 'At least one variant is required'),
+})
+
+const updateProductVariantInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  variantId: z.string().uuid('Invalid variant ID'),
+  price: z.number().positive('Price must be positive'),
+  costPrice: z.number().positive('Cost price must be positive').nullable().optional(),
+  sku: z.string().max(50).nullable().optional(),
+  isAvailable: z.boolean().optional(),
+})
+
+export const updateProductSchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  categoryId: z.string().uuid().optional(),
+  description: z.string().max(1000).nullable().optional(),
+  image: z.string().url().nullable().optional(),
+  isActive: z.boolean().optional(),
+  isAvailable: z.boolean().optional(),
+  variants: z.array(updateProductVariantInputSchema).min(1).optional(),
+})
+
+export const productQuerySchema = z.object({
+  search: z.string().optional(),
+  categoryId: z.string().uuid().optional(),
+  isActive: z.coerce.boolean().optional(),
+  isAvailable: z.coerce.boolean().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+})
+
+export type CreateProductInput = z.infer<typeof createProductSchema>
+export type UpdateProductInput = z.infer<typeof updateProductSchema>
+export type ProductQueryInput = z.infer<typeof productQuerySchema>

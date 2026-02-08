@@ -64,7 +64,7 @@ export function OrderItemsManager({
                   {/* Item Details */}
                   <div className="flex-1 min-w-0">
                     <h5 className="font-semibold text-sm line-clamp-1">
-                      {item.name}
+                      {item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}
                     </h5>
                     <p className="text-xs text-default-500">
                       ${item.price.toFixed(2)} each

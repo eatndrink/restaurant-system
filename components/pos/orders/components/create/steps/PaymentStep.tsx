@@ -34,7 +34,7 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
         customerName: orderCreation.customerName || undefined,
         tableId: orderCreation.tableId || undefined,
         items: Array.from(orderCreation.items.values()).map((item) => ({
-          productId: item.product.id,
+          productVariantId: item.selectedVariant.id,
           quantity: item.quantity,
           notes: item.notes,
         })),

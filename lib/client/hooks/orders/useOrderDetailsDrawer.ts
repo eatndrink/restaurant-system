@@ -46,7 +46,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     if (!order) return
 
     const selectedItems = Array.from(orderCreation.items.values()).map((item): CreateOrderItemInput => ({
-      productId: item.product.id,
+      productVariantId: item.selectedVariant.id,
       quantity: item.quantity,
       notes: item.notes
     }))
@@ -68,8 +68,8 @@ export function useOrderDetailsDrawer(orderId: string | null) {
 
     const updatedItems = order.items.map((item): CreateOrderItemInput =>
       item.id === itemId
-        ? { productId: item.productId, quantity, notes: item.notes }
-        : { productId: item.productId, quantity: item.quantity, notes: item.notes }
+        ? { productVariantId: item.productVariantId, quantity, notes: item.notes }
+        : { productVariantId: item.productVariantId, quantity: item.quantity, notes: item.notes }
     )
 
     try {
@@ -88,7 +88,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     const updatedItems = order.items
       .filter((item) => item.id !== itemId)
       .map((item): CreateOrderItemInput => ({
-        productId: item.productId,
+        productVariantId: item.productVariantId,
         quantity: item.quantity,
         notes: item.notes
       }))

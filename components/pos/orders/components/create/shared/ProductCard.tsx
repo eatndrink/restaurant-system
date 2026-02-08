@@ -92,13 +92,12 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
 
           <div className="flex items-center justify-between mt-auto pt-0.5">
             <span className="text-primary font-bold text-xs">
-              ${product.price.toFixed(2)}
+              {product.variants.length === 1
+                ? `$${product.variants[0].price.toFixed(2)}`
+                : product.variants.length > 1
+                  ? `From $${Math.min(...product.variants.map(v => v.price)).toFixed(2)}`
+                  : ''}
             </span>
-            {product.stockQuantity !== null && product.stockQuantity !== undefined && (
-              <span className="text-xs text-default-400">
-                {product.stockQuantity}
-              </span>
-            )}
           </div>
         </div>
       </CardBody>

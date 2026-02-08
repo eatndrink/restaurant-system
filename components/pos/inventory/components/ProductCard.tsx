@@ -11,6 +11,13 @@ interface ProductCardProps {
   onClick: (product: Product) => void
 }
 
+function formatPrice(product: Product): string {
+  if (product.variants.length === 0) return '—'
+  if (product.variants.length === 1) return `Rs. ${product.variants[0].price.toFixed(2)}`
+  const minPrice = Math.min(...product.variants.map((v) => v.price))
+  return `From Rs. ${minPrice.toFixed(2)}`
+}
+
 export function ProductCard({ product, onClick }: ProductCardProps) {
   return (
     <Card
@@ -51,7 +58,7 @@ export function ProductCard({ product, onClick }: ProductCardProps) {
         </Chip>
         <div className="flex items-center gap-1 text-default-600">
           <CurrencyDollarIcon size={14} weight="bold" />
-          <span className="text-sm font-semibold">{product.price.toFixed(2)}</span>
+          <span className="text-sm font-semibold">{formatPrice(product)}</span>
         </div>
       </CardBody>
       <CardFooter className="justify-center border-t border-default-100 bg-default-50/50 p-2.5">

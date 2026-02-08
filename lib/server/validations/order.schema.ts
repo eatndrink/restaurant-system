@@ -9,7 +9,7 @@ const commonSchemas = {
 }
 
 export const createOrderItemSchema = z.object({
-  productId: commonSchemas.id,
+  productVariantId: commonSchemas.id,
   quantity: z.number().int().min(1, 'Quantity must be at least 1'),
   notes: z.string().max(500, 'Notes too long').optional()
 })

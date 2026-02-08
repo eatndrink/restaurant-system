@@ -144,7 +144,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                       {order.items.map((item) => (
                         <div key={item.id} className="flex justify-between text-sm">
                           <div className="flex-1">
-                            <p className="font-medium">{item.name}</p>
+                            <p className="font-medium">{item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}</p>
                             <p className="text-xs text-default-500">
                               ${item.price.toFixed(2)} × {item.quantity}
                             </p>

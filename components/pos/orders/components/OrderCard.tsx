@@ -99,7 +99,7 @@ export function OrderCard({ order }: OrderCardProps) {
                   className="grid grid-cols-[auto_1fr_auto_auto] gap-4 px-3 py-2 border-b border-default-100 last:border-0 items-center"
                 >
                   <Checkbox size="sm" radius="sm" />
-                  <span className="text-sm truncate">{item.name}</span>
+                  <span className="text-sm truncate">{item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}</span>
                   <span className="text-sm text-default-600 text-center w-12">{item.quantity}</span>
                   <span className="text-sm font-medium text-right w-20">$ {item.price.toFixed(2)}</span>
                 </div>

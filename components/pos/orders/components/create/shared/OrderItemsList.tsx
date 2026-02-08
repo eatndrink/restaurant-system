@@ -11,8 +11,8 @@ import Image from "next/image"
 
 interface OrderItemsListProps {
   items: CartItem[]
-  onUpdateQuantity: (productId: string, quantity: number) => void
-  onRemove: (productId: string) => void
+  onUpdateQuantity: (variantId: string, quantity: number) => void
+  onRemove: (variantId: string) => void
   subtotal: number
   taxAmount: number
   serviceCharge: number
@@ -49,11 +49,16 @@ export function OrderItemsList({
       {/* Items List */}
       <div className="space-y-1.5 lg:space-y-2 mb-2 lg:mb-3">
         {items.map((item) => {
-          const itemTotal = item.product.price * item.quantity
+          const price = item.selectedVariant.price
+          const itemTotal = price * item.quantity
+          const variantId = item.selectedVariant.id
+          const displayName = item.selectedVariant.variantName !== 'Default'
+            ? `${item.product.name} (${item.selectedVariant.variantName})`
+            : item.product.name
 
           return (
             <div
-              key={item.product.id}
+              key={variantId}
               className="flex gap-1.5 lg:gap-2 p-1.5 lg:p-2 rounded-lg bg-default-50 hover:bg-default-100 transition-colors"
             >
               {/* Product Image */}
@@ -76,10 +81,10 @@ export function OrderItemsList({
               {/* Product Details */}
               <div className="flex-1 min-w-0">
                 <h5 className="font-semibold text-xs line-clamp-1 leading-tight">
-                  {item.product.name}
+                  {displayName}
                 </h5>
                 <p className="text-xs text-default-500 leading-tight">
-                  ${item.product.price.toFixed(2)} each
+                  ${price.toFixed(2)} each
                 </p>
 
                 {/* Quantity Controls */}
@@ -89,7 +94,7 @@ export function OrderItemsList({
                     size="sm"
                     variant="flat"
                     radius="lg"
-                    onPress={() => onUpdateQuantity(item.product.id, item.quantity - 1)}
+                    onPress={() => onUpdateQuantity(variantId, item.quantity - 1)}
                     className="min-w-5 w-5 h-5 lg:min-w-6 lg:w-6 lg:h-6"
                   >
                     <Minus size={10} weight="bold" className="lg:w-3 lg:h-3" />
@@ -100,7 +105,7 @@ export function OrderItemsList({
                     value={item.quantity.toString()}
                     onValueChange={(value) => {
                       const num = parseInt(value) || 1
-                      onUpdateQuantity(item.product.id, Math.max(1, num))
+                      onUpdateQuantity(variantId, Math.max(1, num))
                     }}
                     size="sm"
                     radius="lg"
@@ -116,7 +121,7 @@ export function OrderItemsList({
                     size="sm"
                     variant="flat"
                     radius="lg"
-                    onPress={() => onUpdateQuantity(item.product.id, item.quantity + 1)}
+                    onPress={() => onUpdateQuantity(variantId, item.quantity + 1)}
                     className="min-w-5 w-5 h-5 lg:min-w-6 lg:w-6 lg:h-6"
                   >
                     <Plus size={10} weight="bold" className="lg:w-3 lg:h-3" />
@@ -128,7 +133,7 @@ export function OrderItemsList({
                     variant="flat"
                     color="danger"
                     radius="lg"
-                    onPress={() => onRemove(item.product.id)}
+                    onPress={() => onRemove(variantId)}
                     className="ml-auto min-w-5 w-5 h-5 lg:min-w-6 lg:w-6 lg:h-6"
                   >
                     <Trash size={10} weight="bold" className="lg:w-3 lg:h-3" />

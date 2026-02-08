@@ -58,9 +58,15 @@ export const API_ROUTES = {
   },
   PRODUCTS: {
     BASE: '/products',
+    BY_ID: (id: string) => `/products/${id}`,
   },
   CATEGORIES: {
     BASE: '/categories',
+    BY_ID: (id: string) => `/categories/${id}`,
+  },
+  VARIANTS: {
+    BASE: '/variants',
+    BY_ID: (id: string) => `/variants/${id}`,
   },
   TABLES: {
     BASE: '/tables',

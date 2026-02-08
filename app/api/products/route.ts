@@ -1,20 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { createApiError } from '@/lib/server/utils/api.utils'
-import { productController } from '@/lib/server/controllers/product.controller'
 import { withPermission } from '@/lib/server/middleware/auth.middleware'
+import { productController } from '@/lib/server/controllers/product.controller'
+import { createProductSchema, productQuerySchema } from '@/lib/server/validations/product.schema'
+import { createApiError, validateRequest, parseQueryParams } from '@/lib/server/utils/api.utils'
 
-export const GET = withPermission('orders.read', async (request: NextRequest, context) => {
-  try {
-    const { searchParams } = new URL(request.url)
-    const categoryId = searchParams.get('categoryId') || undefined
+export const GET = withPermission(['products.read', 'orders.read'], async (request: NextRequest, context) => {
+  const rawParams = parseQueryParams(request)
+  const validation = validateRequest(productQuerySchema, rawParams)
 
-    return productController.getProducts(categoryId, context)
-  } catch (error: any) {
-    console.error('❌ Products GET route error:', error)
+  if (!validation.success) {
     return NextResponse.json(
-      createApiError('Internal server error'),
-      { status: 500 }
+      createApiError('Invalid query parameters', validation.errors),
+      { status: 400 }
     )
   }
+
+  return productController.getAll(validation.data!, context)
+})
+
+export const POST = withPermission('products.create', async (request: NextRequest, context) => {
+  const json = await request.json()
+  const validation = validateRequest(createProductSchema, json)
+
+  if (!validation.success) {
+    return NextResponse.json(
+      createApiError('Invalid data', validation.errors),
+      { status: 400 }
+    )
+  }
+
+  return productController.create(validation.data!, context)
 })

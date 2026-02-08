@@ -1,6 +1,6 @@
 "use client"
 
-import type { Product } from '@/lib/shared/types/product.types'
+import type { Product, ProductVariant } from '@/lib/shared/types/product.types'
 import type { OrderItem } from '@/lib/shared/types/order.types'
 
 import { useState, useMemo } from 'react'
@@ -11,6 +11,7 @@ import { logger } from '@/lib/shared/utils/logger'
 
 export interface CartItem {
   product: Product
+  selectedVariant: ProductVariant
   quantity: number
   notes?: string
 }
@@ -45,15 +46,15 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
 
   // Determine total steps based on order type
   const totalSteps = useMemo(() => {
-    const baseSteps = state.orderType === 'DINE_IN' ? 5 : 4 // Info, Table (if dine-in), Menu, Summary, Payment (optional)
+    const baseSteps = state.orderType === 'DINE_IN' ? 5 : 4
     return state.includePayment ? baseSteps + 1 : baseSteps
   }, [state.orderType, state.includePayment])
 
-  // Calculate pricing
+  // Calculate pricing using variant price
   const subtotal = useMemo(() => {
     let sum = 0
     state.items.forEach((item) => {
-      sum += item.product.price * item.quantity
+      sum += item.selectedVariant.price * item.quantity
     })
     return sum
   }, [state.items])
@@ -138,34 +139,35 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setState((prev) => ({ ...prev, tableId: id, tableNumber: number || '' }))
   }
 
-  const addItem = (product: Product, quantity: number = 1) => {
+  const addItem = (product: Product, variant: ProductVariant, quantity: number = 1) => {
     setState((prev) => {
       const newItems = new Map(prev.items)
-      const existing = newItems.get(product.id)
+      const key = variant.id
+      const existing = newItems.get(key)
 
       if (existing) {
-        newItems.set(product.id, {
+        newItems.set(key, {
           ...existing,
           quantity: existing.quantity + quantity,
         })
       } else {
-        newItems.set(product.id, { product, quantity })
+        newItems.set(key, { product, selectedVariant: variant, quantity })
       }
 
       return { ...prev, items: newItems }
     })
   }
 
-  const updateItemQuantity = (productId: string, quantity: number) => {
+  const updateItemQuantity = (variantId: string, quantity: number) => {
     setState((prev) => {
       const newItems = new Map(prev.items)
-      const item = newItems.get(productId)
+      const item = newItems.get(variantId)
 
       if (item) {
         if (quantity <= 0) {
-          newItems.delete(productId)
+          newItems.delete(variantId)
         } else {
-          newItems.set(productId, { ...item, quantity })
+          newItems.set(variantId, { ...item, quantity })
         }
       }
 
@@ -173,10 +175,10 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     })
   }
 
-  const removeItem = (productId: string) => {
+  const removeItem = (variantId: string) => {
     setState((prev) => {
       const newItems = new Map(prev.items)
-      newItems.delete(productId)
+      newItems.delete(variantId)
       return { ...prev, items: newItems }
     })
   }
@@ -240,24 +242,32 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     const newItems = new Map<string, CartItem>()
 
     orderItems.forEach((item) => {
-      // Create a minimal Product object from OrderItem data
+      const variant: ProductVariant = {
+        id: item.productVariantId,
+        variantId: item.productVariantId,
+        variantName: item.variantName,
+        price: item.price,
+        costPrice: null,
+        sku: null,
+        isAvailable: true,
+      }
+
       const product: Product = {
-        id: item.productId,
+        id: '',
         categoryId: '',
         categoryName: '',
-        name: item.name,
+        name: item.productName,
         slug: '',
         description: null,
         image: null,
-        price: item.price,
-        sku: null,
-        stockQuantity: null,
         isActive: true,
-        isAvailable: true
+        isAvailable: true,
+        variants: [variant],
       }
 
-      newItems.set(item.productId, {
+      newItems.set(item.productVariantId, {
         product,
+        selectedVariant: variant,
         quantity: item.quantity,
         notes: item.notes
       })
