@@ -1,6 +1,7 @@
 "use client"
 
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
+import type { Product, ProductVariant } from "@/lib/shared/types/product.types"
 
 import { useState, useMemo } from "react"
 import { Button } from "@heroui/button"
@@ -8,10 +9,10 @@ import { Input } from "@heroui/input"
 import { Spinner } from "@heroui/spinner"
 import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr"
 
-
 import { CategoryTabs } from "../shared/CategoryTabs"
 import { ProductCard } from "../shared/ProductCard"
 import { OrderItemsList } from "../shared/OrderItemsList"
+import { VariantSelectionModal } from "../shared/VariantSelectionModal"
 
 import { useMenu } from "@/lib/client/queries/menu.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
@@ -24,6 +25,8 @@ interface MenuSelectionStepProps {
 export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSelectionStepProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
+  const [variantModalProduct, setVariantModalProduct] = useState<Product | null>(null)
+  const [isVariantModalOpen, setIsVariantModalOpen] = useState(false)
 
   const { currentTenant } = useAuthStore()
   const { data: menuData, isLoading } = useMenu(currentTenant?.id)
@@ -66,9 +69,21 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSel
 
   const handleAddProduct = (productId: string) => {
     const product = allProducts?.find((p) => p.id === productId)
-    if (product && product.variants.length > 0) {
-      orderCreation.addItem(product, product.variants[0])
+    if (!product) return
+
+    const availableVariants = product.variants.filter((v) => v.isAvailable)
+    if (availableVariants.length === 0) return
+
+    if (availableVariants.length === 1) {
+      orderCreation.addItem(product, availableVariants[0])
+    } else {
+      setVariantModalProduct(product)
+      setIsVariantModalOpen(true)
     }
+  }
+
+  const handleVariantSelected = (product: Product, variant: ProductVariant) => {
+    orderCreation.addItem(product, variant)
   }
 
   const handleContinue = () => {
@@ -193,6 +208,13 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSel
           </div>
         </div>
       )}
+
+      <VariantSelectionModal
+        isOpen={isVariantModalOpen}
+        onOpenChange={setIsVariantModalOpen}
+        product={variantModalProduct}
+        onSelectVariant={handleVariantSelected}
+      />
     </div>
   )
 }
