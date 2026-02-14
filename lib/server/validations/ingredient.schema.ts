@@ -44,8 +44,17 @@ export const ingredientQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
 })
 
+export const batchRestockSchema = z.object({
+  items: z.array(z.object({
+    ingredientId: z.string().uuid('Invalid ingredient ID'),
+    quantityInIntakeUnit: z.number().positive('Quantity must be positive'),
+    notes: z.string().max(500).optional(),
+  })).min(1, 'At least one item is required'),
+})
+
 export type CreateIngredientInput = z.infer<typeof createIngredientSchema>
 export type UpdateIngredientInput = z.infer<typeof updateIngredientSchema>
 export type RestockIngredientInput = z.infer<typeof restockIngredientSchema>
 export type AdjustStockInput = z.infer<typeof adjustStockSchema>
 export type IngredientQueryInput = z.infer<typeof ingredientQuerySchema>
+export type BatchRestockInput = z.infer<typeof batchRestockSchema>

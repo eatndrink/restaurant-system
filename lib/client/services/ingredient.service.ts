@@ -6,6 +6,8 @@ import type {
   UpdateIngredientRequest,
   RestockIngredientRequest,
   AdjustStockRequest,
+  BatchRestockRequest,
+  BatchRestockResponse,
 } from '@/lib/shared/types'
 
 import apiClient from '@/lib/client/api-client'
@@ -43,6 +45,11 @@ export const ingredientService = {
 
   adjustStock: async (id: string, data: AdjustStockRequest): Promise<Ingredient> => {
     const response = await apiClient.post(API_ROUTES.INGREDIENTS.ADJUST(id), data)
+    return response.data
+  },
+
+  batchRestock: async (data: BatchRestockRequest): Promise<BatchRestockResponse> => {
+    const response = await apiClient.post(API_ROUTES.INGREDIENTS.BATCH_RESTOCK, data)
     return response.data
   },
 }

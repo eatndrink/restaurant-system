@@ -4,6 +4,7 @@ import type {
   UpdateIngredientRequest,
   RestockIngredientRequest,
   AdjustStockRequest,
+  BatchRestockRequest,
 } from '@/lib/shared/types'
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -111,6 +112,21 @@ export function useAdjustIngredientStock() {
     },
     onError: (error) => {
       handleApiError(error, 'Failed to Adjust Stock')
+    },
+  })
+}
+
+export function useBatchRestock() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (data: BatchRestockRequest) => ingredientService.batchRestock(data),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
+      handleApiSuccess(result, `${result.restockedCount} ingredient(s) restocked`, 'Stock Intake Complete')
+    },
+    onError: (error) => {
+      handleApiError(error, 'Failed to Process Stock Intake')
     },
   })
 }

@@ -44,6 +44,10 @@ export const productController = {
       const product = await productService.update(id, data, context.user.tenantId!)
       return NextResponse.json(createApiResponse(product, 'Product updated'))
     } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+      if (message.startsWith('CONFLICT:')) {
+        return NextResponse.json(createApiError(message.replace('CONFLICT: ', '')), { status: 409 })
+      }
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
     }
   },

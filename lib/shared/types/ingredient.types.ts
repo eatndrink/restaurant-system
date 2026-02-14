@@ -59,3 +59,17 @@ export interface IngredientListResponse {
   page: number
   limit: number
 }
+
+export interface BatchRestockItem {
+  ingredientId: string
+  quantityInIntakeUnit: number
+  notes?: string
+}
+
+export interface BatchRestockRequest {
+  items: BatchRestockItem[]
+}
+
+export interface BatchRestockResponse {
+  restockedCount: number
+}

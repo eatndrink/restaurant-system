@@ -25,6 +25,7 @@ export interface Product {
   isActive: boolean
   isAvailable: boolean
   variants: ProductVariant[]
+  updatedAt: string
 }
 
 export interface CreateProductVariantInput {
@@ -63,6 +64,7 @@ export interface UpdateProductRequest {
   isActive?: boolean
   isAvailable?: boolean
   variants?: UpdateProductVariantInput[]
+  updatedAt?: string
 }
 
 export interface ProductQueryParams {

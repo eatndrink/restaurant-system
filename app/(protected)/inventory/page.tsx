@@ -3,7 +3,8 @@
 import type { InventoryTab } from "@/lib/shared/constants/inventory.constants"
 import type { PermissionString } from "@/lib/shared/types/permissions.types"
 
-import { PackageIcon } from "@phosphor-icons/react"
+import { PackageIcon, ArrowFatLineUpIcon } from "@phosphor-icons/react"
+import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 import { Tab, Tabs } from "@heroui/tabs"
@@ -22,6 +23,7 @@ import {
   useVariantDrawer,
   useIngredientsView,
   useIngredientDrawer,
+  useStockIntakeDrawer,
 } from "@/lib/client/hooks/inventory"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
@@ -35,6 +37,7 @@ import {
   VariantDrawer,
   IngredientsTable,
   IngredientDrawer,
+  StockIntakeDrawer,
 } from "@/components/pos/inventory"
 import {
   PRODUCT_PERMISSIONS,
@@ -172,6 +175,15 @@ export default function InventoryPage() {
     isDeleting: isDeletingIngredient,
   } = useIngredientDrawer()
 
+  // Stock Intake
+  const {
+    isOpen: isStockIntakeOpen,
+    onOpen: openStockIntake,
+    onOpenChange: onStockIntakeChange,
+    handleSubmit: handleStockIntakeSubmit,
+    isSubmitting: isStockIntakeSubmitting,
+  } = useStockIntakeDrawer()
+
   const CREATE_PERMISSIONS: Record<InventoryTab, { permission: PermissionString; handler: () => void }> = {
     products: { permission: PRODUCT_PERMISSIONS.CREATE, handler: openProductCreate },
     categories: { permission: CATEGORY_PERMISSIONS.CREATE, handler: openCategoryCreate },
@@ -300,15 +312,31 @@ export default function InventoryPage() {
         )}
 
         {activeTab === 'ingredients' && (
-          <IngredientsTable
-            ingredients={filteredIngredients}
-            isLoading={isLoadingIngredients}
-            selectedStockLevel={selectedStockLevel}
-            onStockLevelChange={setSelectedStockLevel}
-            selectedActive={selectedIngredientActive}
-            onActiveChange={setIngredientActive}
-            onView={openIngredientView}
-          />
+          <>
+            {hasPermission(INGREDIENT_PERMISSIONS.UPDATE) && (
+              <div className="flex justify-end">
+                <Button
+                  size="sm"
+                  variant="flat"
+                  color="secondary"
+                  radius="lg"
+                  startContent={<ArrowFatLineUpIcon size={16} weight="duotone" />}
+                  onPress={openStockIntake}
+                >
+                  Stock Intake
+                </Button>
+              </div>
+            )}
+            <IngredientsTable
+              ingredients={filteredIngredients}
+              isLoading={isLoadingIngredients}
+              selectedStockLevel={selectedStockLevel}
+              onStockLevelChange={setSelectedStockLevel}
+              selectedActive={selectedIngredientActive}
+              onActiveChange={setIngredientActive}
+              onView={openIngredientView}
+            />
+          </>
         )}
       </div>
 
@@ -365,6 +393,14 @@ export default function InventoryPage() {
         onUpdate={handleIngredientUpdate}
         onDelete={handleIngredientDelete}
         isLoading={ingredientLoading}
+      />
+
+      <StockIntakeDrawer
+        isOpen={isStockIntakeOpen}
+        onOpenChange={onStockIntakeChange}
+        availableIngredients={ingredientsData?.ingredients ?? []}
+        onSubmit={handleStockIntakeSubmit}
+        isLoading={isStockIntakeSubmitting}
       />
     </>
   )

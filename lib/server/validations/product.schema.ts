@@ -45,6 +45,7 @@ export const updateProductSchema = z.object({
   isActive: z.boolean().optional(),
   isAvailable: z.boolean().optional(),
   variants: z.array(updateProductVariantInputSchema).min(1).optional(),
+  updatedAt: z.string().datetime().optional(),
 })
 
 export const productQuerySchema = z.object({

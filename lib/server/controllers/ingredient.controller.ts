@@ -1,5 +1,5 @@
 import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
-import type { CreateIngredientInput, UpdateIngredientInput, RestockIngredientInput, AdjustStockInput, IngredientQueryInput } from '@/lib/server/validations/ingredient.schema'
+import type { CreateIngredientInput, UpdateIngredientInput, RestockIngredientInput, AdjustStockInput, IngredientQueryInput, BatchRestockInput } from '@/lib/server/validations/ingredient.schema'
 
 import { NextResponse } from 'next/server'
 
@@ -70,6 +70,15 @@ export const ingredientController = {
     try {
       const ingredient = await ingredientService.adjustStock(id, data, context.user.id, context.user.tenantId!)
       return NextResponse.json(createApiResponse(ingredient, 'Stock adjusted'))
+    } catch (error) {
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+    }
+  },
+
+  batchRestock: async (data: BatchRestockInput, context: AuthContext) => {
+    try {
+      const result = await ingredientService.batchRestock(data, context.user.id, context.user.tenantId!)
+      return NextResponse.json(createApiResponse(result, `${result.restockedCount} ingredient(s) restocked`))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
     }

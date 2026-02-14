@@ -1,5 +1,6 @@
 import type { Ingredient, IngredientListResponse } from '@/lib/shared/types'
-import type { CreateIngredientInput, UpdateIngredientInput, RestockIngredientInput, AdjustStockInput, IngredientQueryInput } from '@/lib/server/validations/ingredient.schema'
+import type { CreateIngredientInput, UpdateIngredientInput, RestockIngredientInput, AdjustStockInput, IngredientQueryInput, BatchRestockInput } from '@/lib/server/validations/ingredient.schema'
+import type { BatchRestockResponse } from '@/lib/shared/types'
 
 import { prisma } from '@/lib/server/prisma'
 
@@ -181,6 +182,45 @@ export const ingredientService = {
       })
 
       return toIngredient(updated)
+    })
+  },
+
+  batchRestock: async (data: BatchRestockInput, userId: string, tenantId: string): Promise<BatchRestockResponse> => {
+    return prisma.$transaction(async (tx) => {
+      for (const item of data.items) {
+        const ingredient = await tx.ingredient.findFirst({
+          where: { id: item.ingredientId, tenantId },
+          select: { id: true, currentStock: true, conversionRate: true },
+        })
+
+        if (!ingredient) {
+          throw new Error(`Ingredient ${item.ingredientId} not found`)
+        }
+
+        const addedQuantity = item.quantityInIntakeUnit * ingredient.conversionRate
+        const previousStock = ingredient.currentStock
+        const newStock = previousStock + addedQuantity
+
+        await tx.inventoryLog.create({
+          data: {
+            tenantId,
+            ingredientId: item.ingredientId,
+            type: 'RESTOCK',
+            quantity: addedQuantity,
+            previousStock,
+            newStock,
+            notes: item.notes,
+            performedById: userId,
+          },
+        })
+
+        await tx.ingredient.update({
+          where: { id: item.ingredientId, tenantId },
+          data: { currentStock: newStock },
+        })
+      }
+
+      return { restockedCount: data.items.length }
     })
   },
 }

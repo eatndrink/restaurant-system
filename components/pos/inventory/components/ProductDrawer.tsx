@@ -54,7 +54,7 @@ export function ProductDrawer({
       if (mode === 'create') {
         await onCreate?.(data as CreateProductRequest)
       } else if (mode === 'edit' && product) {
-        await onUpdate?.(product.id, data as UpdateProductRequest)
+        await onUpdate?.(product.id, { ...data as UpdateProductRequest, updatedAt: product.updatedAt })
       }
       onClose()
     } catch {

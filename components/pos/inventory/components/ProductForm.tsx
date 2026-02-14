@@ -2,7 +2,7 @@
 
 import type { Product, Category, Variant, Ingredient, CreateProductRequest, UpdateProductRequest } from "@/lib/shared/types"
 
-import { useEffect } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useForm, Controller, useFieldArray, useWatch, type Control, type FieldErrors, type UseFormSetValue } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Input } from "@heroui/input"
@@ -12,6 +12,7 @@ import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete"
 import { Switch } from "@heroui/switch"
 import { Button } from "@heroui/button"
 import { Divider } from "@heroui/divider"
+import { Accordion, AccordionItem } from "@heroui/accordion"
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react"
 
 import {
@@ -86,6 +87,19 @@ export function ProductForm({
     control,
     name: 'variants',
   })
+
+  const watchedVariants = useWatch({ control, name: 'variants' })
+
+  const getVariantTitle = (index: number) => {
+    const variantId = watchedVariants?.[index]?.variantId
+    const variant = availableVariants.find((v) => v.id === variantId)
+    return variant?.name ?? `Variant ${index + 1}`
+  }
+
+  const getVariantSubtitle = (index: number) => {
+    const price = watchedVariants?.[index]?.price
+    return price ? `Rs. ${price}` : undefined
+  }
 
   useEffect(() => {
     if (initialData) {
@@ -256,140 +270,160 @@ export function ProductForm({
           <p className="text-xs text-danger">{errors.variants.message}</p>
         )}
 
-        {fields.map((field, index) => (
-          <div key={field.id} className="p-3 rounded-lg border border-default-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-default-500">Variant {index + 1}</p>
-              {fields.length > 1 && (
-                <Button
-                  type="button"
-                  isIconOnly
-                  size="sm"
-                  variant="light"
-                  color="danger"
-                  onPress={() => remove(index)}
-                >
-                  <TrashIcon size={14} />
-                </Button>
-              )}
-            </div>
-
-            <Controller
-              name={`variants.${index}.variantId`}
-              control={control}
-              render={({ field: variantField }) => (
-                <Select
-                  label="Variant"
-                  placeholder="Select variant"
-                  selectedKeys={variantField.value ? new Set([variantField.value]) : new Set()}
-                  onSelectionChange={(keys) => {
-                    const selected = Array.from(keys as Set<string>)[0]
-                    variantField.onChange(selected)
-                  }}
-                  isInvalid={!!errors.variants?.[index]?.variantId}
-                  errorMessage={errors.variants?.[index]?.variantId?.message}
-                  radius="lg"
-                  size="sm"
-                  {...(portalContainer && { popoverProps: { portalContainer } })}
-                >
-                  {availableVariants.map((v) => (
-                    <SelectItem key={v.id}>{v.name}</SelectItem>
-                  ))}
-                </Select>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-3">
-              <Controller
-                name={`variants.${index}.price`}
-                control={control}
-                render={({ field: priceField }) => (
-                  <Input
-                    {...priceField}
-                    type="number"
-                    label="Price"
-                    placeholder="0.00"
-                    value={priceField.value?.toString() || ''}
-                    onChange={(e) => priceField.onChange(parseFloat(e.target.value) || 0)}
-                    isInvalid={!!errors.variants?.[index]?.price}
-                    errorMessage={errors.variants?.[index]?.price?.message}
-                    radius="lg"
-                    size="sm"
-                    startContent={<span className="text-default-400 text-xs">Rs.</span>}
-                    min={0}
-                    step="any"
-                  />
-                )}
-              />
-
-              <Controller
-                name={`variants.${index}.costPrice`}
-                control={control}
-                render={({ field: costField }) => (
-                  <Input
-                    {...costField}
-                    type="number"
-                    label="Cost Price (Optional)"
-                    placeholder="0.00"
-                    value={costField.value?.toString() || ''}
-                    onChange={(e) => {
-                      const val = parseFloat(e.target.value)
-                      costField.onChange(isNaN(val) ? undefined : val)
-                    }}
-                    isInvalid={!!errors.variants?.[index]?.costPrice}
-                    errorMessage={errors.variants?.[index]?.costPrice?.message}
-                    radius="lg"
-                    size="sm"
-                    startContent={<span className="text-default-400 text-xs">Rs.</span>}
-                    min={0}
-                    step="any"
-                  />
-                )}
-              />
-            </div>
-
-            <Controller
-              name={`variants.${index}.sku`}
-              control={control}
-              render={({ field: skuField }) => (
-                <Input
-                  {...skuField}
-                  value={skuField.value || ''}
-                  label="SKU (Optional)"
-                  placeholder="e.g., PROD-001-REG"
-                  radius="lg"
-                  size="sm"
+        <Accordion
+          selectionMode="multiple"
+          variant="bordered"
+          defaultExpandedKeys={isEditMode ? [] : ['0']}
+        >
+          {fields.map((field, index) => (
+            <AccordionItem
+              key={index.toString()}
+              aria-label={getVariantTitle(index)}
+              title={
+                <div className="flex items-center justify-between w-full pr-2">
+                  <div>
+                    <span className="text-sm font-medium">{getVariantTitle(index)}</span>
+                    {getVariantSubtitle(index) && (
+                      <span className="text-xs text-default-400 ml-2">{getVariantSubtitle(index)}</span>
+                    )}
+                  </div>
+                  {fields.length > 1 && (
+                    <Button
+                      type="button"
+                      isIconOnly
+                      size="sm"
+                      variant="light"
+                      color="danger"
+                      onPress={(e) => {
+                        e.continuePropagation?.()
+                        remove(index)
+                      }}
+                    >
+                      <TrashIcon size={14} />
+                    </Button>
+                  )}
+                </div>
+              }
+            >
+              <div className="space-y-3 pb-2">
+                <Controller
+                  name={`variants.${index}.variantId`}
+                  control={control}
+                  render={({ field: variantField }) => (
+                    <Select
+                      label="Variant"
+                      placeholder="Select variant"
+                      selectedKeys={variantField.value ? new Set([variantField.value]) : new Set()}
+                      onSelectionChange={(keys) => {
+                        const selected = Array.from(keys as Set<string>)[0]
+                        variantField.onChange(selected)
+                      }}
+                      isInvalid={!!errors.variants?.[index]?.variantId}
+                      errorMessage={errors.variants?.[index]?.variantId?.message}
+                      radius="lg"
+                      size="sm"
+                      {...(portalContainer && { popoverProps: { portalContainer } })}
+                    >
+                      {availableVariants.map((v) => (
+                        <SelectItem key={v.id}>{v.name}</SelectItem>
+                      ))}
+                    </Select>
+                  )}
                 />
-              )}
-            />
 
-            <Controller
-              name={`variants.${index}.isAvailable`}
-              control={control}
-              render={({ field: availField }) => (
-                <div className="flex items-center justify-between py-1">
-                  <span className="text-xs text-default-700">Available</span>
-                  <Switch
-                    isSelected={availField.value}
-                    onValueChange={availField.onChange}
-                    size="sm"
+                <div className="grid grid-cols-2 gap-3">
+                  <Controller
+                    name={`variants.${index}.price`}
+                    control={control}
+                    render={({ field: priceField }) => (
+                      <Input
+                        {...priceField}
+                        type="number"
+                        label="Price"
+                        placeholder="0.00"
+                        value={priceField.value?.toString() || ''}
+                        onChange={(e) => priceField.onChange(parseFloat(e.target.value) || 0)}
+                        isInvalid={!!errors.variants?.[index]?.price}
+                        errorMessage={errors.variants?.[index]?.price?.message}
+                        radius="lg"
+                        size="sm"
+                        startContent={<span className="text-default-400 text-xs">Rs.</span>}
+                        min={0}
+                        step="any"
+                      />
+                    )}
+                  />
+
+                  <Controller
+                    name={`variants.${index}.costPrice`}
+                    control={control}
+                    render={({ field: costField }) => (
+                      <Input
+                        {...costField}
+                        type="number"
+                        label="Cost Price (Optional)"
+                        placeholder="0.00"
+                        value={costField.value?.toString() || ''}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value)
+                          costField.onChange(isNaN(val) ? undefined : val)
+                        }}
+                        isInvalid={!!errors.variants?.[index]?.costPrice}
+                        errorMessage={errors.variants?.[index]?.costPrice?.message}
+                        radius="lg"
+                        size="sm"
+                        startContent={<span className="text-default-400 text-xs">Rs.</span>}
+                        min={0}
+                        step="any"
+                      />
+                    )}
                   />
                 </div>
-              )}
-            />
 
-            {availableIngredients.length > 0 && (
-              <VariantRecipeSection
-                variantIndex={index}
-                control={control}
-                setValue={setValue}
-                errors={errors}
-                availableIngredients={availableIngredients}
-                portalContainer={portalContainer}
-              />
-            )}
-          </div>
-        ))}
+                <Controller
+                  name={`variants.${index}.sku`}
+                  control={control}
+                  render={({ field: skuField }) => (
+                    <Input
+                      {...skuField}
+                      value={skuField.value || ''}
+                      label="SKU (Optional)"
+                      placeholder="e.g., PROD-001-REG"
+                      radius="lg"
+                      size="sm"
+                    />
+                  )}
+                />
+
+                <Controller
+                  name={`variants.${index}.isAvailable`}
+                  control={control}
+                  render={({ field: availField }) => (
+                    <div className="flex items-center justify-between py-1">
+                      <span className="text-xs text-default-700">Available</span>
+                      <Switch
+                        isSelected={availField.value}
+                        onValueChange={availField.onChange}
+                        size="sm"
+                      />
+                    </div>
+                  )}
+                />
+
+                {availableIngredients.length > 0 && (
+                  <VariantRecipeSection
+                    variantIndex={index}
+                    control={control}
+                    setValue={setValue}
+                    errors={errors}
+                    availableIngredients={availableIngredients}
+                    portalContainer={portalContainer}
+                  />
+                )}
+              </div>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </div>
 
       <Button
@@ -420,6 +454,7 @@ function VariantRecipeSection({
   availableIngredients: Ingredient[]
   portalContainer?: HTMLElement | null
 }) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const { fields, append, remove } = useFieldArray({
     control,
     name: `variants.${variantIndex}.ingredients`,
@@ -430,10 +465,25 @@ function VariantRecipeSection({
     name: `variants.${variantIndex}.ingredients`,
   })
 
+  const appendAndFocus = () => {
+    append({ ingredientId: '', ingredientName: '', quantityNeeded: 0, usageUnit: '' })
+    setTimeout(() => {
+      const inputs = containerRef.current?.querySelectorAll<HTMLInputElement>('input[role="combobox"]')
+      inputs?.[inputs.length - 1]?.focus()
+    }, 50)
+  }
+
+  const handleQtyKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      appendAndFocus()
+    }
+  }
+
   return (
     <>
       <Divider className="my-1" />
-      <div className="space-y-2">
+      <div ref={containerRef} className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-default-500">Recipe</p>
           <Button
@@ -443,7 +493,7 @@ function VariantRecipeSection({
             color="primary"
             radius="lg"
             startContent={<PlusIcon size={12} />}
-            onPress={() => append({ ingredientId: '', ingredientName: '', quantityNeeded: 0, usageUnit: '' })}
+            onPress={appendAndFocus}
             className="h-6 min-w-0 text-xs px-2"
           >
             Add Ingredient
@@ -502,6 +552,7 @@ function VariantRecipeSection({
                     placeholder="0"
                     value={qtyField.value ? qtyField.value.toString() : ''}
                     onChange={(e) => qtyField.onChange(parseFloat(e.target.value) || 0)}
+                    onKeyDown={handleQtyKeyDown}
                     isInvalid={!!errors.variants?.[variantIndex]?.ingredients?.[ingIndex]?.quantityNeeded}
                     errorMessage={errors.variants?.[variantIndex]?.ingredients?.[ingIndex]?.quantityNeeded?.message}
                     radius="lg"

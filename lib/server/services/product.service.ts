@@ -35,6 +35,7 @@ function toProduct(prismaProduct: any): Product {
         usageUnit: pi.ingredient?.usageUnit ?? '',
       })),
     })),
+    updatedAt: prismaProduct.updatedAt.toISOString(),
   }
 }
 
@@ -150,6 +151,16 @@ export const productService = {
 
   update: async (id: string, data: UpdateProductInput, tenantId: string): Promise<Product> => {
     return prisma.$transaction(async (tx) => {
+      if (data.updatedAt) {
+        const existing = await tx.product.findFirst({
+          where: { id, tenantId },
+          select: { updatedAt: true },
+        })
+        if (existing && new Date(data.updatedAt).getTime() !== existing.updatedAt.getTime()) {
+          throw new Error('CONFLICT: This product was modified by another user. Please reload and try again.')
+        }
+      }
+
       const updateData: any = {}
 
       if (data.name !== undefined) {
