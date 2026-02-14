@@ -1,5 +1,10 @@
 import { z } from 'zod'
 
+const variantIngredientSchema = z.object({
+  ingredientId: z.string().uuid('Invalid ingredient ID'),
+  quantityNeeded: z.number().positive('Quantity must be positive'),
+})
+
 export const productIdParamSchema = z.object({
   id: z.string().uuid('Invalid product ID format'),
 })
@@ -10,6 +15,7 @@ const productVariantInputSchema = z.object({
   costPrice: z.number().positive('Cost price must be positive').optional(),
   sku: z.string().max(50).optional(),
   isAvailable: z.boolean().default(true),
+  ingredients: z.array(variantIngredientSchema).optional(),
 })
 
 export const createProductSchema = z.object({
@@ -28,6 +34,7 @@ const updateProductVariantInputSchema = z.object({
   costPrice: z.number().positive('Cost price must be positive').nullable().optional(),
   sku: z.string().max(50).nullable().optional(),
   isAvailable: z.boolean().optional(),
+  ingredients: z.array(variantIngredientSchema).optional(),
 })
 
 export const updateProductSchema = z.object({

@@ -1,4 +1,5 @@
 import type { Category } from './category.types'
+import type { ProductIngredientItem, SetProductIngredientInput } from './product-ingredient.types'
 
 export type { Category }
 
@@ -10,6 +11,7 @@ export interface ProductVariant {
   costPrice: number | null
   sku: string | null
   isAvailable: boolean
+  ingredients?: ProductIngredientItem[]
 }
 
 export interface Product {
@@ -31,6 +33,7 @@ export interface CreateProductVariantInput {
   costPrice?: number
   sku?: string
   isAvailable?: boolean
+  ingredients?: SetProductIngredientInput[]
 }
 
 export interface CreateProductRequest {
@@ -49,6 +52,7 @@ export interface UpdateProductVariantInput {
   costPrice?: number | null
   sku?: string | null
   isAvailable?: boolean
+  ingredients?: SetProductIngredientInput[]
 }
 
 export interface UpdateProductRequest {

@@ -325,6 +325,7 @@ export default function InventoryPage() {
         isLoading={productLoading}
         categories={categoriesData?.categories || []}
         availableVariants={variantsData?.variants || []}
+        availableIngredients={ingredientsData?.ingredients || []}
       />
 
       <CategoryDrawer

@@ -26,6 +26,14 @@ function toProduct(prismaProduct: any): Product {
       costPrice: pv.costPrice,
       sku: pv.sku,
       isAvailable: pv.isAvailable,
+      ingredients: (pv.productIngredients ?? []).map((pi: any) => ({
+        id: pi.id,
+        productVariantId: pi.productVariantId,
+        ingredientId: pi.ingredientId,
+        ingredientName: pi.ingredient?.name ?? '',
+        quantityNeeded: pi.quantityNeeded,
+        usageUnit: pi.ingredient?.usageUnit ?? '',
+      })),
     })),
   }
 }
@@ -33,7 +41,12 @@ function toProduct(prismaProduct: any): Product {
 const productInclude = {
   category: { select: { name: true } },
   productVariants: {
-    include: { variant: { select: { name: true } } },
+    include: {
+      variant: { select: { name: true } },
+      productIngredients: {
+        include: { ingredient: { select: { name: true, usageUnit: true } } },
+      },
+    },
     orderBy: { variant: { sortOrder: 'asc' as const } },
   },
 }
@@ -86,26 +99,50 @@ export const productService = {
   create: async (data: CreateProductInput, tenantId: string): Promise<Product> => {
     const slug = slugify(data.name)
 
-    const product = await prisma.product.create({
-      data: {
-        tenantId,
-        name: data.name,
-        slug,
-        categoryId: data.categoryId,
-        description: data.description,
-        image: data.image,
-        isAvailable: data.isAvailable ?? true,
-        productVariants: {
-          create: data.variants.map(v => ({
-            variantId: v.variantId,
-            price: v.price,
-            costPrice: v.costPrice,
-            sku: v.sku,
-            isAvailable: v.isAvailable ?? true,
-          })),
+    const product = await prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          tenantId,
+          name: data.name,
+          slug,
+          categoryId: data.categoryId,
+          description: data.description,
+          image: data.image,
+          isAvailable: data.isAvailable ?? true,
+          productVariants: {
+            create: data.variants.map(v => ({
+              variantId: v.variantId,
+              price: v.price,
+              costPrice: v.costPrice,
+              sku: v.sku,
+              isAvailable: v.isAvailable ?? true,
+            })),
+          },
         },
-      },
-      include: productInclude,
+        include: {
+          productVariants: { select: { id: true, variantId: true } },
+        },
+      })
+
+      const ingredientRecords = data.variants.flatMap(v => {
+        if (!v.ingredients?.length) return []
+        const pv = created.productVariants.find(p => p.variantId === v.variantId)
+        if (!pv) return []
+        return v.ingredients.map(ing => ({
+          productVariantId: pv.id,
+          ingredientId: ing.ingredientId,
+          quantityNeeded: ing.quantityNeeded,
+        }))
+      })
+
+      if (ingredientRecords.length > 0) {
+        await tx.productIngredient.createMany({ data: ingredientRecords })
+      }
+
+      return tx.product.findFirstOrThrow({
+        where: { id: created.id },
+        include: productInclude,
+      })
     })
 
     return toProduct(product)
@@ -142,6 +179,26 @@ export const productService = {
             isAvailable: v.isAvailable ?? true,
           })),
         })
+
+        const newVariants = await tx.productVariant.findMany({
+          where: { productId: id },
+          select: { id: true, variantId: true },
+        })
+
+        const ingredientRecords = data.variants.flatMap(v => {
+          if (!v.ingredients?.length) return []
+          const pv = newVariants.find(p => p.variantId === v.variantId)
+          if (!pv) return []
+          return v.ingredients.map(ing => ({
+            productVariantId: pv.id,
+            ingredientId: ing.ingredientId,
+            quantityNeeded: ing.quantityNeeded,
+          }))
+        })
+
+        if (ingredientRecords.length > 0) {
+          await tx.productIngredient.createMany({ data: ingredientRecords })
+        }
       }
 
       const updated = await tx.product.findFirst({

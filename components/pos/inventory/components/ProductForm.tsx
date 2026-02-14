@@ -1,13 +1,14 @@
 "use client"
 
-import type { Product, Category, Variant, CreateProductRequest, UpdateProductRequest } from "@/lib/shared/types"
+import type { Product, Category, Variant, Ingredient, CreateProductRequest, UpdateProductRequest } from "@/lib/shared/types"
 
 import { useEffect } from 'react'
-import { useForm, Controller, useFieldArray } from 'react-hook-form'
+import { useForm, Controller, useFieldArray, useWatch, type Control, type FieldErrors, type UseFormSetValue } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Input } from "@heroui/input"
 import { Textarea } from "@heroui/input"
 import { Select, SelectItem } from "@heroui/select"
+import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete"
 import { Switch } from "@heroui/switch"
 import { Button } from "@heroui/button"
 import { Divider } from "@heroui/divider"
@@ -25,6 +26,7 @@ interface ProductFormProps {
   portalContainer?: HTMLElement | null
   categories: Category[]
   availableVariants: Variant[]
+  availableIngredients?: Ingredient[]
 }
 
 export function ProductForm({
@@ -34,6 +36,7 @@ export function ProductForm({
   portalContainer,
   categories,
   availableVariants,
+  availableIngredients = [],
 }: ProductFormProps) {
   const isEditMode = !!initialData
 
@@ -41,6 +44,7 @@ export function ProductForm({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<ProductFormData>({
     resolver: zodResolver(productFormSchema),
@@ -60,6 +64,12 @@ export function ProductForm({
             costPrice: v.costPrice ?? undefined,
             sku: v.sku ?? '',
             isAvailable: v.isAvailable,
+            ingredients: v.ingredients?.map((ing) => ({
+              ingredientId: ing.ingredientId,
+              ingredientName: ing.ingredientName,
+              quantityNeeded: ing.quantityNeeded,
+              usageUnit: ing.usageUnit,
+            })) ?? [],
           })),
         }
       : {
@@ -68,7 +78,7 @@ export function ProductForm({
           description: '',
           image: '',
           isAvailable: true,
-          variants: [{ variantId: '', price: 0, costPrice: undefined, sku: '', isAvailable: true }],
+          variants: [{ variantId: '', price: 0, costPrice: undefined, sku: '', isAvailable: true, ingredients: [] }],
         },
   })
 
@@ -92,6 +102,12 @@ export function ProductForm({
           costPrice: v.costPrice ?? undefined,
           sku: v.sku ?? '',
           isAvailable: v.isAvailable,
+          ingredients: v.ingredients?.map((ing) => ({
+            ingredientId: ing.ingredientId,
+            ingredientName: ing.ingredientName,
+            quantityNeeded: ing.quantityNeeded,
+            usageUnit: ing.usageUnit,
+          })) ?? [],
         })),
       })
     }
@@ -107,6 +123,8 @@ export function ProductForm({
         ...v,
         costPrice: v.costPrice || undefined,
         sku: v.sku || undefined,
+        ingredients: v.ingredients?.filter((ing) => ing.ingredientId)
+          .map(({ ingredientId, quantityNeeded }) => ({ ingredientId, quantityNeeded })) ?? undefined,
       })),
     }
     await onSubmit(cleaned as CreateProductRequest | UpdateProductRequest)
@@ -228,7 +246,7 @@ export function ProductForm({
             color="primary"
             radius="lg"
             startContent={<PlusIcon size={14} />}
-            onPress={() => append({ variantId: '', price: 0, costPrice: undefined, sku: '', isAvailable: true })}
+            onPress={() => append({ variantId: '', price: 0, costPrice: undefined, sku: '', isAvailable: true, ingredients: [] })}
           >
             Add Variant
           </Button>
@@ -359,6 +377,17 @@ export function ProductForm({
                 </div>
               )}
             />
+
+            {availableIngredients.length > 0 && (
+              <VariantRecipeSection
+                variantIndex={index}
+                control={control}
+                setValue={setValue}
+                errors={errors}
+                availableIngredients={availableIngredients}
+                portalContainer={portalContainer}
+              />
+            )}
           </div>
         ))}
       </div>
@@ -373,5 +402,135 @@ export function ProductForm({
         {isEditMode ? 'Update Product' : 'Create Product'}
       </Button>
     </form>
+  )
+}
+
+function VariantRecipeSection({
+  variantIndex,
+  control,
+  setValue,
+  errors,
+  availableIngredients,
+  portalContainer,
+}: {
+  variantIndex: number
+  control: Control<ProductFormData>
+  setValue: UseFormSetValue<ProductFormData>
+  errors: FieldErrors<ProductFormData>
+  availableIngredients: Ingredient[]
+  portalContainer?: HTMLElement | null
+}) {
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: `variants.${variantIndex}.ingredients`,
+  })
+
+  const watchedIngredients = useWatch({
+    control,
+    name: `variants.${variantIndex}.ingredients`,
+  })
+
+  return (
+    <>
+      <Divider className="my-1" />
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-medium text-default-500">Recipe</p>
+          <Button
+            type="button"
+            size="sm"
+            variant="light"
+            color="primary"
+            radius="lg"
+            startContent={<PlusIcon size={12} />}
+            onPress={() => append({ ingredientId: '', ingredientName: '', quantityNeeded: 0, usageUnit: '' })}
+            className="h-6 min-w-0 text-xs px-2"
+          >
+            Add Ingredient
+          </Button>
+        </div>
+
+        {fields.map((field, ingIndex) => {
+          const currentIngId = watchedIngredients?.[ingIndex]?.ingredientId
+          const resolvedIngredient = availableIngredients.find((i) => i.id === currentIngId)
+
+          return (
+            <div key={field.id} className="flex items-start gap-2">
+              <Controller
+                name={`variants.${variantIndex}.ingredients.${ingIndex}.ingredientId`}
+                control={control}
+                render={({ field: ingField }) => (
+                  <Autocomplete
+                    label="Ingredient"
+                    placeholder="Search..."
+                    size="sm"
+                    radius="lg"
+                    defaultSelectedKey={ingField.value || undefined}
+                    onSelectionChange={(key) => {
+                      const ing = availableIngredients.find((i) => i.id === key)
+                      ingField.onChange(key ?? '')
+                      if (ing) {
+                        setValue(`variants.${variantIndex}.ingredients.${ingIndex}.ingredientName`, ing.name)
+                        setValue(`variants.${variantIndex}.ingredients.${ingIndex}.usageUnit`, ing.usageUnit)
+                      }
+                    }}
+                    isInvalid={!!errors.variants?.[variantIndex]?.ingredients?.[ingIndex]?.ingredientId}
+                    errorMessage={errors.variants?.[variantIndex]?.ingredients?.[ingIndex]?.ingredientId?.message}
+                    className="flex-1"
+                    {...(portalContainer && { popoverProps: { portalContainer } })}
+                  >
+                    {availableIngredients.map((ing) => (
+                      <AutocompleteItem key={ing.id} textValue={ing.name}>
+                        <div className="flex justify-between items-center w-full">
+                          <span className="text-sm">{ing.name}</span>
+                          <span className="text-xs text-default-400">{ing.usageUnit}</span>
+                        </div>
+                      </AutocompleteItem>
+                    ))}
+                  </Autocomplete>
+                )}
+              />
+
+              <Controller
+                name={`variants.${variantIndex}.ingredients.${ingIndex}.quantityNeeded`}
+                control={control}
+                render={({ field: qtyField }) => (
+                  <Input
+                    {...qtyField}
+                    type="number"
+                    label="Qty"
+                    placeholder="0"
+                    value={qtyField.value ? qtyField.value.toString() : ''}
+                    onChange={(e) => qtyField.onChange(parseFloat(e.target.value) || 0)}
+                    isInvalid={!!errors.variants?.[variantIndex]?.ingredients?.[ingIndex]?.quantityNeeded}
+                    errorMessage={errors.variants?.[variantIndex]?.ingredients?.[ingIndex]?.quantityNeeded?.message}
+                    radius="lg"
+                    size="sm"
+                    className="w-24"
+                    min={0}
+                    step="any"
+                    endContent={resolvedIngredient && (
+                      <span className="text-default-400 text-xs whitespace-nowrap">{resolvedIngredient.usageUnit}</span>
+                    )}
+                  />
+                )}
+              />
+
+              <Button
+                type="button"
+                isIconOnly
+                size="sm"
+                variant="light"
+                color="danger"
+                onPress={() => remove(ingIndex)}
+                className="mt-2"
+              >
+                <TrashIcon size={14} />
+              </Button>
+            </div>
+          )
+        })}
+      </div>
+    </>
   )
 }

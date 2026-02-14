@@ -1,6 +1,6 @@
 "use client"
 
-import type { Product, Category, Variant, CreateProductRequest, UpdateProductRequest } from "@/lib/shared/types"
+import type { Product, Category, Variant, Ingredient, CreateProductRequest, UpdateProductRequest } from "@/lib/shared/types"
 
 import { useRef } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
@@ -29,6 +29,7 @@ interface ProductDrawerProps {
   isLoading?: boolean
   categories: Category[]
   availableVariants: Variant[]
+  availableIngredients?: Ingredient[]
 }
 
 export function ProductDrawer({
@@ -44,6 +45,7 @@ export function ProductDrawer({
   isLoading,
   categories,
   availableVariants,
+  availableIngredients,
 }: ProductDrawerProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
 
@@ -115,6 +117,7 @@ export function ProductDrawer({
                     portalContainer={bodyRef.current}
                     categories={categories}
                     availableVariants={availableVariants}
+                    availableIngredients={availableIngredients}
                   />
                 </div>
               )}
@@ -206,27 +209,39 @@ function ViewMode({
             {product.variants.map((v) => (
               <div
                 key={v.id}
-                className="flex items-center justify-between p-3 rounded-lg bg-default-50 border border-default-100"
+                className="p-3 rounded-lg bg-default-50 border border-default-100 space-y-2"
               >
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-medium">{v.variantName}</span>
-                  {v.sku && (
-                    <span className="text-xs font-mono text-default-400">{v.sku}</span>
-                  )}
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1">
-                    <CurrencyDollarIcon size={14} className="text-default-400" />
-                    <span className="text-sm font-semibold">Rs. {v.price.toFixed(2)}</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-medium">{v.variantName}</span>
+                    {v.sku && (
+                      <span className="text-xs font-mono text-default-400">{v.sku}</span>
+                    )}
                   </div>
-                  <Chip
-                    color={v.isAvailable ? "success" : "danger"}
-                    variant="flat"
-                    size="sm"
-                  >
-                    {v.isAvailable ? "Available" : "Unavailable"}
-                  </Chip>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1">
+                      <CurrencyDollarIcon size={14} className="text-default-400" />
+                      <span className="text-sm font-semibold">Rs. {v.price.toFixed(2)}</span>
+                    </div>
+                    <Chip
+                      color={v.isAvailable ? "success" : "danger"}
+                      variant="flat"
+                      size="sm"
+                    >
+                      {v.isAvailable ? "Available" : "Unavailable"}
+                    </Chip>
+                  </div>
                 </div>
+                {v.ingredients && v.ingredients.length > 0 && (
+                  <div className="pt-1 border-t border-default-100">
+                    <p className="text-xs text-default-400 mb-1">Recipe</p>
+                    <p className="text-xs text-default-600">
+                      {v.ingredients.map((ing) =>
+                        `${ing.ingredientName} (${ing.quantityNeeded} ${ing.usageUnit})`
+                      ).join(', ')}
+                    </p>
+                  </div>
+                )}
               </div>
             ))}
           </div>
