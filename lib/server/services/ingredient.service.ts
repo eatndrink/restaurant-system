@@ -110,7 +110,7 @@ export const ingredientService = {
     return prisma.$transaction(async (tx) => {
       const ingredient = await tx.ingredient.findFirst({
         where: { id, tenantId },
-        select: { id: true, currentStock: true, conversionRate: true },
+        select: { id: true, conversionRate: true },
       })
 
       if (!ingredient) {
@@ -118,8 +118,15 @@ export const ingredientService = {
       }
 
       const addedQuantity = data.quantityInIntakeUnit * ingredient.conversionRate
-      const previousStock = ingredient.currentStock
-      const newStock = previousStock + addedQuantity
+
+      const updated = await tx.ingredient.update({
+        where: { id, tenantId },
+        data: { currentStock: { increment: addedQuantity } },
+        select: ingredientSelect,
+      })
+
+      const newStock = updated.currentStock
+      const previousStock = newStock - addedQuantity
 
       await tx.inventoryLog.create({
         data: {
@@ -134,12 +141,6 @@ export const ingredientService = {
         },
       })
 
-      const updated = await tx.ingredient.update({
-        where: { id, tenantId },
-        data: { currentStock: newStock },
-        select: ingredientSelect,
-      })
-
       return toIngredient(updated)
     })
   },
@@ -148,15 +149,21 @@ export const ingredientService = {
     return prisma.$transaction(async (tx) => {
       const ingredient = await tx.ingredient.findFirst({
         where: { id, tenantId },
-        select: { id: true, currentStock: true },
+        select: { id: true },
       })
 
       if (!ingredient) {
         throw new Error('Ingredient not found')
       }
 
-      const previousStock = ingredient.currentStock
-      const newStock = previousStock + data.quantity
+      const updated = await tx.ingredient.update({
+        where: { id, tenantId },
+        data: { currentStock: { increment: data.quantity } },
+        select: ingredientSelect,
+      })
+
+      const newStock = updated.currentStock
+      const previousStock = newStock - data.quantity
 
       if (newStock < 0) {
         throw new Error('Insufficient stock for this adjustment')
@@ -175,12 +182,6 @@ export const ingredientService = {
         },
       })
 
-      const updated = await tx.ingredient.update({
-        where: { id, tenantId },
-        data: { currentStock: newStock },
-        select: ingredientSelect,
-      })
-
       return toIngredient(updated)
     })
   },
@@ -190,7 +191,7 @@ export const ingredientService = {
       for (const item of data.items) {
         const ingredient = await tx.ingredient.findFirst({
           where: { id: item.ingredientId, tenantId },
-          select: { id: true, currentStock: true, conversionRate: true },
+          select: { id: true, conversionRate: true },
         })
 
         if (!ingredient) {
@@ -198,8 +199,15 @@ export const ingredientService = {
         }
 
         const addedQuantity = item.quantityInIntakeUnit * ingredient.conversionRate
-        const previousStock = ingredient.currentStock
-        const newStock = previousStock + addedQuantity
+
+        const updated = await tx.ingredient.update({
+          where: { id: item.ingredientId, tenantId },
+          data: { currentStock: { increment: addedQuantity } },
+          select: { currentStock: true },
+        })
+
+        const newStock = updated.currentStock
+        const previousStock = newStock - addedQuantity
 
         await tx.inventoryLog.create({
           data: {
@@ -212,11 +220,6 @@ export const ingredientService = {
             notes: item.notes,
             performedById: userId,
           },
-        })
-
-        await tx.ingredient.update({
-          where: { id: item.ingredientId, tenantId },
-          data: { currentStock: newStock },
         })
       }
 
