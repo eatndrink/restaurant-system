@@ -2,7 +2,7 @@
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
 import { Breadcrumbs, BreadcrumbItem } from "@heroui/breadcrumbs"
-import { useMemo } from "react"
+import { useRef, useMemo } from "react"
 
 import { OrderInfoStep } from "./steps/OrderInfoStep"
 import { TableSelectionStep } from "./steps/TableSelectionStep"
@@ -26,6 +26,7 @@ export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerPro
 }
 
 function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boolean) => void }) {
+  const bodyRef = useRef<HTMLDivElement>(null)
   const { tenantSettings } = useAuthStore()
 
   const orderCreation = useOrderCreation({
@@ -71,7 +72,7 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
       case 'TABLE_SELECTION':
         return <TableSelectionStep orderCreation={orderCreation} />
       case 'MENU_SELECTION':
-        return <MenuSelectionStep orderCreation={orderCreation} />
+        return <MenuSelectionStep orderCreation={orderCreation} portalContainer={bodyRef.current} />
       case 'SUMMARY':
         return <OrderSummaryStep orderCreation={orderCreation} onClose={onClose} />
       case 'PAYMENT':
@@ -148,7 +149,9 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
             </div>
 
             <DrawerBody className="overflow-y-auto">
-              {renderStep(onClose)}
+              <div ref={bodyRef} className="h-full">
+                {renderStep(onClose)}
+              </div>
             </DrawerBody>
           </>
         )}

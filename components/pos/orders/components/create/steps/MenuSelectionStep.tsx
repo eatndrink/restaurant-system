@@ -20,9 +20,10 @@ import { useAuthStore } from "@/lib/client/stores/auth.store"
 interface MenuSelectionStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
   hideFooter?: boolean
+  portalContainer?: HTMLElement | null
 }
 
-export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSelectionStepProps) {
+export function MenuSelectionStep({ orderCreation, hideFooter = false, portalContainer }: MenuSelectionStepProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [variantModalProduct, setVariantModalProduct] = useState<Product | null>(null)
@@ -97,8 +98,8 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSel
       <div className="flex-1 overflow-hidden">
         <div className="h-full flex flex-col lg:flex-row gap-3 p-4">
           {/* Left Side: Menu Selection */}
-          <div className="flex-1 flex flex-col min-h-0 lg:w-2/3">
-            <div className="mb-3">
+          <div className="flex-1 flex flex-col min-h-0 min-w-0 lg:w-2/3">
+            <div className="mb-3 overflow-hidden">
               <h3 className="text-lg font-bold mb-2">Select Menu Items</h3>
 
               {/* Search */}
@@ -214,6 +215,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false }: MenuSel
         onOpenChange={setIsVariantModalOpen}
         product={variantModalProduct}
         onSelectVariant={handleVariantSelected}
+        portalContainer={portalContainer}
       />
     </div>
   )

@@ -144,21 +144,31 @@ export const productService = {
         where: { id: created.id },
         include: productInclude,
       })
-    })
+    }, { timeout: 15000 })
 
     return toProduct(product)
   },
 
   update: async (id: string, data: UpdateProductInput, tenantId: string): Promise<Product> => {
     return prisma.$transaction(async (tx) => {
-      if (data.updatedAt) {
-        const existing = await tx.product.findFirst({
-          where: { id, tenantId },
-          select: { updatedAt: true },
-        })
-        if (existing && new Date(data.updatedAt).getTime() !== existing.updatedAt.getTime()) {
-          throw new Error('CONFLICT: This product was modified by another user. Please reload and try again.')
-        }
+      const existing = await tx.product.findFirst({
+        where: { id, tenantId },
+        select: {
+          updatedAt: true,
+          productVariants: {
+            select: {
+              id: true,
+              variantId: true,
+              productIngredients: { select: { id: true, ingredientId: true } },
+            },
+          },
+        },
+      })
+
+      if (!existing) throw new Error('Product not found')
+
+      if (data.updatedAt && new Date(data.updatedAt).getTime() !== existing.updatedAt.getTime()) {
+        throw new Error('CONFLICT: This product was modified by another user. Please reload and try again.')
       }
 
       const updateData: any = {}
@@ -173,43 +183,89 @@ export const productService = {
       if (data.isActive !== undefined) updateData.isActive = data.isActive
       if (data.isAvailable !== undefined) updateData.isAvailable = data.isAvailable
 
-      await tx.product.update({
-        where: { id, tenantId },
-        data: updateData,
-      })
-
       if (data.variants) {
-        await tx.productVariant.deleteMany({ where: { productId: id } })
-        await tx.productVariant.createMany({
-          data: data.variants.map(v => ({
-            productId: id,
-            variantId: v.variantId,
-            price: v.price,
-            costPrice: v.costPrice,
-            sku: v.sku,
-            isAvailable: v.isAvailable ?? true,
-          })),
-        })
+        const existingMap = new Map(existing.productVariants.map(v => [v.id, v]))
+        const incomingWithId = data.variants.filter(v => v.id)
+        const incomingIds = new Set(incomingWithId.map(v => v.id!))
 
-        const newVariants = await tx.productVariant.findMany({
-          where: { productId: id },
-          select: { id: true, variantId: true },
-        })
+        const toDelete = existing.productVariants.filter(v => !incomingIds.has(v.id))
+        const toUpdate = incomingWithId.filter(v => existingMap.has(v.id!))
+        const toCreate = data.variants.filter(v => !v.id)
 
-        const ingredientRecords = data.variants.flatMap(v => {
-          if (!v.ingredients?.length) return []
-          const pv = newVariants.find(p => p.variantId === v.variantId)
-          if (!pv) return []
-          return v.ingredients.map(ing => ({
-            productVariantId: pv.id,
-            ingredientId: ing.ingredientId,
-            quantityNeeded: ing.quantityNeeded,
-          }))
-        })
-
-        if (ingredientRecords.length > 0) {
-          await tx.productIngredient.createMany({ data: ingredientRecords })
+        if (toDelete.length > 0) {
+          updateData.productVariants = {
+            deleteMany: toDelete.map(v => ({ id: v.id })),
+          }
         }
+
+        await tx.product.update({ where: { id, tenantId }, data: updateData })
+
+        const variantOps: Promise<any>[] = []
+
+        for (const v of toUpdate) {
+          const existingVariant = existingMap.get(v.id!)!
+          const existingIngMap = new Map(
+            existingVariant.productIngredients.map(i => [i.ingredientId, i])
+          )
+          const incomingIngs = v.ingredients ?? []
+          const incomingIngIds = new Set(incomingIngs.map(i => i.ingredientId))
+
+          const ingsToDelete = existingVariant.productIngredients
+            .filter(i => !incomingIngIds.has(i.ingredientId))
+            .map(i => i.id)
+
+          const ingsToUpdate = incomingIngs.filter(i => existingIngMap.has(i.ingredientId))
+          const ingsToCreate = incomingIngs.filter(i => !existingIngMap.has(i.ingredientId))
+
+          variantOps.push(
+            tx.productVariant.update({
+              where: { id: v.id! },
+              data: {
+                variantId: v.variantId,
+                price: v.price,
+                costPrice: v.costPrice,
+                sku: v.sku,
+                isAvailable: v.isAvailable ?? true,
+                productIngredients: {
+                  deleteMany: ingsToDelete.length > 0 ? ingsToDelete.map(iid => ({ id: iid })) : [],
+                  createMany: ingsToCreate.length > 0 ? { data: ingsToCreate.map(i => ({ ingredientId: i.ingredientId, quantityNeeded: i.quantityNeeded })) } : undefined,
+                },
+              },
+            })
+          )
+
+          for (const ing of ingsToUpdate) {
+            const existingIng = existingIngMap.get(ing.ingredientId)!
+            variantOps.push(
+              tx.productIngredient.update({
+                where: { id: existingIng.id },
+                data: { quantityNeeded: ing.quantityNeeded },
+              })
+            )
+          }
+        }
+
+        for (const v of toCreate) {
+          variantOps.push(
+            tx.productVariant.create({
+              data: {
+                productId: id,
+                variantId: v.variantId,
+                price: v.price,
+                costPrice: v.costPrice,
+                sku: v.sku,
+                isAvailable: v.isAvailable ?? true,
+                productIngredients: v.ingredients?.length ? {
+                  createMany: { data: v.ingredients.map(i => ({ ingredientId: i.ingredientId, quantityNeeded: i.quantityNeeded })) },
+                } : undefined,
+              },
+            })
+          )
+        }
+
+        await Promise.all(variantOps)
+      } else {
+        await tx.product.update({ where: { id, tenantId }, data: updateData })
       }
 
       const updated = await tx.product.findFirst({
@@ -218,7 +274,7 @@ export const productService = {
       })
 
       return toProduct(updated)
-    })
+    }, { timeout: 15000 })
   },
 
   delete: async (id: string, tenantId: string): Promise<void> => {

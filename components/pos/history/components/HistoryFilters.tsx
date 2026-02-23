@@ -36,14 +36,12 @@ export function HistoryFilters({
   return (
     <>
       <Select
-        size="sm"
         radius="lg"
-        variant="bordered"
+        variant="flat"
         selectionMode="multiple"
         placeholder="All Types"
         selectedKeys={selectedTypes}
         onSelectionChange={handleTypesChange}
-        className="w-40"
         aria-label="Filter by order type"
       >
         {ORDER_TYPE_OPTIONS.map(option => (
@@ -52,15 +50,13 @@ export function HistoryFilters({
       </Select>
 
       <Select
-        size="sm"
         radius="lg"
-        variant="bordered"
+        variant="flat"
         selectedKeys={[selectedStatus]}
         onSelectionChange={(keys) => {
           const value = Array.from(keys)[0] as OrderStatus | "ALL"
           onStatusChange(value)
         }}
-        className="w-40"
         aria-label="Filter by status"
       >
         {HISTORY_STATUS_OPTIONS.map(option => (
@@ -69,15 +65,13 @@ export function HistoryFilters({
       </Select>
 
       <Select
-        size="sm"
         radius="lg"
-        variant="bordered"
+        variant="flat"
         selectedKeys={[selectedPaymentStatus]}
         onSelectionChange={(keys) => {
           const value = Array.from(keys)[0] as PaymentStatus | "ALL"
           onPaymentStatusChange(value)
         }}
-        className="w-40"
         aria-label="Filter by payment status"
       >
         {PAYMENT_STATUS_OPTIONS.map(option => (

@@ -2,7 +2,7 @@
 
 import type { Table, CreateTableRequest, UpdateTableRequest, OrderStatus } from "@/lib/shared/types"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
 import { Button } from "@heroui/button"
 import { Chip } from "@heroui/chip"
@@ -45,6 +45,7 @@ export function TableDrawer({
   onDelete,
   isLoading
 }: TableDrawerProps) {
+  const bodyRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
 
   const { data: tableDetail, isLoading: isLoadingDetail } = useTable(
@@ -236,11 +237,12 @@ export function TableDrawer({
               )}
 
               {(mode === 'edit' || mode === 'create') && (
-                <div className="max-w-xl mx-auto w-full">
+                <div className="max-w-xl mx-auto w-full" ref={bodyRef}>
                   <TableForm
                     initialData={mode === 'edit' ? table || undefined : undefined}
                     onSubmit={(data) => handleSubmit(data, onClose)}
                     isLoading={isLoading}
+                    portalContainer={bodyRef.current}
                   />
                 </div>
               )}

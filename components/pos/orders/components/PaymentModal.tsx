@@ -2,7 +2,7 @@
 
 import type { Order, PaymentMethod } from "@/lib/shared/types"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal"
 import { Button } from "@heroui/button"
 import { Tab, Tabs } from "@heroui/tabs"
@@ -35,6 +35,7 @@ export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps)
 }
 
 function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: boolean) => void; order: Order }) {
+  const bodyRef = useRef<HTMLDivElement>(null)
   const [paymentType, setPaymentType] = useState<PaymentMethod>("CASH")
   const [cashAmount, setCashAmount] = useState("")
   const [digitalMethod, setDigitalMethod] = useState("")
@@ -191,7 +192,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                 </div>
 
                 {/* Right Side - Payment Interface */}
-                <div className="p-6">
+                <div className="p-6" ref={bodyRef}>
                   <Tabs
                     selectedKey={paymentType}
                     onSelectionChange={(key) => setPaymentType(key as "CASH" | "CARD")}
@@ -300,6 +301,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                             onChange={(e) => setDigitalMethod(e.target.value)}
                             radius="lg"
                             size="lg"
+                            popoverProps={{ portalContainer: bodyRef.current! }}
                           >
                             {DIGITAL_PAYMENT_METHODS.map((method) => (
                               <SelectItem key={method.value}>

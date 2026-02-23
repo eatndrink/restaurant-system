@@ -28,12 +28,13 @@ export function HistoryDateRange({
       aria-label="Date range"
       size="sm"
       radius="lg"
-      variant="bordered"
+      variant="flat"
       visibleMonths={1}
       value={calendarRange}
       onChange={(range) => {
         if (range) onCalendarChange(range)
       }}
+    className="w-60"
       CalendarTopContent={
         <ButtonGroup size="sm" variant="flat" className="w-full px-3 pt-2" radius="lg">
           {DATE_PRESETS.map(preset => (
@@ -49,9 +50,6 @@ export function HistoryDateRange({
           ))}
         </ButtonGroup>
       }
-      classNames={{
-        base: "min-w-[240px]",
-      }}
     />
   )
 }

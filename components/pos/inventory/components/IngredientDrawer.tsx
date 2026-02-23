@@ -79,7 +79,7 @@ export function IngredientDrawer({
     <Drawer
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      size="md"
+      size="xl"
       placement="right"
       onClose={resetState}
     >

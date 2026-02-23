@@ -27,11 +27,7 @@ export function CategoryTabs({
       onSelectionChange={(key) => onCategoryChange(key === "all" ? null : key as string)}
       variant="solid"
       radius="lg"
-      classNames={{
-        tabList: "gap-2 overflow-x-auto",
-        cursor: "bg-primary",
-        tab: "px-4 py-2",
-      }}
+      size="sm"
     >
       <Tab
         key="all"

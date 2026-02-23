@@ -13,9 +13,10 @@ interface VariantSelectionModalProps {
   onOpenChange: (isOpen: boolean) => void
   product: Product | null
   onSelectVariant: (product: Product, variant: ProductVariant) => void
+  portalContainer?: HTMLElement | null
 }
 
-export function VariantSelectionModal({ isOpen, onOpenChange, product, onSelectVariant }: VariantSelectionModalProps) {
+export function VariantSelectionModal({ isOpen, onOpenChange, product, onSelectVariant, portalContainer }: VariantSelectionModalProps) {
   if (!isOpen || !product) return null
 
   return (
@@ -23,6 +24,7 @@ export function VariantSelectionModal({ isOpen, onOpenChange, product, onSelectV
       product={product}
       onOpenChange={onOpenChange}
       onSelectVariant={onSelectVariant}
+      portalContainer={portalContainer}
     />
   )
 }
@@ -31,10 +33,12 @@ function VariantSelectionModalContent({
   product,
   onOpenChange,
   onSelectVariant,
+  portalContainer,
 }: {
   product: Product
   onOpenChange: (isOpen: boolean) => void
   onSelectVariant: (product: Product, variant: ProductVariant) => void
+  portalContainer?: HTMLElement | null
 }) {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null)
 
@@ -60,6 +64,7 @@ function VariantSelectionModalContent({
         body: "py-2",
         footer: "pt-2",
       }}
+      {...(portalContainer && { portalContainer })}
     >
       <ModalContent>
         {(onClose) => (
