@@ -2,7 +2,7 @@
 
 import type { User } from './columns'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -37,6 +37,7 @@ export default function EditUserModal({
   onSuccess,
   user,
 }: EditUserModalProps) {
+  const bodyRef = useRef<HTMLDivElement>(null)
   const updateUserMutation = useUpdateUser()
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
   const { data: tenantsResponse, isLoading: loadingTenants } = useTenants()
@@ -136,6 +137,7 @@ export default function EditUserModal({
           </ModalHeader>
 
           <ModalBody className="gap-4">
+            <div ref={bodyRef}>
             {/* Name Field */}
             <Controller
               name="name"
@@ -205,6 +207,7 @@ export default function EditUserModal({
                     const selectedValue = Array.from(keys as Set<string>)[0] || ''
                     field.onChange(selectedValue)
                   }}
+                  {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
                 >
                   {tenants.map((tenant) => (
                     <SelectItem key={tenant.id}>
@@ -232,6 +235,7 @@ export default function EditUserModal({
                     const selectedValue = Array.from(keys as Set<string>)[0] || ''
                     field.onChange(selectedValue)
                   }}
+                  {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
                 >
                   {roles
                     .filter(role => role.name !== 'Super Admin')
@@ -262,6 +266,7 @@ export default function EditUserModal({
                 </Checkbox>
               )}
             />
+            </div>
           </ModalBody>
 
           <ModalFooter>

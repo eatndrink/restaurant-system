@@ -166,27 +166,7 @@ The codebase follows "You Aren't Gonna Need It" - build only what's currently ne
   // ❌ Wrong - causes deprecation warnings
   import { Table, Receipt, Plus } from "@phosphor-icons/react"
   ```
-- **Select inside Drawer/Modal**: HeroUI Select portals its popover to `document.body` by default, which breaks inside focus-trapping overlays (Drawer/Modal) — the dropdown won't open or closes the overlay. Fix: render the popover inside the overlay via `popoverProps.portalContainer` pointing to a DOM element within the drawer.
-  ```typescript
-  // In the Drawer component — ref a wrapper div (DrawerContent does NOT accept ref)
-  const bodyRef = useRef<HTMLDivElement>(null)
-
-  <DrawerBody>
-    <div ref={bodyRef}>
-      <MyForm portalContainer={bodyRef.current} />
-    </div>
-  </DrawerBody>
-
-  // In the Form component — pass portalContainer to each Select
-  <Select
-    label="Unit"
-    selectedKeys={value ? new Set([value]) : new Set()}
-    onSelectionChange={handler}
-    {...(portalContainer && { popoverProps: { portalContainer } })}
-  >
-    {options.map((o) => <SelectItem key={o.key}>{o.label}</SelectItem>)}
-  </Select>
-  ```
+- **Select inside Drawer/Modal**: HeroUI Select/Autocomplete/Dropdown portals break inside focus-trapping overlays. Use the `bodyRef` + `portalContainer` pattern. See `components/CLAUDE.md` for detailed examples.
 
 ### Logging
 Always use the centralized logger utility instead of direct console calls:

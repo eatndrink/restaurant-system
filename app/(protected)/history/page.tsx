@@ -2,7 +2,7 @@
 
 import type { Order } from "@/lib/shared/types"
 
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react"
 
 import { useHistoryPage, useHistoryDrawer } from "@/lib/client/hooks/history"
@@ -37,6 +37,25 @@ export default function HistoryPage() {
     [openView]
   )
 
+  const topContent = useMemo(() => (
+    <div className="flex gap-3 items-center w-full">
+      <HistoryFilters
+        selectedTypes={selectedTypes}
+        selectedStatus={selectedStatus}
+        selectedPaymentStatus={selectedPaymentStatus}
+        onTypesChange={setSelectedTypes}
+        onStatusChange={setSelectedStatus}
+        onPaymentStatusChange={setSelectedPaymentStatus}
+      />
+      <HistoryDateRange
+        datePreset={datePreset}
+        calendarRange={calendarRange}
+        onPresetChange={handlePresetChange}
+        onCalendarChange={handleCalendarChange}
+      />
+    </div>
+  ), [datePreset, calendarRange, handlePresetChange, handleCalendarChange, selectedTypes, selectedStatus, selectedPaymentStatus, setSelectedTypes, setSelectedStatus, setSelectedPaymentStatus])
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -46,24 +65,6 @@ export default function HistoryPage() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
-
-      <div className="flex flex-wrap gap-3 items-center">
-        <HistoryDateRange
-          datePreset={datePreset}
-          calendarRange={calendarRange}
-          onPresetChange={handlePresetChange}
-          onCalendarChange={handleCalendarChange}
-        />
-
-        <HistoryFilters
-          selectedTypes={selectedTypes}
-          selectedStatus={selectedStatus}
-          selectedPaymentStatus={selectedPaymentStatus}
-          onTypesChange={setSelectedTypes}
-          onStatusChange={setSelectedStatus}
-          onPaymentStatusChange={setSelectedPaymentStatus}
-        />
-      </div>
 
       <DataTable<Order>
         hoverable
@@ -76,6 +77,7 @@ export default function HistoryPage() {
         enableSorting={true}
         enableSearch={false}
         defaultRowsPerPage={20}
+        topContent={topContent}
       />
 
       <OrderBillDrawer
