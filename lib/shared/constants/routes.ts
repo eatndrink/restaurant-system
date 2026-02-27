@@ -78,6 +78,9 @@ export const API_ROUTES = {
     RESTOCK: (id: string) => `/ingredients/${id}/restock`,
     ADJUST: (id: string) => `/ingredients/${id}/adjust`,
     BATCH_RESTOCK: '/ingredients/batch-restock',
+    LOGS: '/ingredients/logs',
+    DAILY_REPORT: '/ingredients/daily-report',
+    CLOSE_DAY: '/ingredients/close-day',
   },
   PERMISSIONS: '/permissions',
 } as const

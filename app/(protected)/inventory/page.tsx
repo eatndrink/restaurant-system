@@ -38,6 +38,7 @@ import {
   IngredientsTable,
   IngredientDrawer,
   StockIntakeDrawer,
+  StockLogsTab,
 } from "@/components/pos/inventory"
 import {
   PRODUCT_PERMISSIONS,
@@ -51,6 +52,7 @@ const SEARCH_PLACEHOLDERS: Record<InventoryTab, string> = {
   categories: "Search categories...",
   variants: "Search variants...",
   ingredients: "Search ingredients...",
+  "stock-logs": "Search logs...",
 }
 
 const ACTION_LABELS: Record<InventoryTab, string> = {
@@ -58,6 +60,7 @@ const ACTION_LABELS: Record<InventoryTab, string> = {
   categories: "Add Category",
   variants: "Add Variant",
   ingredients: "Add Ingredient",
+  "stock-logs": "",
 }
 
 export default function InventoryPage() {
@@ -184,22 +187,24 @@ export default function InventoryPage() {
     isSubmitting: isStockIntakeSubmitting,
   } = useStockIntakeDrawer()
 
-  const CREATE_PERMISSIONS: Record<InventoryTab, { permission: PermissionString; handler: () => void }> = {
+  const CREATE_PERMISSIONS: Record<InventoryTab, { permission: PermissionString; handler: () => void } | null> = {
     products: { permission: PRODUCT_PERMISSIONS.CREATE, handler: openProductCreate },
     categories: { permission: CATEGORY_PERMISSIONS.CREATE, handler: openCategoryCreate },
     variants: { permission: VARIANT_PERMISSIONS.CREATE, handler: openVariantCreate },
     ingredients: { permission: INGREDIENT_PERMISSIONS.CREATE, handler: openIngredientCreate },
+    "stock-logs": null,
   }
 
   const tabConfig = CREATE_PERMISSIONS[activeTab]
-  const actionLabel = hasPermission(tabConfig.permission) ? ACTION_LABELS[activeTab] : undefined
-  const onAction = hasPermission(tabConfig.permission) ? tabConfig.handler : undefined
+  const actionLabel = tabConfig && hasPermission(tabConfig.permission) ? ACTION_LABELS[activeTab] : undefined
+  const onAction = tabConfig && hasPermission(tabConfig.permission) ? tabConfig.handler : undefined
 
   const loadingMap: Record<InventoryTab, boolean> = {
     products: isLoadingProducts,
     categories: isLoadingCategories,
     variants: isLoadingVariants,
     ingredients: isLoadingIngredients,
+    "stock-logs": false,
   }
 
   const errorMap: Record<InventoryTab, Error | null> = {
@@ -207,6 +212,7 @@ export default function InventoryPage() {
     categories: categoriesError,
     variants: variantsError,
     ingredients: ingredientsError,
+    "stock-logs": null,
   }
 
   const isLoadingTab = loadingMap[activeTab]
@@ -260,6 +266,7 @@ export default function InventoryPage() {
           <Tab key="categories" title="Categories" />
           <Tab key="variants" title="Variants" />
           <Tab key="ingredients" title="Ingredients" />
+          <Tab key="stock-logs" title="Stock Logs" />
         </Tabs>
 
         {activeTab === 'products' && (
@@ -337,6 +344,10 @@ export default function InventoryPage() {
               onView={openIngredientView}
             />
           </>
+        )}
+
+        {activeTab === 'stock-logs' && (
+          <StockLogsTab searchQuery={searchQuery} />
         )}
       </div>
 

@@ -58,4 +58,4 @@ export const UNIT_OPTIONS: { key: string; label: string }[] = [
   { key: 'box', label: 'Box' },
 ]
 
-export type InventoryTab = 'products' | 'categories' | 'variants' | 'ingredients'
+export type InventoryTab = 'products' | 'categories' | 'variants' | 'ingredients' | 'stock-logs'
