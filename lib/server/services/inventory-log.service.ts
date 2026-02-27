@@ -2,6 +2,7 @@ import type { InventoryLogItem, InventoryLogsResponse, DailyInventoryReport, Dai
 import type { InventoryLogsQueryInput, DailyReportQueryInput, CloseDayInput } from '@/lib/server/validations/inventory-log.schema'
 
 import { prisma } from '@/lib/server/prisma'
+import { getBusinessDateStr, getBusinessDayRange } from '@/lib/server/utils/timezone'
 
 function toInventoryLogItem(log: any): InventoryLogItem {
   return {
@@ -22,20 +23,10 @@ function toInventoryLogItem(log: any): InventoryLogItem {
   }
 }
 
-function getTodayDate(): string {
-  return new Date().toISOString().split('T')[0]
-}
-
-function getDateRange(dateStr: string): { start: Date; end: Date } {
-  const start = new Date(`${dateStr}T00:00:00.000Z`)
-  const end = new Date(`${dateStr}T23:59:59.999Z`)
-  return { start, end }
-}
-
 export const inventoryLogService = {
-  getLogs: async (params: InventoryLogsQueryInput, tenantId: string): Promise<InventoryLogsResponse> => {
-    const date = params.date || getTodayDate()
-    const { start, end } = getDateRange(date)
+  getLogs: async (params: InventoryLogsQueryInput, tenantId: string, timezone: string): Promise<InventoryLogsResponse> => {
+    const date = params.date || getBusinessDateStr(timezone)
+    const { start, end } = getBusinessDayRange(date, timezone)
 
     const where: any = {
       tenantId,
@@ -65,10 +56,10 @@ export const inventoryLogService = {
     }
   },
 
-  getDailyReport: async (params: DailyReportQueryInput, tenantId: string): Promise<DailyInventoryReport> => {
-    const date = params.date || getTodayDate()
+  getDailyReport: async (params: DailyReportQueryInput, tenantId: string, timezone: string): Promise<DailyInventoryReport> => {
+    const date = params.date || getBusinessDateStr(timezone)
+    const { start, end } = getBusinessDayRange(date, timezone)
     const businessDate = new Date(`${date}T00:00:00.000Z`)
-    const { start, end } = getDateRange(date)
 
     const ingredients = await prisma.ingredient.findMany({
       where: { tenantId, isActive: true },
@@ -142,9 +133,9 @@ export const inventoryLogService = {
     }
   },
 
-  closeDay: async (data: CloseDayInput, userId: string, tenantId: string): Promise<CloseDayResponse> => {
+  closeDay: async (data: CloseDayInput, userId: string, tenantId: string, timezone: string): Promise<CloseDayResponse> => {
+    const { start, end } = getBusinessDayRange(data.businessDate, timezone)
     const businessDate = new Date(`${data.businessDate}T00:00:00.000Z`)
-    const { start, end } = getDateRange(data.businessDate)
 
     const existingClosed = await prisma.dailyInventory.findFirst({
       where: { tenantId, businessDate, closedAt: { not: null } },

@@ -15,6 +15,7 @@ import { toast } from '../toast'
 import { orderService } from '@/lib/client/services/order.service'
 import { useOptimisticMutation } from '@/lib/client/hooks/use-optimistic-mutation'
 import { TABLE_QUERY_KEYS } from '@/lib/client/queries/table.query'
+import { useAuthStore } from '@/lib/client/stores/auth.store'
 
 
 export const ORDER_QUERY_KEYS = {
@@ -26,19 +27,19 @@ export const ORDER_QUERY_KEYS = {
 }
 
 export function useOrders(filters?: OrderQuery) {
+  const tenantTimezone = useAuthStore(state => state.tenantSettings?.timezone)
+
   return useQuery({
     queryKey: ORDER_QUERY_KEYS.list(filters),
     queryFn: () => {
-      // Default to today if no dates provided
-      const today = new Date()
-      today.setHours(0, 0, 0, 0)
-      const endOfDay = new Date()
-      endOfDay.setHours(23, 59, 59, 999)
+      // Default to today's business date (YYYY-MM-DD) in tenant timezone
+      // Server converts to timezone-aware UTC range using tenant timezone from JWT
+      const todayStr = new Intl.DateTimeFormat('en-CA', tenantTimezone ? { timeZone: tenantTimezone } : undefined).format(new Date())
 
       const queryFilters: OrderQuery = {
         limit: 10000, // Fetch all for today
-        startDate: filters?.startDate || today.toISOString(),
-        endDate: filters?.endDate || endOfDay.toISOString(),
+        startDate: filters?.startDate || todayStr,
+        endDate: filters?.endDate || todayStr,
         ...filters
       }
       return orderService.getAll(queryFilters)

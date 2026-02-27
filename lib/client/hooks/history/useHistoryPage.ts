@@ -9,16 +9,9 @@ import { useOrders } from '@/lib/client/queries/order.query'
 
 export type DatePreset = 'today' | 'yesterday' | 'last7days' | 'thisMonth' | 'custom'
 
-function dateValueToISO(date: DateValue, endOfDay = false): string {
-  const d = new Date(date.year, date.month - 1, date.day)
-
-  if (endOfDay) {
-    d.setHours(23, 59, 59, 999)
-  } else {
-    d.setHours(0, 0, 0, 0)
-  }
-
-  return d.toISOString()
+function dateValueToDateStr(date: DateValue): string {
+  const pad = (n: number) => n.toString().padStart(2, '0')
+  return `${date.year}-${pad(date.month)}-${pad(date.day)}`
 }
 
 function getPresetRange(preset: Exclude<DatePreset, 'custom'>): RangeValue<DateValue> {
@@ -51,8 +44,8 @@ export function useHistoryPage() {
   const [searchQuery, setSearchQuery] = useState('')
 
   const activeDateRange = useMemo(() => ({
-    start: dateValueToISO(calendarRange.start),
-    end: dateValueToISO(calendarRange.end, true),
+    start: dateValueToDateStr(calendarRange.start),
+    end: dateValueToDateStr(calendarRange.end),
   }), [calendarRange])
 
   const { data, isLoading } = useOrders({

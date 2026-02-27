@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@heroui/drawer"
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
@@ -29,6 +30,8 @@ export function OrderDetailsDrawer({
   onOpenChange,
   onOpenPayment
 }: OrderDetailsDrawerProps) {
+  const bodyRef = useRef<HTMLDivElement>(null)
+
   const {
     order,
     isLoading,
@@ -99,6 +102,7 @@ export function OrderDetailsDrawer({
             </DrawerHeader>
 
             <DrawerBody className="overflow-y-auto">
+              <div ref={bodyRef}>
               {isLoading && (
                 <div className="flex items-center justify-center h-full">
                   <Spinner size="lg" label="Loading order details..." variant="wave" />
@@ -186,10 +190,11 @@ export function OrderDetailsDrawer({
                   )}
 
                   <div className="flex-1 overflow-hidden">
-                    <MenuSelectionStep orderCreation={orderCreation} hideFooter />
+                    <MenuSelectionStep orderCreation={orderCreation} hideFooter portalContainer={bodyRef.current} />
                   </div>
                 </div>
               )}
+              </div>
             </DrawerBody>
 
             {order && !isAddingItems && (

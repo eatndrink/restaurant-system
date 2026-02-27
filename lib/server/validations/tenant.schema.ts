@@ -36,6 +36,7 @@ export const tenantIdParamSchema = z.object({
 
 export const updateTenantSettingsSchema = z.object({
   currency: z.string().min(1, 'Currency is required'),
+  timezone: z.string().min(1, 'Timezone is required').optional(),
   taxRate: z.number().min(0, 'Tax rate cannot be negative').max(1, 'Tax rate cannot exceed 100%'),
   serviceCharge: z.number().min(0, 'Service charge cannot be negative').max(1, 'Service charge cannot exceed 100%').optional(),
   receiptHeader: z.string().max(255, 'Receipt header too long').optional(),

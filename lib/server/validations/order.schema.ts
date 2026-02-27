@@ -58,8 +58,8 @@ export const orderQuerySchema = z.object({
   status: z.enum(['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED']).optional(),
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']).optional(),
   search: z.string().optional(),
-  startDate: z.string().datetime().optional(),
-  endDate: z.string().datetime().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
   ...commonSchemas.pagination.shape
 })
 

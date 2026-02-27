@@ -4,17 +4,19 @@ import type { StockLogsView } from '@/lib/shared/constants/stock-logs.constants'
 import { useState, useMemo } from 'react'
 
 import { useInventoryLogs, useDailyInventoryReport } from '@/lib/client/queries/inventory-log.query'
+import { useAuthStore } from '@/lib/client/stores/auth.store'
 
-function getTodayDate(): string {
-  return new Date().toISOString().split('T')[0]
+function getTodayDate(timezone?: string): string {
+  return new Intl.DateTimeFormat('en-CA', timezone ? { timeZone: timezone } : undefined).format(new Date())
 }
 
 export function useStockLogsTab() {
+  const tenantTimezone = useAuthStore(state => state.tenantSettings?.timezone)
   const [activeView, setActiveView] = useState<StockLogsView>('logs')
   const [selectedType, setSelectedType] = useState<InventoryLogType | 'ALL'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
 
-  const today = getTodayDate()
+  const today = getTodayDate(tenantTimezone || undefined)
 
   const logsQuery = useInventoryLogs(
     {

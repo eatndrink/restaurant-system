@@ -45,6 +45,7 @@ model TenantSettings {
 
   // POS Settings
   currency        String  @default("PKR")
+  timezone        String  @default("Asia/Karachi")
   taxRate         Float   @default(0.0)
   serviceCharge   Float   @default(0.0)
 

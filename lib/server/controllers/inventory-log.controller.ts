@@ -9,7 +9,8 @@ import { createApiResponse, createApiError, getErrorStatusCode } from '@/lib/ser
 export const inventoryLogController = {
   getLogs: async (params: InventoryLogsQueryInput, context: AuthContext) => {
     try {
-      const result = await inventoryLogService.getLogs(params, context.user.tenantId!)
+      const timezone = context.tenantSettings?.timezone || 'Asia/Karachi'
+      const result = await inventoryLogService.getLogs(params, context.user.tenantId!, timezone)
       return NextResponse.json(createApiResponse(result))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -18,7 +19,8 @@ export const inventoryLogController = {
 
   getDailyReport: async (params: DailyReportQueryInput, context: AuthContext) => {
     try {
-      const result = await inventoryLogService.getDailyReport(params, context.user.tenantId!)
+      const timezone = context.tenantSettings?.timezone || 'Asia/Karachi'
+      const result = await inventoryLogService.getDailyReport(params, context.user.tenantId!, timezone)
       return NextResponse.json(createApiResponse(result))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -27,7 +29,8 @@ export const inventoryLogController = {
 
   closeDay: async (data: CloseDayInput, context: AuthContext) => {
     try {
-      const result = await inventoryLogService.closeDay(data, context.user.id, context.user.tenantId!)
+      const timezone = context.tenantSettings?.timezone || 'Asia/Karachi'
+      const result = await inventoryLogService.closeDay(data, context.user.id, context.user.tenantId!, timezone)
       return NextResponse.json(createApiResponse(result, 'Business day closed successfully'))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })

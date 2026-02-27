@@ -96,7 +96,7 @@ export function TableDrawer({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       size="md"
-      placement="bottom"
+      placement="right"
       onClose={resetState}
     >
       <DrawerContent>

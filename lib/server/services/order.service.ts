@@ -1,4 +1,4 @@
-import type { Order, OrderItem, OrderStatus } from '@/lib/shared/types'
+import type { Order, OrderItem, OrderStatus, TokenTenantSettings } from '@/lib/shared/types'
 
 import { workflowService } from './workflow.service'
 
@@ -10,6 +10,7 @@ import {
   type OrderQueryInput
 } from '@/lib/server/validations/order.schema'
 import { prisma } from '@/lib/server/prisma'
+import { getStartOfBusinessDay, getBusinessDayRange, formatOrderNumber } from '@/lib/server/utils/timezone'
 
 // ============================================================================
 // Transform Functions - Map Prisma results to frontend types
@@ -93,12 +94,11 @@ function calculateTotalsFromVariants(
 async function fetchOrderPrerequisites(
   items: Array<{ productVariantId: string; quantity: number }>,
   tenantId: string,
-  tenantSettings: { taxRate: number; serviceCharge: number },
+  tenantSettings: TokenTenantSettings,
   tableId?: string
 ) {
   const variantIds = items.map(item => item.productVariantId)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  const todayStart = getStartOfBusinessDay(tenantSettings.timezone)
 
   const [productVariants, orderCount, table] = await Promise.all([
     prisma.productVariant.findMany({
@@ -111,7 +111,7 @@ async function fetchOrderPrerequisites(
       }
     }),
     prisma.order.count({
-      where: { tenantId, createdAt: { gte: today } }
+      where: { tenantId, createdAt: { gte: todayStart } }
     }),
     tableId
       ? prisma.table.findFirst({ where: { id: tableId, tenantId }, select: { number: true } })
@@ -122,8 +122,7 @@ async function fetchOrderPrerequisites(
     throw new Error('Some product variants not found or do not belong to this tenant')
   }
 
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '')
-  const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(3, '0')}`
+  const orderNumber = formatOrderNumber(orderCount, tenantSettings.timezone)
 
   const totals = calculateTotalsFromVariants(items, productVariants, tenantSettings)
 
@@ -144,8 +143,9 @@ const orderItemsInclude = {
 // ============================================================================
 
 export const orderService = {
-  async getOrders(params: OrderQueryInput, tenantId: string) {
+  async getOrders(params: OrderQueryInput, tenantId: string, tenantSettings?: TokenTenantSettings | null) {
     const { page = 1, limit = 10, status, type, search, startDate, endDate } = params
+    const timezone = tenantSettings?.timezone || 'Asia/Karachi'
 
     const whereClause: any = { tenantId }
 
@@ -166,8 +166,20 @@ export const orderService = {
 
     if (startDate || endDate) {
       whereClause.createdAt = {}
-      if (startDate) whereClause.createdAt.gte = new Date(startDate)
-      if (endDate) whereClause.createdAt.lte = new Date(endDate)
+      if (startDate) {
+        if (startDate.length === 10) {
+          whereClause.createdAt.gte = getBusinessDayRange(startDate, timezone).start
+        } else {
+          whereClause.createdAt.gte = new Date(startDate)
+        }
+      }
+      if (endDate) {
+        if (endDate.length === 10) {
+          whereClause.createdAt.lte = getBusinessDayRange(endDate, timezone).end
+        } else {
+          whereClause.createdAt.lte = new Date(endDate)
+        }
+      }
     }
 
     const [orders, total] = await Promise.all([
@@ -221,7 +233,7 @@ export const orderService = {
     data: CreateOrderInput,
     userId: string,
     tenantId: string,
-    tenantSettings: { taxRate: number; serviceCharge: number }
+    tenantSettings: TokenTenantSettings
   ) {
     const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
@@ -275,7 +287,7 @@ export const orderService = {
     data: CreateOrderInput & { paymentMethod: string; paidAmount?: number },
     userId: string,
     tenantId: string,
-    tenantSettings: { taxRate: number; serviceCharge: number }
+    tenantSettings: TokenTenantSettings
   ) {
     const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
@@ -367,7 +379,7 @@ export const orderService = {
     orderId: string,
     data: UpdateOrderItemsInput,
     tenantId: string,
-    tenantSettings: { taxRate: number; serviceCharge: number }
+    tenantSettings: TokenTenantSettings
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },

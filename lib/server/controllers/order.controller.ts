@@ -26,7 +26,7 @@ export const orderController = {
         )
       }
 
-      const result = await orderService.getOrders(queryParams, tenantId)
+      const result = await orderService.getOrders(queryParams, tenantId, context.tenantSettings)
 
       return NextResponse.json(createApiResponse(result, 'Orders retrieved successfully'))
     } catch (error: any) {

@@ -9,7 +9,7 @@ import { Tab, Tabs } from "@heroui/tabs"
 import { Avatar } from "@heroui/avatar"
 import { Divider } from "@heroui/divider"
 import { Select, SelectItem } from "@heroui/select"
-import { Money, CreditCard, CheckCircle, X } from "@phosphor-icons/react"
+import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react"
 
 import { useProcessPayment } from "@/lib/client/queries/order.query"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
@@ -107,7 +107,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                 size="sm"
                 onPress={onClose}
               >
-                <X size={20} weight="bold" />
+                <XIcon size={20} weight="bold" />
               </Button>
             </ModalHeader>
 
@@ -207,7 +207,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                       key="CASH"
                       title={
                         <div className="flex items-center gap-2">
-                          <Money size={18} weight="duotone" />
+                          <MoneyIcon size={18} weight="duotone" />
                           <span>Cash</span>
                         </div>
                       }
@@ -280,7 +280,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                       key="CARD"
                       title={
                         <div className="flex items-center gap-2">
-                          <CreditCard size={18} weight="duotone" />
+                          <CreditCardIcon size={18} weight="duotone" />
                           <span>Card</span>
                         </div>
                       }
@@ -337,7 +337,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                   color="primary"
                   radius="lg"
                   size="lg"
-                  startContent={<CheckCircle size={20} weight="bold" />}
+                  startContent={<CheckCircleIcon size={20} weight="bold" />}
                   onPress={() => handleConfirmPayment(onClose)}
                   isDisabled={!canPay}
                   isLoading={processPaymentMutation.isPending}
