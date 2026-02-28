@@ -144,6 +144,7 @@ const orderItemsInclude = {
 
 export const orderService = {
   async getOrders(params: OrderQueryInput, tenantId: string, tenantSettings?: TokenTenantSettings | null) {
+    const DATE_ONLY_FORMAT_LENGTH = 10
     const { page = 1, limit = 10, status, type, search, startDate, endDate } = params
     const timezone = tenantSettings?.timezone || 'Asia/Karachi'
 
@@ -167,14 +168,14 @@ export const orderService = {
     if (startDate || endDate) {
       whereClause.createdAt = {}
       if (startDate) {
-        if (startDate.length === 10) {
+        if (startDate.length === DATE_ONLY_FORMAT_LENGTH) {
           whereClause.createdAt.gte = getBusinessDayRange(startDate, timezone).start
         } else {
           whereClause.createdAt.gte = new Date(startDate)
         }
       }
       if (endDate) {
-        if (endDate.length === 10) {
+        if (endDate.length === DATE_ONLY_FORMAT_LENGTH) {
           whereClause.createdAt.lte = getBusinessDayRange(endDate, timezone).end
         } else {
           whereClause.createdAt.lte = new Date(endDate)

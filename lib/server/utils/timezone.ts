@@ -35,10 +35,11 @@ function getOffsetMinutes(date: Date, timezone: string): number {
       .map(p => [p.type, parseInt(p.value)])
   )
 
-  const utcMs = Date.UTC(utcParts.year, utcParts.month - 1, utcParts.day, utcParts.hour, utcParts.minute, utcParts.second)
-  const tzMs = Date.UTC(tzParts.year, tzParts.month - 1, tzParts.day, tzParts.hour, tzParts.minute, tzParts.second)
+  // Both utcTimeAsMs and tzTimeAsMs represent the same wall-clock time interpreted in UTC and the target timezone, respectively.
+  const utcTimeAsMs = Date.UTC(utcParts.year, utcParts.month - 1, utcParts.day, utcParts.hour, utcParts.minute, utcParts.second)
+  const tzTimeAsMs = Date.UTC(tzParts.year, tzParts.month - 1, tzParts.day, tzParts.hour, tzParts.minute, tzParts.second)
 
-  return (tzMs - utcMs) / 60_000
+  return (tzTimeAsMs - utcTimeAsMs) / 60_000
 }
 
 export function getBusinessDateStr(timezone: string): string {

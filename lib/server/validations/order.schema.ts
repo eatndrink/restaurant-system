@@ -58,8 +58,14 @@ export const orderQuerySchema = z.object({
   status: z.enum(['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED']).optional(),
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']).optional(),
   search: z.string().optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  startDate: z.string().refine(
+    (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) || !isNaN(Date.parse(v)),
+    'Must be YYYY-MM-DD or a valid ISO datetime'
+  ).optional(),
+  endDate: z.string().refine(
+    (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) || !isNaN(Date.parse(v)),
+    'Must be YYYY-MM-DD or a valid ISO datetime'
+  ).optional(),
   ...commonSchemas.pagination.shape
 })
 
