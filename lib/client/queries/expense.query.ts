@@ -25,6 +25,7 @@ export const EXPENSE_QUERY_KEYS = {
 // ── Expenses ──────────────────────────────────────────────
 
 export function useExpenses(filters?: {
+  sessionId?: string
   categoryId?: string
   paymentMethod?: string
   startDate?: string
@@ -144,10 +145,10 @@ export function useDeleteExpenseCategory() {
 
 // ── Cash Book ─────────────────────────────────────────────
 
-export function useCashBook(date: string) {
+export function useCashBook(date: string, sessionId?: string) {
   return useQuery({
-    queryKey: EXPENSE_QUERY_KEYS.cashBook(date),
-    queryFn: () => cashBookService.getDailySummary(date),
+    queryKey: [...EXPENSE_QUERY_KEYS.cashBook(date), sessionId] as const,
+    queryFn: () => cashBookService.getDailySummary(date, sessionId),
     enabled: !!date,
   })
 }

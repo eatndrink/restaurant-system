@@ -2,18 +2,19 @@
 
 import type { InventoryLogItem, InventoryLogType, DailyInventoryItem } from "@/lib/shared/types"
 import type { StockLogsView } from "@/lib/shared/constants/stock-logs.constants"
+import type { DateValue } from "@internationalized/date"
 
-import { useCallback, useMemo } from "react"
+import { useCallback, useEffect, useMemo } from "react"
 import { Tab, Tabs } from "@heroui/tabs"
 import { Chip } from "@heroui/chip"
-import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 import { Select, SelectItem } from "@heroui/select"
-import { CheckCircleIcon, ClockCounterClockwiseIcon, ChartBarIcon, LockIcon } from "@phosphor-icons/react"
+import { DatePicker } from "@heroui/date-picker"
+import { getLocalTimeZone, parseDate, today } from "@internationalized/date"
+import { ClockCounterClockwiseIcon, ChartBarIcon, LockIcon } from "@phosphor-icons/react"
 
 import { useStockLogsTab } from "@/lib/client/hooks/inventory/useStockLogsTab"
-import { useCloseDay } from "@/lib/client/queries/inventory-log.query"
 import { DataTable } from "@/components/ui/data-table"
 import { STOCK_LOG_COLUMNS, DAILY_REPORT_COLUMNS, INVENTORY_LOG_TYPE_LABELS } from "@/lib/shared/constants/stock-logs.constants"
 import { renderLogCell, renderReportCell } from "@/components/pos/inventory/components/StockLogsColumns"
@@ -35,19 +36,28 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
         reportItems,
         report,
         isLoadingReport,
-        today,
+        selectedDate,
+        setSelectedDate,
     } = useStockLogsTab()
 
-    const closeDayMutation = useCloseDay()
-
     // Sync external search query with hook
-    useMemo(() => {
+    useEffect(() => {
         setSearchQuery(searchQuery)
     }, [searchQuery, setSearchQuery])
 
-    const handleCloseDay = () => {
-        closeDayMutation.mutate({ businessDate: today })
-    }
+    const dateValue = useMemo(() => {
+        try {
+            return parseDate(selectedDate)
+        } catch {
+            return today(getLocalTimeZone())
+        }
+    }, [selectedDate])
+
+    const handleDateChange = useCallback((value: DateValue | null) => {
+        if (value) {
+            setSelectedDate(value.toString())
+        }
+    }, [setSelectedDate])
 
     const renderLog = useCallback(
         (log: InventoryLogItem, columnKey: string) => renderLogCell(log, columnKey),
@@ -84,39 +94,39 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
             </Select>
             <div className="flex-1" />
             <Chip size="sm" variant="flat" color="default">
-                {logsTotal} {logsTotal === 1 ? 'entry' : 'entries'} today
+                {logsTotal} {logsTotal === 1 ? 'entry' : 'entries'} on {selectedDate}
             </Chip>
         </div>
-    ), [selectedType, setSelectedType, logsTotal, logTypeOptions])
+    ), [selectedType, setSelectedType, logsTotal, logTypeOptions, selectedDate])
 
     const reportTopContent = useMemo(() => (
         <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2">
-                {report?.isClosed ? (
-                    <Chip size="sm" variant="flat" color="success" startContent={<LockIcon size={14} />}>
-                        Day Closed {report.closedAt ? `at ${new Date(report.closedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
-                    </Chip>
-                ) : (
-                    <Chip size="sm" variant="flat" color="warning">
-                        Day Open
-                    </Chip>
-                )}
-            </div>
-            {!report?.isClosed && (
-                <Button
+            <div className="flex items-center gap-3">
+                <DatePicker
+                    aria-label="Daily report date"
                     size="sm"
-                    color="primary"
                     radius="lg"
                     variant="flat"
-                    startContent={<CheckCircleIcon size={16} weight="duotone" />}
-                    onPress={handleCloseDay}
-                    isLoading={closeDayMutation.isPending}
-                >
-                    Close Day
-                </Button>
-            )}
+                    value={dateValue}
+                    maxValue={today(getLocalTimeZone())}
+                    onChange={handleDateChange}
+                    className="w-44"
+                />
+                {report?.isClosed ? (
+                  <Chip size="sm" variant="flat" color="success" startContent={<LockIcon size={14} />}>
+                    Date closed
+                  </Chip>
+                ) : (
+                  <Chip size="sm" variant="flat" color="warning">
+                    Date open
+                  </Chip>
+                )}
+            </div>
+            <Chip size="sm" variant="flat" color="default">
+                {report?.sessionCount ?? 0} {report?.sessionCount === 1 ? 'session' : 'sessions'}
+            </Chip>
         </div>
-    ), [report, closeDayMutation.isPending, handleCloseDay])
+    ), [report, dateValue, handleDateChange])
 
     return (
         <div className="space-y-4">
@@ -188,7 +198,7 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                         data={reportItems}
                         renderCell={renderReport}
                         isLoading={isLoadingReport}
-                        emptyContent="No inventory data for today"
+                        emptyContent="No inventory data for the selected business date"
                         enablePagination={true}
                         enableSorting={true}
                         enableSearch={false}

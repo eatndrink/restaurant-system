@@ -51,7 +51,13 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.createOrder(validatedData, userId, tenantId, tenantSettings)
+      const order = await orderService.createOrder(
+        validatedData,
+        userId,
+        tenantId,
+        tenantSettings,
+        context.openSession!.id
+      )
 
       return NextResponse.json(
         createApiResponse(order, 'Order created successfully'),
@@ -79,7 +85,13 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.createOrderWithPayment(validatedData, userId, tenantId, tenantSettings)
+      const order = await orderService.createOrderWithPayment(
+        validatedData,
+        userId,
+        tenantId,
+        tenantSettings,
+        context.openSession!.id
+      )
 
       return NextResponse.json(
         createApiResponse(order, 'Order created and payment processed'),
@@ -140,7 +152,7 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.updateOrderStatus(orderId, validatedData, tenantId)
+      const order = await orderService.updateOrderStatus(orderId, validatedData, tenantId, context.openSession!.id)
 
       return NextResponse.json(createApiResponse(order, 'Order status updated successfully'))
     } catch (error: any) {
@@ -168,7 +180,13 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.updateOrderItems(orderId, validatedData, tenantId, tenantSettings)
+      const order = await orderService.updateOrderItems(
+        orderId,
+        validatedData,
+        tenantId,
+        tenantSettings,
+        context.openSession!.id
+      )
 
       return NextResponse.json(createApiResponse(order, 'Order items updated successfully'))
     } catch (error: any) {
@@ -195,7 +213,7 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.processPayment(orderId, validatedData, tenantId)
+      const order = await orderService.processPayment(orderId, validatedData, tenantId, context.openSession!.id)
 
       return NextResponse.json(createApiResponse(order, 'Payment processed successfully'))
     } catch (error: any) {

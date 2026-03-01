@@ -263,6 +263,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
         isActive: true,
         isAvailable: true,
         variants: [variant],
+        updatedAt: '',
       }
 
       newItems.set(item.productVariantId, {

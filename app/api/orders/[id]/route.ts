@@ -7,7 +7,7 @@ import {
   processPaymentSchema
 } from '@/lib/server/validations/order.schema'
 import { orderController } from '@/lib/server/controllers/order.controller'
-import { withPermission } from '@/lib/server/middleware/auth.middleware'
+import { withPermission, withOpenSession } from '@/lib/server/middleware/auth.middleware'
 
 export const GET = withPermission(
   'orders.read',
@@ -25,7 +25,7 @@ export const GET = withPermission(
   }
 )
 
-export const PATCH = withPermission(
+export const PATCH = withOpenSession(
   'orders.update',
   async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
     try {
@@ -85,7 +85,7 @@ export const PATCH = withPermission(
   }
 )
 
-export const DELETE = withPermission(
+export const DELETE = withOpenSession(
   'orders.delete',
   async (_request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
     try {

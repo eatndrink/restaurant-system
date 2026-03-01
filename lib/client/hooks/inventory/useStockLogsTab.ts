@@ -15,18 +15,17 @@ export function useStockLogsTab() {
   const [activeView, setActiveView] = useState<StockLogsView>('logs')
   const [selectedType, setSelectedType] = useState<InventoryLogType | 'ALL'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
-
-  const today = getTodayDate(tenantTimezone || undefined)
+  const [selectedDate, setSelectedDate] = useState(() => getTodayDate(tenantTimezone || undefined))
 
   const logsQuery = useInventoryLogs(
     {
-      date: today,
+      date: selectedDate,
       type: selectedType !== 'ALL' ? selectedType : undefined,
     },
     activeView === 'logs'
   )
 
-  const reportQuery = useDailyInventoryReport(today, activeView === 'report')
+  const reportQuery = useDailyInventoryReport({ date: selectedDate }, activeView === 'report')
 
   const filteredLogs = useMemo(() => {
     if (!logsQuery.data?.logs) return []
@@ -66,6 +65,7 @@ export function useStockLogsTab() {
     report: reportQuery.data,
     isLoadingReport: reportQuery.isLoading,
 
-    today,
+    selectedDate,
+    setSelectedDate,
   }
 }

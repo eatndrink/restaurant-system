@@ -13,6 +13,7 @@ import { API_ROUTES } from '@/lib/shared/constants/routes'
 
 export const expenseService = {
   getAll: async (filters?: {
+    sessionId?: string
     categoryId?: string
     paymentMethod?: string
     startDate?: string
@@ -22,6 +23,7 @@ export const expenseService = {
   }): Promise<{ expenses: Expense[]; pagination: any }> => {
     const params = new URLSearchParams()
     if (filters) {
+      if (filters.sessionId) params.append('sessionId', filters.sessionId)
       if (filters.categoryId) params.append('categoryId', filters.categoryId)
       if (filters.paymentMethod) params.append('paymentMethod', filters.paymentMethod)
       if (filters.startDate) params.append('startDate', filters.startDate)
@@ -76,8 +78,13 @@ export const expenseCategoryService = {
 }
 
 export const cashBookService = {
-  getDailySummary: async (date: string): Promise<DailyCashBook> => {
-    const response = await apiClient.get(`${API_ROUTES.CASH_BOOK}?date=${date}`)
+  getDailySummary: async (date: string, sessionId?: string): Promise<DailyCashBook> => {
+    const params = new URLSearchParams({ date })
+    if (sessionId) {
+      params.append('sessionId', sessionId)
+    }
+
+    const response = await apiClient.get(`${API_ROUTES.CASH_BOOK}?${params.toString()}`)
     return response.data
   },
 }

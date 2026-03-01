@@ -106,7 +106,13 @@ export const ingredientService = {
     })
   },
 
-  restock: async (id: string, data: RestockIngredientInput, userId: string, tenantId: string): Promise<Ingredient> => {
+  restock: async (
+    id: string,
+    data: RestockIngredientInput,
+    userId: string,
+    tenantId: string,
+    sessionId: string
+  ): Promise<Ingredient> => {
     return prisma.$transaction(async (tx) => {
       const ingredient = await tx.ingredient.findFirst({
         where: { id, tenantId },
@@ -138,6 +144,7 @@ export const ingredientService = {
           newStock,
           notes: data.notes,
           performedById: userId,
+          sessionId,
         },
       })
 
@@ -145,7 +152,13 @@ export const ingredientService = {
     })
   },
 
-  adjustStock: async (id: string, data: AdjustStockInput, userId: string, tenantId: string): Promise<Ingredient> => {
+  adjustStock: async (
+    id: string,
+    data: AdjustStockInput,
+    userId: string,
+    tenantId: string,
+    sessionId: string
+  ): Promise<Ingredient> => {
     return prisma.$transaction(async (tx) => {
       const ingredient = await tx.ingredient.findFirst({
         where: { id, tenantId },
@@ -179,6 +192,7 @@ export const ingredientService = {
           newStock,
           notes: data.notes,
           performedById: userId,
+          sessionId,
         },
       })
 
@@ -186,7 +200,12 @@ export const ingredientService = {
     })
   },
 
-  batchRestock: async (data: BatchRestockInput, userId: string, tenantId: string): Promise<BatchRestockResponse> => {
+  batchRestock: async (
+    data: BatchRestockInput,
+    userId: string,
+    tenantId: string,
+    sessionId: string
+  ): Promise<BatchRestockResponse> => {
     return prisma.$transaction(async (tx) => {
       for (const item of data.items) {
         const ingredient = await tx.ingredient.findFirst({
@@ -219,6 +238,7 @@ export const ingredientService = {
             newStock,
             notes: item.notes,
             performedById: userId,
+            sessionId,
           },
         })
       }

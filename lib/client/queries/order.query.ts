@@ -16,6 +16,7 @@ import { orderService } from '@/lib/client/services/order.service'
 import { useOptimisticMutation } from '@/lib/client/hooks/use-optimistic-mutation'
 import { TABLE_QUERY_KEYS } from '@/lib/client/queries/table.query'
 import { useAuthStore } from '@/lib/client/stores/auth.store'
+import { handleApiError } from '@/lib/client/utils/error-handler'
 
 
 export const ORDER_QUERY_KEYS = {
@@ -67,7 +68,7 @@ export function useCreateOrder() {
       toast.success(`Order ${newOrder.orderNumber} created successfully`)
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to create order')
+      handleApiError(error, 'Failed to create order')
     },
   })
 }
@@ -83,7 +84,7 @@ export function useCreateOrderWithPayment() {
       toast.success(`Order ${newOrder.orderNumber} created and paid`)
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to create order')
+      handleApiError(error, 'Failed to create order')
     },
   })
 }
@@ -115,7 +116,7 @@ export function useUpdateOrderItems() {
       toast.success('Order items updated')
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to update order items')
+      handleApiError(error, 'Failed to update order items')
     },
   })
 }
@@ -133,7 +134,7 @@ export function useProcessPayment() {
       toast.success('Payment processed successfully')
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to process payment')
+      handleApiError(error, 'Failed to process payment')
     },
   })
 }
@@ -150,7 +151,7 @@ export function useCancelOrder() {
       toast.success('Order cancelled')
     },
     onError: (error: any) => {
-      toast.error(error.message || 'Failed to cancel order')
+      handleApiError(error, 'Failed to cancel order')
     },
   })
 }

@@ -33,6 +33,7 @@ model Tenant {
   ingredients        Ingredient[]
   inventoryLogs      InventoryLog[]
   dailyInventories   DailyInventory[]
+  businessSessions   BusinessSession[]
   dailyDemands       DailyDemand[]
   expenseCategories  ExpenseCategory[]
   expenses           Expense[]
@@ -102,6 +103,8 @@ model UserProfile {
 
   // Inventory
   inventoryLogs  InventoryLog[]
+  openedSessions BusinessSession[] @relation("SessionOpenedBy")
+  closedSessions BusinessSession[] @relation("SessionClosedBy")
   demandsCreated DailyDemand[] @relation("DemandCreatedBy")
 
   // Expenses
@@ -289,6 +292,9 @@ model Order {
   // Staff assignment
   createdById String
   createdBy   UserProfile @relation(fields: [createdById], references: [id])
+
+  sessionId String?
+  session   BusinessSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
   
   // Customer info (optional)
   customerName  String?
@@ -324,6 +330,7 @@ model Order {
   @@unique([tenantId, orderNumber])
   @@index([tenantId, status])
   @@index([tenantId, createdAt])
+  @@index([tenantId, sessionId, createdAt])
   @@index([tenantId, orderNumber])
   @@map("orders")
 }
@@ -455,10 +462,14 @@ model InventoryLog {
   performedById String
   performedBy   UserProfile      @relation(fields: [performedById], references: [id])
 
+  sessionId String?
+  session   BusinessSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
   createdAt     DateTime         @default(now())
 
   @@index([tenantId, ingredientId])
   @@index([tenantId, createdAt])
+  @@index([tenantId, sessionId, createdAt])
   @@index([ingredientId, type])
   @@map("inventory_logs")
 }
@@ -469,6 +480,9 @@ model DailyInventory {
   tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   ingredientId  String
   ingredient    Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  sessionId String?
+  session   BusinessSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
 
   businessDate  DateTime   @db.Date
 
@@ -485,9 +499,38 @@ model DailyInventory {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
-  @@unique([tenantId, ingredientId, businessDate])
+  @@unique([tenantId, ingredientId, sessionId])
   @@index([tenantId, businessDate])
+  @@index([tenantId, sessionId, businessDate])
   @@map("daily_inventories")
+}
+
+model BusinessSession {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  status   BusinessSessionStatus @default(OPEN)
+
+  openedAt   DateTime
+  openedById String
+  openedBy   UserProfile @relation("SessionOpenedBy", fields: [openedById], references: [id])
+
+  closedAt   DateTime?
+  closedById String?
+  closedBy   UserProfile? @relation("SessionClosedBy", fields: [closedById], references: [id])
+
+  orders           Order[]
+  inventoryLogs    InventoryLog[]
+  dailyInventories DailyInventory[]
+  expenses         Expense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, status, openedAt])
+  @@index([tenantId, openedAt])
+  @@map("business_sessions")
 }
 
 model DailyDemand {
@@ -537,6 +580,11 @@ enum InventoryLogType {
   WASTE
 }
 
+enum BusinessSessionStatus {
+  OPEN
+  CLOSED
+}
+
 enum DemandStatus {
   PENDING
   PARTIAL
@@ -572,6 +620,9 @@ model Expense {
   tenantId    String
   tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  sessionId   String?
+  session     BusinessSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
   categoryId  String
   category    ExpenseCategory @relation(fields: [categoryId], references: [id])
 
@@ -587,6 +638,7 @@ model Expense {
   updatedAt   DateTime        @updatedAt
 
   @@index([tenantId, date])
+  @@index([tenantId, sessionId, date])
   @@index([tenantId, categoryId])
   @@map("expenses")
 }

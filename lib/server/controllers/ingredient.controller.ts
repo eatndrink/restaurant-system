@@ -59,7 +59,13 @@ export const ingredientController = {
 
   restock: async (id: string, data: RestockIngredientInput, context: AuthContext) => {
     try {
-      const ingredient = await ingredientService.restock(id, data, context.user.id, context.user.tenantId!)
+      const ingredient = await ingredientService.restock(
+        id,
+        data,
+        context.user.id,
+        context.user.tenantId!,
+        context.openSession!.id
+      )
       return NextResponse.json(createApiResponse(ingredient, 'Stock updated'))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -68,7 +74,13 @@ export const ingredientController = {
 
   adjustStock: async (id: string, data: AdjustStockInput, context: AuthContext) => {
     try {
-      const ingredient = await ingredientService.adjustStock(id, data, context.user.id, context.user.tenantId!)
+      const ingredient = await ingredientService.adjustStock(
+        id,
+        data,
+        context.user.id,
+        context.user.tenantId!,
+        context.openSession!.id
+      )
       return NextResponse.json(createApiResponse(ingredient, 'Stock adjusted'))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -77,7 +89,12 @@ export const ingredientController = {
 
   batchRestock: async (data: BatchRestockInput, context: AuthContext) => {
     try {
-      const result = await ingredientService.batchRestock(data, context.user.id, context.user.tenantId!)
+      const result = await ingredientService.batchRestock(
+        data,
+        context.user.id,
+        context.user.tenantId!,
+        context.openSession!.id
+      )
       return NextResponse.json(createApiResponse(result, `${result.restockedCount} ingredient(s) restocked`))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })

@@ -3,9 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 import { createOrderWithPaymentSchema } from '@/lib/server/validations/order.schema'
 import { orderController } from '@/lib/server/controllers/order.controller'
-import { withPermission } from '@/lib/server/middleware/auth.middleware'
+import { withOpenSession } from '@/lib/server/middleware/auth.middleware'
 
-export const POST = withPermission('orders.create', async (request: NextRequest, context) => {
+export const POST = withOpenSession('orders.create', async (request: NextRequest, context) => {
   try {
     const body = await request.json()
     const validation = validateRequest(createOrderWithPaymentSchema, body)

@@ -143,6 +143,7 @@ export const categoryService = {
             image: true,
             isActive: true,
             isAvailable: true,
+            updatedAt: true,
             productVariants: {
               where: { isAvailable: true },
               select: {
@@ -181,6 +182,7 @@ export const categoryService = {
         image: p.image,
         isActive: p.isActive,
         isAvailable: p.isAvailable,
+        updatedAt: p.updatedAt.toISOString(),
         variants: p.productVariants.map(pv => ({
           id: pv.id,
           variantId: pv.variantId,

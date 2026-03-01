@@ -1,17 +1,24 @@
-import type { Expense } from '@/lib/shared/types'
+import type { Expense, TokenTenantSettings } from '@/lib/shared/types'
 import type {
   CreateExpenseInput,
   UpdateExpenseInput,
   ExpenseQueryInput,
 } from '@/lib/server/validations/expense.schema'
-import type { TokenTenantSettings } from '@/lib/shared/types'
 
 import { prisma } from '@/lib/server/prisma'
-import { getBusinessDateStr } from '@/lib/server/utils/timezone'
+import { AppError } from '@/lib/server/errors/app-error'
+import { getBusinessDayRange, getDateStrInTimezone } from '@/lib/server/utils/timezone'
+
+const INCLUDE_LEGACY_NULL_SESSION_DATA = true
+
+function toDateOnly(dateStr: string): Date {
+  return new Date(`${dateStr}T00:00:00.000Z`)
+}
 
 function toExpense(row: any): Expense {
   return {
     id: row.id,
+    sessionId: row.sessionId ?? null,
     amount: row.amount,
     description: row.description ?? null,
     paymentMethod: row.paymentMethod,
@@ -31,26 +38,80 @@ const expenseInclude = {
   createdBy: { select: { name: true } },
 }
 
+async function getSessionIdsForDateRange(
+  tenantId: string,
+  startDate: string,
+  endDate: string,
+  timezone: string
+): Promise<string[]> {
+  const { start } = getBusinessDayRange(startDate, timezone)
+  const { end } = getBusinessDayRange(endDate, timezone)
+
+  const sessions = await prisma.businessSession.findMany({
+    where: {
+      tenantId,
+      openedAt: {
+        gte: start,
+        lte: end,
+      },
+    },
+    select: { id: true },
+  })
+
+  return sessions.map((session) => session.id)
+}
+
 export const expenseService = {
   async getAll(
     params: ExpenseQueryInput,
     tenantId: string,
+    tenantSettings?: TokenTenantSettings | null,
   ) {
-    const { page = 1, limit = 10, categoryId, paymentMethod, startDate, endDate } = params
+    const timezone = tenantSettings?.timezone || 'Asia/Karachi'
+    const {
+      page = 1,
+      limit = 10,
+      sessionId,
+      categoryId,
+      paymentMethod,
+      startDate,
+      endDate,
+    } = params
 
     const where: any = { tenantId }
 
-    if (categoryId) where.categoryId = categoryId
-    if (paymentMethod) where.paymentMethod = paymentMethod
+    if (sessionId) {
+      where.sessionId = sessionId
+    }
 
-    // Expense.date is @db.Date (PostgreSQL DATE) — query with plain date values, not timestamps
+    if (categoryId) {
+      where.categoryId = categoryId
+    }
+
+    if (paymentMethod) {
+      where.paymentMethod = paymentMethod
+    }
+
     if (startDate || endDate) {
-      where.date = {}
-      if (startDate) {
-        where.date.gte = new Date(startDate + 'T00:00:00.000Z')
+      const rangeStart = startDate || endDate!
+      const rangeEnd = endDate || startDate!
+      where.date = {
+        gte: toDateOnly(rangeStart),
+        lte: toDateOnly(rangeEnd),
       }
-      if (endDate) {
-        where.date.lte = new Date(endDate + 'T00:00:00.000Z')
+
+      if (!sessionId) {
+        const sessionIds = await getSessionIdsForDateRange(tenantId, rangeStart, rangeEnd, timezone)
+
+        if (sessionIds.length > 0) {
+          where.OR = [{ sessionId: { in: sessionIds } }]
+
+          if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
+            where.OR.push({ sessionId: null })
+          }
+        } else if (!INCLUDE_LEGACY_NULL_SESSION_DATA) {
+          where.sessionId = { not: null }
+        }
       }
     }
 
@@ -81,6 +142,7 @@ export const expenseService = {
       where: { id, tenantId },
       include: expenseInclude,
     })
+
     return expense ? toExpense(expense) : null
   },
 
@@ -88,47 +150,101 @@ export const expenseService = {
     data: CreateExpenseInput,
     userId: string,
     tenantId: string,
-    tenantSettings?: TokenTenantSettings | null
+    tenantSettings: TokenTenantSettings | null | undefined,
+    openSessionId: string
   ): Promise<Expense> {
     const timezone = tenantSettings?.timezone || 'Asia/Karachi'
-    const todayStr = getBusinessDateStr(timezone)
+
+    const session = await prisma.businessSession.findFirst({
+      where: {
+        id: openSessionId,
+        tenantId,
+        status: 'OPEN',
+      },
+      select: {
+        openedAt: true,
+      },
+    })
+
+    if (!session) {
+      throw new AppError(
+        'SESSION_NOT_OPEN',
+        'No current open session. Please open a session first.',
+        409
+      )
+    }
+
+    const businessDate = getDateStrInTimezone(session.openedAt, timezone)
 
     const expense = await prisma.expense.create({
       data: {
         tenantId,
+        sessionId: openSessionId,
         categoryId: data.categoryId,
         amount: data.amount,
         description: data.description,
         paymentMethod: data.paymentMethod,
-        date: new Date(todayStr + 'T00:00:00.000Z'),
+        date: toDateOnly(businessDate),
         createdById: userId,
       },
       include: expenseInclude,
     })
+
     return toExpense(expense)
   },
 
   async update(
     id: string,
     data: UpdateExpenseInput,
-    tenantId: string
+    tenantId: string,
+    openSessionId: string
   ): Promise<Expense> {
-    const updateData: any = { ...data }
-    if (data.date) {
-      updateData.date = new Date(data.date + 'T00:00:00.000Z')
+    const existingExpense = await prisma.expense.findFirst({
+      where: { id, tenantId },
+      select: { id: true, sessionId: true },
+    })
+
+    if (!existingExpense) {
+      throw new Error('Expense not found')
+    }
+
+    if (existingExpense.sessionId !== openSessionId) {
+      throw new AppError(
+        'EXPENSE_SESSION_MISMATCH',
+        'This expense belongs to a different/closed session and cannot be changed.',
+        409
+      )
     }
 
     const expense = await prisma.expense.update({
-      where: { id, tenantId },
-      data: updateData,
+      where: { id },
+      data,
       include: expenseInclude,
     })
+
     return toExpense(expense)
   },
 
-  async delete(id: string, tenantId: string): Promise<void> {
-    await prisma.expense.delete({
+  async delete(id: string, tenantId: string, openSessionId: string): Promise<void> {
+    const existingExpense = await prisma.expense.findFirst({
       where: { id, tenantId },
+      select: { id: true, sessionId: true },
+    })
+
+    if (!existingExpense) {
+      throw new Error('Expense not found')
+    }
+
+    if (existingExpense.sessionId !== openSessionId) {
+      throw new AppError(
+        'EXPENSE_SESSION_MISMATCH',
+        'This expense belongs to a different/closed session and cannot be changed.',
+        409
+      )
+    }
+
+    await prisma.expense.delete({
+      where: { id },
     })
   },
 }

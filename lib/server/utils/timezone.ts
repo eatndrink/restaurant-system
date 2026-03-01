@@ -43,6 +43,10 @@ function getOffsetMinutes(date: Date, timezone: string): number {
 }
 
 export function getBusinessDateStr(timezone: string): string {
+  return getDateStrInTimezone(new Date(), timezone)
+}
+
+export function getDateStrInTimezone(date: Date, timezone: string): string {
   const tz = resolveTimezone(timezone)
   try {
     return new Intl.DateTimeFormat('en-CA', {
@@ -50,10 +54,10 @@ export function getBusinessDateStr(timezone: string): string {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit'
-    }).format(new Date())
+    }).format(date)
   } catch {
     logger.error('Invalid timezone:', tz)
-    return new Date().toISOString().split('T')[0]
+    return date.toISOString().split('T')[0]
   }
 }
 

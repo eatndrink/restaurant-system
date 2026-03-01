@@ -1,7 +1,8 @@
 import type { NextRequest } from 'next/server'
-import type { AccessTokenPayload, TokenTenantSettings } from '@/lib/shared/types'
+import type { AccessTokenPayload, TokenTenantSettings, BusinessSessionStatus } from '@/lib/shared/types'
 
 import { logger } from '@/lib/shared/utils/logger'
+import { businessSessionService } from '@/lib/server/services/business-session.service'
 
 export interface AuthenticatedRequest extends NextRequest {
   user?: {
@@ -34,6 +35,10 @@ export interface AuthContext {
   permissions: string[]
   isSuperAdmin: boolean
   user: NonNullable<AuthenticatedRequest['user']>
+  openSession?: {
+    id: string
+    status: BusinessSessionStatus
+  }
 }
 
 export async function extractAuthContext(request: NextRequest): Promise<AuthContext | null> {
@@ -149,6 +154,53 @@ export function withPermission<T extends any[]>(
         }
       )
     }
+
+    return handler(request, context, ...args)
+  })
+}
+
+function createSessionConflictResponse(code: string, message: string): Response {
+  return new Response(
+    JSON.stringify({
+      success: false,
+      error: message,
+      code,
+    }),
+    {
+      status: 409,
+      headers: { 'Content-Type': 'application/json' },
+    }
+  )
+}
+
+export function withOpenSession<T extends any[]>(
+  permission: string | string[],
+  handler: (request: AuthenticatedRequest, context: AuthContext, ...args: T) => Promise<Response>
+) {
+  return withPermission(permission, async (request: AuthenticatedRequest, context: AuthContext, ...args: T) => {
+    if (!context.tenantId) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'Tenant context required',
+        }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      )
+    }
+
+    const openSession = await businessSessionService.getOpenSessionForMiddleware(context.tenantId)
+
+    if (!openSession) {
+      return createSessionConflictResponse(
+        'SESSION_NOT_OPEN',
+        'No current open session. Please open a session first.'
+      )
+    }
+
+    context.openSession = openSession
 
     return handler(request, context, ...args)
   })

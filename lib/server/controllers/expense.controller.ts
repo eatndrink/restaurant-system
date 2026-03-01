@@ -20,7 +20,7 @@ export const expenseController = {
 
   async getExpenses(params: ExpenseQueryInput, context: AuthContext) {
     try {
-      const result = await expenseService.getAll(params, context.tenantId!)
+      const result = await expenseService.getAll(params, context.tenantId!, context.tenantSettings)
       return NextResponse.json(createApiResponse(result))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -41,7 +41,13 @@ export const expenseController = {
 
   async createExpense(data: CreateExpenseInput, context: AuthContext) {
     try {
-      const expense = await expenseService.create(data, context.userId, context.tenantId!, context.tenantSettings)
+      const expense = await expenseService.create(
+        data,
+        context.userId,
+        context.tenantId!,
+        context.tenantSettings,
+        context.openSession!.id
+      )
       return NextResponse.json(createApiResponse(expense, 'Expense logged'), { status: 201 })
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -50,7 +56,7 @@ export const expenseController = {
 
   async updateExpense(id: string, data: UpdateExpenseInput, context: AuthContext) {
     try {
-      const expense = await expenseService.update(id, data, context.tenantId!)
+      const expense = await expenseService.update(id, data, context.tenantId!, context.openSession!.id)
       return NextResponse.json(createApiResponse(expense, 'Expense updated'))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -59,7 +65,7 @@ export const expenseController = {
 
   async deleteExpense(id: string, context: AuthContext) {
     try {
-      await expenseService.delete(id, context.tenantId!)
+      await expenseService.delete(id, context.tenantId!, context.openSession!.id)
       return NextResponse.json(createApiResponse(null, 'Expense deleted'))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -111,7 +117,8 @@ export const expenseController = {
       const cashBook = await cashBookService.getDailySummary(
         params.date,
         context.tenantId!,
-        context.tenantSettings
+        context.tenantSettings,
+        params.sessionId
       )
       return NextResponse.json(createApiResponse(cashBook))
     } catch (error) {

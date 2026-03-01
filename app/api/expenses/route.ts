@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError, parseQueryParams } from '@/lib/server/utils/api.utils'
 import { expenseQuerySchema, createExpenseSchema } from '@/lib/server/validations/expense.schema'
 import { expenseController } from '@/lib/server/controllers/expense.controller'
-import { withPermission } from '@/lib/server/middleware/auth.middleware'
+import { withPermission, withOpenSession } from '@/lib/server/middleware/auth.middleware'
 
 export const GET = withPermission('expenses.read', async (request: NextRequest, context) => {
   try {
@@ -20,7 +20,7 @@ export const GET = withPermission('expenses.read', async (request: NextRequest, 
   }
 })
 
-export const POST = withPermission('expenses.create', async (request: NextRequest, context) => {
+export const POST = withOpenSession('expenses.create', async (request: NextRequest, context) => {
   try {
     const body = await request.json()
     const validation = validateRequest(createExpenseSchema, body)

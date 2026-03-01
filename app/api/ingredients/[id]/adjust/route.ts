@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { withPermission } from '@/lib/server/middleware/auth.middleware'
+import { withOpenSession } from '@/lib/server/middleware/auth.middleware'
 import { ingredientController } from '@/lib/server/controllers/ingredient.controller'
 import { ingredientIdParamSchema, adjustStockSchema } from '@/lib/server/validations/ingredient.schema'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 
-export const POST = withPermission('ingredients.update', async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
+export const POST = withOpenSession('ingredients.update', async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
   const resolvedParams = await params
   const paramValidation = validateRequest(ingredientIdParamSchema, resolvedParams)
 

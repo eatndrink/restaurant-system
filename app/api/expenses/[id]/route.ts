@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 import { updateExpenseSchema } from '@/lib/server/validations/expense.schema'
 import { expenseController } from '@/lib/server/controllers/expense.controller'
-import { withPermission } from '@/lib/server/middleware/auth.middleware'
+import { withPermission, withOpenSession } from '@/lib/server/middleware/auth.middleware'
 
 export const GET = withPermission(
   'expenses.read',
@@ -17,7 +17,7 @@ export const GET = withPermission(
   }
 )
 
-export const PATCH = withPermission(
+export const PATCH = withOpenSession(
   'expenses.update',
   async (request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
     try {
@@ -36,7 +36,7 @@ export const PATCH = withPermission(
   }
 )
 
-export const DELETE = withPermission(
+export const DELETE = withOpenSession(
   'expenses.delete',
   async (_request: NextRequest, context, { params }: { params: Promise<{ id: string }> }) => {
     try {

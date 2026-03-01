@@ -15,9 +15,9 @@ export const inventoryLogService = {
     return response.data
   },
 
-  getDailyReport: async (date?: string): Promise<DailyInventoryReport> => {
+  getDailyReport: async (params?: { date?: string; sessionId?: string }): Promise<DailyInventoryReport> => {
     const response = await apiClient.get(API_ROUTES.INGREDIENTS.DAILY_REPORT, {
-      params: date ? { date } : undefined,
+      params,
     })
     return response.data
   },

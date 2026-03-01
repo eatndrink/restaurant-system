@@ -234,7 +234,8 @@ export const orderService = {
     data: CreateOrderInput,
     userId: string,
     tenantId: string,
-    tenantSettings: TokenTenantSettings
+    tenantSettings: TokenTenantSettings,
+    sessionId: string
   ) {
     const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
@@ -248,6 +249,7 @@ export const orderService = {
           tableId: data.tableId,
           tableNumber,
           tenantId,
+          sessionId,
           createdById: userId,
           subtotal,
           taxAmount,
@@ -288,7 +290,8 @@ export const orderService = {
     data: CreateOrderInput & { paymentMethod: string; paidAmount?: number },
     userId: string,
     tenantId: string,
-    tenantSettings: TokenTenantSettings
+    tenantSettings: TokenTenantSettings,
+    sessionId: string
   ) {
     const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
@@ -306,6 +309,7 @@ export const orderService = {
           tableId: data.tableId,
           tableNumber,
           tenantId,
+          sessionId,
           createdById: userId,
           subtotal,
           taxAmount,
@@ -343,7 +347,8 @@ export const orderService = {
   async updateOrderStatus(
     orderId: string,
     data: UpdateOrderStatusInput,
-    tenantId: string
+    tenantId: string,
+    sessionId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -368,6 +373,7 @@ export const orderService = {
       where: { id: orderId },
       data: {
         status: data.status,
+        sessionId,
         ...(data.status === 'COMPLETED' && { completedAt: new Date() })
       },
       include: orderItemsInclude
@@ -380,7 +386,8 @@ export const orderService = {
     orderId: string,
     data: UpdateOrderItemsInput,
     tenantId: string,
-    tenantSettings: TokenTenantSettings
+    tenantSettings: TokenTenantSettings,
+    sessionId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -417,6 +424,7 @@ export const orderService = {
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
+        sessionId,
         subtotal,
         taxAmount,
         serviceCharge,
@@ -445,7 +453,8 @@ export const orderService = {
   async processPayment(
     orderId: string,
     data: ProcessPaymentInput,
-    tenantId: string
+    tenantId: string,
+    sessionId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -465,6 +474,7 @@ export const orderService = {
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
+        sessionId,
         status: 'COMPLETED',
         paymentStatus: 'PAID',
         paymentMethod: data.paymentMethod,

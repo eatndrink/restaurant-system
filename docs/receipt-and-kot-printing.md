@@ -4,9 +4,11 @@
 
 Add bill receipt printing and KOT (Kitchen Order Ticket) generation to the POS system. The application owns all formatting — printers are output devices that receive pre-formatted content.
 
+**Everything runs client-side.** No API calls on print — order data is already in the TanStack Query cache. Pure functions reshape it into receipt/KOT format, and a hidden iframe handles printing.
+
 Two documents:
-- **Bill Receipt** — customer-facing invoice, triggered by cashier after payment or on demand
-- **KOT** — kitchen instruction ticket, triggered when order status moves to `CONFIRMED`
+- **Bill Receipt** — customer-facing invoice, triggered by cashier on demand (from OrderBillDrawer or OrderDetailsDrawer)
+- **KOT** — kitchen instruction ticket, manually triggered by staff when needed (available once order is CONFIRMED or later)
 
 ---
 
@@ -14,16 +16,18 @@ Two documents:
 
 **What exists:**
 - `OrderBillDrawer.tsx` — renders bill preview in a drawer, has a "Print Invoice" button that calls `window.print()`
+- `OrderDetailsDrawer.tsx` — order detail view with "Modify Order" and "Pay Bills" footer buttons
 - `TenantSettings.receiptHeader` and `receiptFooter` — stored in DB but not used anywhere in rendering
 - Full order data model with `items`, pricing breakdown, table info, customer info
-- Workflow service that validates status transitions (KOT trigger point)
+- Workflow service that validates status transitions
 
 **What's missing:**
 - No dedicated receipt rendering components (current drawer is a UI preview, not a print-optimized layout)
 - No KOT component or generation logic
 - `receiptHeader`/`receiptFooter` not wired into any output
-- No receipt data service to assemble receipt payload from order + tenant settings
+- No receipt data builder functions to assemble receipt payload from order + tenant settings
 - No print-optimized CSS (thermal 80mm paper layout)
+- No print buttons in OrderDetailsDrawer
 
 ---
 
@@ -32,13 +36,13 @@ Two documents:
 ### Bill Receipt Flow
 
 ```
-Cashier clicks "Print Bill" on OrderBillDrawer
+User clicks "Print Bill" (OrderBillDrawer or OrderDetailsDrawer)
         │
         ▼
-Receipt Service assembles receipt data:
-  - Order data (items, totals, payment)
-  - Tenant settings (header, footer, currency, tax rate)
-  - Created-by user info
+buildBillReceiptData() — pure client-side function:
+  - Takes order object (already in TanStack Query cache)
+  - Takes tenant settings (already fetched)
+  - Returns BillReceiptData (no API call)
         │
         ▼
 BillReceipt component renders print-optimized HTML
@@ -54,26 +58,20 @@ Opens in hidden iframe → window.print()
 ### KOT Flow
 
 ```
-Order status transitions to CONFIRMED
-  (via orderController.updateOrderStatus)
+User clicks "Print KOT" in OrderDetailsDrawer
+  (available when order status is CONFIRMED or later — any state)
         │
         ▼
-UI triggers KOT print:
-  - Manager/Waiter clicks "Confirm Order"
-  - Order moves PENDING → CONFIRMED
-  - KOT modal/print triggers automatically
-        │
-        ▼
-KOT Service assembles ticket data:
-  - Order items with quantities and notes
-  - Table number, order type
-  - Timestamp, waiter/creator name
-  - NO prices (kitchen doesn't need them)
+buildKotData() — pure client-side function:
+  - Takes order object (already in TanStack Query cache)
+  - Returns KotData (no API call)
+  - Marks isReprint if status is beyond CONFIRMED
         │
         ▼
 KotTicket component renders print-optimized HTML
   - Same 80mm thermal layout
   - Larger font for kitchen readability
+  - NO prices (kitchen doesn't need them)
         │
         ▼
 Opens in hidden iframe → window.print()
@@ -85,7 +83,7 @@ Opens in hidden iframe → window.print()
 
 ### Bill Receipt Data
 
-Assembled by `receipt.service.ts` from Order + TenantSettings:
+Assembled by `receipt.builder.ts` (pure client-side functions) from Order + TenantSettings:
 
 ```typescript
 type BillReceiptData = {
@@ -166,10 +164,10 @@ type KotData = {
 lib/shared/types/receipt.types.ts
   └── BillReceiptData, KotData type definitions
 
-lib/server/services/receipt.service.ts
+lib/client/utils/receipt.builder.ts
   └── buildBillReceiptData(order, tenantSettings) → BillReceiptData
   └── buildKotData(order) → KotData
-  (pure functions — take order + settings, return structured data)
+  (pure functions — run client-side, no API calls)
 
 components/pos/receipts/BillReceipt.tsx
   └── Print-optimized bill receipt component
@@ -197,11 +195,12 @@ styles/print.css
 ```
 components/pos/history/components/OrderBillDrawer.tsx
   └── Replace "Print Invoice" button logic
-  └── Use receipt.service to build data → render BillReceipt → PrintFrame
+  └── Use receipt builder to assemble data → render BillReceipt → PrintFrame
 
-components/pos/orders/ (active order components)
-  └── Add "Print KOT" action when order is confirmed
-  └── Wire into order status change flow
+components/pos/orders/components/OrderDetailsDrawer.tsx
+  └── Add "Print Bill" button in footer
+  └── Add "Print KOT" button in footer (gated: order status >= CONFIRMED via OrderStatusGate)
+  └── Both use client-side builder + PrintFrame
 
 lib/shared/types/index.ts (or barrel export)
   └── Export new receipt types
@@ -279,9 +278,9 @@ prisma/schema.prisma (optional, Phase 2)
 
 ## Integration Points
 
-### 1. Bill Receipt — Triggered from OrderBillDrawer
+### 1. Bill Receipt — Triggered from OrderBillDrawer & OrderDetailsDrawer
 
-Current `OrderBillDrawer.tsx` has a "Print Invoice" button. Replace its `onClick`:
+**OrderBillDrawer** currently has a "Print Invoice" button. Replace its `onClick`:
 
 ```
 Before: window.print()  (prints entire page)
@@ -293,35 +292,36 @@ After:  buildBillReceiptData(order, tenantSettings)
 
 The drawer itself stays as-is for bill preview. The print action renders a separate, print-optimized component.
 
-**Tenant settings needed:** The OrderBillDrawer (or its parent) needs access to tenant settings. Use the existing tenant settings query hook or pass settings via context/props.
+**OrderDetailsDrawer** gets a new "Print Bill" button in the footer alongside "Modify Order" and "Pay Bills". Same logic — builds receipt data from cached order, prints via PrintFrame.
 
-### 2. KOT — Triggered on Order Confirmation
+**Tenant settings needed:** The OrderBillDrawer/OrderDetailsDrawer (or their parent) needs access to tenant settings. Use the existing tenant settings query hook.
 
-When a waiter/manager confirms an order (PENDING → CONFIRMED), the KOT should print. Two approaches:
+### 2. KOT — Manual Trigger from OrderDetailsDrawer
 
-**Option A: Manual trigger (recommended for Phase 1)**
-- After `updateOrderStatus` succeeds and new status is `CONFIRMED`
-- Show a toast/modal: "Order confirmed. Print KOT?"
-- User clicks → KOT prints via PrintFrame
+KOT is **always manually triggered** — no auto-print on status change.
 
-**Option B: Auto-print (Phase 2)**
-- After status change response, automatically trigger KOT print
-- Requires the browser to allow `window.print()` without user gesture (some browsers block this)
-- Better solved with a local print client (QZ Tray) later
+**"Print KOT" button** appears in the OrderDetailsDrawer footer, gated by `OrderStatusGate` with `allowedStatuses` excluding PENDING and CANCELLED:
+- Available from **CONFIRMED** through **COMPLETED** (and SERVED)
+- Staff can print/reprint KOT anytime they need it
+- First print on a CONFIRMED order: `isReprint: false`
+- Subsequent prints or prints on later statuses: `isReprint: true` (so kitchen knows)
+
+This covers the case where:
+- A customer misplaces the KOT → reprint after completion
+- Kitchen loses the ticket → reprint during PREPARING
+- Staff wants a copy at any point → always available
 
 ### 3. Permission Integration
-
-Add to existing permission constants:
 
 ```typescript
 // No new permissions needed — receipt printing is part of order operations
 // orders.read → can view/print bill receipts
-// orders.update → can confirm orders (triggers KOT)
+// orders.update → can confirm orders and print KOT
 ```
 
 Receipts are a read operation on orders, not a separate resource. Keep it simple.
 
-### 4. KOT on Item Modifications
+### 4. KOT on Item Modifications (Phase 2)
 
 If items are added to an existing CONFIRMED order (order amendment), a supplementary KOT should print showing only the **new/changed items**. This is a Phase 2 concern — for now, full KOT reprint with `isReprint: true` is acceptable.
 
@@ -374,35 +374,36 @@ These are content toggles, not layout customization. The layout stays fixed (pro
 ### Phase 1: Core Receipt Printing
 
 1. **Receipt types** — `BillReceiptData`, `KotData` in `lib/shared/types/receipt.types.ts`
-2. **Receipt service** — `buildBillReceiptData()`, `buildKotData()` pure functions
+2. **Receipt builder** — `buildBillReceiptData()`, `buildKotData()` pure functions in `lib/client/utils/receipt.builder.ts`
 3. **Print CSS** — `styles/print.css` for 80mm thermal layout
-4. **PrintFrame utility** — hidden iframe print mechanism
+4. **PrintFrame utility** — hidden iframe print mechanism (`components/pos/receipts/PrintFrame.tsx`)
 5. **BillReceipt component** — print-optimized bill layout
 6. **KotTicket component** — print-optimized KOT layout
-7. **Wire into OrderBillDrawer** — replace current print button
-8. **Wire KOT into order confirmation** — manual trigger after status change
+7. **Wire into OrderBillDrawer** — replace current print button with PrintFrame approach
+8. **Wire into OrderDetailsDrawer** — add "Print Bill" and "Print KOT" buttons in footer
+   - "Print KOT" gated by OrderStatusGate: allowed when status is CONFIRMED, PREPARING, READY, SERVED, or COMPLETED
 
 ### Phase 2: Customization & Polish
 
 9. **Tenant receipt settings** — add toggle fields to TenantSettings schema
 10. **Settings UI** — receipt customization in admin settings
-11. **KOT auto-print** — auto-trigger on confirmation (with user preference)
-12. **Supplementary KOT** — print only new items on order amendments
-13. **Reprint functionality** — reprint bill or KOT from order history
+11. **Supplementary KOT** — print only new items on order amendments
+12. **Reprint functionality** — reprint bill or KOT from order history
 
 ### Phase 3: Advanced (Future, When Needed)
 
-14. **ESC/POS output** — direct thermal printer commands via QZ Tray or similar
-15. **Multiple printer routing** — KOT → kitchen printer, Bill → cashier printer
-16. **Digital receipts** — email/WhatsApp receipt sending
-17. **Receipt storage** — audit trail in database (if regulatory requirements arise)
+13. **ESC/POS output** — direct thermal printer commands via QZ Tray or similar
+14. **Multiple printer routing** — KOT → kitchen printer, Bill → cashier printer
+15. **Digital receipts** — email/WhatsApp receipt sending
+16. **Receipt storage** — audit trail in database (if regulatory requirements arise)
 
 ---
 
 ## Notes
 
-- **No new API routes needed for Phase 1** — receipt data is assembled client-side from the existing order object + tenant settings. The receipt service runs in the browser (it's a pure data transformation).
+- **Entirely client-side for Phase 1** — no new API routes, no server-side services. The receipt builder functions are pure data transformations that run in the browser using already-cached order + tenant settings data. No network request on print.
 - **No new database tables** — receipts are derived from orders, not stored separately. The order itself is the source of truth.
 - **No new permissions** — printing is gated by `orders.read` (bill) and `orders.update` (KOT via confirm action).
+- **KOT is always manual** — staff clicks "Print KOT" when they need it. No auto-print on status transitions. Available from CONFIRMED through COMPLETED.
 - **Printer setup is the restaurant's responsibility** — they configure their thermal printer as the default/selected printer in the OS. Our app just calls `window.print()`.
 - **YAGNI** — Phase 1 covers the actual need (print bills and KOTs). ESC/POS, cloud printing, and receipt storage are future concerns that we build only when a real requirement surfaces.

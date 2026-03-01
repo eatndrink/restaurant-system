@@ -6,6 +6,7 @@ import { BellIcon } from "@phosphor-icons/react"
 import { Button } from "@heroui/button"
 
 import { UserMenu } from "./UserMenu"
+import { SessionStatusControl } from "./SessionStatusControl"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { POS_TABS } from "@/lib/shared/constants/navigation"
@@ -52,7 +53,8 @@ export function POSHeader() {
           })}
         </Tabs>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <SessionStatusControl />
           <Button
             isIconOnly
             variant="light"

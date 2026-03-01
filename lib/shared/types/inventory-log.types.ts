@@ -8,6 +8,7 @@ export interface InventoryLogItem {
   quantity: number
   previousStock: number
   newStock: number
+  sessionId: string | null
   orderId: string | null
   notes: string | null
   performedBy: {
@@ -26,6 +27,7 @@ export interface InventoryLogsQuery {
   date?: string
   type?: InventoryLogType
   ingredientId?: string
+  sessionId?: string
 }
 
 export interface DailyInventoryItem {
@@ -42,6 +44,8 @@ export interface DailyInventoryItem {
 
 export interface DailyInventoryReport {
   businessDate: string
+  sessionId?: string | null
+  sessionCount?: number
   items: DailyInventoryItem[]
   isClosed: boolean
   closedAt: string | null
@@ -53,6 +57,7 @@ export interface CloseDayRequest {
 }
 
 export interface CloseDayResponse {
+  sessionId: string
   businessDate: string
   closedAt: string
   itemCount: number

@@ -7,6 +7,7 @@ export interface ExpenseCategory {
 
 export interface Expense {
   id: string
+  sessionId: string | null
   amount: number
   description: string | null
   paymentMethod: string
@@ -39,11 +40,12 @@ export interface UpdateExpenseRequest {
   amount?: number
   description?: string
   paymentMethod?: 'CASH' | 'CARD' | 'BANK_TRANSFER' | 'DIGITAL_WALLET'
-  date?: string
 }
 
 export interface DailyCashBook {
   date: string
+  sessionId?: string | null
+  sessionCount?: number
   income: {
     cash: number
     card: number

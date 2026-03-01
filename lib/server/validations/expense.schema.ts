@@ -29,13 +29,10 @@ export const updateExpenseSchema = z.object({
   amount: z.number().positive('Amount must be positive').optional(),
   description: z.string().max(500).optional(),
   paymentMethod: z.enum(['CASH', 'CARD', 'BANK_TRANSFER', 'DIGITAL_WALLET']).optional(),
-  date: z.string().refine(
-    (v) => /^\d{4}-\d{2}-\d{2}$/.test(v),
-    'Date must be in YYYY-MM-DD format'
-  ).optional()
 })
 
 export const expenseQuerySchema = z.object({
+  sessionId: commonSchemas.id.optional(),
   categoryId: commonSchemas.id.optional(),
   paymentMethod: z.enum(['CASH', 'CARD', 'BANK_TRANSFER', 'DIGITAL_WALLET']).optional(),
   startDate: z.string().refine(
@@ -53,7 +50,8 @@ export const cashBookQuerySchema = z.object({
   date: z.string().refine(
     (v) => /^\d{4}-\d{2}-\d{2}$/.test(v),
     'Date must be in YYYY-MM-DD format'
-  )
+  ),
+  sessionId: commonSchemas.id.optional(),
 })
 
 export const expenseIdParamSchema = z.object({

@@ -83,6 +83,11 @@ export const API_ROUTES = {
     DAILY_REPORT: '/ingredients/daily-report',
     CLOSE_DAY: '/ingredients/close-day',
   },
+  SESSIONS: {
+    OPEN: '/sessions/open',
+    CURRENT: '/sessions/current',
+    CLOSE: '/sessions/close',
+  },
   PERMISSIONS: '/permissions',
   EXPENSES: {
     BASE: '/expenses',

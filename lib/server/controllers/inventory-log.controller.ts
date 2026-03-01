@@ -4,6 +4,7 @@ import type { InventoryLogsQueryInput, DailyReportQueryInput, CloseDayInput } fr
 import { NextResponse } from 'next/server'
 
 import { inventoryLogService } from '@/lib/server/services/inventory-log.service'
+import { businessSessionService } from '@/lib/server/services/business-session.service'
 import { createApiResponse, createApiError, getErrorStatusCode } from '@/lib/server/utils/api.utils'
 
 export const inventoryLogController = {
@@ -27,11 +28,11 @@ export const inventoryLogController = {
     }
   },
 
-  closeDay: async (data: CloseDayInput, context: AuthContext) => {
+  closeDay: async (_data: CloseDayInput, context: AuthContext) => {
     try {
       const timezone = context.tenantSettings?.timezone || 'Asia/Karachi'
-      const result = await inventoryLogService.closeDay(data, context.user.id, context.user.tenantId!, timezone)
-      return NextResponse.json(createApiResponse(result, 'Business day closed successfully'))
+      const result = await businessSessionService.closeCurrentSession(context.user.tenantId!, context.user.id, timezone)
+      return NextResponse.json(createApiResponse(result, 'Session closed successfully'))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
     }
