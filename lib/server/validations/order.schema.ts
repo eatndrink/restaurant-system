@@ -9,7 +9,7 @@ const commonSchemas = {
 }
 
 export const createOrderItemSchema = z.object({
-  productId: commonSchemas.id,
+  productVariantId: commonSchemas.id,
   quantity: z.number().int().min(1, 'Quantity must be at least 1'),
   notes: z.string().max(500, 'Notes too long').optional()
 })
@@ -58,8 +58,14 @@ export const orderQuerySchema = z.object({
   status: z.enum(['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED']).optional(),
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']).optional(),
   search: z.string().optional(),
-  startDate: z.string().datetime().optional(),
-  endDate: z.string().datetime().optional(),
+  startDate: z.string().refine(
+    (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) || !isNaN(Date.parse(v)),
+    'Must be YYYY-MM-DD or a valid ISO datetime'
+  ).optional(),
+  endDate: z.string().refine(
+    (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) || !isNaN(Date.parse(v)),
+    'Must be YYYY-MM-DD or a valid ISO datetime'
+  ).optional(),
   ...commonSchemas.pagination.shape
 })
 

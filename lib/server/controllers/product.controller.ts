@@ -1,31 +1,63 @@
 import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
+import type { CreateProductInput, UpdateProductInput, ProductQueryInput } from '@/lib/server/validations/product.schema'
 
 import { NextResponse } from 'next/server'
 
-import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
 import { productService } from '@/lib/server/services/product.service'
+import { createApiResponse, createApiError, getErrorStatusCode } from '@/lib/server/utils/api.utils'
 
 export const productController = {
-  async getProducts(categoryId: string | undefined, context: AuthContext) {
+  getAll: async (params: ProductQueryInput, context: AuthContext) => {
     try {
-      const tenantId = context.tenantId
+      const result = await productService.getAll(params, context.user.tenantId!)
+      return NextResponse.json(createApiResponse(result))
+    } catch (error) {
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+    }
+  },
 
-      if (!tenantId) {
-        return NextResponse.json(
-          createApiError('Tenant context required'),
-          { status: 400 }
-        )
+  getById: async (id: string, context: AuthContext) => {
+    try {
+      const product = await productService.getById(id, context.user.tenantId!)
+
+      if (!product) {
+        return NextResponse.json(createApiError('Product not found'), { status: 404 })
       }
 
-      const products = await productService.getProducts(tenantId, categoryId)
-
-      return NextResponse.json(createApiResponse(products, 'Products retrieved successfully'))
-    } catch (error: any) {
-      console.error('Error getting products:', error)
-      return NextResponse.json(
-        createApiError('Failed to retrieve products', error.message),
-        { status: 500 }
-      )
+      return NextResponse.json(createApiResponse(product))
+    } catch (error) {
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
     }
-  }
+  },
+
+  create: async (data: CreateProductInput, context: AuthContext) => {
+    try {
+      const product = await productService.create(data, context.user.tenantId!)
+      return NextResponse.json(createApiResponse(product, 'Product created'))
+    } catch (error) {
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+    }
+  },
+
+  update: async (id: string, data: UpdateProductInput, context: AuthContext) => {
+    try {
+      const product = await productService.update(id, data, context.user.tenantId!)
+      return NextResponse.json(createApiResponse(product, 'Product updated'))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+      if (message.startsWith('CONFLICT:')) {
+        return NextResponse.json(createApiError(message.replace('CONFLICT: ', '')), { status: 409 })
+      }
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+    }
+  },
+
+  delete: async (id: string, context: AuthContext) => {
+    try {
+      await productService.delete(id, context.user.tenantId!)
+      return NextResponse.json(createApiResponse(null, 'Product deleted'))
+    } catch (error) {
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+    }
+  },
 }

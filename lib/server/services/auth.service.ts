@@ -31,7 +31,8 @@ export const authService = {
             settings: {
               select: {
                 taxRate: true,
-                serviceCharge: true
+                serviceCharge: true,
+                timezone: true
               }
             }
           }

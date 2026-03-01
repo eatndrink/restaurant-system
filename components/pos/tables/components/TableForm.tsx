@@ -15,6 +15,7 @@ interface TableFormProps {
   initialData?: Table
   onSubmit: (data: CreateTableRequest | UpdateTableRequest) => Promise<void>
   isLoading?: boolean
+  portalContainer?: HTMLElement | null
 }
 
 const STATUS_OPTIONS: { key: TableStatus; label: string }[] = [
@@ -25,7 +26,7 @@ const STATUS_OPTIONS: { key: TableStatus; label: string }[] = [
   { key: 'OUT_OF_ORDER', label: 'Out of Order' },
 ]
 
-export function TableForm({ initialData, onSubmit, isLoading }: TableFormProps) {
+export function TableForm({ initialData, onSubmit, isLoading, portalContainer }: TableFormProps) {
   const isEditMode = !!initialData
 
   const {
@@ -134,6 +135,7 @@ export function TableForm({ initialData, onSubmit, isLoading }: TableFormProps) 
                 field.onChange(selectedValue)
               }}
               radius="lg"
+              {...(portalContainer && { popoverProps: { portalContainer } })}
             >
               {STATUS_OPTIONS.map((option) => (
                 <SelectItem key={option.key}>{option.label}</SelectItem>

@@ -1,4 +1,4 @@
-import type { Order, OrderItem, OrderStatus } from '@/lib/shared/types'
+import type { Order, OrderItem, OrderStatus, TokenTenantSettings } from '@/lib/shared/types'
 
 import { workflowService } from './workflow.service'
 
@@ -10,6 +10,7 @@ import {
   type OrderQueryInput
 } from '@/lib/server/validations/order.schema'
 import { prisma } from '@/lib/server/prisma'
+import { getStartOfBusinessDay, getBusinessDayRange, formatOrderNumber } from '@/lib/server/utils/timezone'
 
 // ============================================================================
 // Transform Functions - Map Prisma results to frontend types
@@ -31,8 +32,9 @@ function calculateOrderProgress(status: string): number {
 function toOrderItem(prismaItem: any): OrderItem {
   return {
     id: prismaItem.id,
-    productId: prismaItem.productId,
-    name: prismaItem.product?.name ?? 'Unknown Product',
+    productVariantId: prismaItem.productVariantId,
+    productName: prismaItem.productName ?? 'Unknown Product',
+    variantName: prismaItem.variantName ?? 'Default',
     quantity: prismaItem.quantity,
     price: prismaItem.unitPrice,
     notes: prismaItem.notes ?? undefined
@@ -69,16 +71,16 @@ function toOrder(prismaOrder: any): Order {
 // Helper Functions
 // ============================================================================
 
-function calculateTotalsFromProducts(
-  items: Array<{ productId: string; quantity: number }>,
-  products: Array<{ id: string; price: number }>,
+function calculateTotalsFromVariants(
+  items: Array<{ productVariantId: string; quantity: number }>,
+  productVariants: Array<{ id: string; price: number }>,
   tenantSettings: { taxRate: number; serviceCharge: number }
 ) {
   let subtotal = 0
   items.forEach(item => {
-    const product = products.find(p => p.id === item.productId)
-    if (product) {
-      subtotal += product.price * item.quantity
+    const variant = productVariants.find(pv => pv.id === item.productVariantId)
+    if (variant) {
+      subtotal += variant.price * item.quantity
     }
   })
 
@@ -90,43 +92,50 @@ function calculateTotalsFromProducts(
 }
 
 async function fetchOrderPrerequisites(
-  items: Array<{ productId: string; quantity: number }>,
+  items: Array<{ productVariantId: string; quantity: number }>,
   tenantId: string,
-  tenantSettings: { taxRate: number; serviceCharge: number },
+  tenantSettings: TokenTenantSettings,
   tableId?: string
 ) {
-  const productIds = items.map(item => item.productId)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  const variantIds = items.map(item => item.productVariantId)
+  const todayStart = getStartOfBusinessDay(tenantSettings.timezone)
 
-  const [products, orderCount, table] = await Promise.all([
-    prisma.product.findMany({
-      where: { id: { in: productIds }, tenantId },
-      select: { id: true, price: true }
+  const [productVariants, orderCount, table] = await Promise.all([
+    prisma.productVariant.findMany({
+      where: { id: { in: variantIds }, product: { tenantId } },
+      select: {
+        id: true,
+        price: true,
+        product: { select: { name: true, tenantId: true } },
+        variant: { select: { name: true } }
+      }
     }),
     prisma.order.count({
-      where: { tenantId, createdAt: { gte: today } }
+      where: { tenantId, createdAt: { gte: todayStart } }
     }),
-    tableId 
+    tableId
       ? prisma.table.findFirst({ where: { id: tableId, tenantId }, select: { number: true } })
       : null
   ])
 
-  if (products.length !== items.length) {
-    throw new Error('Some products not found or do not belong to this tenant')
+  if (productVariants.length !== items.length) {
+    throw new Error('Some product variants not found or do not belong to this tenant')
   }
 
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '')
-  const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(3, '0')}`
+  const orderNumber = formatOrderNumber(orderCount, tenantSettings.timezone)
 
-  const totals = calculateTotalsFromProducts(items, products, tenantSettings)
+  const totals = calculateTotalsFromVariants(items, productVariants, tenantSettings)
 
   return {
-    products,
+    productVariants,
     orderNumber,
     tableNumber: table?.number,
     ...totals
   }
+}
+
+const orderItemsInclude = {
+  items: true
 }
 
 // ============================================================================
@@ -134,8 +143,10 @@ async function fetchOrderPrerequisites(
 // ============================================================================
 
 export const orderService = {
-  async getOrders(params: OrderQueryInput, tenantId: string) {
+  async getOrders(params: OrderQueryInput, tenantId: string, tenantSettings?: TokenTenantSettings | null) {
+    const DATE_ONLY_FORMAT_LENGTH = 10
     const { page = 1, limit = 10, status, type, search, startDate, endDate } = params
+    const timezone = tenantSettings?.timezone || 'Asia/Karachi'
 
     const whereClause: any = { tenantId }
 
@@ -156,21 +167,27 @@ export const orderService = {
 
     if (startDate || endDate) {
       whereClause.createdAt = {}
-      if (startDate) whereClause.createdAt.gte = new Date(startDate)
-      if (endDate) whereClause.createdAt.lte = new Date(endDate)
+      if (startDate) {
+        if (startDate.length === DATE_ONLY_FORMAT_LENGTH) {
+          whereClause.createdAt.gte = getBusinessDayRange(startDate, timezone).start
+        } else {
+          whereClause.createdAt.gte = new Date(startDate)
+        }
+      }
+      if (endDate) {
+        if (endDate.length === DATE_ONLY_FORMAT_LENGTH) {
+          whereClause.createdAt.lte = getBusinessDayRange(endDate, timezone).end
+        } else {
+          whereClause.createdAt.lte = new Date(endDate)
+        }
+      }
     }
 
     const [orders, total] = await Promise.all([
       prisma.order.findMany({
         where: whereClause,
         include: {
-          items: {
-            include: {
-              product: {
-                select: { name: true }
-              }
-            }
-          },
+          ...orderItemsInclude,
           table: {
             select: { number: true }
           },
@@ -200,13 +217,7 @@ export const orderService = {
     const order = await prisma.order.findFirst({
       where: { id, tenantId },
       include: {
-        items: {
-          include: {
-            product: {
-              select: { name: true, image: true }
-            }
-          }
-        },
+        ...orderItemsInclude,
         table: {
           select: { number: true, name: true }
         },
@@ -223,9 +234,10 @@ export const orderService = {
     data: CreateOrderInput,
     userId: string,
     tenantId: string,
-    tenantSettings: { taxRate: number; serviceCharge: number }
+    tenantSettings: TokenTenantSettings,
+    sessionId: string
   ) {
-    const { products, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
+    const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
 
     const order = await prisma.$transaction(async (tx) => {
@@ -237,6 +249,7 @@ export const orderService = {
           tableId: data.tableId,
           tableNumber,
           tenantId,
+          sessionId,
           createdById: userId,
           subtotal,
           taxAmount,
@@ -244,24 +257,20 @@ export const orderService = {
           total,
           items: {
             create: data.items.map(item => {
-              const product = products.find((p: { id: string; price: number }) => p.id === item.productId)!
+              const pv = productVariants.find(v => v.id === item.productVariantId)!
               return {
-                productId: item.productId,
+                productVariantId: item.productVariantId,
+                productName: pv.product.name,
+                variantName: pv.variant.name,
                 quantity: item.quantity,
-                unitPrice: product.price,
-                total: product.price * item.quantity,
+                unitPrice: pv.price,
+                total: pv.price * item.quantity,
                 notes: item.notes
               }
             })
           }
         },
-        include: {
-          items: {
-            include: {
-              product: { select: { name: true } }
-            }
-          }
-        }
+        include: orderItemsInclude
       })
 
       if (data.tableId && data.type === 'DINE_IN') {
@@ -281,9 +290,10 @@ export const orderService = {
     data: CreateOrderInput & { paymentMethod: string; paidAmount?: number },
     userId: string,
     tenantId: string,
-    tenantSettings: { taxRate: number; serviceCharge: number }
+    tenantSettings: TokenTenantSettings,
+    sessionId: string
   ) {
-    const { products, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
+    const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
 
     if (data.paymentMethod === 'CASH' && data.paidAmount && data.paidAmount < total) {
@@ -299,6 +309,7 @@ export const orderService = {
           tableId: data.tableId,
           tableNumber,
           tenantId,
+          sessionId,
           createdById: userId,
           subtotal,
           taxAmount,
@@ -311,24 +322,20 @@ export const orderService = {
           completedAt: new Date(),
           items: {
             create: data.items.map(item => {
-              const product = products.find((p: { id: string; price: number }) => p.id === item.productId)!
+              const pv = productVariants.find(v => v.id === item.productVariantId)!
               return {
-                productId: item.productId,
+                productVariantId: item.productVariantId,
+                productName: pv.product.name,
+                variantName: pv.variant.name,
                 quantity: item.quantity,
-                unitPrice: product.price,
-                total: product.price * item.quantity,
+                unitPrice: pv.price,
+                total: pv.price * item.quantity,
                 notes: item.notes
               }
             })
           }
         },
-        include: {
-          items: {
-            include: {
-              product: { select: { name: true } }
-            }
-          }
-        }
+        include: orderItemsInclude
       })
 
       return newOrder
@@ -337,13 +344,11 @@ export const orderService = {
     return toOrder(order)
   },
 
-  /**
-   * Update order status
-   */
   async updateOrderStatus(
     orderId: string,
     data: UpdateOrderStatusInput,
-    tenantId: string
+    tenantId: string,
+    sessionId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -354,7 +359,6 @@ export const orderService = {
       throw new Error('Order not found')
     }
 
-    // Validate transition using workflow service
     const isValidTransition = await workflowService.validateTransition(
       tenantId,
       order.status as OrderStatus,
@@ -365,20 +369,14 @@ export const orderService = {
       throw new Error(`Cannot transition from ${order.status} to ${data.status}`)
     }
 
-    // Update order
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
         status: data.status,
+        sessionId,
         ...(data.status === 'COMPLETED' && { completedAt: new Date() })
       },
-      include: {
-        items: {
-          include: {
-            product: { select: { name: true } }
-          }
-        }
-      }
+      include: orderItemsInclude
     })
 
     return toOrder(updatedOrder)
@@ -388,7 +386,8 @@ export const orderService = {
     orderId: string,
     data: UpdateOrderItemsInput,
     tenantId: string,
-    tenantSettings: { taxRate: number; serviceCharge: number }
+    tenantSettings: TokenTenantSettings,
+    sessionId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -403,59 +402,59 @@ export const orderService = {
       throw new Error('Can only update items for pending orders')
     }
 
-    const productIds = data.items.map(item => item.productId)
-    const products = await prisma.product.findMany({
-      where: { id: { in: productIds }, tenantId },
-      select: { id: true, price: true }
+    const variantIds = data.items.map(item => item.productVariantId)
+    const productVariants = await prisma.productVariant.findMany({
+      where: { id: { in: variantIds }, product: { tenantId } },
+      select: {
+        id: true,
+        price: true,
+        product: { select: { name: true } },
+        variant: { select: { name: true } }
+      }
     })
 
-    if (products.length !== data.items.length) {
-      throw new Error('Some products not found or do not belong to this tenant')
+    if (productVariants.length !== data.items.length) {
+      throw new Error('Some product variants not found or do not belong to this tenant')
     }
 
-    const { subtotal, taxAmount, serviceCharge, total } = calculateTotalsFromProducts(data.items, products, tenantSettings)
+    const { subtotal, taxAmount, serviceCharge, total } = calculateTotalsFromVariants(data.items, productVariants, tenantSettings)
 
     await prisma.orderItem.deleteMany({ where: { orderId } })
 
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
+        sessionId,
         subtotal,
         taxAmount,
         serviceCharge,
         total,
         items: {
           create: data.items.map(item => {
-            const product = products.find((p: { id: string; price: number }) => p.id === item.productId)!
+            const pv = productVariants.find(v => v.id === item.productVariantId)!
             return {
-              productId: item.productId,
+              productVariantId: item.productVariantId,
+              productName: pv.product.name,
+              variantName: pv.variant.name,
               quantity: item.quantity,
-              unitPrice: product.price,
-              total: product.price * item.quantity,
+              unitPrice: pv.price,
+              total: pv.price * item.quantity,
               notes: item.notes
             }
           })
         }
       },
-      include: {
-        items: {
-          include: {
-            product: { select: { name: true } }
-          }
-        }
-      }
+      include: orderItemsInclude
     })
 
     return toOrder(updatedOrder)
   },
 
-  /**
-   * Process payment for order
-   */
   async processPayment(
     orderId: string,
     data: ProcessPaymentInput,
-    tenantId: string
+    tenantId: string,
+    sessionId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -466,33 +465,25 @@ export const orderService = {
       throw new Error('Order not found')
     }
 
-    // Validate payment amount for cash
     if (data.paymentMethod === 'CASH' && data.paidAmount) {
       if (data.paidAmount < order.total) {
         throw new Error('Paid amount is less than order total')
       }
     }
 
-    // Update order
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
+        sessionId,
         status: 'COMPLETED',
         paymentStatus: 'PAID',
         paymentMethod: data.paymentMethod,
         paidAmount: data.paidAmount,
         completedAt: new Date()
       },
-      include: {
-        items: {
-          include: {
-            product: { select: { name: true } }
-          }
-        }
-      }
+      include: orderItemsInclude
     })
 
-    // Release table if it was a dine-in order
     if (order.tableId) {
       await prisma.table.update({
         where: { id: order.tableId },
@@ -506,9 +497,6 @@ export const orderService = {
     return toOrder(updatedOrder)
   },
 
-  /**
-   * Cancel order
-   */
   async cancelOrder(orderId: string, tenantId: string) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -523,20 +511,12 @@ export const orderService = {
       throw new Error('Cannot cancel completed order')
     }
 
-    // Update order to cancelled
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: { status: 'CANCELLED' },
-      include: {
-        items: {
-          include: {
-            product: { select: { name: true } }
-          }
-        }
-      }
+      include: orderItemsInclude
     })
 
-    // Release table if applicable
     if (order.tableId) {
       await prisma.table.update({
         where: { id: order.tableId },

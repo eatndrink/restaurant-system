@@ -36,6 +36,12 @@ export async function seedPermissions() {
     { resource: 'products', action: 'update', description: 'Update menu items' },
     { resource: 'products', action: 'delete', description: 'Remove menu items' },
     
+    // Ingredient management
+    { resource: 'ingredients', action: 'create', description: 'Add ingredients' },
+    { resource: 'ingredients', action: 'read', description: 'View ingredients' },
+    { resource: 'ingredients', action: 'update', description: 'Update ingredients and stock' },
+    { resource: 'ingredients', action: 'delete', description: 'Remove ingredients' },
+
     // Reports
     { resource: 'reports', action: 'read', description: 'View reports' },
     { resource: 'reports', action: 'export', description: 'Export reports' },
@@ -43,6 +49,12 @@ export async function seedPermissions() {
     // Settings
     { resource: 'settings', action: 'read', description: 'View settings' },
     { resource: 'settings', action: 'update', description: 'Update settings' },
+
+    // Expense management
+    { resource: 'expenses', action: 'create', description: 'Log expenses' },
+    { resource: 'expenses', action: 'read', description: 'View expenses and cash book' },
+    { resource: 'expenses', action: 'update', description: 'Edit expenses' },
+    { resource: 'expenses', action: 'delete', description: 'Delete expenses' },
 
     // Outlets management
     { resource: 'outlets', action: 'manage', description: 'Create, update, disable outlets and manage outlet settings' },

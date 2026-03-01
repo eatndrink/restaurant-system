@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError, parseQueryParams } from '@/lib/server/utils/api.utils'
 import { createOrderSchema, orderQuerySchema } from '@/lib/server/validations/order.schema'
 import { orderController } from '@/lib/server/controllers/order.controller'
-import { withPermission } from '@/lib/server/middleware/auth.middleware'
+import { withPermission, withOpenSession } from '@/lib/server/middleware/auth.middleware'
 
 export const GET = withPermission('orders.read', async (request: NextRequest, context) => {
   try {
@@ -28,7 +28,7 @@ export const GET = withPermission('orders.read', async (request: NextRequest, co
   }
 })
 
-export const POST = withPermission('orders.create', async (request: NextRequest, context) => {
+export const POST = withOpenSession('orders.create', async (request: NextRequest, context) => {
   try {
     const body = await request.json()
     const validation = validateRequest(createOrderSchema, body)

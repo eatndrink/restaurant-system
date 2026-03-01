@@ -7,6 +7,7 @@ import { seedTenants } from './seeds/tenants'
 import { seedUsers } from './seeds/users'
 import { seedMenuData } from './seeds/menuData'
 import { seedTables } from './seeds/tables'
+import { seedExpenseCategories } from './seeds/expenseCategories'
 import { checkMultiTenantSetup } from './seeds/verification'
 
 const prisma = new PrismaClient()
@@ -36,6 +37,9 @@ async function main() {
 
     // 6. Seed tables for each tenant
     await seedTables()
+
+    // 7. Seed default expense categories for each tenant
+    await seedExpenseCategories()
 
     console.log('\n🎉 Multi-tenant database seeding completed successfully!')
 

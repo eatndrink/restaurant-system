@@ -1,0 +1,172 @@
+"use client"
+
+import type { useOrderCreation } from "@/lib/client/hooks/orders"
+
+import { Button } from "@heroui/button"
+import { Divider } from "@heroui/divider"
+import { Chip } from "@heroui/chip"
+import { ShoppingCart, CreditCard, Storefront, Package, Truck } from "@phosphor-icons/react"
+
+import { OrderItemsList } from "../shared/OrderItemsList"
+
+import { useCreateOrder } from "@/lib/client/queries/order.query"
+import { logger } from "@/lib/shared/utils/logger"
+
+interface OrderSummaryStepProps {
+  orderCreation: ReturnType<typeof useOrderCreation>
+  onClose: () => void
+}
+
+export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepProps) {
+  const createOrderMutation = useCreateOrder()
+
+  const getOrderTypeIcon = () => {
+    switch (orderCreation.orderType) {
+      case 'DINE_IN':
+        return <Storefront size={16} weight="duotone" />
+      case 'TAKEAWAY':
+        return <Package size={16} weight="duotone" />
+      case 'DELIVERY':
+        return <Truck size={16} weight="duotone" />
+    }
+  }
+
+  const getOrderTypeLabel = () => {
+    switch (orderCreation.orderType) {
+      case 'DINE_IN':
+        return 'Dine In'
+      case 'TAKEAWAY':
+        return 'Takeaway'
+      case 'DELIVERY':
+        return 'Delivery'
+    }
+  }
+
+  const handleCreateOrder = async () => {
+    logger.group('OrderSummaryStep: handleCreateOrder')
+    logger.info('1. Starting mutation...')
+    try {
+      const orderData = {
+        type: orderCreation.orderType,
+        customerName: orderCreation.customerName || undefined,
+        tableId: orderCreation.tableId || undefined,
+        items: Array.from(orderCreation.items.values()).map((item) => ({
+          productVariantId: item.selectedVariant.id,
+          quantity: item.quantity,
+          notes: item.notes,
+        })),
+      }
+
+      await createOrderMutation.mutateAsync(orderData)
+      logger.info('2. Mutation succeeded, calling onClose...')
+      onClose()
+      logger.info('3. onClose called')
+      logger.groupEnd()
+    } catch {
+      logger.error('Mutation failed')
+      logger.groupEnd()
+      // Error handled by mutation
+    }
+  }
+
+  const handleCreateAndPay = () => {
+    orderCreation.setIncludePayment(true)
+    orderCreation.nextStep()
+  }
+
+  const itemsArray = Array.from(orderCreation.items.values())
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="max-w-3xl mx-auto space-y-4">
+          <div>
+            <h3 className="text-lg font-bold mb-1">Order Summary</h3>
+            <p className="text-sm text-default-500">Review your order details before confirming</p>
+          </div>
+
+          {/* Order Info */}
+          <div className="p-3 rounded-lg bg-default-50 space-y-2">
+            <h4 className="font-semibold text-sm">Order Information</h4>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <p className="text-xs text-default-500 mb-1">Order Type</p>
+                <Chip
+                  startContent={getOrderTypeIcon()}
+                  variant="flat"
+                  color="primary"
+                  size="sm"
+                >
+                  {getOrderTypeLabel()}
+                </Chip>
+              </div>
+
+              {orderCreation.customerName && (
+                <div>
+                  <p className="text-xs text-default-500 mb-1">Customer Name</p>
+                  <p className="font-semibold text-sm">{orderCreation.customerName}</p>
+                </div>
+              )}
+
+              {orderCreation.tableNumber && (
+                <div>
+                  <p className="text-xs text-default-500 mb-1">Table</p>
+                  <p className="font-semibold text-sm">{orderCreation.tableNumber}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <Divider />
+
+          {/* Order Items */}
+          <div>
+            <h4 className="font-semibold text-sm mb-3">Items ({itemsArray.length})</h4>
+            <OrderItemsList
+              items={itemsArray}
+              onUpdateQuantity={orderCreation.updateItemQuantity}
+              onRemove={orderCreation.removeItem}
+              subtotal={orderCreation.subtotal}
+              taxAmount={orderCreation.taxAmount}
+              serviceCharge={orderCreation.serviceCharge}
+              total={orderCreation.total}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Actions */}
+      <div className="px-6 py-3 border-t border-default-200 bg-content1">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex flex-col sm:flex-row gap-2 justify-end">
+            <Button
+              variant="bordered"
+              size="md"
+              radius="lg"
+              startContent={<ShoppingCart size={18} weight="bold" />}
+              onPress={handleCreateOrder}
+              isLoading={createOrderMutation.isPending}
+              isDisabled={createOrderMutation.isPending}
+              className="font-semibold"
+            >
+              Create Order
+            </Button>
+
+            <Button
+              color="primary"
+              size="md"
+              radius="lg"
+              startContent={<CreditCard size={18} weight="bold" />}
+              onPress={handleCreateAndPay}
+              isDisabled={createOrderMutation.isPending}
+              className="font-semibold"
+            >
+              Create & Pay Now
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

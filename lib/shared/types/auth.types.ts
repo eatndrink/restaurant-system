@@ -20,6 +20,7 @@ export interface Role {
 export interface TokenTenantSettings {
   taxRate: number
   serviceCharge: number
+  timezone: string
 }
 
 export interface AccessTokenPayload {

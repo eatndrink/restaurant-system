@@ -50,6 +50,8 @@ export interface DataTableProps<TData> {
   totalItems?: number
   currentPage?: number
   totalPages?: number
+  // Custom top content (overrides built-in search/title)
+  topContent?: React.ReactNode
 }
 
 export function DataTable<TData extends Record<string, any>>({
@@ -76,6 +78,7 @@ export function DataTable<TData extends Record<string, any>>({
   totalItems = 0,
   currentPage = 1,
   totalPages = 1,
+  topContent: customTopContent,
 }: DataTableProps<TData>) {
   // State management
   const [filterValue, setFilterValue] = useState("")
@@ -225,7 +228,7 @@ export function DataTable<TData extends Record<string, any>>({
   }, [mode, serverPageChange])
 
   // Top content with search and controls
-  const topContent = useMemo(() => {
+  const defaultTopContent = useMemo(() => {
     if (!enableSearch && !title && !description) return null
 
     const totalCount = mode === 'server' ? totalItems : filteredItems.length
@@ -260,6 +263,8 @@ export function DataTable<TData extends Record<string, any>>({
       </div>
     )
   }, [enableSearch, searchKeys.length, title, description, searchPlaceholder, filterValue, filteredItems.length, totalItems, mode, onSearchChange, onClear])
+
+  const topContent = customTopContent ?? defaultTopContent
 
   // Bottom content with pagination
   const bottomContent = useMemo(() => {

@@ -1,65 +1,75 @@
-import type { Order, OrderType, OrderStatus, PaymentStatus } from '@/lib/shared/types'
+import type { RangeValue } from '@react-types/shared'
+import type { DateValue } from '@internationalized/date'
+import type { OrderType, OrderStatus, PaymentStatus } from '@/lib/shared/types'
 
 import { useState, useMemo } from 'react'
+import { today, getLocalTimeZone, startOfMonth } from '@internationalized/date'
 
-type DatePreset = 'today' | 'yesterday' | 'last7days' | 'thisMonth' | 'custom'
+import { useOrders } from '@/lib/client/queries/order.query'
 
-const getDatePreset = (preset: Exclude<DatePreset, 'custom'>) => {
-  const now = new Date()
-  const start = new Date()
-  const end = new Date()
+export type DatePreset = 'today' | 'yesterday' | 'last7days' | 'thisMonth' | 'custom'
+
+function dateValueToDateStr(date: DateValue): string {
+  const pad = (n: number) => n.toString().padStart(2, '0')
+  return `${date.year}-${pad(date.month)}-${pad(date.day)}`
+}
+
+function getPresetRange(preset: Exclude<DatePreset, 'custom'>): RangeValue<DateValue> {
+  const tz = getLocalTimeZone()
+  const now = today(tz)
 
   switch (preset) {
     case 'today':
-      start.setHours(0, 0, 0, 0)
-      end.setHours(23, 59, 59, 999)
-      break
-    case 'yesterday':
-      start.setDate(now.getDate() - 1)
-      start.setHours(0, 0, 0, 0)
-      end.setDate(now.getDate() - 1)
-      end.setHours(23, 59, 59, 999)
-      break
+      return { start: now, end: now }
+    case 'yesterday': {
+      const yesterday = now.subtract({ days: 1 })
+      return { start: yesterday, end: yesterday }
+    }
     case 'last7days':
-      start.setDate(now.getDate() - 7)
-      start.setHours(0, 0, 0, 0)
-      end.setHours(23, 59, 59, 999)
-      break
+      return { start: now.subtract({ days: 7 }), end: now }
     case 'thisMonth':
-      start.setDate(1)
-      start.setHours(0, 0, 0, 0)
-      end.setHours(23, 59, 59, 999)
-      break
+      return { start: startOfMonth(now), end: now }
   }
-
-  return { start: start.toISOString(), end: end.toISOString() }
 }
 
-export function useHistoryPage({ orders }: { orders: { orders: Order[] } | undefined }) {
-  const [selectedType, setSelectedType] = useState<OrderType | "ALL">("ALL")
-  const [selectedStatus, setSelectedStatus] = useState<OrderStatus | "ALL">("ALL")
-  const [selectedPaymentStatus, setSelectedPaymentStatus] = useState<PaymentStatus | "ALL">("ALL")
-  const [searchQuery, setSearchQuery] = useState("")
-
+export function useHistoryPage() {
   const [datePreset, setDatePreset] = useState<DatePreset>('last7days')
-  const [customDateRange, setCustomDateRange] = useState<{ start: string; end: string } | null>(null)
+  const [calendarRange, setCalendarRange] = useState<RangeValue<DateValue>>(
+    getPresetRange('last7days')
+  )
 
-  const activeDateRange = useMemo(() => {
-    if (datePreset === 'custom' && customDateRange) {
-      return customDateRange
-    }
-    return getDatePreset(datePreset as Exclude<DatePreset, 'custom'>)
-  }, [datePreset, customDateRange])
+  const [selectedTypes, setSelectedTypes] = useState<Set<OrderType>>(new Set())
+  const [selectedStatus, setSelectedStatus] = useState<OrderStatus | 'ALL'>('ALL')
+  const [selectedPaymentStatus, setSelectedPaymentStatus] = useState<PaymentStatus | 'ALL'>('ALL')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const activeDateRange = useMemo(() => ({
+    start: dateValueToDateStr(calendarRange.start),
+    end: dateValueToDateStr(calendarRange.end),
+  }), [calendarRange])
+
+  const { data, isLoading } = useOrders({
+    startDate: activeDateRange.start,
+    endDate: activeDateRange.end,
+  })
+
+  const handlePresetChange = (preset: Exclude<DatePreset, 'custom'>) => {
+    setDatePreset(preset)
+    setCalendarRange(getPresetRange(preset))
+  }
+
+  const handleCalendarChange = (range: RangeValue<DateValue>) => {
+    setDatePreset('custom')
+    setCalendarRange(range)
+  }
 
   const filteredItems = useMemo(() => {
-    if (!orders?.orders) return []
+    if (!data?.orders) return []
 
-    return orders.orders.filter(order => {
-      if (selectedType !== "ALL" && order.type !== selectedType) return false
-
-      if (selectedStatus !== "ALL" && order.status !== selectedStatus) return false
-
-      if (selectedPaymentStatus !== "ALL" && order.paymentStatus !== selectedPaymentStatus) return false
+    return data.orders.filter(order => {
+      if (selectedTypes.size > 0 && !selectedTypes.has(order.type)) return false
+      if (selectedStatus !== 'ALL' && order.status !== selectedStatus) return false
+      if (selectedPaymentStatus !== 'ALL' && order.paymentStatus !== selectedPaymentStatus) return false
 
       if (searchQuery) {
         const query = searchQuery.toLowerCase()
@@ -70,24 +80,24 @@ export function useHistoryPage({ orders }: { orders: { orders: Order[] } | undef
 
       return true
     })
-  }, [orders, selectedType, selectedStatus, selectedPaymentStatus, searchQuery])
+  }, [data, selectedTypes, selectedStatus, selectedPaymentStatus, searchQuery])
 
   return {
-    selectedType,
+    datePreset,
+    calendarRange,
+    handlePresetChange,
+    handleCalendarChange,
+
+    selectedTypes,
+    setSelectedTypes,
     selectedStatus,
-    selectedPaymentStatus,
-    searchQuery,
-    setSelectedType,
     setSelectedStatus,
+    selectedPaymentStatus,
     setSelectedPaymentStatus,
+    searchQuery,
     setSearchQuery,
 
-    datePreset,
-    setDatePreset,
-    customDateRange,
-    setCustomDateRange,
-    activeDateRange,
-
     filteredItems,
+    isLoading,
   }
 }

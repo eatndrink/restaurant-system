@@ -6,7 +6,7 @@ import { Card, CardBody } from "@heroui/card"
 
 import { useTables } from "@/lib/client/queries/table.query"
 import { useTablesPage, useTableDrawer } from "@/lib/client/hooks/tables"
-import { usePermissions } from "@/hooks/usePermissions"
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { TableCard, TableFilters, TableDrawer } from "@/components/pos/tables"
 import { TABLE_PERMISSIONS } from "@/lib/shared/utils/permissions"

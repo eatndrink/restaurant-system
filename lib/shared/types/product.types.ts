@@ -1,11 +1,17 @@
-export interface Category {
+import type { Category } from './category.types'
+import type { ProductIngredientItem, SetProductIngredientInput } from './product-ingredient.types'
+
+export type { Category }
+
+export interface ProductVariant {
   id: string
-  name: string
-  slug: string
-  image: string | null
-  sortOrder: number
-  isActive: boolean
-  productCount: number
+  variantId: string
+  variantName: string
+  price: number
+  costPrice: number | null
+  sku: string | null
+  isAvailable: boolean
+  ingredients?: ProductIngredientItem[]
 }
 
 export interface Product {
@@ -16,11 +22,65 @@ export interface Product {
   slug: string
   description: string | null
   image: string | null
-  price: number
-  sku: string | null
-  stockQuantity: number | null
   isActive: boolean
   isAvailable: boolean
+  variants: ProductVariant[]
+  updatedAt: string
+}
+
+export interface CreateProductVariantInput {
+  variantId: string
+  price: number
+  costPrice?: number
+  sku?: string
+  isAvailable?: boolean
+  ingredients?: SetProductIngredientInput[]
+}
+
+export interface CreateProductRequest {
+  name: string
+  categoryId: string
+  description?: string
+  image?: string
+  isAvailable?: boolean
+  variants: CreateProductVariantInput[]
+}
+
+export interface UpdateProductVariantInput {
+  id?: string
+  variantId: string
+  price: number
+  costPrice?: number | null
+  sku?: string | null
+  isAvailable?: boolean
+  ingredients?: SetProductIngredientInput[]
+}
+
+export interface UpdateProductRequest {
+  name?: string
+  categoryId?: string
+  description?: string | null
+  image?: string | null
+  isActive?: boolean
+  isAvailable?: boolean
+  variants?: UpdateProductVariantInput[]
+  updatedAt?: string
+}
+
+export interface ProductQueryParams {
+  search?: string
+  categoryId?: string
+  isActive?: boolean
+  isAvailable?: boolean
+  page?: number
+  limit?: number
+}
+
+export interface ProductListResponse {
+  products: Product[]
+  total: number
+  page: number
+  limit: number
 }
 
 export interface CategoryWithProducts extends Category {

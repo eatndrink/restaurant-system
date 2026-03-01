@@ -9,3 +9,25 @@ export interface LoginResponse {
   token: string
   expiresAt: Date
 }
+
+export type BusinessSessionStatus = 'OPEN' | 'CLOSED'
+
+export interface BusinessSessionSummary {
+  id: string
+  status: BusinessSessionStatus
+  openedAt: string
+  openedById: string
+  openedByName: string | null
+  closedAt: string | null
+  closedById: string | null
+  closedByName: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CloseSessionResponse {
+  sessionId: string
+  businessDate: string
+  closedAt: string
+  itemCount: number
+}

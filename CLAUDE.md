@@ -166,6 +166,7 @@ The codebase follows "You Aren't Gonna Need It" - build only what's currently ne
   // ❌ Wrong - causes deprecation warnings
   import { Table, Receipt, Plus } from "@phosphor-icons/react"
   ```
+- **Select inside Drawer/Modal**: HeroUI Select/Autocomplete/Dropdown portals break inside focus-trapping overlays. Use the `bodyRef` + `portalContainer` pattern. See `components/CLAUDE.md` for detailed examples.
 
 ### Logging
 Always use the centralized logger utility instead of direct console calls:

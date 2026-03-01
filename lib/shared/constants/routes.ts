@@ -15,9 +15,10 @@ export const ROUTES = {
     DASHBOARD: '/dashboard',
     ORDERS: '/orders',
     TABLES: '/tables',
-    MENU: '/menu',
+    INVENTORY: '/inventory',
     HISTORY: '/history',
-    SETTINGS: '/settings',
+    EXPENSES: '/expenses',
+    CASH_BOOK: '/cash-book',
   },
 } as const
 
@@ -58,15 +59,45 @@ export const API_ROUTES = {
   },
   PRODUCTS: {
     BASE: '/products',
+    BY_ID: (id: string) => `/products/${id}`,
   },
   CATEGORIES: {
     BASE: '/categories',
+    BY_ID: (id: string) => `/categories/${id}`,
+  },
+  VARIANTS: {
+    BASE: '/variants',
+    BY_ID: (id: string) => `/variants/${id}`,
   },
   TABLES: {
     BASE: '/tables',
     BY_ID: (id: string) => `/tables/${id}`,
   },
+  INGREDIENTS: {
+    BASE: '/ingredients',
+    BY_ID: (id: string) => `/ingredients/${id}`,
+    RESTOCK: (id: string) => `/ingredients/${id}/restock`,
+    ADJUST: (id: string) => `/ingredients/${id}/adjust`,
+    BATCH_RESTOCK: '/ingredients/batch-restock',
+    LOGS: '/ingredients/logs',
+    DAILY_REPORT: '/ingredients/daily-report',
+    CLOSE_DAY: '/ingredients/close-day',
+  },
+  SESSIONS: {
+    OPEN: '/sessions/open',
+    CURRENT: '/sessions/current',
+    CLOSE: '/sessions/close',
+  },
   PERMISSIONS: '/permissions',
+  EXPENSES: {
+    BASE: '/expenses',
+    BY_ID: (id: string) => `/expenses/${id}`,
+  },
+  EXPENSE_CATEGORIES: {
+    BASE: '/expense-categories',
+    BY_ID: (id: string) => `/expense-categories/${id}`,
+  },
+  CASH_BOOK: '/cash-book',
 } as const
 
 // Navigation Flow Constants

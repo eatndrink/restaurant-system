@@ -4,7 +4,7 @@ import type { PermissionString, PermissionAction, PermissionResource } from '@/l
 
 import { ReactNode } from 'react'
 
-import { usePermissions } from '@/hooks/usePermissions'
+import { usePermissions } from '@/lib/client/hooks/usePermissions'
 
 interface PermissionGateProps {
   children: ReactNode

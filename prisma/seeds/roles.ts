@@ -20,7 +20,8 @@ export async function seedRoles() {
       description: 'Manage outlet operations, staff, and view reports',
       isSystem: true,
       permissions: permissions.filter(p => 
-        !['users', 'settings'].includes(p.resource) || p.action === 'read'
+        (!['users', 'settings'].includes(p.resource) || p.action === 'read') ||
+        p.resource === 'expenses'
       )
     },
     {

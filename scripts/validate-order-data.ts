@@ -81,22 +81,23 @@ async function validateOrderData() {
       }
     }
 
-    // 2. Validate at least one sample product with price
-    const sampleProduct = await prisma.product.findFirst({
+    // 2. Validate at least one sample product with a priced variant
+    const sampleVariant = await prisma.productVariant.findFirst({
       where: {
-        isActive: true,
-        price: { gt: 0 }
+        price: { gt: 0 },
+        product: { isActive: true },
       },
       include: {
-        category: true
-      }
+        product: { include: { category: true } },
+        variant: true,
+      },
     })
 
-    if (!sampleProduct) {
-      console.error('\n❌ No products with valid prices found')
+    if (!sampleVariant) {
+      console.error('\n❌ No product variants with valid prices found')
       hasErrors = true
     } else {
-      console.log(`\n✅ Sample Product: ${sampleProduct.name} (${sampleProduct.category.name}) - PKR ${sampleProduct.price}`)
+      console.log(`\n✅ Sample Product: ${sampleVariant.product.name} (${sampleVariant.product.category.name}) - PKR ${sampleVariant.price}`)
     }
 
     // 3. Check workflow templates

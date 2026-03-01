@@ -1,0 +1,205 @@
+import type { DailyCashBook, TokenTenantSettings } from '@/lib/shared/types'
+
+import { prisma } from '@/lib/server/prisma'
+import { AppError } from '@/lib/server/errors/app-error'
+import { getBusinessDayRange, getDateStrInTimezone } from '@/lib/server/utils/timezone'
+
+const INCLUDE_LEGACY_NULL_SESSION_DATA = true
+
+function toDateOnly(dateStr: string): Date {
+  return new Date(`${dateStr}T00:00:00.000Z`)
+}
+
+async function getSessionsForBusinessDate(tenantId: string, dateStr: string, timezone: string) {
+  const { start, end } = getBusinessDayRange(dateStr, timezone)
+
+  return prisma.businessSession.findMany({
+    where: {
+      tenantId,
+      openedAt: {
+        gte: start,
+        lte: end,
+      },
+    },
+    select: {
+      id: true,
+      openedAt: true,
+    },
+  })
+}
+
+export const cashBookService = {
+  async getDailySummary(
+    dateStr: string,
+    tenantId: string,
+    tenantSettings?: TokenTenantSettings | null,
+    sessionId?: string
+  ): Promise<DailyCashBook> {
+    const timezone = tenantSettings?.timezone || 'Asia/Karachi'
+
+    let reportDate = dateStr
+    let sessionCount = 0
+
+    let ordersWhere: any = {
+      tenantId,
+      paymentStatus: 'PAID',
+    }
+
+    let expensesWhere: any = {
+      tenantId,
+    }
+
+    if (sessionId) {
+      const session = await prisma.businessSession.findFirst({
+        where: {
+          id: sessionId,
+          tenantId,
+        },
+        select: {
+          id: true,
+          openedAt: true,
+        },
+      })
+
+      if (!session) {
+        throw new AppError('SESSION_NOT_FOUND', 'Session not found.', 404)
+      }
+
+      reportDate = getDateStrInTimezone(session.openedAt, timezone)
+      sessionCount = 1
+
+      ordersWhere = {
+        ...ordersWhere,
+        sessionId: session.id,
+      }
+
+      expensesWhere = {
+        ...expensesWhere,
+        sessionId: session.id,
+      }
+    } else {
+      const sessions = await getSessionsForBusinessDate(tenantId, dateStr, timezone)
+      const sessionIds = sessions.map((session) => session.id)
+      const { start, end } = getBusinessDayRange(dateStr, timezone)
+      const expenseDate = toDateOnly(dateStr)
+
+      sessionCount = sessions.length
+
+      if (sessionIds.length > 0) {
+        ordersWhere.OR = [{ sessionId: { in: sessionIds } }]
+        expensesWhere.OR = [{ sessionId: { in: sessionIds } }]
+
+        if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
+          ordersWhere.OR.push({
+            sessionId: null,
+            createdAt: { gte: start, lte: end },
+          })
+
+          expensesWhere.OR.push({
+            sessionId: null,
+            date: expenseDate,
+          })
+        }
+      } else {
+        ordersWhere.createdAt = { gte: start, lte: end }
+        expensesWhere.date = expenseDate
+
+        if (!INCLUDE_LEGACY_NULL_SESSION_DATA) {
+          ordersWhere.sessionId = { not: null }
+          expensesWhere.sessionId = { not: null }
+        }
+      }
+    }
+
+    const [orders, expenses] = await Promise.all([
+      prisma.order.findMany({
+        where: ordersWhere,
+        select: {
+          paymentMethod: true,
+          total: true,
+        },
+      }),
+      prisma.expense.findMany({
+        where: expensesWhere,
+        select: {
+          amount: true,
+          paymentMethod: true,
+          categoryId: true,
+          category: { select: { name: true } },
+        },
+      }),
+    ])
+
+    const income = {
+      cash: 0,
+      card: 0,
+      bankTransfer: 0,
+      digitalWallet: 0,
+      totalRevenue: 0,
+      orderCount: orders.length,
+    }
+
+    for (const order of orders) {
+      const amount = order.total
+      income.totalRevenue += amount
+
+      switch (order.paymentMethod) {
+        case 'CASH':
+          income.cash += amount
+          break
+        case 'CARD':
+          income.card += amount
+          break
+        case 'BANK_TRANSFER':
+          income.bankTransfer += amount
+          break
+        case 'DIGITAL_WALLET':
+          income.digitalWallet += amount
+          break
+      }
+    }
+
+    const expensesByCategory = new Map<string, { categoryName: string; paymentMethod: string; total: number; count: number }>()
+    let totalExpenses = 0
+
+    for (const expense of expenses) {
+      const key = `${expense.categoryId}-${expense.paymentMethod}`
+      const existing = expensesByCategory.get(key)
+
+      if (existing) {
+        existing.total += expense.amount
+        existing.count += 1
+      } else {
+        expensesByCategory.set(key, {
+          categoryName: expense.category.name,
+          paymentMethod: expense.paymentMethod,
+          total: expense.amount,
+          count: 1,
+        })
+      }
+
+      totalExpenses += expense.amount
+    }
+
+    const cashOut = expenses
+      .filter((expense) => expense.paymentMethod === 'CASH')
+      .reduce((sum, expense) => sum + expense.amount, 0)
+
+    return {
+      date: reportDate,
+      sessionId: sessionId ?? null,
+      sessionCount,
+      income,
+      expenses: {
+        items: Array.from(expensesByCategory.values()),
+        totalExpenses,
+      },
+      summary: {
+        netProfitLoss: income.totalRevenue - totalExpenses,
+        cashIn: income.cash,
+        cashOut,
+        cashInHand: income.cash - cashOut,
+      },
+    }
+  },
+}

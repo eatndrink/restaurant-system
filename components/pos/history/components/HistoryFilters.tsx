@@ -1,59 +1,62 @@
 "use client"
 
 import type { OrderType, OrderStatus, PaymentStatus } from "@/lib/shared/types"
+import type { Selection } from "@heroui/table"
 
-import { Button } from "@heroui/button"
 import { Select, SelectItem } from "@heroui/select"
 
-import { ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
-import { HISTORY_STATUS_OPTIONS, PAYMENT_STATUS_OPTIONS } from "@/lib/shared/constants/history.constants"
+import { ORDER_TYPE_OPTIONS, HISTORY_STATUS_OPTIONS, PAYMENT_STATUS_OPTIONS } from "@/lib/shared/constants/history.constants"
 
 interface HistoryFiltersProps {
-  selectedType: OrderType | "ALL"
+  selectedTypes: Set<OrderType>
   selectedStatus: OrderStatus | "ALL"
   selectedPaymentStatus: PaymentStatus | "ALL"
-  onTypeChange: (type: OrderType | "ALL") => void
+  onTypesChange: (types: Set<OrderType>) => void
   onStatusChange: (status: OrderStatus | "ALL") => void
   onPaymentStatusChange: (status: PaymentStatus | "ALL") => void
 }
 
 export function HistoryFilters({
-  selectedType,
+  selectedTypes,
   selectedStatus,
   selectedPaymentStatus,
-  onTypeChange,
+  onTypesChange,
   onStatusChange,
   onPaymentStatusChange,
 }: HistoryFiltersProps) {
-  const types: (OrderType | "ALL")[] = ["ALL", "DINE_IN", "TAKEAWAY", "DELIVERY"]
+  const handleTypesChange = (keys: Selection) => {
+    if (keys === "all") {
+      const allTypes = new Set(ORDER_TYPE_OPTIONS.map(o => o.key))
+      onTypesChange(allTypes)
+      return
+    }
+    onTypesChange(new Set(Array.from(keys) as OrderType[]))
+  }
 
   return (
-    <div className="flex flex-wrap gap-3 items-center">
-      <div className="flex gap-2">
-        {types.map(type => (
-          <Button
-            key={type}
-            variant={selectedType === type ? "flat" : "bordered"}
-            color={selectedType === type ? "primary" : "default"}
-            onPress={() => onTypeChange(type)}
-            size="sm"
-            radius="lg"
-          >
-            {type === "ALL" ? "All Types" : ORDER_TYPE_LABELS[type]}
-          </Button>
+    <>
+      <Select
+        radius="lg"
+        variant="flat"
+        selectionMode="multiple"
+        placeholder="All Types"
+        selectedKeys={selectedTypes}
+        onSelectionChange={handleTypesChange}
+        aria-label="Filter by order type"
+      >
+        {ORDER_TYPE_OPTIONS.map(option => (
+          <SelectItem key={option.key}>{option.label}</SelectItem>
         ))}
-      </div>
+      </Select>
 
       <Select
-        size="sm"
         radius="lg"
-        variant="bordered"
+        variant="flat"
         selectedKeys={[selectedStatus]}
         onSelectionChange={(keys) => {
           const value = Array.from(keys)[0] as OrderStatus | "ALL"
           onStatusChange(value)
         }}
-        className="w-40"
         aria-label="Filter by status"
       >
         {HISTORY_STATUS_OPTIONS.map(option => (
@@ -62,21 +65,19 @@ export function HistoryFilters({
       </Select>
 
       <Select
-        size="sm"
         radius="lg"
-        variant="bordered"
+        variant="flat"
         selectedKeys={[selectedPaymentStatus]}
         onSelectionChange={(keys) => {
           const value = Array.from(keys)[0] as PaymentStatus | "ALL"
           onPaymentStatusChange(value)
         }}
-        className="w-40"
         aria-label="Filter by payment status"
       >
         {PAYMENT_STATUS_OPTIONS.map(option => (
           <SelectItem key={option.key}>{option.label}</SelectItem>
         ))}
       </Select>
-    </div>
+    </>
   )
 }
