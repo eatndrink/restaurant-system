@@ -7,3 +7,4 @@ export { orderController } from './order.controller'
 export {tableController} from "./table.controller"
 export { ingredientController } from './ingredient.controller'
 export { inventoryLogController } from './inventory-log.controller'
+export { expenseController } from './expense.controller'

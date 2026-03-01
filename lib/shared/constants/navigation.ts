@@ -5,9 +5,10 @@ import {
   HouseIcon,
   PackageIcon,
   ClockCounterClockwiseIcon,
-  GearIcon,
   TableIcon,
-  ReceiptIcon
+  ReceiptIcon,
+  MoneyIcon,
+  BookOpenIcon,
 } from "@phosphor-icons/react"
 
 import { ROUTES } from './routes'
@@ -56,9 +57,17 @@ export const POS_TABS: POSTab[] = [
     permission: 'orders.read',
   },
   {
-    key: 'settings',
-    label: 'Settings',
-    href: ROUTES.POS.SETTINGS,
-    icon: GearIcon,
+    key: 'expenses',
+    label: 'Expenses',
+    href: ROUTES.POS.EXPENSES,
+    icon: MoneyIcon,
+    permission: 'expenses.read',
+  },
+  {
+    key: 'cash-book',
+    label: 'Cash Book',
+    href: ROUTES.POS.CASH_BOOK,
+    icon: BookOpenIcon,
+    permission: 'expenses.read',
   },
 ]

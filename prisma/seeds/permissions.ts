@@ -50,6 +50,12 @@ export async function seedPermissions() {
     { resource: 'settings', action: 'read', description: 'View settings' },
     { resource: 'settings', action: 'update', description: 'Update settings' },
 
+    // Expense management
+    { resource: 'expenses', action: 'create', description: 'Log expenses' },
+    { resource: 'expenses', action: 'read', description: 'View expenses and cash book' },
+    { resource: 'expenses', action: 'update', description: 'Edit expenses' },
+    { resource: 'expenses', action: 'delete', description: 'Delete expenses' },
+
     // Outlets management
     { resource: 'outlets', action: 'manage', description: 'Create, update, disable outlets and manage outlet settings' },
   ]

@@ -30,10 +30,12 @@ model Tenant {
   tables           Table[]
   orders           Order[]
   settings         TenantSettings?
-  ingredients      Ingredient[]
-  inventoryLogs    InventoryLog[]
-  dailyInventories DailyInventory[]
-  dailyDemands     DailyDemand[]
+  ingredients        Ingredient[]
+  inventoryLogs      InventoryLog[]
+  dailyInventories   DailyInventory[]
+  dailyDemands       DailyDemand[]
+  expenseCategories  ExpenseCategory[]
+  expenses           Expense[]
 
   @@map("tenants")
 }
@@ -101,6 +103,9 @@ model UserProfile {
   // Inventory
   inventoryLogs  InventoryLog[]
   demandsCreated DailyDemand[] @relation("DemandCreatedBy")
+
+  // Expenses
+  expenses       Expense[]
 
   @@index([tenantId, isActive])
   @@map("user_profiles")
@@ -537,6 +542,53 @@ enum DemandStatus {
   PARTIAL
   FULFILLED
   CANCELLED
+}
+
+// ==========================================
+// EXPENSE TRACKING (TENANT-SCOPED)
+// ==========================================
+
+model ExpenseCategory {
+  id        String  @id @default(uuid())
+  tenantId  String
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name      String
+  isDefault Boolean @default(false)
+  isActive  Boolean @default(true)
+
+  expenses  Expense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isActive])
+  @@map("expense_categories")
+}
+
+model Expense {
+  id          String          @id @default(uuid())
+  tenantId    String
+  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  categoryId  String
+  category    ExpenseCategory @relation(fields: [categoryId], references: [id])
+
+  amount        Float
+  description   String?
+  paymentMethod PaymentMethod
+  date          DateTime      @db.Date
+
+  createdById String
+  createdBy   UserProfile     @relation(fields: [createdById], references: [id])
+
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([tenantId, date])
+  @@index([tenantId, categoryId])
+  @@map("expenses")
 }
 
 // ==========================================

@@ -17,7 +17,8 @@ export const ROUTES = {
     TABLES: '/tables',
     INVENTORY: '/inventory',
     HISTORY: '/history',
-    SETTINGS: '/settings',
+    EXPENSES: '/expenses',
+    CASH_BOOK: '/cash-book',
   },
 } as const
 
@@ -83,6 +84,15 @@ export const API_ROUTES = {
     CLOSE_DAY: '/ingredients/close-day',
   },
   PERMISSIONS: '/permissions',
+  EXPENSES: {
+    BASE: '/expenses',
+    BY_ID: (id: string) => `/expenses/${id}`,
+  },
+  EXPENSE_CATEGORIES: {
+    BASE: '/expense-categories',
+    BY_ID: (id: string) => `/expense-categories/${id}`,
+  },
+  CASH_BOOK: '/cash-book',
 } as const
 
 // Navigation Flow Constants
