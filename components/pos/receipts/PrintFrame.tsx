@@ -1,0 +1,80 @@
+"use client"
+
+import type { ReactElement } from 'react'
+
+import { useCallback, useRef } from 'react'
+import { createRoot } from 'react-dom/client'
+
+export function usePrintFrame() {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null)
+
+  const cleanup = useCallback(() => {
+    if (iframeRef.current) {
+      document.body.removeChild(iframeRef.current)
+      iframeRef.current = null
+    }
+  }, [])
+
+  const printContent = useCallback((element: ReactElement) => {
+    cleanup()
+
+    const iframe = document.createElement('iframe')
+    iframe.style.position = 'fixed'
+    iframe.style.left = '-9999px'
+    iframe.style.top = '-9999px'
+    iframe.style.width = '302px'
+    iframe.style.height = '0'
+    iframe.style.border = 'none'
+    iframeRef.current = iframe
+
+    document.body.appendChild(iframe)
+
+    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document
+    if (!iframeDoc) {
+      cleanup()
+      return
+    }
+
+    // Inject print CSS
+    const printCssLink = iframeDoc.createElement('link')
+    printCssLink.rel = 'stylesheet'
+    printCssLink.href = '/print.css'
+    iframeDoc.head.appendChild(printCssLink)
+
+    // Create mount point
+    const mountDiv = iframeDoc.createElement('div')
+    iframeDoc.body.appendChild(mountDiv)
+
+    // Render React component
+    const root = createRoot(mountDiv)
+    root.render(element)
+
+    // Wait for CSS to load and React to render, then print
+    const handleCssLoad = () => {
+      // Give React a tick to finish rendering
+      setTimeout(() => {
+        iframe.contentWindow?.print()
+      }, 100)
+    }
+
+    printCssLink.onload = handleCssLoad
+    // Fallback if CSS loads instantly or fails
+    printCssLink.onerror = handleCssLoad
+
+    // Cleanup after print
+    iframe.contentWindow!.onafterprint = () => {
+      root.unmount()
+      cleanup()
+    }
+
+    // Fallback cleanup after 60s (in case onafterprint doesn't fire)
+    setTimeout(() => {
+      if (iframeRef.current) {
+        root.unmount()
+        cleanup()
+      }
+    }, 60000)
+  }, [cleanup])
+
+  return { printContent }
+}

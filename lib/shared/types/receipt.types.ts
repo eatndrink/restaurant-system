@@ -1,0 +1,55 @@
+import type { OrderType, PaymentMethod, PaymentStatus } from './order.types'
+
+export type BillReceiptData = {
+  tenantName: string
+  receiptHeader: string | null
+  currency: string
+
+  orderNumber: string
+  orderType: OrderType
+  tableNumber: string | null
+  customerName: string | null
+  createdBy: string
+  createdAt: Date
+  completedAt: Date | null
+
+  items: {
+    productName: string
+    variantName: string | null
+    quantity: number
+    unitPrice: number
+    total: number
+    notes: string | null
+  }[]
+
+  subtotal: number
+  taxRate: number
+  taxAmount: number
+  serviceChargeRate: number
+  serviceCharge: number
+  discount: number
+  total: number
+
+  paymentMethod: PaymentMethod | null
+  paymentStatus: PaymentStatus
+  paidAmount: number | null
+
+  receiptFooter: string | null
+}
+
+export type KotData = {
+  orderNumber: string
+  orderType: OrderType
+  tableNumber: string | null
+  createdBy: string
+  createdAt: Date
+
+  items: {
+    productName: string
+    variantName: string | null
+    quantity: number
+    notes: string | null
+  }[]
+
+  isReprint: boolean
+}

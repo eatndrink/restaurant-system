@@ -33,6 +33,7 @@ export interface Order {
   paymentStatus: PaymentStatus
   paymentMethod?: PaymentMethod
   paidAmount?: number
+  createdByName?: string
   createdAt: string
   updatedAt: string
   completedAt?: string

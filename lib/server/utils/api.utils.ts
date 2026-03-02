@@ -1,8 +1,9 @@
 import { NextRequest } from 'next/server'
 import { ZodSchema } from 'zod'
 
-import { mapPrismaError, isPrismaError } from './prisma-error.utils'
 import { isAppError } from '../errors/app-error'
+
+import { mapPrismaError, isPrismaError } from './prisma-error.utils'
 
 import { logger } from '@/lib/shared/utils/logger'
 

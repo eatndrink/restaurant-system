@@ -4,7 +4,7 @@ import { useRef } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@heroui/drawer"
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
-import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon } from "@phosphor-icons/react/dist/ssr"
+import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon, PrinterIcon, CookingPotIcon } from "@phosphor-icons/react/dist/ssr"
 import { Alert } from "@heroui/alert"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
@@ -16,6 +16,11 @@ import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
 
 import { useOrderDetailsDrawer } from "@/lib/client/hooks/orders"
 import { ORDER_STATUS_NEXT_ACTIONS } from "@/lib/shared/constants/order.constants"
+import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
+import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
+import { KotTicket } from "@/components/pos/receipts/KotTicket"
+import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 interface OrderDetailsDrawerProps {
   isOpen: boolean
@@ -31,6 +36,9 @@ export function OrderDetailsDrawer({
   onOpenPayment
 }: OrderDetailsDrawerProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
+  const { printContent } = usePrintFrame()
+  const tenantSettings = useAuthStore(s => s.tenantSettings)
+  const currentTenant = useAuthStore(s => s.currentTenant)
 
   const {
     order,
@@ -61,6 +69,18 @@ export function OrderDetailsDrawer({
       closeDrawer()
       onOpenPayment(order.id)
     }
+  }
+
+  const handlePrintBill = () => {
+    if (!order || !tenantSettings || !currentTenant) return
+    const receiptData = buildBillReceiptData(order, tenantSettings, currentTenant.name)
+    printContent(<BillReceipt data={receiptData} />)
+  }
+
+  const handlePrintKot = () => {
+    if (!order) return
+    const kotData = buildKotData(order)
+    printContent(<KotTicket data={kotData} />)
   }
 
   if (!isOpen) return null
@@ -200,20 +220,47 @@ export function OrderDetailsDrawer({
             {order && !isAddingItems && (
               <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
                 <div className="flex items-center justify-between w-full max-w-6xl mx-auto gap-4">
-                  {/* Modify Order Button - hide for completed/cancelled orders */}
-                  <OrderStatusGate status={order.status} hideWhenFinalized>
+                  {/* Left: Modify + Print actions */}
+                  <div className="flex items-center gap-2">
+                    <OrderStatusGate status={order.status} hideWhenFinalized>
+                      <Button
+                        variant="bordered"
+                        size="lg"
+                        radius="lg"
+                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                        onPress={handleAddItems}
+                      >
+                        Modify Order
+                      </Button>
+                    </OrderStatusGate>
+
                     <Button
                       variant="bordered"
                       size="lg"
                       radius="lg"
-                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                      onPress={handleAddItems}
+                      startContent={<PrinterIcon size={20} />}
+                      onPress={handlePrintBill}
                     >
-                      Modify Order
+                      Print Bill
                     </Button>
-                  </OrderStatusGate>
 
-                  {/* Payment Button */}
+                    <OrderStatusGate
+                      status={order.status}
+                      allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
+                    >
+                      <Button
+                        variant="bordered"
+                        size="lg"
+                        radius="lg"
+                        startContent={<CookingPotIcon size={20} />}
+                        onPress={handlePrintKot}
+                      >
+                        Print KOT
+                      </Button>
+                    </OrderStatusGate>
+                  </div>
+
+                  {/* Right: Payment */}
                   <OrderStatusGate
                     status={order.status}
                     paymentStatus={order.paymentStatus}

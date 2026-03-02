@@ -59,6 +59,7 @@ function toOrder(prismaOrder: any): Order {
     paymentStatus: prismaOrder.paymentStatus,
     paymentMethod: prismaOrder.paymentMethod ?? undefined,
     paidAmount: prismaOrder.paidAmount ?? undefined,
+    createdByName: prismaOrder.createdBy?.name ?? undefined,
     createdAt: prismaOrder.createdAt.toISOString(),
     updatedAt: prismaOrder.updatedAt.toISOString(),
     completedAt: prismaOrder.completedAt?.toISOString() ?? undefined,

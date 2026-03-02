@@ -13,6 +13,10 @@ import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_COLORS
 } from "@/lib/shared/constants/order.constants"
+import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
+import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
+import { buildBillReceiptData } from "@/lib/client/utils/receipt.builder"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 interface OrderBillDrawerProps {
   isOpen: boolean
@@ -21,10 +25,17 @@ interface OrderBillDrawerProps {
 }
 
 export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawerProps) {
+  const { printContent } = usePrintFrame()
+  const tenantSettings = useAuthStore(s => s.tenantSettings)
+  const currentTenant = useAuthStore(s => s.currentTenant)
+
   if (!order) return null
 
   const handlePrint = () => {
-    window.print()
+    if (!tenantSettings || !currentTenant) return
+
+    const receiptData = buildBillReceiptData(order, tenantSettings, currentTenant.name)
+    printContent(<BillReceipt data={receiptData} />)
   }
 
   return (
