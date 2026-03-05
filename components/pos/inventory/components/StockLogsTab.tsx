@@ -38,6 +38,10 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
         isLoadingReport,
         selectedDate,
         setSelectedDate,
+        selectedSessionKey,
+        setSelectedSessionKey,
+        shouldShowSessionPicker,
+        sessions,
     } = useStockLogsTab()
 
     // Sync external search query with hook
@@ -99,6 +103,17 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
         </div>
     ), [selectedType, setSelectedType, logsTotal, logTypeOptions, selectedDate])
 
+    const sessionOptions = useMemo(
+        () => [
+            { key: 'ALL', label: 'All Sessions' },
+            ...sessions.map((session) => ({
+                key: session.id,
+                label: `${new Date(session.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${session.status}`,
+            })),
+        ],
+        [sessions]
+    )
+
     const reportTopContent = useMemo(() => (
         <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-3">
@@ -112,6 +127,26 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                     onChange={handleDateChange}
                     className="w-44"
                 />
+                {shouldShowSessionPicker && (
+                    <Select
+                        aria-label="Select session"
+                        size="sm"
+                        radius="lg"
+                        variant="flat"
+                        className="w-48"
+                        selectedKeys={[selectedSessionKey === 'AUTO' ? 'ALL' : selectedSessionKey]}
+                        onSelectionChange={(keys) => {
+                            const key = Array.from(keys)[0]
+                            if (typeof key === 'string') {
+                                setSelectedSessionKey(key)
+                            }
+                        }}
+                    >
+                        {sessionOptions.map((option) => (
+                            <SelectItem key={option.key}>{option.label}</SelectItem>
+                        ))}
+                    </Select>
+                )}
                 {report?.isClosed ? (
                   <Chip size="sm" variant="flat" color="success" startContent={<LockIcon size={14} />}>
                     Date closed
@@ -126,7 +161,7 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                 {report?.sessionCount ?? 0} {report?.sessionCount === 1 ? 'session' : 'sessions'}
             </Chip>
         </div>
-    ), [report, dateValue, handleDateChange])
+    ), [report, dateValue, handleDateChange, shouldShowSessionPicker, selectedSessionKey, setSelectedSessionKey, sessionOptions])
 
     return (
         <div className="space-y-4">

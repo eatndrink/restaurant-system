@@ -84,6 +84,7 @@ export const API_ROUTES = {
     CLOSE_DAY: '/ingredients/close-day',
   },
   SESSIONS: {
+    BASE: '/sessions',
     OPEN: '/sessions/open',
     CURRENT: '/sessions/current',
     CLOSE: '/sessions/close',

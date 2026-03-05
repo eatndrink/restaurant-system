@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import type { BusinessSessionListQuery } from '@/lib/shared/types'
+
 import { sessionService } from '@/lib/client/services/session.service'
 import { ORDER_QUERY_KEYS } from '@/lib/client/queries/order.query'
 import { INGREDIENT_QUERY_KEYS } from '@/lib/client/queries/ingredient.query'
@@ -10,12 +12,22 @@ import { handleApiError, handleApiSuccess } from '@/lib/client/utils/error-handl
 export const SESSION_QUERY_KEYS = {
   all: ['business-session'] as const,
   current: () => [...SESSION_QUERY_KEYS.all, 'current'] as const,
+  lists: () => [...SESSION_QUERY_KEYS.all, 'list'] as const,
+  list: (params?: BusinessSessionListQuery) => [...SESSION_QUERY_KEYS.lists(), params] as const,
 }
 
 export function useCurrentSession(enabled = true) {
   return useQuery({
     queryKey: SESSION_QUERY_KEYS.current(),
     queryFn: () => sessionService.getCurrent(),
+    enabled,
+  })
+}
+
+export function useSessions(params?: BusinessSessionListQuery, enabled = true) {
+  return useQuery({
+    queryKey: SESSION_QUERY_KEYS.list(params),
+    queryFn: () => sessionService.list(params),
     enabled,
   })
 }

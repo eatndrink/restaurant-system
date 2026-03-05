@@ -10,9 +10,11 @@ import { Divider } from "@heroui/divider"
 import { Chip } from "@heroui/chip"
 import { Button } from "@heroui/button"
 import { DatePicker } from "@heroui/date-picker"
+import { Select, SelectItem } from "@heroui/select"
 import { today, getLocalTimeZone, parseDate } from "@internationalized/date"
 
 import { useCashBook } from "@/lib/client/queries/expense.query"
+import { useSessions } from "@/lib/client/queries/session.query"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_COLORS } from "@/lib/shared/constants/expense.constants"
 
@@ -43,7 +45,15 @@ function formatDisplayDate(dateStr: string) {
 
 export default function CashBookPage() {
     const [selectedDate, setSelectedDate] = useState(() => getLocalDateStr())
-    const { data: cashBook, isLoading, error } = useCashBook(selectedDate)
+    const [selectedSessionKey, setSelectedSessionKey] = useState<string>('AUTO')
+    const { data: sessions = [] } = useSessions({ date: selectedDate })
+    const resolvedSessionId = useMemo(() => {
+        if (selectedSessionKey === 'AUTO') {
+            return sessions.length === 1 ? sessions[0].id : undefined
+        }
+        return selectedSessionKey === 'ALL' ? undefined : selectedSessionKey
+    }, [selectedSessionKey, sessions])
+    const { data: cashBook, isLoading, error } = useCashBook(selectedDate, resolvedSessionId)
 
     const formatCurrency = (amount: number) =>
         `₨ ${amount.toLocaleString('en-PK')}`
@@ -57,12 +67,25 @@ export default function CashBookPage() {
             return today(getLocalTimeZone())
         }
     }, [selectedDate])
+    const sessionOptions = useMemo(
+        () => [
+            { key: 'ALL', label: 'All Sessions' },
+            ...sessions.map((session) => ({
+                key: session.id,
+                label: `${new Date(session.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${session.status}`,
+            })),
+        ],
+        [sessions]
+    )
 
     const handleDateChange = useCallback((value: DateValue | null) => {
         if (value) {
             setSelectedDate(value.toString())
+            setSelectedSessionKey('AUTO')
         }
     }, [])
+
+    const shouldShowSessionPicker = sessions.length > 1
 
     if (isLoading) {
         return (
@@ -98,7 +121,10 @@ export default function CashBookPage() {
                         variant="flat"
                         size="sm"
                         radius="lg"
-                        onPress={() => setSelectedDate(shiftDate(selectedDate, -1))}
+                        onPress={() => {
+                            setSelectedDate(shiftDate(selectedDate, -1))
+                            setSelectedSessionKey('AUTO')
+                        }}
                     >
                         <CaretLeftIcon size={18} />
                     </Button>
@@ -118,7 +144,10 @@ export default function CashBookPage() {
                         size="sm"
                         radius="lg"
                         isDisabled={isToday}
-                        onPress={() => setSelectedDate(shiftDate(selectedDate, 1))}
+                        onPress={() => {
+                            setSelectedDate(shiftDate(selectedDate, 1))
+                            setSelectedSessionKey('AUTO')
+                        }}
                     >
                         <CaretRightIcon size={18} />
                     </Button>
@@ -127,10 +156,33 @@ export default function CashBookPage() {
                             variant="flat"
                             size="sm"
                             radius="lg"
-                            onPress={() => setSelectedDate(getLocalDateStr())}
+                            onPress={() => {
+                                setSelectedDate(getLocalDateStr())
+                                setSelectedSessionKey('AUTO')
+                            }}
                         >
                             Today
                         </Button>
+                    )}
+                    {shouldShowSessionPicker && (
+                        <Select
+                            aria-label="Select session"
+                            size="sm"
+                            radius="lg"
+                            variant="flat"
+                            className="w-48"
+                            selectedKeys={[selectedSessionKey === 'AUTO' ? 'ALL' : selectedSessionKey]}
+                            onSelectionChange={(keys) => {
+                                const key = Array.from(keys)[0]
+                                if (typeof key === 'string') {
+                                    setSelectedSessionKey(key)
+                                }
+                            }}
+                        >
+                            {sessionOptions.map((option) => (
+                                <SelectItem key={option.key}>{option.label}</SelectItem>
+                            ))}
+                        </Select>
                     )}
                 </div>
             </div>

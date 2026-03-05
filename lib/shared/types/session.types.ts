@@ -25,6 +25,22 @@ export interface BusinessSessionSummary {
   updatedAt: string
 }
 
+export interface BusinessSessionListItem {
+  id: string
+  status: BusinessSessionStatus
+  openedAt: string
+  closedAt: string | null
+  openedByName: string | null
+  businessDate: string
+}
+
+export interface BusinessSessionListQuery {
+  date?: string
+  startDate?: string
+  endDate?: string
+  status?: BusinessSessionStatus
+}
+
 export interface CloseSessionResponse {
   sessionId: string
   businessDate: string

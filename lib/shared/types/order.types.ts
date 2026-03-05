@@ -4,6 +4,7 @@ export type OrderStatusFilter = OrderStatus | "all"
 export type OrderSortOption = "latest" | "oldest" | "type"
 export type PaymentMethod = "CASH" | "CARD" | "BANK_TRANSFER" | "DIGITAL_WALLET"
 export type PaymentStatus = "PENDING" | "PARTIAL" | "PAID" | "REFUNDED"
+export type OrderQueryScope = "SESSION" | "DATE_AGGREGATE"
 
 export interface OrderItem {
   id: string
@@ -18,6 +19,7 @@ export interface OrderItem {
 
 export interface Order {
   id: string
+  sessionId: string | null
   orderNumber: string
   type: OrderType
   status: OrderStatus
@@ -78,6 +80,9 @@ export interface ProcessPaymentRequest {
 }
 
 export interface OrderQuery {
+  sessionId?: string
+  date?: string
+  scope?: OrderQueryScope
   status?: OrderStatus
   type?: OrderType
   search?: string

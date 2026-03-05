@@ -6,6 +6,7 @@ import { useDisclosure } from "@heroui/use-disclosure"
 import { ReceiptIcon } from "@phosphor-icons/react"
 
 import { useOrders } from "@/lib/client/queries/order.query"
+import { useCurrentSession } from "@/lib/client/queries/session.query"
 import { useOrdersSocket } from "@/lib/client/hooks/useOrdersSocket"
 import { useOrdersPage } from "@/lib/client/hooks/orders"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
@@ -15,10 +16,20 @@ import { OrderFilters, OrderCard, CreateOrderDrawer } from "@/components/pos/ord
 export default function OrdersPage() {
   const { currentTenant, tenantSettings } = useAuthStore()
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
+  const { data: currentSession, isLoading: isLoadingSession } = useCurrentSession()
 
   useOrdersSocket(currentTenant?.id)
 
-  const { data, isLoading, error } = useOrders({})
+  const { data, isLoading, error } = useOrders(
+    currentSession
+      ? {
+          sessionId: currentSession.id,
+          scope: 'SESSION',
+          limit: 10000,
+        }
+      : undefined,
+    Boolean(currentSession)
+  )
 
   const {
     selectedStatus,
@@ -39,8 +50,8 @@ export default function OrdersPage() {
         searchPlaceholder="Search Order ID or Customer Name"
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        actionLabel="Create New Order"
-        onAction={onOpen}
+        actionLabel={currentSession ? "Create New Order" : undefined}
+        onAction={currentSession ? onOpen : undefined}
       />
 
       <CreateOrderDrawer
@@ -57,7 +68,19 @@ export default function OrdersPage() {
         workflowTemplate={tenantSettings?.workflowTemplate}
       />
 
-      {isLoading ? (
+      {isLoadingSession ? (
+        <div className="flex items-center justify-center py-12">
+          <Spinner size="lg" label="Loading session..." variant="wave" />
+        </div>
+      ) : !currentSession ? (
+        <Card radius="lg" shadow="sm">
+          <CardBody className="p-6">
+            <p className="text-default-600 text-center">
+              No open session found. Open a session to operate on live orders.
+            </p>
+          </CardBody>
+        </Card>
+      ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Spinner size="lg" label="Loading orders..." variant="wave" />
         </div>

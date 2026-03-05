@@ -10,7 +10,10 @@ import {
   type OrderQueryInput
 } from '@/lib/server/validations/order.schema'
 import { prisma } from '@/lib/server/prisma'
-import { getStartOfBusinessDay, getBusinessDayRange, formatOrderNumber } from '@/lib/server/utils/timezone'
+import { AppError } from '@/lib/server/errors/app-error'
+import { getStartOfBusinessDay, getBusinessDayRange, formatOrderNumber, getDateStrInTimezone } from '@/lib/server/utils/timezone'
+
+const INCLUDE_LEGACY_NULL_SESSION_DATA = true
 
 // ============================================================================
 // Transform Functions - Map Prisma results to frontend types
@@ -44,6 +47,7 @@ function toOrderItem(prismaItem: any): OrderItem {
 function toOrder(prismaOrder: any): Order {
   return {
     id: prismaOrder.id,
+    sessionId: prismaOrder.sessionId ?? null,
     orderNumber: prismaOrder.orderNumber,
     type: prismaOrder.type,
     status: prismaOrder.status as OrderStatus,
@@ -139,17 +143,78 @@ const orderItemsInclude = {
   items: true
 }
 
+async function getSessionIdsForDateRange(
+  tenantId: string,
+  startDate: string,
+  endDate: string,
+  timezone: string
+): Promise<string[]> {
+  const { start } = getBusinessDayRange(startDate, timezone)
+  const { end } = getBusinessDayRange(endDate, timezone)
+
+  const sessions = await prisma.businessSession.findMany({
+    where: {
+      tenantId,
+      openedAt: {
+        gte: start,
+        lte: end,
+      },
+    },
+    select: { id: true },
+  })
+
+  return sessions.map((session) => session.id)
+}
+
+function normalizeDateInput(dateStr: string, timezone: string): string {
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+  if (isDateOnly) {
+    return dateStr
+  }
+
+  const parsed = new Date(dateStr)
+  if (isNaN(parsed.getTime())) {
+    throw new Error(`Invalid date input: ${dateStr}`)
+  }
+
+  return getDateStrInTimezone(parsed, timezone)
+}
+
+function assertOrderBelongsToOpenSession(
+  order: { sessionId: string | null },
+  openSessionId: string
+) {
+  if (order.sessionId !== openSessionId) {
+    throw new AppError(
+      'ORDER_SESSION_MISMATCH',
+      'This order belongs to a different/closed session and cannot be changed.',
+      409
+    )
+  }
+}
+
 // ============================================================================
 // Order Service
 // ============================================================================
 
 export const orderService = {
   async getOrders(params: OrderQueryInput, tenantId: string, tenantSettings?: TokenTenantSettings | null) {
-    const DATE_ONLY_FORMAT_LENGTH = 10
-    const { page = 1, limit = 10, status, type, search, startDate, endDate } = params
+    const {
+      page = 1,
+      limit = 10,
+      sessionId,
+      date,
+      scope,
+      status,
+      type,
+      search,
+      startDate,
+      endDate
+    } = params
     const timezone = tenantSettings?.timezone || 'Asia/Karachi'
 
     const whereClause: any = { tenantId }
+    const andClauses: any[] = []
 
     if (status) {
       whereClause.status = status
@@ -160,28 +225,59 @@ export const orderService = {
     }
 
     if (search) {
-      whereClause.OR = [
-        { orderNumber: { contains: search, mode: 'insensitive' } },
-        { customerName: { contains: search, mode: 'insensitive' } }
-      ]
+      andClauses.push({
+        OR: [
+          { orderNumber: { contains: search, mode: 'insensitive' } },
+          { customerName: { contains: search, mode: 'insensitive' } }
+        ]
+      })
     }
 
-    if (startDate || endDate) {
-      whereClause.createdAt = {}
-      if (startDate) {
-        if (startDate.length === DATE_ONLY_FORMAT_LENGTH) {
-          whereClause.createdAt.gte = getBusinessDayRange(startDate, timezone).start
-        } else {
-          whereClause.createdAt.gte = new Date(startDate)
+    if (sessionId) {
+      whereClause.sessionId = sessionId
+    } else if (scope === 'SESSION') {
+      whereClause.sessionId = { in: [] }
+    } else {
+      const shouldUseDateAggregate =
+        scope === 'DATE_AGGREGATE' || Boolean(date || startDate || endDate)
+
+      if (shouldUseDateAggregate) {
+        const rawStart = date || startDate || endDate
+        const rawEnd = date || endDate || startDate
+
+        if (rawStart && rawEnd) {
+          const normalizedStart = normalizeDateInput(rawStart, timezone)
+          const normalizedEnd = normalizeDateInput(rawEnd, timezone)
+          const sessionIds = await getSessionIdsForDateRange(tenantId, normalizedStart, normalizedEnd, timezone)
+          const startBoundary = getBusinessDayRange(normalizedStart, timezone).start
+          const endBoundary = getBusinessDayRange(normalizedEnd, timezone).end
+          const aggregateOr: any[] = []
+
+          if (sessionIds.length > 0) {
+            aggregateOr.push({ sessionId: { in: sessionIds } })
+          }
+
+          if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
+            aggregateOr.push({
+              sessionId: null,
+              createdAt: {
+                gte: startBoundary,
+                lte: endBoundary,
+              }
+            })
+          }
+
+          if (aggregateOr.length === 0) {
+            whereClause.sessionId = { in: [] }
+          } else {
+            andClauses.push({ OR: aggregateOr })
+          }
         }
       }
-      if (endDate) {
-        if (endDate.length === DATE_ONLY_FORMAT_LENGTH) {
-          whereClause.createdAt.lte = getBusinessDayRange(endDate, timezone).end
-        } else {
-          whereClause.createdAt.lte = new Date(endDate)
-        }
-      }
+    }
+
+    if (andClauses.length > 0) {
+      whereClause.AND = andClauses
     }
 
     const [orders, total] = await Promise.all([
@@ -196,8 +292,8 @@ export const orderService = {
             select: { name: true }
           }
         },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: limit === -1 ? undefined : (page - 1) * limit,
+        take: limit === -1 ? undefined : limit,
         orderBy: { createdAt: 'desc' }
       }),
       prisma.order.count({ where: whereClause })
@@ -209,7 +305,7 @@ export const orderService = {
         page,
         limit,
         total,
-        pages: Math.ceil(total / limit)
+        pages: limit === -1 ? 1 : Math.ceil(total / limit)
       }
     }
   },
@@ -353,12 +449,13 @@ export const orderService = {
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { status: true }
+      select: { status: true, sessionId: true }
     })
 
     if (!order) {
       throw new Error('Order not found')
     }
+    assertOrderBelongsToOpenSession(order, sessionId)
 
     const isValidTransition = await workflowService.validateTransition(
       tenantId,
@@ -374,7 +471,6 @@ export const orderService = {
       where: { id: orderId },
       data: {
         status: data.status,
-        sessionId,
         ...(data.status === 'COMPLETED' && { completedAt: new Date() })
       },
       include: orderItemsInclude
@@ -392,12 +488,13 @@ export const orderService = {
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { status: true }
+      select: { status: true, sessionId: true }
     })
 
     if (!order) {
       throw new Error('Order not found')
     }
+    assertOrderBelongsToOpenSession(order, sessionId)
 
     if (order.status !== 'PENDING') {
       throw new Error('Can only update items for pending orders')
@@ -425,7 +522,6 @@ export const orderService = {
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
-        sessionId,
         subtotal,
         taxAmount,
         serviceCharge,
@@ -459,12 +555,13 @@ export const orderService = {
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { tableId: true, total: true }
+      select: { tableId: true, total: true, sessionId: true }
     })
 
     if (!order) {
       throw new Error('Order not found')
     }
+    assertOrderBelongsToOpenSession(order, sessionId)
 
     if (data.paymentMethod === 'CASH' && data.paidAmount) {
       if (data.paidAmount < order.total) {
@@ -475,7 +572,6 @@ export const orderService = {
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
-        sessionId,
         status: 'COMPLETED',
         paymentStatus: 'PAID',
         paymentMethod: data.paymentMethod,
@@ -498,15 +594,16 @@ export const orderService = {
     return toOrder(updatedOrder)
   },
 
-  async cancelOrder(orderId: string, tenantId: string) {
+  async cancelOrder(orderId: string, tenantId: string, sessionId: string) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { status: true, tableId: true }
+      select: { status: true, tableId: true, sessionId: true }
     })
 
     if (!order) {
       throw new Error('Order not found')
     }
+    assertOrderBelongsToOpenSession(order, sessionId)
 
     if (order.status === 'COMPLETED') {
       throw new Error('Cannot cancel completed order')

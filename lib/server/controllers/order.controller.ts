@@ -237,7 +237,7 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.cancelOrder(id, tenantId)
+      const order = await orderService.cancelOrder(id, tenantId, context.openSession!.id)
 
       return NextResponse.json(createApiResponse(order, 'Order cancelled successfully'))
     } catch (error: any) {

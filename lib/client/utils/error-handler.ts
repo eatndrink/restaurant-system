@@ -6,6 +6,7 @@ import { toast } from '../toast'
 export interface ApiError {
   success: false
   error: string
+  code?: string
   errors?: string | string[] | Record<string, string[]>
   message?: string
 }
@@ -109,9 +110,13 @@ export function extractErrorMessage(error: any): EnhancedError {
  */
 export function handleApiError(error: any, customTitle?: string): EnhancedError {
   const enhancedError = extractErrorMessage(error)
+  const errorCode = error?.response?.data?.code
   
-  // Use custom title if provided
-  if (customTitle) {
+  if (errorCode === 'ORDER_SESSION_MISMATCH') {
+    enhancedError.title = 'Session Mismatch'
+    enhancedError.message = 'This order belongs to another session and cannot be modified in the current session.'
+  } else if (customTitle) {
+    // Use custom title if provided
     enhancedError.title = customTitle
   }
   

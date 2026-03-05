@@ -1,8 +1,13 @@
-import type { BusinessSessionSummary, CloseSessionResponse } from '@/lib/shared/types'
+import type {
+  BusinessSessionSummary,
+  CloseSessionResponse,
+  BusinessSessionListItem,
+  BusinessSessionListQuery,
+} from '@/lib/shared/types'
 
 import { prisma } from '@/lib/server/prisma'
 import { AppError } from '@/lib/server/errors/app-error'
-import { getDateStrInTimezone } from '@/lib/server/utils/timezone'
+import { getDateStrInTimezone, getBusinessDayRange } from '@/lib/server/utils/timezone'
 
 const sessionSelect = {
   id: true,
@@ -42,6 +47,30 @@ function toBusinessSessionSummary(session: any): BusinessSessionSummary {
   }
 }
 
+function toBusinessSessionListItem(session: any, timezone: string): BusinessSessionListItem {
+  return {
+    id: session.id,
+    status: session.status,
+    openedAt: session.openedAt.toISOString(),
+    closedAt: session.closedAt?.toISOString() ?? null,
+    openedByName: session.openedBy?.name ?? null,
+    businessDate: getDateStrInTimezone(session.openedAt, timezone),
+  }
+}
+
+function normalizeDateInput(dateStr: string, timezone: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return dateStr
+  }
+
+  const parsed = new Date(dateStr)
+  if (isNaN(parsed.getTime())) {
+    throw new AppError('INVALID_DATE_RANGE', 'Invalid date supplied.', 400)
+  }
+
+  return getDateStrInTimezone(parsed, timezone)
+}
+
 export const businessSessionService = {
   async getOpenSessionForMiddleware(tenantId: string) {
     return prisma.businessSession.findFirst({
@@ -59,6 +88,50 @@ export const businessSessionService = {
     })
 
     return session ? toBusinessSessionSummary(session) : null
+  },
+
+  async listSessions(
+    tenantId: string,
+    query: BusinessSessionListQuery,
+    timezone: string
+  ): Promise<BusinessSessionListItem[]> {
+    const where: any = { tenantId }
+    const rawStart = query.date || query.startDate || query.endDate
+    const rawEnd = query.date || query.endDate || query.startDate
+
+    if (query.status) {
+      where.status = query.status
+    }
+
+    if (rawStart && rawEnd) {
+      const startDate = normalizeDateInput(rawStart, timezone)
+      const endDate = normalizeDateInput(rawEnd, timezone)
+      const startBoundary = getBusinessDayRange(startDate, timezone).start
+      const endBoundary = getBusinessDayRange(endDate, timezone).end
+
+      where.openedAt = {
+        gte: startBoundary,
+        lte: endBoundary,
+      }
+    }
+
+    const sessions = await prisma.businessSession.findMany({
+      where,
+      select: {
+        id: true,
+        status: true,
+        openedAt: true,
+        closedAt: true,
+        openedBy: {
+          select: {
+            name: true,
+          },
+        },
+      },
+      orderBy: { openedAt: 'desc' },
+    })
+
+    return sessions.map((session) => toBusinessSessionListItem(session, timezone))
   },
 
   async openSession(tenantId: string, userId: string): Promise<BusinessSessionSummary> {

@@ -19,6 +19,9 @@ export const orderService = {
     const params = new URLSearchParams()
 
     if (filters) {
+      if (filters.sessionId) params.append('sessionId', filters.sessionId)
+      if (filters.date) params.append('date', filters.date)
+      if (filters.scope) params.append('scope', filters.scope)
       if (filters.status) params.append('status', filters.status)
       if (filters.type) params.append('type', filters.type)
       if (filters.search) params.append('search', filters.search)

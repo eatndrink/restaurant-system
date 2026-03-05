@@ -2,10 +2,11 @@ import type { RangeValue } from '@react-types/shared'
 import type { DateValue } from '@internationalized/date'
 import type { OrderType, OrderStatus, PaymentStatus } from '@/lib/shared/types'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { today, getLocalTimeZone, startOfMonth } from '@internationalized/date'
 
 import { useOrders } from '@/lib/client/queries/order.query'
+import { useCurrentSession, useSessions } from '@/lib/client/queries/session.query'
 
 export type DatePreset = 'today' | 'yesterday' | 'last7days' | 'thisMonth' | 'custom'
 
@@ -33,34 +34,114 @@ function getPresetRange(preset: Exclude<DatePreset, 'custom'>): RangeValue<DateV
 }
 
 export function useHistoryPage() {
-  const [datePreset, setDatePreset] = useState<DatePreset>('last7days')
+  const [datePreset, setDatePreset] = useState<DatePreset>('today')
   const [calendarRange, setCalendarRange] = useState<RangeValue<DateValue>>(
-    getPresetRange('last7days')
+    getPresetRange('today')
   )
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
+  const [useDateAggregate, setUseDateAggregate] = useState(false)
+  const [hasDateSelectionChanged, setHasDateSelectionChanged] = useState(false)
+  const [isScopeInitialized, setIsScopeInitialized] = useState(false)
 
   const [selectedTypes, setSelectedTypes] = useState<Set<OrderType>>(new Set())
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus | 'ALL'>('ALL')
   const [selectedPaymentStatus, setSelectedPaymentStatus] = useState<PaymentStatus | 'ALL'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
+  const { data: currentSession, isLoading: isSessionLoading } = useCurrentSession()
 
   const activeDateRange = useMemo(() => ({
     start: dateValueToDateStr(calendarRange.start),
     end: dateValueToDateStr(calendarRange.end),
   }), [calendarRange])
 
-  const { data, isLoading } = useOrders({
-    startDate: activeDateRange.start,
-    endDate: activeDateRange.end,
-  })
+  const { data: sessionsForDate = [] } = useSessions(
+    { date: activeDateRange.end },
+    hasDateSelectionChanged
+  )
+
+  useEffect(() => {
+    if (isScopeInitialized || isSessionLoading) return
+
+    if (currentSession) {
+      setSelectedSessionId(currentSession.id)
+      setUseDateAggregate(false)
+    } else {
+      setSelectedSessionId(null)
+      setUseDateAggregate(true)
+    }
+    setIsScopeInitialized(true)
+  }, [currentSession, isScopeInitialized, isSessionLoading])
+
+  useEffect(() => {
+    if (!hasDateSelectionChanged) return
+
+    if (sessionsForDate.length === 1) {
+      setSelectedSessionId(sessionsForDate[0].id)
+      setUseDateAggregate(false)
+      return
+    }
+
+    if (
+      sessionsForDate.length > 1 &&
+      selectedSessionId &&
+      sessionsForDate.some((session) => session.id === selectedSessionId)
+    ) {
+      setUseDateAggregate(false)
+      return
+    }
+
+    setSelectedSessionId(null)
+    setUseDateAggregate(true)
+  }, [sessionsForDate, hasDateSelectionChanged, selectedSessionId])
+
+  const shouldShowSessionPicker = hasDateSelectionChanged && sessionsForDate.length > 1
+
+  const orderFilters = useMemo(() => {
+    if (!isScopeInitialized) {
+      return undefined
+    }
+
+    if (!useDateAggregate && selectedSessionId) {
+      return {
+        sessionId: selectedSessionId,
+        scope: 'SESSION' as const,
+        limit: 10000,
+      }
+    }
+
+    return {
+      startDate: activeDateRange.start,
+      endDate: activeDateRange.end,
+      scope: 'DATE_AGGREGATE' as const,
+      limit: 10000,
+    }
+  }, [isScopeInitialized, useDateAggregate, selectedSessionId, activeDateRange.start, activeDateRange.end])
+
+  const { data, isLoading } = useOrders(orderFilters, isScopeInitialized)
 
   const handlePresetChange = (preset: Exclude<DatePreset, 'custom'>) => {
     setDatePreset(preset)
     setCalendarRange(getPresetRange(preset))
+    setHasDateSelectionChanged(true)
   }
 
   const handleCalendarChange = (range: RangeValue<DateValue>) => {
     setDatePreset('custom')
     setCalendarRange(range)
+    setHasDateSelectionChanged(true)
+  }
+
+  const selectedSessionKey = selectedSessionId ?? 'ALL'
+
+  const handleSessionChange = (sessionKey: string) => {
+    if (sessionKey === 'ALL') {
+      setSelectedSessionId(null)
+      setUseDateAggregate(true)
+      return
+    }
+
+    setSelectedSessionId(sessionKey)
+    setUseDateAggregate(false)
   }
 
   const filteredItems = useMemo(() => {
@@ -96,6 +177,14 @@ export function useHistoryPage() {
     setSelectedPaymentStatus,
     searchQuery,
     setSearchQuery,
+
+    selectedSessionKey,
+    handleSessionChange,
+    shouldShowSessionPicker,
+    sessionsForDate,
+    isDateAggregateMode: useDateAggregate,
+    currentSession,
+    isSessionLoading,
 
     filteredItems,
     isLoading,

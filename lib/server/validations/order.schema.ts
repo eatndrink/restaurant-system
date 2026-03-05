@@ -55,6 +55,9 @@ export const createOrderWithPaymentSchema = baseOrderSchema
   })
 
 export const orderQuerySchema = z.object({
+  sessionId: commonSchemas.id.optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD').optional(),
+  scope: z.enum(['SESSION', 'DATE_AGGREGATE']).optional(),
   status: z.enum(['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED']).optional(),
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']).optional(),
   search: z.string().optional(),

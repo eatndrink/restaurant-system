@@ -1,4 +1,5 @@
 import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
+import type { ListSessionsQueryInput } from '@/lib/server/validations/session.schema'
 
 import { NextResponse } from 'next/server'
 
@@ -6,6 +7,20 @@ import { businessSessionService } from '@/lib/server/services/business-session.s
 import { createApiError, createApiResponse, getErrorStatusCode } from '@/lib/server/utils/api.utils'
 
 export const sessionController = {
+  async list(context: AuthContext, params: ListSessionsQueryInput) {
+    try {
+      if (!context.tenantId) {
+        return NextResponse.json(createApiError('Tenant context required'), { status: 400 })
+      }
+
+      const timezone = context.tenantSettings?.timezone || 'Asia/Karachi'
+      const sessions = await businessSessionService.listSessions(context.tenantId, params, timezone)
+      return NextResponse.json(createApiResponse(sessions))
+    } catch (error) {
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+    }
+  },
+
   async open(context: AuthContext) {
     try {
       if (!context.tenantId) {
