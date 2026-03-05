@@ -3,6 +3,7 @@ import type {
   CloseSessionResponse,
   BusinessSessionListItem,
   BusinessSessionListQuery,
+  OpenSessionRequest,
 } from '@/lib/shared/types'
 
 import apiClient from '@/lib/client/api-client'
@@ -19,8 +20,8 @@ export const sessionService = {
     return response.data
   },
 
-  async open(): Promise<BusinessSessionSummary> {
-    const response = await apiClient.post(API_ROUTES.SESSIONS.OPEN)
+  async open(payload?: OpenSessionRequest): Promise<BusinessSessionSummary> {
+    const response = await apiClient.post(API_ROUTES.SESSIONS.OPEN, payload)
     return response.data
   },
 

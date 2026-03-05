@@ -2,13 +2,14 @@
 
 import type { Order, PaymentMethod } from "@/lib/shared/types"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal"
 import { Button } from "@heroui/button"
 import { Tab, Tabs } from "@heroui/tabs"
 import { Avatar } from "@heroui/avatar"
 import { Divider } from "@heroui/divider"
 import { Select, SelectItem } from "@heroui/select"
+import { Input } from "@heroui/input"
 import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react"
 
 import { useProcessPayment } from "@/lib/client/queries/order.query"
@@ -36,6 +37,7 @@ export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps)
 
 function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: boolean) => void; order: Order }) {
   const bodyRef = useRef<HTMLDivElement>(null)
+  const cashInputRef = useRef<HTMLInputElement>(null)
   const [paymentType, setPaymentType] = useState<PaymentMethod>("CASH")
   const [cashAmount, setCashAmount] = useState("")
   const [digitalMethod, setDigitalMethod] = useState("")
@@ -45,18 +47,32 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
   const cash = parseFloat(cashAmount) || 0
   const change = cash - order.total
 
-  const handleNumberClick = (num: string) => {
-    if (num === "." && cashAmount.includes(".")) return
-    setCashAmount((prev) => prev + num)
-  }
-
-  const handleBackspace = () => {
-    setCashAmount((prev) => prev.slice(0, -1))
+  const fillExactAmount = () => {
+    setCashAmount(order.total.toFixed(2))
+    cashInputRef.current?.focus()
   }
 
   const handleQuickAmount = (amount: number) => {
     setCashAmount(amount.toString())
+    cashInputRef.current?.focus()
   }
+
+  useEffect(() => {
+    cashInputRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    if (paymentType !== "CASH") return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "e" || e.key === "E") {
+        if (document.activeElement === cashInputRef.current) return
+        e.preventDefault()
+        fillExactAmount()
+      }
+    }
+    window.addEventListener("keydown", handler)
+    return () => window.removeEventListener("keydown", handler)
+  }, [paymentType, order.total])
 
   const handleConfirmPayment = async (closeModal: () => void) => {
     const paymentData = {
@@ -213,66 +229,67 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                       }
                     >
                       <div className="mt-6 space-y-4">
-                        <div className="text-center">
-                          <p className="text-sm text-default-600 mb-2">Cash Received</p>
-                          <div className="text-5xl font-bold text-primary mb-4">
-                            ${cashAmount || "0"}
-                          </div>
+                        {/* Cash Input */}
+                        <Input
+                          ref={cashInputRef}
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          label="Cash Received"
+                          placeholder="0.00"
+                          startContent={<span className="text-default-500 text-sm">$</span>}
+                          value={cashAmount}
+                          onValueChange={setCashAmount}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && canPay) handleConfirmPayment(onClose)
+                          }}
+                          radius="lg"
+                          size="lg"
+                          classNames={{ input: "text-xl font-semibold" }}
+                        />
 
-                          {/* Quick Amount Buttons */}
-                          <div className="grid grid-cols-3 gap-2 mb-4">
-                            {QUICK_AMOUNTS.map((amount) => (
-                              <Button
-                                key={amount}
-                                variant="flat"
-                                radius="lg"
-                                onPress={() => handleQuickAmount(amount)}
-                                size="sm"
-                              >
-                                ${amount}
-                              </Button>
-                            ))}
-                          </div>
-
-                          {/* Numpad */}
-                          <div className="grid grid-cols-3 gap-3 max-w-xs mx-auto">
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, ".", 0, "⌫"].map((btn) => (
-                              <Button
-                                key={btn}
-                                variant="flat"
-                                radius="lg"
-                                size="lg"
-                                onPress={() => {
-                                  if (btn === "⌫") {
-                                    handleBackspace()
-                                  } else {
-                                    handleNumberClick(btn.toString())
-                                  }
-                                }}
-                                className="text-lg font-semibold h-14"
-                              >
-                                {btn}
-                              </Button>
-                            ))}
-                          </div>
-
-                          {/* Change Display */}
-                          {cash > 0 && (
-                            <div className="mt-4 p-3 rounded-lg bg-default-100">
-                              <div className="flex justify-between items-center">
-                                <span className="text-sm text-default-600">Change</span>
-                                <span className={`text-lg font-bold ${change >= 0 ? 'text-success' : 'text-danger'}`}>
-                                  ${Math.abs(change).toFixed(2)}
-                                </span>
-                              </div>
-                              {change < 0 && (
-                                <p className="text-xs text-danger mt-1 text-center">
-                                  Insufficient amount
-                                </p>
-                              )}
-                            </div>
-                          )}
+                        {/* Quick Amount Buttons */}
+                        <div className="grid grid-cols-4 gap-2">
+                          {QUICK_AMOUNTS.map((amount) => (
+                            <Button
+                              key={amount}
+                              variant="flat"
+                              radius="lg"
+                              onPress={() => handleQuickAmount(amount)}
+                              size="sm"
+                            >
+                              ${amount}
+                            </Button>
+                          ))}
+                          <Button
+                            variant="flat"
+                            color="primary"
+                            radius="lg"
+                            onPress={fillExactAmount}
+                            size="sm"
+                            className="col-span-4 font-semibold"
+                          >
+                            Exact ${order.total.toFixed(2)}&nbsp;
+                            <kbd className="text-xs opacity-60 bg-primary-100 px-1.5 py-0.5 rounded">E</kbd>
+                          </Button>
                         </div>
+
+                        {/* Change Display */}
+                        {cash > 0 && (
+                          <div className="p-3 rounded-lg bg-default-100">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-default-600">Change</span>
+                              <span className={`text-lg font-bold ${change >= 0 ? 'text-success' : 'text-danger'}`}>
+                                ${Math.abs(change).toFixed(2)}
+                              </span>
+                            </div>
+                            {change < 0 && (
+                              <p className="text-xs text-danger mt-1 text-center">
+                                Insufficient amount
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </Tab>
 

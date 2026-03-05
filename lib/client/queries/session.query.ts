@@ -1,4 +1,4 @@
-import type { BusinessSessionListQuery } from '@/lib/shared/types'
+import type { BusinessSessionListQuery, OpenSessionRequest } from '@/lib/shared/types'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -37,7 +37,7 @@ export function useOpenSession() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => sessionService.open(),
+    mutationFn: (payload?: OpenSessionRequest) => sessionService.open(payload),
     onSuccess: (session) => {
       queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.all })
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.all })

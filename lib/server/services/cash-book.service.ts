@@ -24,6 +24,7 @@ async function getSessionsForBusinessDate(tenantId: string, dateStr: string, tim
     select: {
       id: true,
       openedAt: true,
+      openingCash: true,
     },
   })
 }
@@ -39,6 +40,7 @@ export const cashBookService = {
 
     let reportDate = dateStr
     let sessionCount = 0
+    let openingCash = 0
 
     let ordersWhere: any = {
       tenantId,
@@ -58,6 +60,7 @@ export const cashBookService = {
         select: {
           id: true,
           openedAt: true,
+          openingCash: true,
         },
       })
 
@@ -67,6 +70,7 @@ export const cashBookService = {
 
       reportDate = getDateStrInTimezone(session.openedAt, timezone)
       sessionCount = 1
+      openingCash = session.openingCash ?? 0
 
       ordersWhere = {
         ...ordersWhere,
@@ -84,6 +88,7 @@ export const cashBookService = {
       const expenseDate = toDateOnly(dateStr)
 
       sessionCount = sessions.length
+      openingCash = sessions.reduce((sum, session) => sum + (session.openingCash ?? 0), 0)
 
       if (sessionIds.length > 0) {
         ordersWhere.OR = [{ sessionId: { in: sessionIds } }]
@@ -195,10 +200,11 @@ export const cashBookService = {
         totalExpenses,
       },
       summary: {
+        openingCash,
         netProfitLoss: income.totalRevenue - totalExpenses,
         cashIn: income.cash,
         cashOut,
-        cashInHand: income.cash - cashOut,
+        cashInHand: openingCash + income.cash - cashOut,
       },
     }
   },

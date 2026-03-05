@@ -326,6 +326,11 @@ export default function CashBookPage() {
                                 <span className="text-xs text-default-500 uppercase tracking-wide font-semibold">Cash Flow</span>
                                 <div className="flex items-center gap-6">
                                     <div className="flex items-center gap-2">
+                                        <WalletIcon size={14} className="text-warning" weight="bold" />
+                                        <span className="text-sm text-default-500">Opening Cash:</span>
+                                        <span className="font-semibold text-warning">{formatCurrency(cashBook.summary.openingCash)}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
                                         <ArrowUpIcon size={14} className="text-success" weight="bold" />
                                         <span className="text-sm text-default-500">Cash In:</span>
                                         <span className="font-semibold text-success">{formatCurrency(cashBook.summary.cashIn)}</span>

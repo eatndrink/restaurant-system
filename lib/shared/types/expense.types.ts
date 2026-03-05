@@ -64,6 +64,7 @@ export interface DailyCashBook {
     totalExpenses: number
   }
   summary: {
+    openingCash: number
     netProfitLoss: number
     cashIn: number
     cashOut: number

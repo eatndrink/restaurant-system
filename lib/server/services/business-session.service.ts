@@ -12,6 +12,7 @@ import { getDateStrInTimezone, getBusinessDayRange } from '@/lib/server/utils/ti
 const sessionSelect = {
   id: true,
   status: true,
+  openingCash: true,
   openedAt: true,
   openedById: true,
   closedAt: true,
@@ -36,6 +37,7 @@ function toBusinessSessionSummary(session: any): BusinessSessionSummary {
   return {
     id: session.id,
     status: session.status,
+    openingCash: session.openingCash ?? 0,
     openedAt: session.openedAt.toISOString(),
     openedById: session.openedById,
     openedByName: session.openedBy?.name ?? null,
@@ -134,7 +136,7 @@ export const businessSessionService = {
     return sessions.map((session) => toBusinessSessionListItem(session, timezone))
   },
 
-  async openSession(tenantId: string, userId: string): Promise<BusinessSessionSummary> {
+  async openSession(tenantId: string, userId: string, openingCash: number): Promise<BusinessSessionSummary> {
     const existingOpen = await prisma.businessSession.findFirst({
       where: { tenantId, status: 'OPEN' },
       select: { id: true },
@@ -150,6 +152,7 @@ export const businessSessionService = {
         data: {
           tenantId,
           status: 'OPEN',
+          openingCash,
           openedAt: new Date(),
           openedById: userId,
         },

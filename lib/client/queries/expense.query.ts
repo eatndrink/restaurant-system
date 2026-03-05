@@ -145,10 +145,10 @@ export function useDeleteExpenseCategory() {
 
 // ── Cash Book ─────────────────────────────────────────────
 
-export function useCashBook(date: string, sessionId?: string) {
+export function useCashBook(date: string, sessionId?: string, enabled = true) {
   return useQuery({
     queryKey: [...EXPENSE_QUERY_KEYS.cashBook(date), sessionId] as const,
     queryFn: () => cashBookService.getDailySummary(date, sessionId),
-    enabled: !!date,
+    enabled: !!date && enabled,
   })
 }

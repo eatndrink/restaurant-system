@@ -513,6 +513,7 @@ model BusinessSession {
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   status   BusinessSessionStatus @default(OPEN)
+  openingCash Float @default(0)
 
   openedAt   DateTime
   openedById String

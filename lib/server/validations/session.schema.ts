@@ -7,4 +7,9 @@ export const listSessionsQuerySchema = z.object({
   status: z.enum(['OPEN', 'CLOSED']).optional(),
 })
 
+export const openSessionBodySchema = z.object({
+  openingCash: z.coerce.number().min(0, 'Opening cash cannot be negative').default(0),
+})
+
 export type ListSessionsQueryInput = z.infer<typeof listSessionsQuerySchema>
+export type OpenSessionBodyInput = z.infer<typeof openSessionBodySchema>

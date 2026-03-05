@@ -1,0 +1,2 @@
+ALTER TABLE "business_sessions"
+ADD COLUMN "openingCash" DOUBLE PRECISION NOT NULL DEFAULT 0;

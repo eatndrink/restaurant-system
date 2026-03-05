@@ -1,5 +1,5 @@
 import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
-import type { ListSessionsQueryInput } from '@/lib/server/validations/session.schema'
+import type { ListSessionsQueryInput, OpenSessionBodyInput } from '@/lib/server/validations/session.schema'
 
 import { NextResponse } from 'next/server'
 
@@ -21,13 +21,13 @@ export const sessionController = {
     }
   },
 
-  async open(context: AuthContext) {
+  async open(context: AuthContext, payload: OpenSessionBodyInput) {
     try {
       if (!context.tenantId) {
         return NextResponse.json(createApiError('Tenant context required'), { status: 400 })
       }
 
-      const session = await businessSessionService.openSession(context.tenantId, context.userId)
+      const session = await businessSessionService.openSession(context.tenantId, context.userId, payload.openingCash)
       return NextResponse.json(createApiResponse(session, 'Session opened successfully'), { status: 201 })
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })

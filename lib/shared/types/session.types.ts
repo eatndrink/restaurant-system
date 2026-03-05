@@ -15,6 +15,7 @@ export type BusinessSessionStatus = 'OPEN' | 'CLOSED'
 export interface BusinessSessionSummary {
   id: string
   status: BusinessSessionStatus
+  openingCash: number
   openedAt: string
   openedById: string
   openedByName: string | null
@@ -39,6 +40,10 @@ export interface BusinessSessionListQuery {
   startDate?: string
   endDate?: string
   status?: BusinessSessionStatus
+}
+
+export interface OpenSessionRequest {
+  openingCash?: number
 }
 
 export interface CloseSessionResponse {
