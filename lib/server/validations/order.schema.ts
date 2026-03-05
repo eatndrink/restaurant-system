@@ -32,6 +32,7 @@ const baseOrderSchema = z.object({
     error: 'Invalid order type'
   }),
   customerName: z.string().max(100, 'Customer name too long').optional(),
+  customerPhone: z.string().max(20, 'Customer phone too long').optional(),
   tableId: commonSchemas.id.optional(),
   items: z.array(createOrderItemSchema).min(1, 'At least one item is required')
 })

@@ -24,6 +24,7 @@ export interface Order {
   type: OrderType
   status: OrderStatus
   customerName?: string
+  customerPhone?: string
   tableNumber?: string
   tableId?: string
   items: OrderItem[]
@@ -53,6 +54,7 @@ export interface CreateOrderItemInput {
 export interface CreateOrderRequest {
   type: OrderType
   customerName?: string
+  customerPhone?: string
   tableId?: string
   items: CreateOrderItemInput[]
 }
@@ -60,6 +62,7 @@ export interface CreateOrderRequest {
 export interface CreateOrderWithPaymentRequest {
   type: OrderType
   customerName?: string
+  customerPhone?: string
   tableId?: string
   items: CreateOrderItemInput[]
   paymentMethod: PaymentMethod

@@ -61,6 +61,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
       const orderData = {
         type: orderCreation.orderType,
         customerName: orderCreation.customerName || undefined,
+        customerPhone: orderCreation.customerPhone || undefined,
         tableId: orderCreation.tableId || undefined,
         items: Array.from(orderCreation.items.values()).map((item) => ({
           productVariantId: item.selectedVariant.id,
@@ -118,6 +119,13 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
                 <div>
                   <p className="text-xs text-default-500 mb-1">Customer Name</p>
                   <p className="font-semibold text-sm">{orderCreation.customerName}</p>
+                </div>
+              )}
+
+              {orderCreation.customerPhone && (
+                <div>
+                  <p className="text-xs text-default-500 mb-1">Customer Number</p>
+                  <p className="font-semibold text-sm">{orderCreation.customerPhone}</p>
                 </div>
               )}
 

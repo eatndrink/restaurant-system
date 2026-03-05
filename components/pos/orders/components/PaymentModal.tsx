@@ -14,6 +14,7 @@ import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-ico
 
 import { useProcessPayment } from "@/lib/client/queries/order.query"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
+import { Kbd } from "@heroui/kbd"
 
 interface PaymentModalProps {
   isOpen: boolean
@@ -45,7 +46,11 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
   const processPaymentMutation = useProcessPayment()
 
   const cash = parseFloat(cashAmount) || 0
-  const change = cash - order.total
+  // Compare in integer cents to avoid floating-point precision errors
+  const cashCents = Math.round(cash * 100)
+  const totalCents = Math.round(order.total * 100)
+  const changeCents = cashCents - totalCents
+  const change = changeCents / 100
 
   const fillExactAmount = () => {
     setCashAmount(order.total.toFixed(2))
@@ -56,10 +61,6 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
     setCashAmount(amount.toString())
     cashInputRef.current?.focus()
   }
-
-  useEffect(() => {
-    cashInputRef.current?.focus()
-  }, [])
 
   useEffect(() => {
     if (paymentType !== "CASH") return
@@ -93,7 +94,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
 
   const canPay =
     paymentType === "CASH"
-      ? cash >= order.total
+      ? cashCents >= totalCents
       : digitalMethod !== ""
 
   const orderDate = formatOrderDate(order.createdAt)
@@ -249,29 +250,31 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                         />
 
                         {/* Quick Amount Buttons */}
-                        <div className="grid grid-cols-4 gap-2">
-                          {QUICK_AMOUNTS.map((amount) => (
-                            <Button
-                              key={amount}
-                              variant="flat"
-                              radius="lg"
-                              onPress={() => handleQuickAmount(amount)}
-                              size="sm"
-                            >
-                              ${amount}
-                            </Button>
-                          ))}
+                        <div className="space-y-2">
                           <Button
                             variant="flat"
                             color="primary"
                             radius="lg"
                             onPress={fillExactAmount}
                             size="sm"
-                            className="col-span-4 font-semibold"
+                            className="w-full font-semibold"
                           >
-                            Exact ${order.total.toFixed(2)}&nbsp;
-                            <kbd className="text-xs opacity-60 bg-primary-100 px-1.5 py-0.5 rounded">E</kbd>
+                             {order.total.toFixed(2)}&nbsp;
+                            <Kbd >E</Kbd>
                           </Button>
+                          <div className="grid grid-cols-4 gap-2">
+                            {QUICK_AMOUNTS.map((amount) => (
+                              <Button
+                                key={amount}
+                                variant="flat"
+                                radius="lg"
+                                onPress={() => handleQuickAmount(amount)}
+                                size="sm"
+                              >
+                                ${amount}
+                              </Button>
+                            ))}
+                          </div>
                         </div>
 
                         {/* Change Display */}

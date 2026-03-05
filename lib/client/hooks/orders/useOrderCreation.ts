@@ -24,6 +24,7 @@ export interface OrderCreationState {
   // Order data
   orderType: OrderType
   customerName: string
+  customerPhone: string
   tableId: string
   tableNumber: string
   items: Map<string, CartItem>
@@ -38,6 +39,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     completedSteps: new Set(),
     orderType: 'DINE_IN',
     customerName: '',
+    customerPhone: '',
     tableId: '',
     tableNumber: '',
     items: new Map(),
@@ -135,6 +137,10 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setState((prev) => ({ ...prev, customerName: name }))
   }
 
+  const setCustomerPhone = (phone: string) => {
+    setState((prev) => ({ ...prev, customerPhone: phone }))
+  }
+
   const setTable = (id: string, number?: string) => {
     setState((prev) => ({ ...prev, tableId: id, tableNumber: number || '' }))
   }
@@ -230,6 +236,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
       completedSteps: new Set(),
       orderType: 'DINE_IN',
       customerName: '',
+      customerPhone: '',
       tableId: '',
       tableNumber: '',
       items: new Map(),
@@ -299,6 +306,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     // Actions
     setOrderType,
     setCustomerName,
+    setCustomerPhone,
     setTable,
     addItem,
     updateItemQuantity,

@@ -123,15 +123,21 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
               value={orderCreation.customerName}
               onValueChange={orderCreation.setCustomerName}
               radius="lg"
-              size="md"
-              classNames={{
-                input: "text-sm",
-                inputWrapper: "bg-default-100",
-              }}
             />
-            <p className="text-xs text-default-500">
-              Leave blank for quick counter service
+          </div>
+
+          {/* Customer Number */}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-foreground">
+              Customer Number <span className="text-default-400 font-normal">(Optional)</span>
             </p>
+            <Input
+              type="number"
+              placeholder="Enter customer phone number"
+              value={orderCreation.customerPhone}
+              onValueChange={orderCreation.setCustomerPhone}
+              radius="lg"
+            />
           </div>
         </div>
       </div>
