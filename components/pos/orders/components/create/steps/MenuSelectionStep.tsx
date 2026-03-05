@@ -18,7 +18,7 @@ import { VariantSelectionModal } from "../shared/VariantSelectionModal"
 
 import { useMenu } from "@/lib/client/queries/menu.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
-import { useGridNavigation, useDynamicHotkeys } from "@/lib/client/hooks/hotkeys"
+import { useGridNavigation, useDynamicHotkeys, useResponsiveColumns } from "@/lib/client/hooks/hotkeys"
 
 interface MenuSelectionStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
@@ -88,9 +88,15 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
     }
   }, [allProducts, orderCreation])
 
+  const menuColumns = useResponsiveColumns([
+    { minWidth: 1280, columns: 6 },
+    { minWidth: 768, columns: 4 },
+    { minWidth: 0, columns: 2 },
+  ])
+
   const { focusedIndex } = useGridNavigation({
     totalItems: filteredProducts.length,
-    columns: 4,
+    columns: menuColumns,
     enabled: !isLoading && !isVariantModalOpen,
     onSelect: (index) => {
       const product = filteredProducts[index]
@@ -130,8 +136,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
         <div className="h-full flex flex-col lg:flex-row gap-3 p-4">
           {/* Left Side: Menu Selection */}
           <div className="flex-1 flex flex-col min-h-0 min-w-0 lg:w-2/3">
-            <div className="mb-3 overflow-hidden">
-              <h3 className="text-lg font-bold mb-2">Select Menu Items</h3>
+            <div className="mb-3 ">
 
               {/* Search */}
               <Input
@@ -152,11 +157,13 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
 
               {/* Category Tabs */}
               {categories && categories.length > 0 && (
-                <CategoryTabs
-                  categories={categories}
-                  selectedCategory={selectedCategory}
-                  onCategoryChange={setSelectedCategory}
-                />
+                <div className="overflow-auto scrollbar-hide">
+                  <CategoryTabs
+                    categories={categories}
+                    selectedCategory={selectedCategory}
+                    onCategoryChange={setSelectedCategory}
+                  />
+                </div>
               )}
             </div>
 
@@ -167,7 +174,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
                   <Spinner size="lg" label="Loading menu..." variant="wave" />
                 </div>
               ) : filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3 pb-4 auto-rows-fr">
+                <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-2 pb-4 auto-rows-fr">
                   {filteredProducts.map((product, index) => (
                     <ProductCard
                       key={product.id}
@@ -230,6 +237,9 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
               </p>
             </div>
 
+            <div className="flex items-center gap-2 text-xs text-default-400">
+              <Kbd>Space</Kbd> add item
+            </div>
             <Button
               color="primary"
               size="md"

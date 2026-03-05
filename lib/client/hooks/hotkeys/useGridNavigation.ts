@@ -48,7 +48,7 @@ export function useGridNavigation({
     })
   }, { enabled: isActive, enableOnFormTags: false, preventDefault: true })
 
-  useHotkeys('enter, space', () => {
+  useHotkeys('space', () => {
     if (focusedIndex >= 0 && focusedIndex < totalItems) {
       onSelect?.(focusedIndex)
     }

@@ -3,7 +3,7 @@
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
 import type { TableStatus } from "@/lib/shared/types/table.types"
 
-import { useMemo, useCallback } from "react"
+import { useMemo, useCallback, useEffect, useRef } from "react"
 import { Button } from "@heroui/button"
 import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
@@ -13,8 +13,9 @@ import { Spinner } from "@heroui/spinner"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { useTables } from "@/lib/client/queries/table.query"
+import { toast } from "@/lib/client/toast"
 import { TABLE_STATUS_LABELS, TABLE_STATUS_COLORS } from "@/lib/shared/constants/table.constants"
-import { useGridNavigation, useDynamicHotkeys } from "@/lib/client/hooks/hotkeys"
+import { useGridNavigation, useDynamicHotkeys, useResponsiveColumns } from "@/lib/client/hooks/hotkeys"
 
 interface TableSelectionStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
@@ -30,7 +31,8 @@ const TABLE_STATUS_ICONS: Record<TableStatus, React.ReactNode> = {
 }
 
 export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
-  const { data: tables, isLoading, error } = useTables()
+  const { data: tables, isLoading, isFetching, error } = useTables()
+  const hasAutoSelected = useRef(false)
 
   const availableTables = useMemo(() =>
     tables?.filter(t => t.status === 'AVAILABLE') ?? []
@@ -44,9 +46,31 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
     orderCreation.setTable(table.id, `Table ${table.number}`)
   }, [orderCreation])
 
+  useEffect(() => {
+    if (availableTables.length > 0 && !orderCreation.tableId && !hasAutoSelected.current) {
+      hasAutoSelected.current = true
+      selectTable(availableTables[0])
+    }
+  }, [availableTables, orderCreation.tableId, selectTable])
+
+  useEffect(() => {
+    if (!orderCreation.tableId || !tables) return
+    const selectedTable = tables.find(t => t.id === orderCreation.tableId)
+    if (selectedTable && selectedTable.status !== 'AVAILABLE') {
+      orderCreation.setTable('', '')
+      toast.warning('Table unavailable', `Table ${selectedTable.number} is no longer available, please select another`)
+    }
+  }, [tables, orderCreation])
+
+  const tableColumns = useResponsiveColumns([
+    { minWidth: 1024, columns: 3 },
+    { minWidth: 768, columns: 2 },
+    { minWidth: 0, columns: 1 },
+  ])
+
   const { focusedIndex } = useGridNavigation({
     totalItems: availableTables.length,
-    columns: 3,
+    columns: tableColumns,
     enabled: !isLoading && availableTables.length > 0,
     onSelect: (index) => {
       const table = availableTables[index]
@@ -83,7 +107,12 @@ export function TableSelectionStep({ orderCreation }: TableSelectionStepProps) {
       <div className="flex-1 overflow-y-auto px-6 py-4">
         <div className="max-w-4xl mx-auto space-y-4">
           <div>
-            <h3 className="text-lg font-bold mb-1">Select Table</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-bold mb-1">Select Table</h3>
+              {isFetching && !isLoading && (
+                <Spinner size="sm" variant="wave" />
+              )}
+            </div>
             <p className="text-sm text-default-500">Choose an available table for this dine-in order</p>
           </div>
 
