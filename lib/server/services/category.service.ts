@@ -14,6 +14,7 @@ function toCategory(prismaCat: any): Category {
     slug: prismaCat.slug,
     image: prismaCat.image,
     sortOrder: prismaCat.sortOrder,
+    hotkey: prismaCat.hotkey,
     isActive: prismaCat.isActive,
     productCount: prismaCat._count?.products ?? 0,
   }
@@ -25,6 +26,7 @@ const categorySelect = {
   slug: true,
   image: true,
   sortOrder: true,
+  hotkey: true,
   isActive: true,
   _count: {
     select: { products: true },
@@ -83,6 +85,7 @@ export const categoryService = {
         slug,
         image: data.image,
         sortOrder: data.sortOrder ?? 0,
+        hotkey: data.hotkey,
       },
       select: categorySelect,
     })
@@ -131,6 +134,7 @@ export const categoryService = {
         slug: true,
         image: true,
         sortOrder: true,
+        hotkey: true,
         isActive: true,
         products: {
           where: { isActive: true, isAvailable: true },
@@ -170,6 +174,7 @@ export const categoryService = {
       slug: cat.slug,
       image: cat.image,
       sortOrder: cat.sortOrder,
+      hotkey: cat.hotkey,
       isActive: cat.isActive,
       productCount: cat.products.length,
       products: cat.products.map(p => ({

@@ -42,12 +42,14 @@ export function TableForm({ initialData, onSubmit, isLoading, portalContainer }:
       ? {
           number: initialData.number,
           name: initialData.name ?? undefined,
+          hotkey: initialData.hotkey ?? '',
           capacity: initialData.capacity,
           status: initialData.status,
         }
       : {
           number: '',
           name: '',
+          hotkey: '',
           capacity: 2,
         },
   })
@@ -57,6 +59,7 @@ export function TableForm({ initialData, onSubmit, isLoading, portalContainer }:
       reset({
         number: initialData.number,
         name: initialData.name ?? undefined,
+        hotkey: initialData.hotkey ?? '',
         capacity: initialData.capacity,
         status: initialData.status,
       })
@@ -97,6 +100,25 @@ export function TableForm({ initialData, onSubmit, isLoading, portalContainer }:
             value={field.value || ''}
             label="Table Name (Optional)"
             placeholder="e.g., Window Table"
+            radius="lg"
+          />
+        )}
+      />
+
+      <Controller
+        name="hotkey"
+        control={control}
+        render={({ field }) => (
+          <Input
+            {...field}
+            value={field.value || ''}
+            label="Keyboard Shortcut (Optional)"
+            placeholder="e.g., 1"
+            description="Single key to quick-select this table"
+            maxLength={1}
+            onChange={(e) => field.onChange(e.target.value.toUpperCase())}
+            isInvalid={!!errors.hotkey}
+            errorMessage={errors.hotkey?.message}
             radius="lg"
           />
         )}

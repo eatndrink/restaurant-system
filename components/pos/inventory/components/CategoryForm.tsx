@@ -38,12 +38,14 @@ export function CategoryForm({ initialData, onSubmit, isLoading }: CategoryFormP
           name: initialData.name,
           image: initialData.image ?? '',
           sortOrder: initialData.sortOrder,
+          hotkey: initialData.hotkey ?? '',
           isActive: initialData.isActive,
         }
       : {
           name: '',
           image: '',
           sortOrder: 0,
+          hotkey: '',
         },
   })
 
@@ -53,6 +55,7 @@ export function CategoryForm({ initialData, onSubmit, isLoading }: CategoryFormP
         name: initialData.name,
         image: initialData.image ?? '',
         sortOrder: initialData.sortOrder,
+        hotkey: initialData.hotkey ?? '',
         isActive: initialData.isActive,
       })
     }
@@ -63,6 +66,7 @@ export function CategoryForm({ initialData, onSubmit, isLoading }: CategoryFormP
       name: data.name,
       image: data.image || undefined,
       sortOrder: data.sortOrder,
+      hotkey: data.hotkey || undefined,
       ...(isEditMode && { isActive: data.isActive ?? true }),
     }
     await onSubmit(cleaned)
@@ -116,6 +120,25 @@ export function CategoryForm({ initialData, onSubmit, isLoading }: CategoryFormP
             errorMessage={errors.sortOrder?.message}
             radius="lg"
             min={0}
+          />
+        )}
+      />
+
+      <Controller
+        name="hotkey"
+        control={control}
+        render={({ field }) => (
+          <Input
+            {...field}
+            value={field.value || ''}
+            label="Keyboard Shortcut (Optional)"
+            placeholder="e.g., B"
+            description="Single key to quick-select this category"
+            maxLength={1}
+            onChange={(e) => field.onChange(e.target.value.toUpperCase())}
+            isInvalid={!!errors.hotkey}
+            errorMessage={errors.hotkey?.message}
+            radius="lg"
           />
         )}
       />

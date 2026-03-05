@@ -2,8 +2,10 @@
 
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
+import { Kbd } from "@heroui/kbd"
 import { useDisclosure } from "@heroui/use-disclosure"
 import { ReceiptIcon } from "@phosphor-icons/react"
+import { useHotkeys } from "react-hotkeys-hook"
 
 import { useOrders } from "@/lib/client/queries/order.query"
 import { useCurrentSession } from "@/lib/client/queries/session.query"
@@ -19,6 +21,10 @@ export default function OrdersPage() {
   const { data: currentSession, isLoading: isLoadingSession } = useCurrentSession()
 
   useOrdersSocket(currentTenant?.id)
+
+  useHotkeys('o', () => {
+    if (currentSession) onOpen()
+  }, { enabled: !isOpen, enableOnFormTags: false })
 
   const { data, isLoading, error } = useOrders(
     currentSession
@@ -52,6 +58,7 @@ export default function OrdersPage() {
         onSearchChange={setSearchQuery}
         actionLabel={currentSession ? "Create New Order" : undefined}
         onAction={currentSession ? onOpen : undefined}
+        actionEndContent={currentSession ? <Kbd className="ml-1" >O</Kbd> : undefined}
       />
 
       <CreateOrderDrawer

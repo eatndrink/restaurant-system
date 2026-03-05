@@ -4,6 +4,7 @@ export interface Table {
   id: string
   number: string
   name: string | null
+  hotkey: string | null
   capacity: number
   status: TableStatus
   currentOrderId: string | null
@@ -28,12 +29,14 @@ export interface UpdateTableStatusRequest {
 export interface CreateTableRequest {
   number: string
   name?: string
+  hotkey?: string
   capacity: number
 }
 
 export interface UpdateTableRequest {
   number?: string
   name?: string | null
+  hotkey?: string | null
   capacity?: number
   status?: TableStatus
 }

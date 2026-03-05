@@ -6,12 +6,14 @@ import type { PaymentMethod } from "@/lib/shared/types/order.types"
 import { useState } from "react"
 import { Button } from "@heroui/button"
 import { Input } from "@heroui/input"
+import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
 import { Divider } from "@heroui/divider"
 import { Money, CreditCard, CheckCircle } from "@phosphor-icons/react"
-
+import { useHotkeys } from "react-hotkeys-hook"
 
 import { useCreateOrderWithPayment } from "@/lib/client/queries/order.query"
+import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
 
 interface PaymentStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
@@ -26,6 +28,17 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
 
   const cashAmount = parseFloat(cashReceived) || 0
   const change = cashAmount - orderCreation.total
+
+  useRadioNavigation({
+    options: ['CASH', 'CARD'] as PaymentMethod[],
+    currentValue: paymentMethod,
+    onValueChange: setPaymentMethod,
+  })
+
+  useHotkeys('enter', () => handleConfirmPayment(), {
+    enableOnFormTags: false,
+    enabled: (paymentMethod === 'CARD' || (paymentMethod === 'CASH' && cashAmount >= orderCreation.total)) && !createOrderWithPaymentMutation.isPending,
+  }, [paymentMethod, cashAmount, orderCreation.total, createOrderWithPaymentMutation.isPending])
 
   const handleConfirmPayment = async () => {
     try {
@@ -66,9 +79,14 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
 
           {/* Payment Method Selection */}
           <div className="space-y-3">
-            <p className="text-sm font-semibold text-foreground">
-              Payment Method <span className="text-danger">*</span>
-            </p>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-foreground">
+                Payment Method <span className="text-danger">*</span>
+              </p>
+              <div className="flex items-center gap-1 text-xs text-default-400">
+                <Kbd>↑</Kbd><Kbd>↓</Kbd> to switch
+              </div>
+            </div>
             <RadioGroup
               value={paymentMethod}
               onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
@@ -200,7 +218,7 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
             isLoading={isProcessing}
             className="font-semibold min-w-48"
           >
-            Confirm Payment
+            Confirm Payment <Kbd className="ml-1">↵</Kbd>
           </Button>
         </div>
       </div>

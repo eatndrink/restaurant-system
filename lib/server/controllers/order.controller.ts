@@ -11,8 +11,21 @@ import {
   type OrderQueryInput,
   orderIdParamSchema
 } from '@/lib/server/validations/order.schema'
-import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
+import { isAppError } from '@/lib/server/errors/app-error'
+import { createApiResponse, createApiError, getErrorStatusCode } from '@/lib/server/utils/api.utils'
 import { orderService } from '@/lib/server/services/order.service'
+
+function handleControllerError(error: any, fallbackMessage: string, fallbackStatus: number) {
+  if (isAppError(error)) {
+    return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+  }
+
+  const message = error?.message ? `${fallbackMessage}: ${error.message}` : fallbackMessage
+  return NextResponse.json(
+    createApiError(message),
+    { status: fallbackStatus }
+  )
+}
 
 export const orderController = {
   async getOrders(queryParams: OrderQueryInput, context: AuthContext) {
@@ -31,10 +44,7 @@ export const orderController = {
       return NextResponse.json(createApiResponse(result, 'Orders retrieved successfully'))
     } catch (error: any) {
       console.error('Error getting orders:', error)
-      return NextResponse.json(
-        createApiError('Failed to retrieve orders', error.message),
-        { status: 500 }
-      )
+      return handleControllerError(error, 'Failed to retrieve orders', 500)
     }
   },
 
@@ -65,10 +75,7 @@ export const orderController = {
       )
     } catch (error: any) {
       console.error('Error creating order:', error)
-      return NextResponse.json(
-        createApiError('Failed to create order', error.message),
-        { status: 400 }
-      )
+      return handleControllerError(error, 'Failed to create order', 400)
     }
   },
 
@@ -99,10 +106,7 @@ export const orderController = {
       )
     } catch (error: any) {
       console.error('Error creating order with payment:', error)
-      return NextResponse.json(
-        createApiError('Failed to create order', error.message),
-        { status: 400 }
-      )
+      return handleControllerError(error, 'Failed to create order', 400)
     }
   },
 
@@ -130,10 +134,7 @@ export const orderController = {
       return NextResponse.json(createApiResponse(order, 'Order retrieved successfully'))
     } catch (error: any) {
       console.error('Error getting order:', error)
-      return NextResponse.json(
-        createApiError('Failed to retrieve order', error.message),
-        { status: 500 }
-      )
+      return handleControllerError(error, 'Failed to retrieve order', 500)
     }
   },
 
@@ -157,10 +158,7 @@ export const orderController = {
       return NextResponse.json(createApiResponse(order, 'Order status updated successfully'))
     } catch (error: any) {
       console.error('Error updating order status:', error)
-      return NextResponse.json(
-        createApiError('Failed to update order status', error.message),
-        { status: 400 }
-      )
+      return handleControllerError(error, 'Failed to update order status', 400)
     }
   },
 
@@ -191,10 +189,7 @@ export const orderController = {
       return NextResponse.json(createApiResponse(order, 'Order items updated successfully'))
     } catch (error: any) {
       console.error('Error updating order items:', error)
-      return NextResponse.json(
-        createApiError('Failed to update order items', error.message),
-        { status: 400 }
-      )
+      return handleControllerError(error, 'Failed to update order items', 400)
     }
   },
 
@@ -218,10 +213,7 @@ export const orderController = {
       return NextResponse.json(createApiResponse(order, 'Payment processed successfully'))
     } catch (error: any) {
       console.error('Error processing payment:', error)
-      return NextResponse.json(
-        createApiError('Failed to process payment', error.message),
-        { status: 400 }
-      )
+      return handleControllerError(error, 'Failed to process payment', 400)
     }
   },
 
@@ -242,10 +234,7 @@ export const orderController = {
       return NextResponse.json(createApiResponse(order, 'Order cancelled successfully'))
     } catch (error: any) {
       console.error('Error cancelling order:', error)
-      return NextResponse.json(
-        createApiError('Failed to cancel order', error.message),
-        { status: 400 }
-      )
+      return handleControllerError(error, 'Failed to cancel order', 400)
     }
   }
 }

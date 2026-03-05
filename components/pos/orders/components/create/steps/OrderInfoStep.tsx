@@ -5,8 +5,12 @@ import type { useOrderCreation } from "@/lib/client/hooks/orders"
 
 import { Button } from "@heroui/button"
 import { Input } from "@heroui/input"
+import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
 import { ArrowRight, Storefront, Package, Truck } from "@phosphor-icons/react"
+import { useHotkeys } from "react-hotkeys-hook"
+
+import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
 
 
 interface OrderInfoStepProps {
@@ -17,6 +21,14 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
   const handleContinue = () => {
     orderCreation.nextStep()
   }
+
+  useRadioNavigation({
+    options: ['DINE_IN', 'TAKEAWAY', 'DELIVERY'] as const as string[],
+    currentValue: orderCreation.orderType,
+    onValueChange: (value) => orderCreation.setOrderType(value as OrderType),
+  })
+
+  useHotkeys('enter', handleContinue, { enableOnFormTags: false })
 
   return (
     <div className="flex flex-col h-full">
@@ -30,9 +42,14 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
 
           {/* Order Type Selection */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-foreground">
-              Order Type <span className="text-danger">*</span>
-            </p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-foreground">
+                Order Type <span className="text-danger">*</span>
+              </p>
+              <div className="flex items-center gap-1 text-xs text-default-400">
+                <Kbd>↑</Kbd><Kbd>↓</Kbd> to navigate
+              </div>
+            </div>
             <RadioGroup
               value={orderCreation.orderType}
               onValueChange={(value) => orderCreation.setOrderType(value as OrderType)}
@@ -130,7 +147,7 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
             onPress={handleContinue}
             className="font-semibold"
           >
-            Continue
+            Continue <Kbd>↵</Kbd>
           </Button>
         </div>
       </div>

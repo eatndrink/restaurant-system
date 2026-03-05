@@ -4,10 +4,10 @@ import type { Order } from "@/lib/shared/types"
 
 import { useCallback, useMemo } from "react"
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react"
-import { Select, SelectItem } from "@heroui/select"
 
 import { useHistoryPage, useHistoryDrawer } from "@/lib/client/hooks/history"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
+import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { DataTable } from "@/components/ui/data-table"
 import { HistoryFilters, HistoryDateRange, OrderBillDrawer } from "@/components/pos/history"
 import { renderOrderCell } from "@/components/pos/history/components/columns"
@@ -32,6 +32,7 @@ export default function HistoryPage() {
     shouldShowSessionPicker,
     sessionsForDate,
     isSessionLoading,
+    isSessionsForDateLoading,
     filteredItems,
     isLoading,
   } = useHistoryPage()
@@ -70,24 +71,13 @@ export default function HistoryPage() {
         onCalendarChange={handleCalendarChange}
       />
       {shouldShowSessionPicker && (
-        <Select
-          size="sm"
-          radius="lg"
-          variant="flat"
+        <SessionPicker
+          ariaLabel="Select session"
           className="w-64"
-          aria-label="Select session"
-          selectedKeys={[selectedSessionKey]}
-          onSelectionChange={(keys) => {
-            const key = Array.from(keys)[0]
-            if (typeof key === 'string') {
-              handleSessionChange(key)
-            }
-          }}
-        >
-          {sessionOptions.map((option) => (
-            <SelectItem key={option.key}>{option.label}</SelectItem>
-          ))}
-        </Select>
+          selectedKey={selectedSessionKey}
+          options={sessionOptions}
+          onChange={handleSessionChange}
+        />
       )}
     </div>
   ), [
@@ -123,7 +113,7 @@ export default function HistoryPage() {
         columns={HISTORY_COLUMNS}
         data={filteredItems}
         renderCell={renderCell}
-        isLoading={isLoading || isSessionLoading}
+        isLoading={isLoading || isSessionLoading || isSessionsForDateLoading}
         emptyContent="No orders found for selected filters"
         enablePagination={true}
         enableSorting={true}

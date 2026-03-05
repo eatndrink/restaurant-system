@@ -1,6 +1,7 @@
+import type { BusinessSessionListQuery } from '@/lib/shared/types'
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import type { BusinessSessionListQuery } from '@/lib/shared/types'
 
 import { sessionService } from '@/lib/client/services/session.service'
 import { ORDER_QUERY_KEYS } from '@/lib/client/queries/order.query'

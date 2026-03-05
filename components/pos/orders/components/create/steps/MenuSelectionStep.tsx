@@ -3,11 +3,13 @@
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
 import type { Product, ProductVariant } from "@/lib/shared/types/product.types"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useRef, useCallback } from "react"
 import { Button } from "@heroui/button"
 import { Input } from "@heroui/input"
+import { Kbd } from "@heroui/kbd"
 import { Spinner } from "@heroui/spinner"
 import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr"
+import { useHotkeys } from "react-hotkeys-hook"
 
 import { CategoryTabs } from "../shared/CategoryTabs"
 import { ProductCard } from "../shared/ProductCard"
@@ -16,6 +18,7 @@ import { VariantSelectionModal } from "../shared/VariantSelectionModal"
 
 import { useMenu } from "@/lib/client/queries/menu.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { useGridNavigation, useDynamicHotkeys } from "@/lib/client/hooks/hotkeys"
 
 interface MenuSelectionStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
@@ -28,6 +31,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
   const [searchQuery, setSearchQuery] = useState("")
   const [variantModalProduct, setVariantModalProduct] = useState<Product | null>(null)
   const [isVariantModalOpen, setIsVariantModalOpen] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   const { currentTenant } = useAuthStore()
   const { data: menuData, isLoading } = useMenu(currentTenant?.id)
@@ -40,6 +44,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
       slug: cat.slug,
       image: cat.image,
       sortOrder: cat.sortOrder,
+      hotkey: cat.hotkey,
       isActive: cat.isActive,
       productCount: cat.productCount
     }))
@@ -68,7 +73,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
     )
   }, [products, searchQuery])
 
-  const handleAddProduct = (productId: string) => {
+  const handleAddProduct = useCallback((productId: string) => {
     const product = allProducts?.find((p) => p.id === productId)
     if (!product) return
 
@@ -81,7 +86,33 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
       setVariantModalProduct(product)
       setIsVariantModalOpen(true)
     }
-  }
+  }, [allProducts, orderCreation])
+
+  const { focusedIndex } = useGridNavigation({
+    totalItems: filteredProducts.length,
+    columns: 4,
+    enabled: !isLoading && !isVariantModalOpen,
+    onSelect: (index) => {
+      const product = filteredProducts[index]
+      if (product) handleAddProduct(product.id)
+    },
+  })
+
+  useDynamicHotkeys({
+    items: categories,
+    onSelect: (id) => setSelectedCategory(id),
+    enabled: !isVariantModalOpen,
+  })
+
+  useHotkeys('slash', (e) => {
+    e.preventDefault()
+    searchInputRef.current?.focus()
+  }, { enableOnFormTags: false, enabled: !isVariantModalOpen })
+
+  useHotkeys('enter', () => orderCreation.nextStep(), {
+    enableOnFormTags: false,
+    enabled: !isVariantModalOpen && orderCreation.items.size > 0,
+  })
 
   const handleVariantSelected = (product: Product, variant: ProductVariant) => {
     orderCreation.addItem(product, variant)
@@ -104,10 +135,12 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
 
               {/* Search */}
               <Input
+                ref={searchInputRef}
                 placeholder="Search items..."
                 value={searchQuery}
                 onValueChange={setSearchQuery}
                 startContent={<MagnifyingGlass size={18} className="text-default-400" />}
+                endContent={<Kbd>/</Kbd>}
                 radius="lg"
                 size="sm"
                 classNames={{
@@ -134,12 +167,13 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
                   <Spinner size="lg" label="Loading menu..." variant="wave" />
                 </div>
               ) : filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 pb-4 auto-rows-fr">
-                  {filteredProducts.map((product) => (
+                <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3 pb-4 auto-rows-fr">
+                  {filteredProducts.map((product, index) => (
                     <ProductCard
                       key={product.id}
                       product={product}
                       onAdd={() => handleAddProduct(product.id)}
+                      isFocused={index === focusedIndex}
                     />
                   ))}
                 </div>
@@ -204,7 +238,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
               onPress={handleContinue}
               className="font-semibold"
             >
-              Continue
+              Continue <Kbd className="ml-1">↵</Kbd>
             </Button>
           </div>
         </div>

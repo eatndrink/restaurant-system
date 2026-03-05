@@ -16,6 +16,7 @@ import { ClockCounterClockwiseIcon, ChartBarIcon, LockIcon } from "@phosphor-ico
 
 import { useStockLogsTab } from "@/lib/client/hooks/inventory/useStockLogsTab"
 import { DataTable } from "@/components/ui/data-table"
+import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { STOCK_LOG_COLUMNS, DAILY_REPORT_COLUMNS, INVENTORY_LOG_TYPE_LABELS } from "@/lib/shared/constants/stock-logs.constants"
 import { renderLogCell, renderReportCell } from "@/components/pos/inventory/components/StockLogsColumns"
 
@@ -38,10 +39,10 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
         isLoadingReport,
         selectedDate,
         setSelectedDate,
-        selectedSessionKey,
         setSelectedSessionKey,
+        selectedPickerKey,
         shouldShowSessionPicker,
-        sessions,
+        sessionOptions,
     } = useStockLogsTab()
 
     // Sync external search query with hook
@@ -103,17 +104,6 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
         </div>
     ), [selectedType, setSelectedType, logsTotal, logTypeOptions, selectedDate])
 
-    const sessionOptions = useMemo(
-        () => [
-            { key: 'ALL', label: 'All Sessions' },
-            ...sessions.map((session) => ({
-                key: session.id,
-                label: `${new Date(session.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${session.status}`,
-            })),
-        ],
-        [sessions]
-    )
-
     const reportTopContent = useMemo(() => (
         <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-3">
@@ -128,24 +118,12 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                     className="w-44"
                 />
                 {shouldShowSessionPicker && (
-                    <Select
-                        aria-label="Select session"
-                        size="sm"
-                        radius="lg"
-                        variant="flat"
-                        className="w-48"
-                        selectedKeys={[selectedSessionKey === 'AUTO' ? 'ALL' : selectedSessionKey]}
-                        onSelectionChange={(keys) => {
-                            const key = Array.from(keys)[0]
-                            if (typeof key === 'string') {
-                                setSelectedSessionKey(key)
-                            }
-                        }}
-                    >
-                        {sessionOptions.map((option) => (
-                            <SelectItem key={option.key}>{option.label}</SelectItem>
-                        ))}
-                    </Select>
+                    <SessionPicker
+                        ariaLabel="Select session"
+                        selectedKey={selectedPickerKey}
+                        options={sessionOptions}
+                        onChange={setSelectedSessionKey}
+                    />
                 )}
                 {report?.isClosed ? (
                   <Chip size="sm" variant="flat" color="success" startContent={<LockIcon size={14} />}>
@@ -161,7 +139,7 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                 {report?.sessionCount ?? 0} {report?.sessionCount === 1 ? 'session' : 'sessions'}
             </Chip>
         </div>
-    ), [report, dateValue, handleDateChange, shouldShowSessionPicker, selectedSessionKey, setSelectedSessionKey, sessionOptions])
+    ), [report, dateValue, handleDateChange, shouldShowSessionPicker, selectedPickerKey, setSelectedSessionKey, sessionOptions])
 
     return (
         <div className="space-y-4">

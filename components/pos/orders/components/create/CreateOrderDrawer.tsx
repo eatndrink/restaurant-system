@@ -3,6 +3,7 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
 import { Breadcrumbs, BreadcrumbItem } from "@heroui/breadcrumbs"
 import { useRef, useMemo } from "react"
+import { useHotkeys } from "react-hotkeys-hook"
 
 import { OrderInfoStep } from "./steps/OrderInfoStep"
 import { TableSelectionStep } from "./steps/TableSelectionStep"
@@ -28,6 +29,8 @@ export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerPro
 function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boolean) => void }) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const { tenantSettings } = useAuthStore()
+
+  useHotkeys('escape', () => onOpenChange(false))
 
   const orderCreation = useOrderCreation({
     taxRate: tenantSettings?.taxRate ?? 0.12,

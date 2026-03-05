@@ -4,7 +4,7 @@ import type { StockLogsView } from '@/lib/shared/constants/stock-logs.constants'
 import { useState, useMemo } from 'react'
 
 import { useInventoryLogs, useDailyInventoryReport } from '@/lib/client/queries/inventory-log.query'
-import { useSessions } from '@/lib/client/queries/session.query'
+import { useSessionFilter } from '@/lib/client/hooks/useSessionFilter'
 import { useAuthStore } from '@/lib/client/stores/auth.store'
 
 function getTodayDate(timezone?: string): string {
@@ -17,18 +17,20 @@ export function useStockLogsTab() {
   const [selectedType, setSelectedType] = useState<InventoryLogType | 'ALL'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDate, setSelectedDateState] = useState(() => getTodayDate(tenantTimezone || undefined))
-  const [selectedSessionKey, setSelectedSessionKey] = useState<string>('AUTO')
-  const { data: sessions = [] } = useSessions({ date: selectedDate })
-  const resolvedSessionId = useMemo(() => {
-    if (selectedSessionKey === 'AUTO') {
-      return sessions.length === 1 ? sessions[0].id : undefined
-    }
-    return selectedSessionKey === 'ALL' ? undefined : selectedSessionKey
-  }, [selectedSessionKey, sessions])
+  const {
+    selectedSessionKey,
+    setSelectedSessionKey,
+    selectedPickerKey,
+    resetSessionSelection,
+    sessions,
+    resolvedSessionId,
+    shouldShowSessionPicker,
+    sessionOptions,
+  } = useSessionFilter({ params: { date: selectedDate } })
 
   const setSelectedDate = (date: string) => {
     setSelectedDateState(date)
-    setSelectedSessionKey('AUTO')
+    resetSessionSelection()
   }
 
   const logsQuery = useInventoryLogs(
@@ -76,7 +78,9 @@ export function useStockLogsTab() {
     setSearchQuery,
     selectedSessionKey,
     setSelectedSessionKey,
-    shouldShowSessionPicker: sessions.length > 1,
+    selectedPickerKey,
+    shouldShowSessionPicker,
+    sessionOptions,
     sessions,
 
     logs: filteredLogs,

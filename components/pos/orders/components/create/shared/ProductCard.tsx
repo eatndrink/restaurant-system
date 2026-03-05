@@ -12,9 +12,10 @@ import Image from "next/image"
 interface ProductCardProps {
   product: Product
   onAdd: () => void
+  isFocused?: boolean
 }
 
-export function ProductCard({ product, onAdd }: ProductCardProps) {
+export function ProductCard({ product, onAdd, isFocused }: ProductCardProps) {
   return (
     <Card
       isPressable
@@ -27,7 +28,8 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
           "transition-all duration-200 h-full",
           product.isAvailable
             ? "hover:shadow-md hover:scale-[1.02] cursor-pointer"
-            : "opacity-60 cursor-not-allowed"
+            : "opacity-60 cursor-not-allowed",
+          isFocused && "ring-2 ring-primary scale-[1.02] shadow-md"
         ),
       }}
     >

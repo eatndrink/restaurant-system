@@ -4,6 +4,7 @@ import type { Category } from "@/lib/shared/types/product.types"
 
 import { Tabs, Tab } from "@heroui/tabs"
 import { Chip } from "@heroui/chip"
+import { Kbd } from "@heroui/kbd"
 
 
 interface CategoryTabsProps {
@@ -48,11 +49,7 @@ export function CategoryTabs({
           title={
             <div className="flex items-center gap-2">
               <span>{category.name}</span>
-              {category.productCount > 0 && (
-                <Chip size="sm" variant="flat" radius="full">
-                  {category.productCount}
-                </Chip>
-              )}
+              {category.hotkey && <Kbd>{category.hotkey.toUpperCase()}</Kbd>}
             </div>
           }
         />

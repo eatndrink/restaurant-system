@@ -10,9 +10,10 @@ interface PageHeaderProps {
   searchPlaceholder?: string
   searchQuery?: string
   onSearchChange?: (query: string) => void
-  actionLabel?: string
+  actionLabel?: React.ReactNode
   onAction?: () => void
   actionIcon?: React.ReactNode
+  actionEndContent?: React.ReactNode
 }
 
 export function PageHeader({
@@ -24,6 +25,7 @@ export function PageHeader({
   actionLabel,
   onAction,
   actionIcon,
+  actionEndContent,
 }: PageHeaderProps) {
   const showSearch = searchPlaceholder && onSearchChange
 
@@ -56,6 +58,7 @@ export function PageHeader({
             radius="lg"
             className="font-semibold"
             startContent={actionIcon}
+            endContent={actionEndContent}
             onPress={onAction}
           >
             {actionLabel}

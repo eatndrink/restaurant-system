@@ -8,12 +8,14 @@ export const createCategorySchema = z.object({
   name: z.string().min(1, 'Name is required').max(100, 'Name must be 100 characters or less'),
   image: z.string().url('Must be a valid URL').optional(),
   sortOrder: z.number().int().min(0).default(0),
+  hotkey: z.string().max(1).optional(),
 })
 
 export const updateCategorySchema = z.object({
   name: z.string().min(1).max(100).optional(),
   image: z.string().url().nullable().optional(),
   sortOrder: z.number().int().min(0).optional(),
+  hotkey: z.string().max(1).nullable().optional(),
   isActive: z.boolean().optional(),
 })
 

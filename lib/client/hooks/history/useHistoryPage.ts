@@ -40,7 +40,6 @@ export function useHistoryPage() {
   )
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
   const [useDateAggregate, setUseDateAggregate] = useState(false)
-  const [hasDateSelectionChanged, setHasDateSelectionChanged] = useState(false)
   const [isScopeInitialized, setIsScopeInitialized] = useState(false)
 
   const [selectedTypes, setSelectedTypes] = useState<Set<OrderType>>(new Set())
@@ -53,10 +52,11 @@ export function useHistoryPage() {
     start: dateValueToDateStr(calendarRange.start),
     end: dateValueToDateStr(calendarRange.end),
   }), [calendarRange])
+  const isSingleDayRange = activeDateRange.start === activeDateRange.end
 
-  const { data: sessionsForDate = [] } = useSessions(
+  const { data: sessionsForDate = [], isLoading: isSessionsForDateLoading } = useSessions(
     { date: activeDateRange.end },
-    hasDateSelectionChanged
+    isScopeInitialized && isSingleDayRange
   )
 
   useEffect(() => {
@@ -73,7 +73,17 @@ export function useHistoryPage() {
   }, [currentSession, isScopeInitialized, isSessionLoading])
 
   useEffect(() => {
-    if (!hasDateSelectionChanged) return
+    if (!isScopeInitialized) return
+
+    if (!isSingleDayRange) {
+      setSelectedSessionId(null)
+      setUseDateAggregate(true)
+      return
+    }
+
+    if (isSessionsForDateLoading) {
+      return
+    }
 
     if (sessionsForDate.length === 1) {
       setSelectedSessionId(sessionsForDate[0].id)
@@ -92,16 +102,16 @@ export function useHistoryPage() {
 
     setSelectedSessionId(null)
     setUseDateAggregate(true)
-  }, [sessionsForDate, hasDateSelectionChanged, selectedSessionId])
+  }, [isScopeInitialized, isSingleDayRange, sessionsForDate, selectedSessionId, isSessionsForDateLoading])
 
-  const shouldShowSessionPicker = hasDateSelectionChanged && sessionsForDate.length > 1
+  const shouldShowSessionPicker = isSingleDayRange && sessionsForDate.length > 1
 
   const orderFilters = useMemo(() => {
     if (!isScopeInitialized) {
       return undefined
     }
 
-    if (!useDateAggregate && selectedSessionId) {
+    if (isSingleDayRange && !useDateAggregate && selectedSessionId) {
       return {
         sessionId: selectedSessionId,
         scope: 'SESSION' as const,
@@ -115,20 +125,18 @@ export function useHistoryPage() {
       scope: 'DATE_AGGREGATE' as const,
       limit: 10000,
     }
-  }, [isScopeInitialized, useDateAggregate, selectedSessionId, activeDateRange.start, activeDateRange.end])
+  }, [isScopeInitialized, isSingleDayRange, useDateAggregate, selectedSessionId, activeDateRange.start, activeDateRange.end])
 
   const { data, isLoading } = useOrders(orderFilters, isScopeInitialized)
 
   const handlePresetChange = (preset: Exclude<DatePreset, 'custom'>) => {
     setDatePreset(preset)
     setCalendarRange(getPresetRange(preset))
-    setHasDateSelectionChanged(true)
   }
 
   const handleCalendarChange = (range: RangeValue<DateValue>) => {
     setDatePreset('custom')
     setCalendarRange(range)
-    setHasDateSelectionChanged(true)
   }
 
   const selectedSessionKey = selectedSessionId ?? 'ALL'
@@ -185,6 +193,7 @@ export function useHistoryPage() {
     isDateAggregateMode: useDateAggregate,
     currentSession,
     isSessionLoading,
+    isSessionsForDateLoading,
 
     filteredItems,
     isLoading,

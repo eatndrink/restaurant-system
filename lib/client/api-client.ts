@@ -87,8 +87,11 @@ apiClient.interceptors.response.use(
         console.log('❌ [API-CLIENT] API returned error:', apiResponse.error)
         return Promise.reject({
           response: {
+            status: response.status,
             data: {
-              message: apiResponse.message || 'Request failed',
+              error: apiResponse.error,
+              code: apiResponse.code,
+              message: apiResponse.message || apiResponse.error || 'Request failed',
               errors: apiResponse.errors
             }
           }

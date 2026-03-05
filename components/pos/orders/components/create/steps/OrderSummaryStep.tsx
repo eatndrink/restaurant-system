@@ -3,9 +3,11 @@
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
 
 import { Button } from "@heroui/button"
+import { Kbd } from "@heroui/kbd"
 import { Divider } from "@heroui/divider"
 import { Chip } from "@heroui/chip"
 import { ShoppingCart, CreditCard, Storefront, Package, Truck } from "@phosphor-icons/react"
+import { useHotkeys } from "react-hotkeys-hook"
 
 import { OrderItemsList } from "../shared/OrderItemsList"
 
@@ -19,6 +21,16 @@ interface OrderSummaryStepProps {
 
 export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepProps) {
   const createOrderMutation = useCreateOrder()
+
+  useHotkeys('enter', () => handleCreateOrder(), {
+    enableOnFormTags: false,
+    enabled: !createOrderMutation.isPending,
+  }, [createOrderMutation.isPending])
+
+  useHotkeys('p', () => handleCreateAndPay(), {
+    enableOnFormTags: false,
+    enabled: !createOrderMutation.isPending,
+  }, [createOrderMutation.isPending])
 
   const getOrderTypeIcon = () => {
     switch (orderCreation.orderType) {
@@ -150,7 +162,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
               isDisabled={createOrderMutation.isPending}
               className="font-semibold"
             >
-              Create Order
+              Create Order <Kbd className="ml-1">↵</Kbd>
             </Button>
 
             <Button
@@ -162,7 +174,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
               isDisabled={createOrderMutation.isPending}
               className="font-semibold"
             >
-              Create & Pay Now
+              Create & Pay Now <Kbd className="ml-1">P</Kbd>
             </Button>
           </div>
         </div>

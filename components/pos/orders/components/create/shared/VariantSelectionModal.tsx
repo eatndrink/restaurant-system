@@ -5,8 +5,12 @@ import type { Product, ProductVariant } from "@/lib/shared/types/product.types"
 import { useState } from "react"
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal"
 import { Button } from "@heroui/button"
+import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
+import { useHotkeys } from "react-hotkeys-hook"
 import Image from "next/image"
+
+import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
 
 interface VariantSelectionModalProps {
   isOpen: boolean
@@ -43,6 +47,17 @@ function VariantSelectionModalContent({
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null)
 
   const availableVariants = product.variants.filter((v) => v.isAvailable)
+  const variantIds = availableVariants.map(v => v.id)
+
+  useRadioNavigation({
+    options: variantIds,
+    currentValue: selectedVariantId ?? undefined,
+    onValueChange: setSelectedVariantId,
+  })
+
+  useHotkeys('enter', () => {
+    if (selectedVariantId) handleAdd()
+  }, { enabled: !!selectedVariantId }, [selectedVariantId])
 
   const handleAdd = () => {
     const variant = availableVariants.find((v) => v.id === selectedVariantId)
@@ -91,7 +106,14 @@ function VariantSelectionModalContent({
               )}
 
               <RadioGroup
-                label="Select a variant"
+                label={
+                  <div className="flex items-center justify-between w-full">
+                    <span>Select a variant</span>
+                    <div className="flex items-center gap-1 text-xs text-default-400">
+                      <Kbd>↑</Kbd><Kbd>↓</Kbd> to navigate
+                    </div>
+                  </div>
+                }
                 value={selectedVariantId ?? undefined}
                 onValueChange={setSelectedVariantId}
                 classNames={{ wrapper: "gap-2" }}
@@ -130,7 +152,7 @@ function VariantSelectionModalContent({
                 isDisabled={!selectedVariantId}
                 onPress={handleAdd}
               >
-                Add to Order
+                Add to Order <Kbd className="ml-1">↵</Kbd>
               </Button>
             </ModalFooter>
           </>
