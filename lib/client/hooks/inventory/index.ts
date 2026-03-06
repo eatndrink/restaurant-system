@@ -1,4 +1,3 @@
-export * from './useInventoryPage'
 export * from './useProductsView'
 export * from './useProductDrawer'
 export * from './useCategoriesView'

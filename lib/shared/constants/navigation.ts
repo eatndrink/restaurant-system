@@ -9,6 +9,11 @@ import {
   ReceiptIcon,
   MoneyIcon,
   BookOpenIcon,
+  CubeIcon,
+  TagIcon,
+  StackIcon,
+  FlaskIcon,
+  ClipboardTextIcon,
 } from "@phosphor-icons/react"
 
 import { ROUTES } from './routes'
@@ -69,5 +74,43 @@ export const POS_TABS: POSTab[] = [
     href: ROUTES.POS.CASH_BOOK,
     icon: BookOpenIcon,
     permission: 'expenses.read',
+  },
+]
+
+export const INVENTORY_TABS: POSTab[] = [
+  {
+    key: 'products',
+    label: 'Products',
+    href: ROUTES.POS.INVENTORY,
+    icon: CubeIcon,
+    permission: 'products.read',
+  },
+  {
+    key: 'categories',
+    label: 'Categories',
+    href: ROUTES.POS.INVENTORY_CATEGORIES,
+    icon: TagIcon,
+    permission: 'products.read',
+  },
+  {
+    key: 'variants',
+    label: 'Variants',
+    href: ROUTES.POS.INVENTORY_VARIANTS,
+    icon: StackIcon,
+    permission: 'products.read',
+  },
+  {
+    key: 'ingredients',
+    label: 'Ingredients',
+    href: ROUTES.POS.INVENTORY_INGREDIENTS,
+    icon: FlaskIcon,
+    permission: 'ingredients.read',
+  },
+  {
+    key: 'stock-logs',
+    label: 'Stock Logs',
+    href: ROUTES.POS.INVENTORY_STOCK_LOGS,
+    icon: ClipboardTextIcon,
+    permission: 'ingredients.read',
   },
 ]

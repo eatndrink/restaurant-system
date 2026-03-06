@@ -11,10 +11,10 @@ import { Divider } from "@heroui/divider"
 import { Select, SelectItem } from "@heroui/select"
 import { Input } from "@heroui/input"
 import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react"
+import { Kbd } from "@heroui/kbd"
 
 import { useProcessPayment } from "@/lib/client/queries/order.query"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
-import { Kbd } from "@heroui/kbd"
 
 interface PaymentModalProps {
   isOpen: boolean

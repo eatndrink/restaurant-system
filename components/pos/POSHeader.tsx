@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { Tabs, Tab } from "@heroui/tabs"
 import { BellIcon } from "@phosphor-icons/react"
@@ -25,12 +26,19 @@ export function POSHeader() {
     return hasPermission(tab.permission)
   })
 
+  const selectedTab = useMemo(() => {
+    const exact = visibleTabs.find(tab => tab.href === pathname)
+    if (exact) return exact.href
+    const partial = visibleTabs.find(tab => pathname.startsWith(tab.href + '/'))
+    return partial?.href ?? pathname
+  }, [pathname, visibleTabs])
+
   return (
     <header className="border-b border-default-200">
       <div className="container flex items-center justify-between py-3">
         <Tabs
           aria-label="POS Navigation"
-          selectedKey={pathname}
+          selectedKey={selectedTab}
           onSelectionChange={handleTabChange}
           variant="solid"
           size="sm"
