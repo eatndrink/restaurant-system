@@ -153,7 +153,13 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.updateOrderStatus(orderId, validatedData, tenantId, context.openSession!.id)
+      const order = await orderService.updateOrderStatus(
+        orderId,
+        validatedData,
+        tenantId,
+        context.openSession!.id,
+        context.userId
+      )
 
       return NextResponse.json(createApiResponse(order, 'Order status updated successfully'))
     } catch (error: any) {
@@ -208,7 +214,13 @@ export const orderController = {
         )
       }
 
-      const order = await orderService.processPayment(orderId, validatedData, tenantId, context.openSession!.id)
+      const order = await orderService.processPayment(
+        orderId,
+        validatedData,
+        tenantId,
+        context.openSession!.id,
+        context.userId
+      )
 
       return NextResponse.json(createApiResponse(order, 'Payment processed successfully'))
     } catch (error: any) {

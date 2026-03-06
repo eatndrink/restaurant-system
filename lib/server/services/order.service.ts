@@ -1,4 +1,5 @@
 import type { Order, OrderItem, OrderStatus, TokenTenantSettings } from '@/lib/shared/types'
+import type { Prisma } from '@prisma/client'
 
 import { workflowService } from './workflow.service'
 
@@ -103,7 +104,7 @@ async function fetchOrderPrerequisites(
   tenantSettings: TokenTenantSettings,
   tableId?: string
 ) {
-  const variantIds = items.map(item => item.productVariantId)
+  const variantIds = getUniqueVariantIds(items)
   const todayStart = getStartOfBusinessDay(tenantSettings.timezone)
 
   const [productVariants, orderCount, table] = await Promise.all([
@@ -113,7 +114,19 @@ async function fetchOrderPrerequisites(
         id: true,
         price: true,
         product: { select: { name: true, tenantId: true } },
-        variant: { select: { name: true } }
+        variant: { select: { name: true } },
+        productIngredients: {
+          select: {
+            quantityNeeded: true,
+            ingredient: {
+              select: {
+                id: true,
+                name: true,
+                currentStock: true,
+              }
+            }
+          }
+        }
       }
     }),
     prisma.order.count({
@@ -124,9 +137,11 @@ async function fetchOrderPrerequisites(
       : null
   ])
 
-  if (productVariants.length !== items.length) {
+  if (productVariants.length !== variantIds.length) {
     throw new Error('Some product variants not found or do not belong to this tenant')
   }
+
+  assertIngredientStockAvailability(items, productVariants)
 
   const orderNumber = formatOrderNumber(orderCount, tenantSettings.timezone)
 
@@ -191,6 +206,254 @@ function assertOrderBelongsToOpenSession(
       'This order belongs to a different/closed session and cannot be changed.',
       409
     )
+  }
+}
+
+type DbClient = Prisma.TransactionClient | typeof prisma
+
+type ItemQuantityInput = {
+  productVariantId: string
+  quantity: number
+}
+
+type ProductVariantWithIngredientStock = {
+  id: string
+  productIngredients: Array<{
+    quantityNeeded: number
+    ingredient: {
+      id: string
+      name: string
+      currentStock: number
+    }
+  }>
+}
+
+type IngredientRequirement = {
+  ingredientId: string
+  ingredientName: string
+  requiredQuantity: number
+  availableStock: number
+}
+
+type IngredientShortage = {
+  ingredientName: string
+  needed: number
+  available: number
+}
+
+const ingredientStockSelect = {
+  id: true,
+  productIngredients: {
+    select: {
+      quantityNeeded: true,
+      ingredient: {
+        select: {
+          id: true,
+          name: true,
+          currentStock: true,
+        }
+      }
+    }
+  }
+} as const
+
+function getUniqueVariantIds(items: ItemQuantityInput[]) {
+  return Array.from(new Set(items.map(item => item.productVariantId)))
+}
+
+function formatQuantity(value: number): string {
+  if (Number.isInteger(value)) {
+    return value.toString()
+  }
+  return value.toFixed(2).replace(/\.?0+$/, '')
+}
+
+function buildInsufficientStockMessage(shortages: IngredientShortage[]): string {
+  const MAX_SHORTAGES_IN_MESSAGE = 4
+  const listed = shortages.slice(0, MAX_SHORTAGES_IN_MESSAGE)
+
+  const details = listed
+    .map((shortage) => (
+      `${shortage.ingredientName} (needed ${formatQuantity(shortage.needed)}, available ${formatQuantity(shortage.available)})`
+    ))
+    .join('; ')
+
+  const remaining = shortages.length - listed.length
+  const remainingPart = remaining > 0 ? `; and ${remaining} more` : ''
+
+  return `Insufficient ingredient stock: ${details}${remainingPart}.`
+}
+
+function buildIngredientRequirements(
+  items: ItemQuantityInput[],
+  productVariants: ProductVariantWithIngredientStock[]
+): IngredientRequirement[] {
+  if (items.length === 0 || productVariants.length === 0) {
+    return []
+  }
+
+  const quantityByVariantId = new Map<string, number>()
+  for (const item of items) {
+    const current = quantityByVariantId.get(item.productVariantId) ?? 0
+    quantityByVariantId.set(item.productVariantId, current + item.quantity)
+  }
+
+  const requirements = new Map<string, IngredientRequirement>()
+
+  for (const productVariant of productVariants) {
+    const orderQty = quantityByVariantId.get(productVariant.id) ?? 0
+    if (orderQty <= 0) {
+      continue
+    }
+
+    for (const productIngredient of productVariant.productIngredients) {
+      const requiredQuantity = productIngredient.quantityNeeded * orderQty
+      if (requiredQuantity <= 0) {
+        continue
+      }
+
+      const ingredient = productIngredient.ingredient
+      const existing = requirements.get(ingredient.id)
+
+      if (!existing) {
+        requirements.set(ingredient.id, {
+          ingredientId: ingredient.id,
+          ingredientName: ingredient.name,
+          requiredQuantity,
+          availableStock: ingredient.currentStock
+        })
+        continue
+      }
+
+      existing.requiredQuantity += requiredQuantity
+    }
+  }
+
+  return Array.from(requirements.values())
+}
+
+async function fetchProductVariantsForIngredientStock(
+  items: ItemQuantityInput[],
+  tenantId: string,
+  db: DbClient
+): Promise<ProductVariantWithIngredientStock[]> {
+  const uniqueVariantIds = getUniqueVariantIds(items)
+
+  if (uniqueVariantIds.length === 0) {
+    return []
+  }
+
+  const variants = await db.productVariant.findMany({
+    where: { id: { in: uniqueVariantIds }, product: { tenantId } },
+    select: ingredientStockSelect,
+  })
+
+  if (variants.length !== uniqueVariantIds.length) {
+    throw new Error('Some product variants not found or do not belong to this tenant')
+  }
+
+  return variants
+}
+
+function throwIfInsufficientStock(requirements: IngredientRequirement[]) {
+  const shortages = requirements
+    .filter((requirement) => requirement.availableStock < requirement.requiredQuantity)
+    .map((requirement) => ({
+      ingredientName: requirement.ingredientName,
+      needed: requirement.requiredQuantity,
+      available: requirement.availableStock
+    }))
+
+  if (shortages.length === 0) {
+    return
+  }
+
+  throw new AppError(
+    'INSUFFICIENT_INGREDIENT_STOCK',
+    buildInsufficientStockMessage(shortages),
+    409
+  )
+}
+
+function assertIngredientStockAvailability(
+  items: ItemQuantityInput[],
+  productVariants: ProductVariantWithIngredientStock[]
+) {
+  const requirements = buildIngredientRequirements(items, productVariants)
+  throwIfInsufficientStock(requirements)
+}
+
+async function consumeIngredientsForCompletedOrder(
+  tx: Prisma.TransactionClient,
+  params: {
+    orderId: string
+    tenantId: string
+    userId: string
+    sessionId: string
+    items: ItemQuantityInput[]
+  }
+) {
+  const productVariants = await fetchProductVariantsForIngredientStock(params.items, params.tenantId, tx)
+  const requirements = buildIngredientRequirements(params.items, productVariants)
+
+  if (requirements.length === 0) {
+    return
+  }
+
+  for (const requirement of requirements) {
+    const updateResult = await tx.ingredient.updateMany({
+      where: {
+        id: requirement.ingredientId,
+        tenantId: params.tenantId,
+        currentStock: { gte: requirement.requiredQuantity }
+      },
+      data: {
+        currentStock: { decrement: requirement.requiredQuantity }
+      }
+    })
+
+    if (updateResult.count === 0) {
+      const latestIngredient = await tx.ingredient.findFirst({
+        where: { id: requirement.ingredientId, tenantId: params.tenantId },
+        select: { name: true, currentStock: true }
+      })
+
+      throw new AppError(
+        'INSUFFICIENT_INGREDIENT_STOCK',
+        buildInsufficientStockMessage([{
+          ingredientName: latestIngredient?.name ?? requirement.ingredientName,
+          needed: requirement.requiredQuantity,
+          available: latestIngredient?.currentStock ?? 0
+        }]),
+        409
+      )
+    }
+
+    const updatedIngredient = await tx.ingredient.findFirst({
+      where: { id: requirement.ingredientId, tenantId: params.tenantId },
+      select: { currentStock: true }
+    })
+
+    if (!updatedIngredient) {
+      throw new Error(`Ingredient ${requirement.ingredientId} not found`)
+    }
+
+    const newStock = updatedIngredient.currentStock
+    const previousStock = newStock + requirement.requiredQuantity
+
+    await tx.inventoryLog.create({
+      data: {
+        tenantId: params.tenantId,
+        ingredientId: requirement.ingredientId,
+        type: 'USAGE',
+        quantity: -requirement.requiredQuantity,
+        previousStock,
+        newStock,
+        orderId: params.orderId,
+        performedById: params.userId,
+        sessionId: params.sessionId,
+      }
+    })
   }
 }
 
@@ -438,6 +701,17 @@ export const orderService = {
         include: orderItemsInclude
       })
 
+      await consumeIngredientsForCompletedOrder(tx, {
+        orderId: newOrder.id,
+        tenantId,
+        userId,
+        sessionId,
+        items: data.items.map(item => ({
+          productVariantId: item.productVariantId,
+          quantity: item.quantity
+        }))
+      })
+
       return newOrder
     })
 
@@ -448,7 +722,8 @@ export const orderService = {
     orderId: string,
     data: UpdateOrderStatusInput,
     tenantId: string,
-    sessionId: string
+    sessionId: string,
+    userId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -470,13 +745,30 @@ export const orderService = {
       throw new Error(`Cannot transition from ${order.status} to ${data.status}`)
     }
 
-    const updatedOrder = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        status: data.status,
-        ...(data.status === 'COMPLETED' && { completedAt: new Date() })
-      },
-      include: orderItemsInclude
+    const updatedOrder = await prisma.$transaction(async (tx) => {
+      if (data.status === 'COMPLETED' && order.status !== 'COMPLETED') {
+        const orderItems = await tx.orderItem.findMany({
+          where: { orderId },
+          select: { productVariantId: true, quantity: true }
+        })
+
+        await consumeIngredientsForCompletedOrder(tx, {
+          orderId,
+          tenantId,
+          userId,
+          sessionId,
+          items: orderItems
+        })
+      }
+
+      return tx.order.update({
+        where: { id: orderId },
+        data: {
+          status: data.status,
+          ...(data.status === 'COMPLETED' && { completedAt: new Date() })
+        },
+        include: orderItemsInclude
+      })
     })
 
     return toOrder(updatedOrder)
@@ -503,20 +795,34 @@ export const orderService = {
       throw new Error('Can only update items for pending orders')
     }
 
-    const variantIds = data.items.map(item => item.productVariantId)
+    const variantIds = getUniqueVariantIds(data.items)
     const productVariants = await prisma.productVariant.findMany({
       where: { id: { in: variantIds }, product: { tenantId } },
       select: {
         id: true,
         price: true,
         product: { select: { name: true } },
-        variant: { select: { name: true } }
+        variant: { select: { name: true } },
+        productIngredients: {
+          select: {
+            quantityNeeded: true,
+            ingredient: {
+              select: {
+                id: true,
+                name: true,
+                currentStock: true,
+              }
+            }
+          }
+        }
       }
     })
 
-    if (productVariants.length !== data.items.length) {
+    if (productVariants.length !== variantIds.length) {
       throw new Error('Some product variants not found or do not belong to this tenant')
     }
+
+    assertIngredientStockAvailability(data.items, productVariants)
 
     const { subtotal, taxAmount, serviceCharge, total } = calculateTotalsFromVariants(data.items, productVariants, tenantSettings)
 
@@ -554,7 +860,8 @@ export const orderService = {
     orderId: string,
     data: ProcessPaymentInput,
     tenantId: string,
-    sessionId: string
+    sessionId: string,
+    userId: string
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -572,27 +879,56 @@ export const orderService = {
       }
     }
 
-    const updatedOrder = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        status: 'COMPLETED',
-        paymentStatus: 'PAID',
-        paymentMethod: data.paymentMethod,
-        paidAmount: data.paidAmount,
-        completedAt: new Date()
-      },
-      include: orderItemsInclude
-    })
-
-    if (order.tableId) {
-      await prisma.table.update({
-        where: { id: order.tableId },
+    const updatedOrder = await prisma.$transaction(async (tx) => {
+      const transitionedToCompleted = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          tenantId,
+          status: { not: 'COMPLETED' }
+        },
         data: {
-          status: 'AVAILABLE',
-          currentOrderId: null
+          status: 'COMPLETED',
+          completedAt: new Date()
         }
       })
-    }
+
+      if (transitionedToCompleted.count > 0) {
+        const orderItems = await tx.orderItem.findMany({
+          where: { orderId },
+          select: { productVariantId: true, quantity: true }
+        })
+
+        await consumeIngredientsForCompletedOrder(tx, {
+          orderId,
+          tenantId,
+          userId,
+          sessionId,
+          items: orderItems
+        })
+      }
+
+      const paidOrder = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          paymentStatus: 'PAID',
+          paymentMethod: data.paymentMethod,
+          paidAmount: data.paidAmount
+        },
+        include: orderItemsInclude
+      })
+
+      if (order.tableId) {
+        await tx.table.update({
+          where: { id: order.tableId },
+          data: {
+            status: 'AVAILABLE',
+            currentOrderId: null
+          }
+        })
+      }
+
+      return paidOrder
+    })
 
     return toOrder(updatedOrder)
   },
