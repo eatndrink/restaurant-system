@@ -3,9 +3,11 @@
 import type { InventoryLogItem, InventoryLogType, DailyInventoryItem } from "@/lib/shared/types"
 import type { StockLogsView } from "@/lib/shared/constants/stock-logs.constants"
 import type { DateValue } from "@internationalized/date"
+import type { SessionViewMode } from "@/lib/shared/constants/session-view.constants"
 
 import { useCallback, useEffect, useMemo } from "react"
 import { Tab, Tabs } from "@heroui/tabs"
+import { Button } from "@heroui/button"
 import { Chip } from "@heroui/chip"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
@@ -18,6 +20,7 @@ import { useStockLogsTab } from "@/lib/client/hooks/inventory/useStockLogsTab"
 import { DataTable } from "@/components/ui/data-table"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { STOCK_LOG_COLUMNS, DAILY_REPORT_COLUMNS, INVENTORY_LOG_TYPE_LABELS } from "@/lib/shared/constants/stock-logs.constants"
+import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
 import { renderLogCell, renderReportCell } from "@/components/pos/inventory/components/StockLogsColumns"
 
 interface StockLogsTabProps {
@@ -37,6 +40,12 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
         reportItems,
         report,
         isLoadingReport,
+        viewMode,
+        setViewMode,
+        hasOpenSession,
+        isHistoryMode,
+        isCurrentSessionLoading,
+        showNoOpenSessionNotice,
         selectedDate,
         setSelectedDate,
         setSelectedSessionKey,
@@ -63,6 +72,10 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
             setSelectedDate(value.toString())
         }
     }, [setSelectedDate])
+
+    const handleViewModeChange = useCallback((mode: SessionViewMode) => {
+        setViewMode(mode)
+    }, [setViewMode])
 
     const renderLog = useCallback(
         (log: InventoryLogItem, columnKey: string) => renderLogCell(log, columnKey),
@@ -99,32 +112,14 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
             </Select>
             <div className="flex-1" />
             <Chip size="sm" variant="flat" color="default">
-                {logsTotal} {logsTotal === 1 ? 'entry' : 'entries'} on {selectedDate}
+                {logsTotal} {logsTotal === 1 ? 'entry' : 'entries'} {isHistoryMode ? `on ${selectedDate}` : 'in active session'}
             </Chip>
         </div>
-    ), [selectedType, setSelectedType, logsTotal, logTypeOptions, selectedDate])
+    ), [selectedType, setSelectedType, logsTotal, logTypeOptions, selectedDate, isHistoryMode])
 
     const reportTopContent = useMemo(() => (
         <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-3">
-                <DatePicker
-                    aria-label="Daily report date"
-                    size="sm"
-                    radius="lg"
-                    variant="flat"
-                    value={dateValue}
-                    maxValue={today(getLocalTimeZone())}
-                    onChange={handleDateChange}
-                    className="w-44"
-                />
-                {shouldShowSessionPicker && (
-                    <SessionPicker
-                        ariaLabel="Select session"
-                        selectedKey={selectedPickerKey}
-                        options={sessionOptions}
-                        onChange={setSelectedSessionKey}
-                    />
-                )}
                 {report?.isClosed ? (
                   <Chip size="sm" variant="flat" color="success" startContent={<LockIcon size={14} />}>
                     Date closed
@@ -139,10 +134,63 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                 {report?.sessionCount ?? 0} {report?.sessionCount === 1 ? 'session' : 'sessions'}
             </Chip>
         </div>
-    ), [report, dateValue, handleDateChange, shouldShowSessionPicker, selectedPickerKey, setSelectedSessionKey, sessionOptions])
+    ), [report])
 
     return (
         <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-default-100">
+                    <Button
+                        size="sm"
+                        radius="lg"
+                        color={viewMode === 'ACTIVE_SESSION' ? 'primary' : 'default'}
+                        variant={viewMode === 'ACTIVE_SESSION' ? 'solid' : 'light'}
+                        isDisabled={!hasOpenSession}
+                        onPress={() => handleViewModeChange('ACTIVE_SESSION')}
+                    >
+                        {SESSION_VIEW_LABELS.ACTIVE_SESSION}
+                    </Button>
+                    <Button
+                        size="sm"
+                        radius="lg"
+                        color={viewMode === 'HISTORY_DATE' ? 'primary' : 'default'}
+                        variant={viewMode === 'HISTORY_DATE' ? 'solid' : 'light'}
+                        onPress={() => handleViewModeChange('HISTORY_DATE')}
+                    >
+                        {SESSION_VIEW_LABELS.HISTORY_DATE}
+                    </Button>
+                </div>
+
+                {isHistoryMode && (
+                    <div className="flex items-center gap-3">
+                        <DatePicker
+                            aria-label="Daily report date"
+                            size="sm"
+                            radius="lg"
+                            variant="flat"
+                            value={dateValue}
+                            maxValue={today(getLocalTimeZone())}
+                            onChange={handleDateChange}
+                            className="w-44"
+                        />
+                        {shouldShowSessionPicker && (
+                            <SessionPicker
+                                ariaLabel="Select session"
+                                selectedKey={selectedPickerKey}
+                                options={sessionOptions}
+                                onChange={setSelectedSessionKey}
+                            />
+                        )}
+                    </div>
+                )}
+            </div>
+
+            {showNoOpenSessionNotice && (
+                <div className="rounded-xl border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-700">
+                    No open session found. Showing history mode by business date.
+                </div>
+            )}
+
             <Tabs
                 selectedKey={activeView}
                 onSelectionChange={(key) => setActiveView(key as StockLogsView)}
@@ -182,8 +230,8 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                         columns={STOCK_LOG_COLUMNS}
                         data={logs}
                         renderCell={renderLog}
-                        isLoading={isLoadingLogs}
-                        emptyContent="No stock activity recorded today"
+                        isLoading={isLoadingLogs || isCurrentSessionLoading}
+                        emptyContent={isHistoryMode ? "No stock activity for the selected business date" : "No stock activity recorded in the active session"}
                         enablePagination={true}
                         enableSorting={true}
                         enableSearch={false}
@@ -210,8 +258,8 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                         columns={DAILY_REPORT_COLUMNS}
                         data={reportItems}
                         renderCell={renderReport}
-                        isLoading={isLoadingReport}
-                        emptyContent="No inventory data for the selected business date"
+                        isLoading={isLoadingReport || isCurrentSessionLoading}
+                        emptyContent={isHistoryMode ? "No inventory data for the selected business date" : "No inventory data for the active session"}
                         enablePagination={true}
                         enableSorting={true}
                         enableSearch={false}

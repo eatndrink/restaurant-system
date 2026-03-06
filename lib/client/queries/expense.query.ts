@@ -32,10 +32,11 @@ export function useExpenses(filters?: {
   endDate?: string
   page?: number
   limit?: number
-}) {
+}, enabled = true) {
   return useQuery({
     queryKey: EXPENSE_QUERY_KEYS.list(filters || {}),
     queryFn: () => expenseService.getAll(filters),
+    enabled,
   })
 }
 

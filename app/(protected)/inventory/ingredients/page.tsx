@@ -4,19 +4,17 @@ import { useState } from "react"
 import { Card, CardBody } from "@heroui/card"
 import { Input } from "@heroui/input"
 import { Button } from "@heroui/button"
-import { MagnifyingGlassIcon, ArrowFatLineUpIcon } from "@phosphor-icons/react"
+import { MagnifyingGlassIcon } from "@phosphor-icons/react"
 
 import { useIngredients } from "@/lib/client/queries/ingredient.query"
 import {
   useIngredientsView,
   useIngredientDrawer,
-  useStockIntakeDrawer,
 } from "@/lib/client/hooks/inventory"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import {
   IngredientsTable,
   IngredientDrawer,
-  StockIntakeDrawer,
 } from "@/components/pos/inventory"
 import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
@@ -51,16 +49,7 @@ export default function IngredientsPage() {
     isDeleting,
   } = useIngredientDrawer()
 
-  const {
-    isOpen: isStockIntakeOpen,
-    onOpen: openStockIntake,
-    onOpenChange: onStockIntakeChange,
-    handleSubmit: handleStockIntakeSubmit,
-    isSubmitting: isStockIntakeSubmitting,
-  } = useStockIntakeDrawer()
-
   const canCreate = hasPermission(INGREDIENT_PERMISSIONS.CREATE)
-  const canUpdate = hasPermission(INGREDIENT_PERMISSIONS.UPDATE)
   const ingredientLoading = isCreating || isUpdating || isDeleting
 
   if (error) {
@@ -90,30 +79,16 @@ export default function IngredientsPage() {
               }}
             />
           </div>
-          <div className="flex items-center gap-2">
-            {canUpdate && (
-              <Button
-                size="sm"
-                variant="flat"
-                color="secondary"
-                radius="lg"
-                startContent={<ArrowFatLineUpIcon size={16} weight="duotone" />}
-                onPress={openStockIntake}
-              >
-                Stock Intake
-              </Button>
-            )}
-            {canCreate && (
-              <Button
-                color="primary"
-                radius="lg"
-                className="font-semibold"
-                onPress={openCreate}
-              >
-                Add Ingredient
-              </Button>
-            )}
-          </div>
+          {canCreate && (
+            <Button
+              color="primary"
+              radius="lg"
+              className="font-semibold"
+              onPress={openCreate}
+            >
+              Add Ingredient
+            </Button>
+          )}
         </div>
 
         <IngredientsTable
@@ -140,13 +115,6 @@ export default function IngredientsPage() {
         isLoading={ingredientLoading}
       />
 
-      <StockIntakeDrawer
-        isOpen={isStockIntakeOpen}
-        onOpenChange={onStockIntakeChange}
-        availableIngredients={ingredientsData?.ingredients ?? []}
-        onSubmit={handleStockIntakeSubmit}
-        isLoading={isStockIntakeSubmitting}
-      />
     </>
   )
 }

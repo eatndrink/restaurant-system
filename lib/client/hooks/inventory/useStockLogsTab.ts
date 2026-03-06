@@ -1,10 +1,12 @@
 import type { InventoryLogType } from '@/lib/shared/types'
 import type { StockLogsView } from '@/lib/shared/constants/stock-logs.constants'
+import type { SessionViewMode } from '@/lib/shared/constants/session-view.constants'
 
 import { useState, useMemo } from 'react'
 
 import { useInventoryLogs, useDailyInventoryReport } from '@/lib/client/queries/inventory-log.query'
 import { useSessionFilter } from '@/lib/client/hooks/useSessionFilter'
+import { useSessionViewMode } from '@/lib/client/hooks/useSessionViewMode'
 import { useAuthStore } from '@/lib/client/stores/auth.store'
 
 function getTodayDate(timezone?: string): string {
@@ -18,6 +20,15 @@ export function useStockLogsTab() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDate, setSelectedDateState] = useState(() => getTodayDate(tenantTimezone || undefined))
   const {
+    viewMode,
+    setViewMode,
+    currentSession,
+    isCurrentSessionLoading,
+    hasOpenSession,
+    isHistoryMode,
+  } = useSessionViewMode()
+
+  const {
     selectedSessionKey,
     setSelectedSessionKey,
     selectedPickerKey,
@@ -26,25 +37,47 @@ export function useStockLogsTab() {
     resolvedSessionId,
     shouldShowSessionPicker,
     sessionOptions,
-  } = useSessionFilter({ params: { date: selectedDate } })
+  } = useSessionFilter({ params: { date: selectedDate }, enabled: isHistoryMode })
 
   const setSelectedDate = (date: string) => {
+    if (!isHistoryMode) return
     setSelectedDateState(date)
     resetSessionSelection()
   }
 
+  const setLogsViewMode = (mode: SessionViewMode) => {
+    if (mode === 'ACTIVE_SESSION' && !hasOpenSession) {
+      return
+    }
+
+    setViewMode(mode)
+
+    if (mode === 'HISTORY_DATE') {
+      resetSessionSelection()
+    }
+  }
+
+  const resolvedQuerySessionId = isHistoryMode ? resolvedSessionId : currentSession?.id
+  const shouldFetchLogs = !isCurrentSessionLoading && (
+    isHistoryMode || Boolean(currentSession)
+  )
+
   const logsQuery = useInventoryLogs(
-    {
-      date: selectedDate,
-      type: selectedType !== 'ALL' ? selectedType : undefined,
-      sessionId: resolvedSessionId,
-    },
-    activeView === 'logs'
+    resolvedQuerySessionId
+      ? {
+          type: selectedType !== 'ALL' ? selectedType : undefined,
+          sessionId: resolvedQuerySessionId,
+        }
+      : {
+          date: selectedDate,
+          type: selectedType !== 'ALL' ? selectedType : undefined,
+        },
+    activeView === 'logs' && shouldFetchLogs
   )
 
   const reportQuery = useDailyInventoryReport(
-    resolvedSessionId ? { sessionId: resolvedSessionId } : { date: selectedDate },
-    activeView === 'report'
+    resolvedQuerySessionId ? { sessionId: resolvedQuerySessionId } : { date: selectedDate },
+    activeView === 'report' && shouldFetchLogs
   )
 
   const filteredLogs = useMemo(() => {
@@ -76,6 +109,12 @@ export function useStockLogsTab() {
     setSelectedType,
     searchQuery,
     setSearchQuery,
+    viewMode,
+    setViewMode: setLogsViewMode,
+    hasOpenSession,
+    isHistoryMode,
+    isCurrentSessionLoading,
+    showNoOpenSessionNotice: !isCurrentSessionLoading && !hasOpenSession,
     selectedSessionKey,
     setSelectedSessionKey,
     selectedPickerKey,

@@ -10,6 +10,7 @@ import type {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { ingredientService } from '@/lib/client/services/ingredient.service'
+import { INVENTORY_LOG_QUERY_KEYS } from '@/lib/client/queries/inventory-log.query'
 import { handleApiError, handleApiSuccess } from '@/lib/client/utils/error-handler'
 
 export const INGREDIENT_QUERY_KEYS = {
@@ -91,6 +92,7 @@ export function useRestockIngredient() {
     onSuccess: (ingredient) => {
       queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.detail(ingredient.id) })
+      queryClient.invalidateQueries({ queryKey: INVENTORY_LOG_QUERY_KEYS.all })
       handleApiSuccess(ingredient, `${ingredient.name} stock updated`, 'Restocked')
     },
     onError: (error) => {
@@ -108,6 +110,7 @@ export function useAdjustIngredientStock() {
     onSuccess: (ingredient) => {
       queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.detail(ingredient.id) })
+      queryClient.invalidateQueries({ queryKey: INVENTORY_LOG_QUERY_KEYS.all })
       handleApiSuccess(ingredient, `${ingredient.name} stock adjusted`, 'Stock Adjusted')
     },
     onError: (error) => {
@@ -123,6 +126,7 @@ export function useBatchRestock() {
     mutationFn: (data: BatchRestockRequest) => ingredientService.batchRestock(data),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: INGREDIENT_QUERY_KEYS.lists() })
+      queryClient.invalidateQueries({ queryKey: INVENTORY_LOG_QUERY_KEYS.all })
       handleApiSuccess(result, `${result.restockedCount} ingredient(s) restocked`, 'Stock Intake Complete')
     },
     onError: (error) => {

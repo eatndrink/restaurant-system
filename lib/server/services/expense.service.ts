@@ -92,7 +92,7 @@ export const expenseService = {
       where.paymentMethod = paymentMethod
     }
 
-    if (startDate || endDate) {
+    if (!sessionId && (startDate || endDate)) {
       const rangeStart = startDate || endDate!
       const rangeEnd = endDate || startDate!
       where.date = {
@@ -100,18 +100,16 @@ export const expenseService = {
         lte: toDateOnly(rangeEnd),
       }
 
-      if (!sessionId) {
-        const sessionIds = await getSessionIdsForDateRange(tenantId, rangeStart, rangeEnd, timezone)
+      const sessionIds = await getSessionIdsForDateRange(tenantId, rangeStart, rangeEnd, timezone)
 
-        if (sessionIds.length > 0) {
-          where.OR = [{ sessionId: { in: sessionIds } }]
+      if (sessionIds.length > 0) {
+        where.OR = [{ sessionId: { in: sessionIds } }]
 
-          if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
-            where.OR.push({ sessionId: null })
-          }
-        } else if (!INCLUDE_LEGACY_NULL_SESSION_DATA) {
-          where.sessionId = { not: null }
+        if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
+          where.OR.push({ sessionId: null })
         }
+      } else if (!INCLUDE_LEGACY_NULL_SESSION_DATA) {
+        where.sessionId = { not: null }
       }
     }
 

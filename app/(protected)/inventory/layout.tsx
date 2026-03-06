@@ -3,10 +3,15 @@
 import { useMemo } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { Tabs, Tab } from "@heroui/tabs"
-import { PackageIcon } from "@phosphor-icons/react"
+import { Button } from "@heroui/button"
+import { PackageIcon, ArrowFatLineUpIcon } from "@phosphor-icons/react"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { useIngredients } from "@/lib/client/queries/ingredient.query"
+import { useStockIntakeDrawer } from "@/lib/client/hooks/inventory"
+import { StockIntakeDrawer } from "@/components/pos/inventory"
 import { INVENTORY_TABS } from "@/lib/shared/constants/navigation"
+import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function InventoryLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -28,11 +33,36 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
     router.push(key.toString())
   }
 
+  const { data: ingredientsData } = useIngredients()
+  const {
+    isOpen: isStockIntakeOpen,
+    onOpen: openStockIntake,
+    onOpenChange: onStockIntakeChange,
+    handleSubmit: handleStockIntakeSubmit,
+    isSubmitting: isStockIntakeSubmitting,
+  } = useStockIntakeDrawer()
+
+  const canRestock = hasPermission(INGREDIENT_PERMISSIONS.UPDATE)
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 -ml-6 pl-6 py-2 pr-4 border border-l-transparent rounded-large bg-content1 rounded-l-none border-default-200">
-        <PackageIcon size={32} weight="duotone" className="text-foreground" />
-        <h1 className="text-2xl font-bold">Inventory</h1>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3 -ml-6 pl-6 py-2 pr-4 border border-l-transparent rounded-large bg-content1 rounded-l-none border-default-200">
+          <PackageIcon size={32} weight="duotone" className="text-foreground" />
+          <h1 className="text-2xl font-bold">Inventory</h1>
+        </div>
+        {canRestock && (
+          <Button
+            size="sm"
+            variant="flat"
+            color="secondary"
+            radius="lg"
+            startContent={<ArrowFatLineUpIcon size={16} weight="duotone" />}
+            onPress={openStockIntake}
+          >
+            Stock Intake
+          </Button>
+        )}
       </div>
 
       <Tabs
@@ -60,6 +90,14 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
       </Tabs>
 
       {children}
+
+      <StockIntakeDrawer
+        isOpen={isStockIntakeOpen}
+        onOpenChange={onStockIntakeChange}
+        availableIngredients={ingredientsData?.ingredients ?? []}
+        onSubmit={handleStockIntakeSubmit}
+        isLoading={isStockIntakeSubmitting}
+      />
     </div>
   )
 }
