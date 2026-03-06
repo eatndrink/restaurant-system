@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation"
 import { Avatar } from "@heroui/avatar"
-import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from "@heroui/dropdown"
-import { SignOut } from "@phosphor-icons/react"
+import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, DropdownSection } from "@heroui/dropdown"
+import { SignOutIcon } from "@phosphor-icons/react"
 
 import { useAuthStore } from "@/lib/client/stores"
 import { ROUTES } from "@/lib/shared/constants/routes"
@@ -24,30 +24,34 @@ export function UserMenu() {
   return (
     <Dropdown placement="bottom-end">
       <DropdownTrigger>
-        <div className="flex items-center gap-3 cursor-pointer">
-          <Avatar
-            src={user?.avatar || ""}
-            name={userName}
-            size="sm"
-            showFallback
-            fallback={avatarFallback}
-            radius="lg"
-          />
-          <div className="flex flex-col items-start">
-            <span className="text-sm font-medium">{userName}</span>
-            <span className="text-xs text-default-500">{userRole}</span>
-          </div>
-        </div>
+        <Avatar
+          src={user?.avatar || ""}
+          name={userName}
+          size="sm"
+          showFallback
+          fallback={avatarFallback}
+          radius="lg"
+          className="cursor-pointer"
+          isBordered
+        />
       </DropdownTrigger>
       <DropdownMenu aria-label="User menu actions">
-        <DropdownItem
-          key="logout"
-          color="danger"
-          startContent={<SignOut size={18} />}
-          onPress={handleLogout}
-        >
-          Logout
-        </DropdownItem>
+        <DropdownSection showDivider>
+          <DropdownItem key="profile" isReadOnly className="cursor-default opacity-100">
+            <p className="text-sm font-medium">{userName}</p>
+            <p className="text-xs text-default-500">{userRole}</p>
+          </DropdownItem>
+        </DropdownSection>
+        <DropdownSection>
+          <DropdownItem
+            key="logout"
+            color="danger"
+            startContent={<SignOutIcon size={18} />}
+            onPress={handleLogout}
+          >
+            Logout
+          </DropdownItem>
+        </DropdownSection>
       </DropdownMenu>
     </Dropdown>
   )

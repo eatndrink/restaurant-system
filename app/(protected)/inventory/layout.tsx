@@ -65,29 +65,31 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
         )}
       </div>
 
-      <Tabs
-        selectedKey={selectedTab}
-        onSelectionChange={handleTabChange}
-        variant="solid"
-        size="sm"
-        radius="lg"
-        color="primary"
-      >
-        {visibleTabs.map((tab) => {
-          const IconComponent = tab.icon
-          return (
-            <Tab
-              key={tab.href}
-              title={
-                <div className="flex items-center gap-2">
-                  <IconComponent size={16} />
-                  <span>{tab.label}</span>
-                </div>
-              }
-            />
-          )
-        })}
-      </Tabs>
+      <div className="overflow-x-auto scrollbar-hide">
+        <Tabs
+          selectedKey={selectedTab}
+          onSelectionChange={handleTabChange}
+          variant="solid"
+          size="sm"
+          radius="lg"
+          color="primary"
+        >
+          {visibleTabs.map((tab) => {
+            const IconComponent = tab.icon
+            return (
+              <Tab
+                key={tab.href}
+                title={
+                  <div className="flex items-center gap-2">
+                    <IconComponent size={16} />
+                    <span>{tab.label}</span>
+                  </div>
+                }
+              />
+            )
+          })}
+        </Tabs>
+      </div>
 
       {children}
 

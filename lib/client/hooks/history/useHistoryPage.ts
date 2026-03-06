@@ -1,12 +1,14 @@
 import type { RangeValue } from '@react-types/shared'
 import type { DateValue } from '@internationalized/date'
 import type { OrderType, OrderStatus, PaymentStatus } from '@/lib/shared/types'
+import type { SessionViewMode } from '@/lib/shared/constants/session-view.constants'
 
 import { useState, useMemo, useEffect } from 'react'
 import { today, getLocalTimeZone, startOfMonth } from '@internationalized/date'
 
 import { useOrders } from '@/lib/client/queries/order.query'
-import { useCurrentSession, useSessions } from '@/lib/client/queries/session.query'
+import { useSessions } from '@/lib/client/queries/session.query'
+import { useSessionViewMode } from '@/lib/client/hooks/useSessionViewMode'
 
 export type DatePreset = 'today' | 'yesterday' | 'last7days' | 'thisMonth' | 'custom'
 
@@ -39,14 +41,19 @@ export function useHistoryPage() {
     getPresetRange('today')
   )
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
-  const [useDateAggregate, setUseDateAggregate] = useState(false)
-  const [isScopeInitialized, setIsScopeInitialized] = useState(false)
+  const {
+    viewMode,
+    setViewMode,
+    currentSession,
+    isCurrentSessionLoading,
+    hasOpenSession,
+    isHistoryMode,
+  } = useSessionViewMode()
 
   const [selectedTypes, setSelectedTypes] = useState<Set<OrderType>>(new Set())
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus | 'ALL'>('ALL')
   const [selectedPaymentStatus, setSelectedPaymentStatus] = useState<PaymentStatus | 'ALL'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
-  const { data: currentSession, isLoading: isSessionLoading } = useCurrentSession()
 
   const activeDateRange = useMemo(() => ({
     start: dateValueToDateStr(calendarRange.start),
@@ -56,28 +63,17 @@ export function useHistoryPage() {
 
   const { data: sessionsForDate = [], isLoading: isSessionsForDateLoading } = useSessions(
     { date: activeDateRange.end },
-    isScopeInitialized && isSingleDayRange
+    isHistoryMode && isSingleDayRange
   )
 
   useEffect(() => {
-    if (isScopeInitialized || isSessionLoading) return
-
-    if (currentSession) {
-      setSelectedSessionId(currentSession.id)
-      setUseDateAggregate(false)
-    } else {
+    if (!isHistoryMode) {
       setSelectedSessionId(null)
-      setUseDateAggregate(true)
+      return
     }
-    setIsScopeInitialized(true)
-  }, [currentSession, isScopeInitialized, isSessionLoading])
-
-  useEffect(() => {
-    if (!isScopeInitialized) return
 
     if (!isSingleDayRange) {
       setSelectedSessionId(null)
-      setUseDateAggregate(true)
       return
     }
 
@@ -86,32 +82,43 @@ export function useHistoryPage() {
     }
 
     if (sessionsForDate.length === 1) {
-      setSelectedSessionId(sessionsForDate[0].id)
-      setUseDateAggregate(false)
+      setSelectedSessionId((prev) => prev ?? sessionsForDate[0].id)
       return
     }
 
-    if (
-      sessionsForDate.length > 1 &&
-      selectedSessionId &&
-      sessionsForDate.some((session) => session.id === selectedSessionId)
-    ) {
-      setUseDateAggregate(false)
+    if (selectedSessionId && !sessionsForDate.some((session) => session.id === selectedSessionId)) {
+      setSelectedSessionId(null)
+    }
+  }, [isHistoryMode, isSingleDayRange, isSessionsForDateLoading, sessionsForDate, selectedSessionId])
+
+  const handleViewModeChange = (mode: SessionViewMode) => {
+    if (mode === 'ACTIVE_SESSION' && !hasOpenSession) {
       return
     }
 
-    setSelectedSessionId(null)
-    setUseDateAggregate(true)
-  }, [isScopeInitialized, isSingleDayRange, sessionsForDate, selectedSessionId, isSessionsForDateLoading])
+    setViewMode(mode)
+    if (mode === 'HISTORY_DATE') {
+      setSelectedSessionId(null)
+    }
+  }
 
-  const shouldShowSessionPicker = isSingleDayRange && sessionsForDate.length > 1
+  const shouldShowSessionPicker = isHistoryMode && isSingleDayRange && sessionsForDate.length > 1
 
   const orderFilters = useMemo(() => {
-    if (!isScopeInitialized) {
+    if (isCurrentSessionLoading) {
       return undefined
     }
 
-    if (isSingleDayRange && !useDateAggregate && selectedSessionId) {
+    if (viewMode === 'ACTIVE_SESSION') {
+      if (!currentSession) return undefined
+      return {
+        sessionId: currentSession.id,
+        scope: 'SESSION' as const,
+        limit: 10000,
+      }
+    }
+
+    if (isSingleDayRange && selectedSessionId) {
       return {
         sessionId: selectedSessionId,
         scope: 'SESSION' as const,
@@ -125,9 +132,13 @@ export function useHistoryPage() {
       scope: 'DATE_AGGREGATE' as const,
       limit: 10000,
     }
-  }, [isScopeInitialized, isSingleDayRange, useDateAggregate, selectedSessionId, activeDateRange.start, activeDateRange.end])
+  }, [isCurrentSessionLoading, viewMode, currentSession, isSingleDayRange, selectedSessionId, activeDateRange.start, activeDateRange.end])
 
-  const { data, isLoading } = useOrders(orderFilters, isScopeInitialized)
+  const shouldFetchOrders = !isCurrentSessionLoading && (
+    viewMode === 'HISTORY_DATE' || Boolean(currentSession)
+  )
+
+  const { data, isLoading } = useOrders(orderFilters, shouldFetchOrders)
 
   const handlePresetChange = (preset: Exclude<DatePreset, 'custom'>) => {
     setDatePreset(preset)
@@ -144,12 +155,10 @@ export function useHistoryPage() {
   const handleSessionChange = (sessionKey: string) => {
     if (sessionKey === 'ALL') {
       setSelectedSessionId(null)
-      setUseDateAggregate(true)
       return
     }
 
     setSelectedSessionId(sessionKey)
-    setUseDateAggregate(false)
   }
 
   const filteredItems = useMemo(() => {
@@ -172,6 +181,12 @@ export function useHistoryPage() {
   }, [data, selectedTypes, selectedStatus, selectedPaymentStatus, searchQuery])
 
   return {
+    viewMode,
+    handleViewModeChange,
+    hasOpenSession,
+    isHistoryMode,
+    showNoOpenSessionNotice: !isCurrentSessionLoading && !hasOpenSession,
+
     datePreset,
     calendarRange,
     handlePresetChange,
@@ -190,9 +205,8 @@ export function useHistoryPage() {
     handleSessionChange,
     shouldShowSessionPicker,
     sessionsForDate,
-    isDateAggregateMode: useDateAggregate,
     currentSession,
-    isSessionLoading,
+    isSessionLoading: isCurrentSessionLoading,
     isSessionsForDateLoading,
 
     filteredItems,

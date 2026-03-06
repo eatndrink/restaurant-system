@@ -1,6 +1,7 @@
 "use client"
 
 import type { DateValue } from "@internationalized/date"
+import type { SessionViewMode } from "@/lib/shared/constants/session-view.constants"
 
 import { useState, useCallback, useMemo } from "react"
 import { BookOpenIcon, CaretLeftIcon, CaretRightIcon, ArrowUpIcon, ArrowDownIcon, WalletIcon, ChartLineUpIcon, ReceiptIcon, MoneyIcon } from "@phosphor-icons/react"
@@ -14,13 +15,16 @@ import { today, getLocalTimeZone, parseDate } from "@internationalized/date"
 
 import { useCashBook } from "@/lib/client/queries/expense.query"
 import { useSessionFilter } from "@/lib/client/hooks/useSessionFilter"
+import { useSessionViewMode } from "@/lib/client/hooks/useSessionViewMode"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_COLORS } from "@/lib/shared/constants/expense.constants"
+import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
 
-function getLocalDateStr() {
+function getLocalDateStr(timezone = 'Asia/Karachi') {
     return new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Karachi',
+        timeZone: timezone,
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
@@ -43,8 +47,21 @@ function formatDisplayDate(dateStr: string) {
     })
 }
 
+function getDateStrInTimezone(date: Date, timezone = 'Asia/Karachi') {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(date)
+}
+
 export default function CashBookPage() {
-    const [selectedDate, setSelectedDate] = useState(() => getLocalDateStr())
+    const tenantTimezone = useAuthStore(state => state.tenantSettings?.timezone) || 'Asia/Karachi'
+    const [selectedDate, setSelectedDate] = useState(() => getLocalDateStr(tenantTimezone))
+    const {
+        viewMode,
+        setViewMode,
+        currentSession,
+        isCurrentSessionLoading,
+        hasOpenSession,
+        isHistoryMode,
+    } = useSessionViewMode()
     const {
         setSelectedSessionKey,
         selectedPickerKey,
@@ -52,13 +69,25 @@ export default function CashBookPage() {
         resolvedSessionId,
         shouldShowSessionPicker,
         sessionOptions,
-    } = useSessionFilter({ params: { date: selectedDate } })
-    const { data: cashBook, isLoading, error } = useCashBook(selectedDate, resolvedSessionId)
+    } = useSessionFilter({ params: { date: selectedDate }, enabled: isHistoryMode })
+
+    const queryDate = useMemo(() => {
+        if (viewMode === 'ACTIVE_SESSION' && currentSession) {
+            return getDateStrInTimezone(new Date(currentSession.openedAt), tenantTimezone)
+        }
+        return selectedDate
+    }, [viewMode, currentSession, selectedDate, tenantTimezone])
+
+    const querySessionId = viewMode === 'ACTIVE_SESSION' ? currentSession?.id : resolvedSessionId
+    const shouldFetchCashBook = !isCurrentSessionLoading && (
+        viewMode === 'HISTORY_DATE' || Boolean(currentSession)
+    )
+    const { data: cashBook, isLoading, error } = useCashBook(queryDate, querySessionId, shouldFetchCashBook)
 
     const formatCurrency = (amount: number) =>
         `₨ ${amount.toLocaleString('en-PK')}`
 
-    const isToday = selectedDate === getLocalDateStr()
+    const isToday = selectedDate === getLocalDateStr(tenantTimezone)
 
     const dateValue = useMemo(() => {
         try {
@@ -74,7 +103,21 @@ export default function CashBookPage() {
         }
     }, [resetSessionSelection])
 
-    if (isLoading) {
+    const handleViewModeChange = useCallback((mode: SessionViewMode) => {
+        if (mode === 'ACTIVE_SESSION' && !hasOpenSession) {
+            return
+        }
+
+        setViewMode(mode)
+
+        if (mode === 'HISTORY_DATE') {
+            resetSessionSelection()
+        }
+    }, [hasOpenSession, resetSessionSelection, setViewMode])
+
+    const showNoOpenSessionNotice = !isCurrentSessionLoading && !hasOpenSession
+
+    if (isLoading || isCurrentSessionLoading) {
         return (
             <div className="flex items-center justify-center h-[calc(100vh-100px)]">
                 <Spinner size="lg" label="Loading cash book..." variant="wave" />
@@ -100,66 +143,102 @@ export default function CashBookPage() {
             />
 
             {/* Date Navigator */}
-            <div className="flex items-center justify-between gap-4">
-                <p className="text-default-500 text-sm font-medium">{formatDisplayDate(selectedDate)}</p>
-                <div className="flex items-center gap-2">
-                    <Button
-                        isIconOnly
-                        variant="flat"
-                        size="sm"
-                        radius="lg"
-                        onPress={() => {
-                            setSelectedDate(shiftDate(selectedDate, -1))
-                            resetSessionSelection()
-                        }}
-                    >
-                        <CaretLeftIcon size={18} />
-                    </Button>
-                    <DatePicker
-                        aria-label="Select date"
-                        size="sm"
-                        radius="lg"
-                        variant="flat"
-                        value={dateValue}
-                        maxValue={today(getLocalTimeZone())}
-                        onChange={handleDateChange}
-                        className="w-44"
-                    />
-                    <Button
-                        isIconOnly
-                        variant="flat"
-                        size="sm"
-                        radius="lg"
-                        isDisabled={isToday}
-                        onPress={() => {
-                            setSelectedDate(shiftDate(selectedDate, 1))
-                            resetSessionSelection()
-                        }}
-                    >
-                        <CaretRightIcon size={18} />
-                    </Button>
-                    {!isToday && (
+            <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <p className="text-default-500 text-sm font-medium">
+                        {formatDisplayDate(cashBook?.date || queryDate)}
+                    </p>
+                    <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1 p-1 rounded-xl bg-default-100">
+                            <Button
+                                size="sm"
+                                radius="lg"
+                                color={viewMode === 'ACTIVE_SESSION' ? 'primary' : 'default'}
+                                variant={viewMode === 'ACTIVE_SESSION' ? 'solid' : 'light'}
+                                isDisabled={!hasOpenSession}
+                                onPress={() => handleViewModeChange('ACTIVE_SESSION')}
+                            >
+                                {SESSION_VIEW_LABELS.ACTIVE_SESSION}
+                            </Button>
+                            <Button
+                                size="sm"
+                                radius="lg"
+                                color={viewMode === 'HISTORY_DATE' ? 'primary' : 'default'}
+                                variant={viewMode === 'HISTORY_DATE' ? 'solid' : 'light'}
+                                onPress={() => handleViewModeChange('HISTORY_DATE')}
+                            >
+                                {SESSION_VIEW_LABELS.HISTORY_DATE}
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+
+                {showNoOpenSessionNotice && (
+                    <div className="rounded-xl border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-700">
+                        No open session found. Showing history mode by business date.
+                    </div>
+                )}
+
+                {isHistoryMode && (
+                    <div className="flex items-center justify-end gap-2">
                         <Button
+                            isIconOnly
                             variant="flat"
                             size="sm"
                             radius="lg"
                             onPress={() => {
-                                setSelectedDate(getLocalDateStr())
+                                setSelectedDate(shiftDate(selectedDate, -1))
                                 resetSessionSelection()
                             }}
                         >
-                            Today
+                            <CaretLeftIcon size={18} />
                         </Button>
-                    )}
-                    {shouldShowSessionPicker && (
-                        <SessionPicker
-                            ariaLabel="Select session"
-                            selectedKey={selectedPickerKey}
-                            options={sessionOptions}
-                            onChange={setSelectedSessionKey}
+                        <DatePicker
+                            aria-label="Select date"
+                            size="sm"
+                            radius="lg"
+                            variant="flat"
+                            value={dateValue}
+                            maxValue={today(getLocalTimeZone())}
+                            onChange={handleDateChange}
+                            className="w-44"
                         />
-                    )}
-                </div>
+                        <Button
+                            isIconOnly
+                            variant="flat"
+                            size="sm"
+                            radius="lg"
+                            isDisabled={isToday}
+                            onPress={() => {
+                                setSelectedDate(shiftDate(selectedDate, 1))
+                                resetSessionSelection()
+                            }}
+                        >
+                            <CaretRightIcon size={18} />
+                        </Button>
+                        {!isToday && (
+                            <Button
+                                variant="flat"
+                                size="sm"
+                                radius="lg"
+                                onPress={() => {
+                                    setSelectedDate(getLocalDateStr(tenantTimezone))
+                                    resetSessionSelection()
+                                }}
+                            >
+                                Today
+                            </Button>
+                        )}
+                        {shouldShowSessionPicker && (
+                            <SessionPicker
+                                ariaLabel="Select session"
+                                selectedKey={selectedPickerKey}
+                                options={sessionOptions}
+                                onChange={setSelectedSessionKey}
+                            />
+                        )}
+                    </div>
+                )}
             </div>
 
             {cashBook && (

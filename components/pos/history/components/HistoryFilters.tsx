@@ -34,12 +34,14 @@ export function HistoryFilters({
   }
 
   return (
-    <>
+    <div className="flex items-center gap-2">
       <Select
+        size="sm"
         radius="lg"
         variant="flat"
         selectionMode="multiple"
         placeholder="All Types"
+        className="w-44 min-w-44"
         selectedKeys={selectedTypes}
         onSelectionChange={handleTypesChange}
         aria-label="Filter by order type"
@@ -50,8 +52,10 @@ export function HistoryFilters({
       </Select>
 
       <Select
+        size="sm"
         radius="lg"
         variant="flat"
+        className="w-40 min-w-40"
         selectedKeys={[selectedStatus]}
         onSelectionChange={(keys) => {
           const value = Array.from(keys)[0] as OrderStatus | "ALL"
@@ -65,8 +69,10 @@ export function HistoryFilters({
       </Select>
 
       <Select
+        size="sm"
         radius="lg"
         variant="flat"
+        className="w-44 min-w-44"
         selectedKeys={[selectedPaymentStatus]}
         onSelectionChange={(keys) => {
           const value = Array.from(keys)[0] as PaymentStatus | "ALL"
@@ -78,6 +84,6 @@ export function HistoryFilters({
           <SelectItem key={option.key}>{option.label}</SelectItem>
         ))}
       </Select>
-    </>
+    </div>
   )
 }
