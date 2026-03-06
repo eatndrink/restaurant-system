@@ -5,7 +5,7 @@ import type { DateValue } from "@internationalized/date"
 import type { SessionViewMode } from "@/lib/shared/constants/session-view.constants"
 
 import { useCallback, useMemo } from "react"
-import { MoneyIcon, PlusIcon } from "@phosphor-icons/react"
+import { PlusIcon } from "@phosphor-icons/react"
 import { Button } from "@heroui/button"
 import { DatePicker } from "@heroui/date-picker"
 import { today, getLocalTimeZone, parseDate } from "@internationalized/date"
@@ -17,7 +17,6 @@ import { useSessionViewMode } from "@/lib/client/hooks/useSessionViewMode"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { ExpenseFilters, ExpenseDrawer } from "@/components/pos/expenses"
 import { renderExpenseCell } from "@/components/pos/expenses/components/columns"
-import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { DataTable } from "@/components/ui/data-table"
 import { EXPENSE_COLUMNS } from "@/lib/shared/constants/expense-columns.constants"
@@ -252,13 +251,19 @@ export default function ExpensesPage() {
 
     return (
         <div className="space-y-4">
-            <PageHeader
-                icon={<MoneyIcon size={32} weight="duotone" />}
-                title="Expenses"
-                actionLabel={canCreate ? "Log Expense" : undefined}
-                onAction={canCreate ? openCreate : undefined}
-                actionIcon={<PlusIcon size={18} weight="bold" />}
-            />
+            <div className="flex items-center justify-end">
+                {canCreate && (
+                    <Button
+                        size="sm"
+                        color="primary"
+                        radius="lg"
+                        startContent={<PlusIcon size={18} weight="bold" />}
+                        onPress={openCreate}
+                    >
+                        Log Expense
+                    </Button>
+                )}
+            </div>
 
             <DataTable<Expense>
                 hoverable

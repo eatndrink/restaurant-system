@@ -62,13 +62,6 @@ export const POS_TABS: POSTab[] = [
     permission: 'orders.read',
   },
   {
-    key: 'expenses',
-    label: 'Expenses',
-    href: ROUTES.POS.EXPENSES,
-    icon: MoneyIcon,
-    permission: 'expenses.read',
-  },
-  {
     key: 'cash-book',
     label: 'Cash Book',
     href: ROUTES.POS.CASH_BOOK,
@@ -112,5 +105,29 @@ export const INVENTORY_TABS: POSTab[] = [
     href: ROUTES.POS.INVENTORY_STOCK_LOGS,
     icon: ClipboardTextIcon,
     permission: 'ingredients.read',
+  },
+]
+
+export const CASH_BOOK_TABS: POSTab[] = [
+  {
+    key: 'daily-cash-book',
+    label: 'Daily Cash Book',
+    href: ROUTES.POS.CASH_BOOK,
+    icon: BookOpenIcon,
+    permission: 'expenses.read',
+  },
+  {
+    key: 'expenses',
+    label: 'Expenses',
+    href: ROUTES.POS.CASH_BOOK_EXPENSES,
+    icon: MoneyIcon,
+    permission: 'expenses.read',
+  },
+  {
+    key: 'expense-categories',
+    label: 'Categories',
+    href: ROUTES.POS.CASH_BOOK_CATEGORIES,
+    icon: TagIcon,
+    permission: 'expenses.read',
   },
 ]

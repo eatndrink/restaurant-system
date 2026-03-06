@@ -21,8 +21,9 @@ export const ROUTES = {
     INVENTORY_INGREDIENTS: '/inventory/ingredients',
     INVENTORY_STOCK_LOGS: '/inventory/stock-logs',
     HISTORY: '/history',
-    EXPENSES: '/expenses',
     CASH_BOOK: '/cash-book',
+    CASH_BOOK_EXPENSES: '/cash-book/expenses',
+    CASH_BOOK_CATEGORIES: '/cash-book/categories',
   },
 } as const
 

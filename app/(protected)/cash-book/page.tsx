@@ -4,7 +4,7 @@ import type { DateValue } from "@internationalized/date"
 import type { SessionViewMode } from "@/lib/shared/constants/session-view.constants"
 
 import { useState, useCallback, useMemo } from "react"
-import { BookOpenIcon, CaretLeftIcon, CaretRightIcon, ArrowUpIcon, ArrowDownIcon, WalletIcon, ChartLineUpIcon, ReceiptIcon, MoneyIcon } from "@phosphor-icons/react"
+import { CaretLeftIcon, CaretRightIcon, ArrowUpIcon, ArrowDownIcon, WalletIcon, ChartLineUpIcon, ReceiptIcon, MoneyIcon } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody, CardHeader } from "@heroui/card"
 import { Divider } from "@heroui/divider"
@@ -17,7 +17,6 @@ import { useCashBook } from "@/lib/client/queries/expense.query"
 import { useSessionFilter } from "@/lib/client/hooks/useSessionFilter"
 import { useSessionViewMode } from "@/lib/client/hooks/useSessionViewMode"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
-import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_COLORS } from "@/lib/shared/constants/expense.constants"
 import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
@@ -137,11 +136,6 @@ export default function CashBookPage() {
 
     return (
         <div className="space-y-4">
-            <PageHeader
-                icon={<BookOpenIcon size={32} weight="duotone" />}
-                title="Daily Cash Book"
-            />
-
             {/* Date Navigator */}
             <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-4">
