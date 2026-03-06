@@ -61,6 +61,23 @@ export function renderLogCell(log: InventoryLogItem, columnKey: string) {
                 </span>
             )
 
+        case "source": {
+            if (log.type !== 'USAGE' || log.consumedBy.length === 0) {
+                return <span className="text-sm text-default-400">—</span>
+            }
+
+            return (
+                <div className="flex flex-col gap-0.5">
+                    {log.orderNumber && (
+                        <span className="text-xs text-default-400 font-mono">{log.orderNumber}</span>
+                    )}
+                    <span className="text-sm text-default-700 truncate max-w-[200px]">
+                        {log.consumedBy.join(', ')}
+                    </span>
+                </div>
+            )
+        }
+
         default:
             return null
     }

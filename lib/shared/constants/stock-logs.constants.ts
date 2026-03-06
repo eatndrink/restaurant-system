@@ -34,6 +34,11 @@ export const STOCK_LOG_COLUMNS: Column<InventoryLogItem>[] = [
     sortable: true,
   },
   {
+    uid: 'source',
+    name: 'Source',
+    sortable: false,
+  },
+  {
     uid: 'quantity',
     name: 'Quantity',
     sortable: true,

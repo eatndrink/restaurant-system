@@ -328,6 +328,7 @@ model Order {
 
   // Relations
   currentTable Table? @relation("TableCurrentOrder")
+  inventoryLogs InventoryLog[]
 
   @@unique([tenantId, orderNumber])
   @@index([tenantId, status])
@@ -459,6 +460,7 @@ model InventoryLog {
   newStock      Float            // Stock after this operation
 
   orderId       String?          // For USAGE type: which order consumed this
+  order         Order?           @relation(fields: [orderId], references: [id])
   notes         String?
 
   performedById String

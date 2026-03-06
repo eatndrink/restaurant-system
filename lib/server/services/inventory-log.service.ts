@@ -15,6 +15,13 @@ type StockAggregate = {
 }
 
 function toInventoryLogItem(log: any): InventoryLogItem {
+  const order = log.order
+  const consumedBy: string[] = order?.items?.map((item: any) => {
+    const name = item.productName ?? 'Unknown'
+    const variant = item.variantName
+    return variant && variant !== 'Default' ? `${name} (${variant})` : name
+  }) ?? []
+
   return {
     id: log.id,
     ingredientId: log.ingredientId,
@@ -25,6 +32,8 @@ function toInventoryLogItem(log: any): InventoryLogItem {
     newStock: log.newStock,
     sessionId: log.sessionId,
     orderId: log.orderId,
+    orderNumber: order?.orderNumber ?? null,
+    consumedBy,
     notes: log.notes,
     performedBy: {
       id: log.performedBy.id,
@@ -236,6 +245,17 @@ export const inventoryLogService = {
       include: {
         ingredient: { select: { name: true } },
         performedBy: { select: { id: true, name: true } },
+        order: {
+          select: {
+            orderNumber: true,
+            items: {
+              select: {
+                productName: true,
+                variantName: true,
+              },
+            },
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     })

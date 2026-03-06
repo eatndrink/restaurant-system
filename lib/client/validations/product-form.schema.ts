@@ -8,6 +8,7 @@ const variantIngredientRowSchema = z.object({
 })
 
 const productVariantRowSchema = z.object({
+  id: z.string().uuid().optional(),
   variantId: z.string().min(1, 'Variant is required'),
   price: z.number().positive('Price must be positive'),
   costPrice: z.number().positive('Cost price must be positive').optional(),

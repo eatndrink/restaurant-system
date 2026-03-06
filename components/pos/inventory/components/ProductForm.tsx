@@ -60,6 +60,7 @@ export function ProductForm({
           isAvailable: initialData.isAvailable,
           isActive: initialData.isActive,
           variants: initialData.variants.map((v) => ({
+            id: v.id,
             variantId: v.variantId,
             price: v.price,
             costPrice: v.costPrice ?? undefined,
@@ -111,6 +112,7 @@ export function ProductForm({
         isAvailable: initialData.isAvailable,
         isActive: initialData.isActive,
         variants: initialData.variants.map((v) => ({
+          id: v.id,
           variantId: v.variantId,
           price: v.price,
           costPrice: v.costPrice ?? undefined,

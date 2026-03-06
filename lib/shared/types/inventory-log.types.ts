@@ -10,6 +10,8 @@ export interface InventoryLogItem {
   newStock: number
   sessionId: string | null
   orderId: string | null
+  orderNumber: string | null
+  consumedBy: string[]
   notes: string | null
   performedBy: {
     id: string
