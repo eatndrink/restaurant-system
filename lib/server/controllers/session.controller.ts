@@ -47,6 +47,21 @@ export const sessionController = {
     }
   },
 
+  async getClosePreview(context: AuthContext) {
+    try {
+      if (!context.tenantId) {
+        return NextResponse.json(createApiError('Tenant context required'), { status: 400 })
+      }
+
+      const timezone = context.tenantSettings?.timezone || 'Asia/Karachi'
+      const preview = await businessSessionService.getClosePreview(context.tenantId, timezone)
+
+      return NextResponse.json(createApiResponse(preview))
+    } catch (error) {
+      return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
+    }
+  },
+
   async close(context: AuthContext) {
     try {
       if (!context.tenantId) {

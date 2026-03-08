@@ -1,14 +1,12 @@
 "use client"
 
 import type { OrderStatus, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
-import type { TenantSettings } from "@/lib/shared/types/tenant.types"
 
 import { useMemo } from "react"
 import { Chip } from "@heroui/chip"
 import { Select, SelectItem } from "@heroui/select"
 
 import { ORDER_STATUS_LABELS } from "@/lib/shared/constants/order.constants"
-import { getWorkflowStatuses } from "@/lib/shared/utils/workflow.utils"
 
 interface OrderFiltersProps {
   selectedStatus: OrderStatusFilter
@@ -16,7 +14,7 @@ interface OrderFiltersProps {
   sortBy: OrderSortOption
   onSortChange: (sort: OrderSortOption) => void
   statusCounts: Record<string, number>
-  workflowTemplate?: TenantSettings['workflowTemplate']
+  workflowStatuses?: OrderStatus[]
 }
 
 const SORT_OPTIONS = [
@@ -25,41 +23,50 @@ const SORT_OPTIONS = [
   { key: "type" as const, label: "Order Type" }
 ]
 
+const DEFAULT_WORKFLOW_STATUSES: OrderStatus[] = [
+  "PENDING",
+  "CONFIRMED",
+  "PREPARING",
+  "READY",
+  "SERVED",
+  "COMPLETED",
+  "CANCELLED",
+]
+
 export function OrderFilters({
   selectedStatus,
   onStatusChange,
   sortBy,
   onSortChange,
   statusCounts,
-  workflowTemplate = "STANDARD"
+  workflowStatuses = DEFAULT_WORKFLOW_STATUSES
 }: OrderFiltersProps) {
-  // Generate status filters based on tenant's workflow template
   const statusFilters = useMemo(() => {
-    const workflowStatuses = getWorkflowStatuses(workflowTemplate)
-
-    // Always include "all" as first option, plus CANCELLED
     const filters: Array<{ key: OrderStatusFilter; label: string }> = [
       { key: "all", label: "All" }
     ]
 
-    // Add statuses from workflow
-    workflowStatuses.forEach((status: OrderStatus) => {
-      filters.push({
-        key: status,
-        label: ORDER_STATUS_LABELS[status] || status
+    workflowStatuses
+      .filter((status) => status !== "CANCELLED")
+      .forEach((status) => {
+        filters.push({
+          key: status,
+          label: ORDER_STATUS_LABELS[status] || status
+        })
       })
-    })
 
-    // Add CANCELLED if not already included (it's always valid)
-    if (!workflowStatuses.includes("CANCELLED")) {
-      filters.push({ key: "CANCELLED", label: "Cancelled" })
+    if (!filters.some((filter) => filter.key === "CANCELLED")) {
+      filters.push({
+        key: "CANCELLED",
+        label: ORDER_STATUS_LABELS.CANCELLED
+      })
     }
 
     return filters
-  }, [workflowTemplate])
+  }, [workflowStatuses])
 
   return (
-    <div className="flex items-center justify-between gap-4 mb-6">
+    <div className="mb-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
       <div className="flex items-center gap-2 flex-wrap">
         {statusFilters.map((filter) => {
           const isSelected = selectedStatus === filter.key
@@ -91,7 +98,7 @@ export function OrderFilters({
         }}
         radius="lg"
         size="sm"
-        className="w-48"
+        className="w-full sm:w-56 xl:w-48"
         classNames={{
           label: "text-sm",
           value: "text-sm"

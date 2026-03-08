@@ -115,6 +115,9 @@ export function handleApiError(error: any, customTitle?: string): EnhancedError 
   if (errorCode === 'ORDER_SESSION_MISMATCH') {
     enhancedError.title = 'Session Mismatch'
     enhancedError.message = 'This order belongs to another session and cannot be modified in the current session.'
+  } else if (errorCode === 'SESSION_CLOSE_BLOCKED') {
+    enhancedError.title = 'Session Close Blocked'
+    enhancedError.message = 'Complete active orders and clear occupied tables before closing the session.'
   } else if (customTitle) {
     // Use custom title if provided
     enhancedError.title = customTitle

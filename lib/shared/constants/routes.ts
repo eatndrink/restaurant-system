@@ -93,6 +93,7 @@ export const API_ROUTES = {
     OPEN: '/sessions/open',
     CURRENT: '/sessions/current',
     CLOSE: '/sessions/close',
+    CLOSE_PREVIEW: '/sessions/close-preview',
   },
   PERMISSIONS: '/permissions',
   EXPENSES: {
@@ -104,6 +105,8 @@ export const API_ROUTES = {
     BY_ID: (id: string) => `/expense-categories/${id}`,
   },
   CASH_BOOK: '/cash-book',
+  DASHBOARD: '/dashboard',
+  WORKFLOW: '/workflow',
 } as const
 
 // Navigation Flow Constants

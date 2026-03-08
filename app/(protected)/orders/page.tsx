@@ -1,5 +1,8 @@
 "use client"
 
+import type { OrderStatus } from "@/lib/shared/types"
+
+import { useMemo } from "react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 import { Kbd } from "@heroui/kbd"
@@ -9,6 +12,7 @@ import { useHotkeys } from "react-hotkeys-hook"
 
 import { useOrders } from "@/lib/client/queries/order.query"
 import { useCurrentSession } from "@/lib/client/queries/session.query"
+import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useOrdersSocket } from "@/lib/client/hooks/useOrdersSocket"
 import { useOrdersPage } from "@/lib/client/hooks/orders"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
@@ -16,9 +20,26 @@ import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { OrderFilters, OrderCard, CreateOrderDrawer } from "@/components/pos/orders"
 
 export default function OrdersPage() {
-  const { currentTenant, tenantSettings } = useAuthStore()
+  const { currentTenant } = useAuthStore()
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
   const { data: currentSession, isLoading: isLoadingSession } = useCurrentSession()
+  const { data: workflowConfig } = useWorkflowConfig()
+
+  const workflowStatuses = useMemo<OrderStatus[] | undefined>(() => {
+    if (!workflowConfig?.statuses) {
+      return undefined
+    }
+
+    const nextStatuses: OrderStatus[] = []
+
+    for (const status of [...workflowConfig.statuses, "CANCELLED" as const]) {
+      if (!nextStatuses.includes(status)) {
+        nextStatuses.push(status)
+      }
+    }
+
+    return nextStatuses
+  }, [workflowConfig?.statuses])
 
   useOrdersSocket(currentTenant?.id)
 
@@ -46,7 +67,10 @@ export default function OrdersPage() {
     setSelectedStatus,
     setSortBy,
     setSearchQuery,
-  } = useOrdersPage({ orders: data?.orders })
+  } = useOrdersPage({
+    orders: data?.orders,
+    availableStatuses: workflowStatuses ? ["all", ...workflowStatuses] : undefined,
+  })
 
   return (
     <div className="space-y-4">
@@ -72,7 +96,7 @@ export default function OrdersPage() {
         sortBy={sortBy}
         onSortChange={setSortBy}
         statusCounts={statusCounts}
-        workflowTemplate={tenantSettings?.workflowTemplate}
+        workflowStatuses={workflowStatuses}
       />
 
       {isLoadingSession ? (

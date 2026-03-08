@@ -3,7 +3,10 @@ import type {
   CloseSessionResponse,
   BusinessSessionListItem,
   BusinessSessionListQuery,
+  SessionCloseGuard,
+  SessionCloseOrderBlocker,
 } from '@/lib/shared/types'
+import type { Prisma } from '@prisma/client'
 
 import { prisma } from '@/lib/server/prisma'
 import { AppError } from '@/lib/server/errors/app-error'
@@ -73,6 +76,118 @@ function normalizeDateInput(dateStr: string, timezone: string): string {
   return getDateStrInTimezone(parsed, timezone)
 }
 
+const unresolvedOrderClauses: Prisma.OrderWhereInput[] = [
+  {
+    NOT: {
+      status: 'CANCELLED',
+    },
+  },
+  {
+    OR: [
+      { status: { not: 'COMPLETED' } },
+      { paymentStatus: { not: 'PAID' } },
+    ],
+  },
+]
+
+const closeGuardOrderSelect = {
+  id: true,
+  orderNumber: true,
+  tableNumber: true,
+  status: true,
+  paymentStatus: true,
+  total: true,
+  session: {
+    select: {
+      openedAt: true,
+    },
+  },
+} as const
+
+type DbClient = Prisma.TransactionClient | typeof prisma
+
+function toCloseOrderBlocker(
+  order: Prisma.OrderGetPayload<{ select: typeof closeGuardOrderSelect }>,
+  timezone: string
+): SessionCloseOrderBlocker {
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    tableNumber: order.tableNumber ?? null,
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    total: order.total,
+    businessDate: order.session?.openedAt
+      ? getDateStrInTimezone(order.session.openedAt, timezone)
+      : null,
+  }
+}
+
+async function buildSessionCloseGuard(
+  db: DbClient,
+  tenantId: string,
+  sessionId: string,
+  timezone: string
+): Promise<SessionCloseGuard> {
+  const [currentSessionOrders, blockingTables] = await Promise.all([
+    db.order.findMany({
+      where: {
+        tenantId,
+        sessionId,
+        AND: unresolvedOrderClauses,
+      },
+      select: closeGuardOrderSelect,
+      orderBy: {
+        createdAt: 'asc',
+      },
+    }),
+    db.table.findMany({
+      where: {
+        tenantId,
+        OR: [
+          { status: 'OCCUPIED' },
+          {
+            currentOrderId: {
+              not: null,
+            },
+          },
+        ],
+      },
+      select: {
+        id: true,
+        number: true,
+        status: true,
+        currentOrderId: true,
+        currentOrder: {
+          select: {
+            orderNumber: true,
+          },
+        },
+      },
+      orderBy: {
+        number: 'asc',
+      },
+    }),
+  ])
+
+  const blockingOrders = currentSessionOrders.map((order) => toCloseOrderBlocker(order, timezone))
+
+  return {
+    canClose: blockingOrders.length === 0 && blockingTables.length === 0,
+    sessionId,
+    currentSessionOrderCount: currentSessionOrders.length,
+    occupiedTableCount: blockingTables.length,
+    blockingOrders,
+    blockingTables: blockingTables.map((table) => ({
+      id: table.id,
+      number: table.number,
+      status: table.status,
+      currentOrderId: table.currentOrderId,
+      currentOrderNumber: table.currentOrder?.orderNumber ?? null,
+    })),
+  }
+}
+
 export const businessSessionService = {
   async getOpenSessionForMiddleware(tenantId: string) {
     return prisma.businessSession.findFirst({
@@ -90,6 +205,20 @@ export const businessSessionService = {
     })
 
     return session ? toBusinessSessionSummary(session) : null
+  },
+
+  async getClosePreview(tenantId: string, timezone: string): Promise<SessionCloseGuard> {
+    const openSession = await prisma.businessSession.findFirst({
+      where: { tenantId, status: 'OPEN' },
+      select: { id: true },
+      orderBy: { openedAt: 'desc' },
+    })
+
+    if (!openSession) {
+      throw new AppError('NO_OPEN_SESSION_TO_CLOSE', 'There is no open session to close.', 409)
+    }
+
+    return buildSessionCloseGuard(prisma, tenantId, openSession.id, timezone)
   },
 
   async listSessions(
@@ -178,6 +307,16 @@ export const businessSessionService = {
 
       if (!openSession) {
         throw new AppError('NO_OPEN_SESSION_TO_CLOSE', 'There is no open session to close.', 409)
+      }
+
+      const closeGuard = await buildSessionCloseGuard(tx, tenantId, openSession.id, timezone)
+
+      if (!closeGuard.canClose) {
+        throw new AppError(
+          'SESSION_CLOSE_BLOCKED',
+          'Complete all active orders and clear occupied tables before closing the session.',
+          409
+        )
       }
 
       const businessDate = getDateStrInTimezone(openSession.openedAt, timezone)

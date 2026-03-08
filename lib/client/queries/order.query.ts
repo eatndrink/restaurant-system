@@ -17,6 +17,10 @@ import { useOptimisticMutation } from '@/lib/client/hooks/use-optimistic-mutatio
 import { TABLE_QUERY_KEYS } from '@/lib/client/queries/table.query'
 import { handleApiError } from '@/lib/client/utils/error-handler'
 
+async function refreshTableAvailability(queryClient: ReturnType<typeof useQueryClient>) {
+  await queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
+  await queryClient.refetchQueries({ queryKey: TABLE_QUERY_KEYS.lists(), type: 'all' })
+}
 
 export const ORDER_QUERY_KEYS = {
   all: ['orders'] as const,
@@ -48,9 +52,11 @@ export function useCreateOrder() {
 
   return useMutation({
     mutationFn: (data: CreateOrderRequest) => orderService.create(data),
-    onSuccess: (newOrder) => {
+    onSuccess: async (newOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
-      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
+      await refreshTableAvailability(queryClient)
+      queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       toast.success(`Order ${newOrder.orderNumber} created successfully`)
     },
     onError: (error: any) => {
@@ -64,9 +70,11 @@ export function useCreateOrderWithPayment() {
 
   return useMutation({
     mutationFn: (data: CreateOrderWithPaymentRequest) => orderService.createWithPayment(data),
-    onSuccess: (newOrder) => {
+    onSuccess: async (newOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
-      queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
+      await refreshTableAvailability(queryClient)
+      queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       toast.success(`Order ${newOrder.orderNumber} created and paid`)
     },
     onError: (error: any) => {
@@ -76,6 +84,8 @@ export function useCreateOrderWithPayment() {
 }
 
 export function useUpdateOrderStatus() {
+  const queryClient = useQueryClient()
+
   return useOptimisticMutation<Order, { id: string; data: UpdateOrderStatusRequest }, Order>({
     mutationFn: ({ id, data }) => orderService.updateStatus(id, data),
     queryKey: (variables) => ORDER_QUERY_KEYS.detail(variables.id),
@@ -83,6 +93,12 @@ export function useUpdateOrderStatus() {
       ...previousData,
       status: variables.data.status
     }),
+    onSuccess: (updatedOrder) => {
+      queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
+      queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+    },
     successMessage: 'Order status updated',
     errorMessage: 'Failed to update order status',
     undoDelay: 5000,
@@ -99,6 +115,8 @@ export function useUpdateOrderItems() {
     onSuccess: (updatedOrder) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
+      queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       toast.success('Order items updated')
     },
     onError: (error: any) => {
@@ -117,6 +135,8 @@ export function useProcessPayment() {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
+      queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       toast.success('Payment processed successfully')
     },
     onError: (error: any) => {
@@ -134,6 +154,8 @@ export function useCancelOrder() {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(cancelledOrder.id), cancelledOrder)
+      queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       toast.success('Order cancelled')
     },
     onError: (error: any) => {

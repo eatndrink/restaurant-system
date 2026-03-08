@@ -46,7 +46,7 @@ export function OrderDetailsDrawer({
     error,
     isAddingItems,
     orderCreation,
-    workflowTemplate,
+    workflowStatuses,
     validNextStatuses,
     updateStatusMutation,
     updateItemsMutation,
@@ -144,7 +144,7 @@ export function OrderDetailsDrawer({
                   <div className="space-y-4">
                     <OrderStatusTabs
                       currentStatus={order.status}
-                      workflowTemplate={workflowTemplate as any}
+                      workflowStatuses={workflowStatuses}
                     />
 
                     {/* Status Action Button */}

@@ -1,6 +1,7 @@
 import type {
   BusinessSessionSummary,
   CloseSessionResponse,
+  SessionCloseGuard,
   BusinessSessionListItem,
   BusinessSessionListQuery,
   OpenSessionRequest,
@@ -17,6 +18,11 @@ export const sessionService = {
 
   async getCurrent(): Promise<BusinessSessionSummary | null> {
     const response = await apiClient.get(API_ROUTES.SESSIONS.CURRENT)
+    return response.data
+  },
+
+  async getClosePreview(): Promise<SessionCloseGuard> {
+    const response = await apiClient.get(API_ROUTES.SESSIONS.CLOSE_PREVIEW)
     return response.data
   },
 

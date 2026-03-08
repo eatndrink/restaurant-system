@@ -1,3 +1,6 @@
+import type { OrderStatus, PaymentStatus } from './order.types'
+import type { TableStatus } from './table.types'
+
 export interface LoginCredentials {
   tenantId: string | null // Allow null for Super Admin
   userId: string
@@ -51,4 +54,31 @@ export interface CloseSessionResponse {
   businessDate: string
   closedAt: string
   itemCount: number
+}
+
+export interface SessionCloseOrderBlocker {
+  id: string
+  orderNumber: string
+  tableNumber: string | null
+  status: OrderStatus
+  paymentStatus: PaymentStatus
+  total: number
+  businessDate: string | null
+}
+
+export interface SessionCloseTableBlocker {
+  id: string
+  number: string
+  status: TableStatus
+  currentOrderId: string | null
+  currentOrderNumber: string | null
+}
+
+export interface SessionCloseGuard {
+  canClose: boolean
+  sessionId: string
+  currentSessionOrderCount: number
+  occupiedTableCount: number
+  blockingOrders: SessionCloseOrderBlocker[]
+  blockingTables: SessionCloseTableBlocker[]
 }

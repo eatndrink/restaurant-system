@@ -5,14 +5,16 @@ import { useState, useMemo } from "react"
 import { useOrderCreation } from "./useOrderCreation"
 
 import { useOrder, useUpdateOrderItems, useUpdateOrderStatus } from "@/lib/client/queries/order.query"
+import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
-import { getValidTransitions } from "@/lib/shared/utils/workflow.utils"
+import { WORKFLOW_TEMPLATES } from "@/lib/shared/constants/workflow-data.constants"
 import { logger } from "@/lib/shared/utils/logger"
 
 export function useOrderDetailsDrawer(orderId: string | null) {
   const [isAddingItems, setIsAddingItems] = useState(false)
 
   const { data: order, isLoading, error } = useOrder(orderId || "")
+  const { data: workflowConfig } = useWorkflowConfig(Boolean(orderId))
   const { tenantSettings } = useAuthStore()
 
   const updateItemsMutation = useUpdateOrderItems()
@@ -23,12 +25,12 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     serviceCharge: tenantSettings?.serviceCharge ?? 0.1
   })
 
-  const workflowTemplate = tenantSettings?.workflowTemplate ?? "STANDARD"
+  const workflowStatuses = workflowConfig?.statuses ?? WORKFLOW_TEMPLATES.STANDARD.statuses
 
   const validNextStatuses = useMemo(() => {
     if (!order) return []
-    return getValidTransitions(order.status, workflowTemplate)
-  }, [order, workflowTemplate])
+    return workflowConfig?.transitions[order.status] ?? []
+  }, [order, workflowConfig])
 
   const handleAddItems = () => {
     if (order) {
@@ -127,7 +129,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     error,
     isAddingItems,
     orderCreation,
-    workflowTemplate,
+    workflowStatuses,
     validNextStatuses,
     updateStatusMutation,
     updateItemsMutation,

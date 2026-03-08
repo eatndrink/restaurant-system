@@ -13,6 +13,7 @@ import { handleApiError, handleApiSuccess } from '@/lib/client/utils/error-handl
 export const SESSION_QUERY_KEYS = {
   all: ['business-session'] as const,
   current: () => [...SESSION_QUERY_KEYS.all, 'current'] as const,
+  closePreview: () => [...SESSION_QUERY_KEYS.all, 'close-preview'] as const,
   lists: () => [...SESSION_QUERY_KEYS.all, 'list'] as const,
   list: (params?: BusinessSessionListQuery) => [...SESSION_QUERY_KEYS.lists(), params] as const,
 }
@@ -33,6 +34,14 @@ export function useSessions(params?: BusinessSessionListQuery, enabled = true) {
   })
 }
 
+export function useSessionClosePreview(enabled = true) {
+  return useQuery({
+    queryKey: SESSION_QUERY_KEYS.closePreview(),
+    queryFn: () => sessionService.getClosePreview(),
+    enabled,
+  })
+}
+
 export function useOpenSession() {
   const queryClient = useQueryClient()
 
@@ -45,6 +54,7 @@ export function useOpenSession() {
       queryClient.invalidateQueries({ queryKey: INVENTORY_LOG_QUERY_KEYS.all })
       queryClient.invalidateQueries({ queryKey: EXPENSE_QUERY_KEYS.all })
       queryClient.invalidateQueries({ queryKey: ['cash-book'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       handleApiSuccess(session, 'Session opened successfully', 'Session Opened')
     },
     onError: (error) => {
@@ -65,6 +75,7 @@ export function useCloseSession() {
       queryClient.invalidateQueries({ queryKey: INVENTORY_LOG_QUERY_KEYS.all })
       queryClient.invalidateQueries({ queryKey: EXPENSE_QUERY_KEYS.all })
       queryClient.invalidateQueries({ queryKey: ['cash-book'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       handleApiSuccess(
         result,
         `Session closed for ${result.businessDate} with ${result.itemCount} ingredients`,

@@ -4,7 +4,7 @@ import type { DateValue } from "@internationalized/date"
 import type { SessionViewMode } from "@/lib/shared/constants/session-view.constants"
 
 import { useState, useCallback, useMemo } from "react"
-import { CaretLeftIcon, CaretRightIcon, ArrowUpIcon, ArrowDownIcon, WalletIcon, ChartLineUpIcon, ReceiptIcon, MoneyIcon } from "@phosphor-icons/react"
+import { CaretLeftIcon, CaretRightIcon, ArrowUpIcon, ArrowDownIcon, WalletIcon, ReceiptIcon, MoneyIcon } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody, CardHeader } from "@heroui/card"
 import { Divider } from "@heroui/divider"
@@ -268,21 +268,15 @@ export default function CashBookPage() {
                         <Card shadow="sm">
                             <CardBody className="gap-1">
                                 <div className="flex items-center gap-2">
-                                    <div className={`p-1.5 rounded-lg ${cashBook.summary.netProfitLoss >= 0 ? 'bg-success-100' : 'bg-danger-100'}`}>
-                                        <ChartLineUpIcon size={14} className={cashBook.summary.netProfitLoss >= 0 ? 'text-success-600' : 'text-danger-600'} weight="bold" />
+                                    <div className={`p-1.5 rounded-lg ${cashBook.summary.cashOut > 0 ? 'bg-danger-100' : 'bg-default-100'}`}>
+                                        <ArrowDownIcon size={14} className={cashBook.summary.cashOut > 0 ? 'text-danger-600' : 'text-default-500'} weight="bold" />
                                     </div>
-                                    <span className="text-xs text-default-500">Net P&L</span>
+                                    <span className="text-xs text-default-500">Cash Out</span>
                                 </div>
-                                <p className={`text-xl font-bold ${cashBook.summary.netProfitLoss >= 0 ? 'text-success' : 'text-danger'}`}>
-                                    {formatCurrency(cashBook.summary.netProfitLoss)}
+                                <p className={`text-xl font-bold ${cashBook.summary.cashOut > 0 ? 'text-danger' : 'text-default-500'}`}>
+                                    {formatCurrency(cashBook.summary.cashOut)}
                                 </p>
-                                <Chip
-                                    size="sm"
-                                    variant="flat"
-                                    color={cashBook.summary.netProfitLoss >= 0 ? 'success' : 'danger'}
-                                >
-                                    {cashBook.summary.netProfitLoss >= 0 ? 'Profit' : 'Loss'}
-                                </Chip>
+                                <p className="text-xs text-default-400">Cash expenses paid out</p>
                             </CardBody>
                         </Card>
 

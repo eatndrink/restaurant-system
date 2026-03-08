@@ -1,15 +1,26 @@
 import type { Order, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
 
-import { useState, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 interface UseOrdersPageOptions {
   orders: Order[] | undefined
+  availableStatuses?: OrderStatusFilter[]
 }
 
-export function useOrdersPage({ orders }: UseOrdersPageOptions) {
+export function useOrdersPage({ orders, availableStatuses }: UseOrdersPageOptions) {
   const [selectedStatus, setSelectedStatus] = useState<OrderStatusFilter>("all")
   const [sortBy, setSortBy] = useState<OrderSortOption>("latest")
   const [searchQuery, setSearchQuery] = useState("")
+
+  useEffect(() => {
+    if (
+      selectedStatus !== "all" &&
+      availableStatuses &&
+      !availableStatuses.includes(selectedStatus)
+    ) {
+      setSelectedStatus("all")
+    }
+  }, [availableStatuses, selectedStatus])
 
   const filteredOrders = useMemo(() => {
     if (!orders) return []
