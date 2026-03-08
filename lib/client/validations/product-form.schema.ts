@@ -21,7 +21,6 @@ export const productFormSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
   categoryId: z.string().min(1, 'Category is required'),
   description: z.string().optional().or(z.literal('')),
-  image: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   isAvailable: z.boolean(),
   isActive: z.boolean().optional(),
   variants: z.array(productVariantRowSchema).min(1, 'At least one variant is required'),

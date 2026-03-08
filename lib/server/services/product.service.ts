@@ -2,6 +2,7 @@ import type { Product, ProductListResponse } from '@/lib/shared/types'
 import type { CreateProductInput, UpdateProductInput, ProductQueryInput } from '@/lib/server/validations/product.schema'
 
 import { prisma } from '@/lib/server/prisma'
+import { mediaService } from '@/lib/server/services/media.service'
 
 function slugify(name: string): string {
   return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
@@ -97,8 +98,11 @@ export const productService = {
     return product ? toProduct(product) : null
   },
 
-  create: async (data: CreateProductInput, tenantId: string): Promise<Product> => {
+  create: async (data: CreateProductInput, tenantId: string, uploadedById: string): Promise<Product> => {
     const slug = slugify(data.name)
+    const deleteMediaIds: string[] = []
+
+    await mediaService.runOpportunisticCleanup()
 
     const product = await prisma.$transaction(async (tx) => {
       const created = await tx.product.create({
@@ -108,7 +112,7 @@ export const productService = {
           slug,
           categoryId: data.categoryId,
           description: data.description,
-          image: data.image,
+          image: data.imageUploadId ? undefined : data.image,
           isAvailable: data.isAvailable ?? true,
           productVariants: {
             create: data.variants.map(v => ({
@@ -140,16 +144,35 @@ export const productService = {
         await tx.productIngredient.createMany({ data: ingredientRecords })
       }
 
+      const mediaResult = await mediaService.applyEntityImageChange({
+        tx,
+        entityType: 'PRODUCT',
+        entityId: created.id,
+        targetTenantId: tenantId,
+        uploadId: data.imageUploadId,
+        remove: data.removeImage,
+        legacyUrl: data.image,
+        expectedUploadedById: uploadedById,
+      })
+
+      deleteMediaIds.push(...mediaResult.deleteMediaIds)
+
       return tx.product.findFirstOrThrow({
         where: { id: created.id },
         include: productInclude,
       })
     }, { timeout: 15000 })
 
+    await mediaService.deleteManagedMediaByIds(deleteMediaIds)
+
     return toProduct(product)
   },
 
-  update: async (id: string, data: UpdateProductInput, tenantId: string): Promise<Product> => {
+  update: async (id: string, data: UpdateProductInput, tenantId: string, uploadedById: string): Promise<Product> => {
+    const deleteMediaIds: string[] = []
+
+    await mediaService.runOpportunisticCleanup()
+
     return prisma.$transaction(async (tx) => {
       const existing = await tx.product.findFirst({
         where: { id, tenantId },
@@ -179,7 +202,6 @@ export const productService = {
       }
       if (data.categoryId !== undefined) updateData.categoryId = data.categoryId
       if (data.description !== undefined) updateData.description = data.description
-      if (data.image !== undefined) updateData.image = data.image
       if (data.isActive !== undefined) updateData.isActive = data.isActive
       if (data.isAvailable !== undefined) updateData.isAvailable = data.isAvailable
 
@@ -268,18 +290,64 @@ export const productService = {
         await tx.product.update({ where: { id, tenantId }, data: updateData })
       }
 
+      const mediaResult = await mediaService.applyEntityImageChange({
+        tx,
+        entityType: 'PRODUCT',
+        entityId: id,
+        targetTenantId: tenantId,
+        uploadId: data.imageUploadId,
+        remove: data.removeImage,
+        legacyUrl: data.image,
+        expectedUploadedById: uploadedById,
+      })
+
+      deleteMediaIds.push(...mediaResult.deleteMediaIds)
+
       const updated = await tx.product.findFirst({
         where: { id, tenantId },
         include: productInclude,
       })
 
       return toProduct(updated)
-    }, { timeout: 15000 })
+    }, { timeout: 15000 }).then(async (updatedProduct) => {
+      await mediaService.deleteManagedMediaByIds(deleteMediaIds)
+      return updatedProduct
+    })
   },
 
   delete: async (id: string, tenantId: string): Promise<void> => {
-    await prisma.product.deleteMany({
-      where: { id, tenantId },
+    const deleteMediaIds: string[] = []
+
+    await prisma.$transaction(async (tx) => {
+      const attachedMedia = await tx.mediaAsset.findMany({
+        where: {
+          entityType: 'PRODUCT',
+          entityId: id,
+          status: 'ATTACHED',
+        },
+        select: { id: true },
+      })
+
+      if (attachedMedia.length > 0) {
+        deleteMediaIds.push(...attachedMedia.map(media => media.id))
+        await tx.mediaAsset.updateMany({
+          where: {
+            id: {
+              in: deleteMediaIds,
+            },
+          },
+          data: {
+            status: 'DELETE_PENDING',
+            deleteError: null,
+          },
+        })
+      }
+
+      await tx.product.deleteMany({
+        where: { id, tenantId },
+      })
     })
+
+    await mediaService.deleteManagedMediaByIds(deleteMediaIds)
   },
 }

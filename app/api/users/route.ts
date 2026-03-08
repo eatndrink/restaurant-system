@@ -28,7 +28,7 @@ export const GET = withPermission('users.read', async (request: NextRequest, con
   }
 })
 
-export const POST = withPermission('users.create', async (request: NextRequest, _context) => {
+export const POST = withPermission('users.create', async (request: NextRequest, context) => {
   try {
     // Parse and validate request body
     const body = await request.json()
@@ -42,7 +42,7 @@ export const POST = withPermission('users.create', async (request: NextRequest, 
     }
 
     // Delegate to controller with validated data
-    return userController.createUser(validation.data!)
+      return userController.createUser(validation.data!, context)
 
   } catch (error: any) {
     console.error('❌ Users POST route error:', error)

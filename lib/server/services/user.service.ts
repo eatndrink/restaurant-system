@@ -6,6 +6,7 @@ import {
   type UserQuery
 } from '@/lib/server/validations/user.schema'
 import { prisma } from '@/lib/server/prisma'
+import { mediaService } from '@/lib/server/services/media.service'
 
 export const userService = {
   /**
@@ -135,46 +136,71 @@ export const userService = {
   /**
    * Create new user
    */
-  async createUser(data: CreateUserRequest) {
+  async createUser(data: CreateUserRequest, uploadedById: string) {
   let hashedPin: string | undefined
   if (data.pin) {
     hashedPin = await bcrypt.hash(data.pin, 12)
   }
 
+  await mediaService.runOpportunisticCleanup()
+
   try {
-    return await prisma.userProfile.create({
-      data: {
-        name: data.name,
-        email: data.email,
-        pin: hashedPin,
-        tenantId: data.tenantId,
-        roles: {
-          connect: data.roleIds.map(id => ({ id }))
-        }
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        avatar: true,
-        isActive: true,
-        tenantId: true,
-        createdAt: true,
-        roles: {
-          select: {
-            id: true,
-            name: true
+    const deleteMediaIds: string[] = []
+
+    const user = await prisma.$transaction(async (tx) => {
+      const createdUser = await tx.userProfile.create({
+        data: {
+          name: data.name,
+          email: data.email,
+          pin: hashedPin,
+          tenantId: data.tenantId,
+          roles: {
+            connect: data.roleIds.map(id => ({ id }))
           }
         },
-        tenant: {
-          select: {
-            id: true,
-            name: true,
-            slug: true
+      })
+
+      const mediaResult = await mediaService.applyEntityImageChange({
+        tx,
+        entityType: 'USER',
+        entityId: createdUser.id,
+        targetTenantId: data.tenantId ?? null,
+        uploadId: data.avatarUploadId,
+        remove: data.removeAvatar,
+        expectedUploadedById: uploadedById,
+      })
+
+      deleteMediaIds.push(...mediaResult.deleteMediaIds)
+
+      return tx.userProfile.findUniqueOrThrow({
+        where: { id: createdUser.id },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatar: true,
+          isActive: true,
+          tenantId: true,
+          createdAt: true,
+          roles: {
+            select: {
+              id: true,
+              name: true
+            }
+          },
+          tenant: {
+            select: {
+              id: true,
+              name: true,
+              slug: true
+            }
           }
         }
-      }
+      })
     })
+
+    await mediaService.deleteManagedMediaByIds(deleteMediaIds)
+    return user
   } catch (error: any) {
     // Handle Prisma unique constraint errors
     if (error.code === 'P2002') {
@@ -188,11 +214,13 @@ export const userService = {
   /**
    * Update user
    */
-  async updateUser(id: string, data: UpdateUserRequest) {
+  async updateUser(id: string, data: UpdateUserRequest, uploadedById: string) {
   let hashedPin: string | undefined
   if (data.pin) {
     hashedPin = await bcrypt.hash(data.pin, 12)
   }
+
+  await mediaService.runOpportunisticCleanup()
 
   const updateData: any = {
     name: data.name,
@@ -212,41 +240,95 @@ export const userService = {
     }
   }
 
-  return await prisma.userProfile.update({
-    where: { id },
-    data: updateData,
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      avatar: true,
-      isActive: true,
-      tenantId: true,
-      updatedAt: true,
-      roles: {
-        select: {
-          id: true,
-          name: true
-        }
-      },
-      tenant: {
-        select: {
-          id: true,
-          name: true,
-          slug: true
+  const deleteMediaIds: string[] = []
+
+  const user = await prisma.$transaction(async (tx) => {
+    await tx.userProfile.update({
+      where: { id },
+      data: updateData,
+    })
+
+    const mediaResult = await mediaService.applyEntityImageChange({
+      tx,
+      entityType: 'USER',
+      entityId: id,
+      targetTenantId: data.tenantId ?? null,
+      uploadId: data.avatarUploadId,
+      remove: data.removeAvatar,
+      expectedUploadedById: uploadedById,
+    })
+
+    deleteMediaIds.push(...mediaResult.deleteMediaIds)
+
+    return tx.userProfile.findUniqueOrThrow({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        avatar: true,
+        isActive: true,
+        tenantId: true,
+        updatedAt: true,
+        roles: {
+          select: {
+            id: true,
+            name: true
+          }
+        },
+        tenant: {
+          select: {
+            id: true,
+            name: true,
+            slug: true
+          }
         }
       }
-    }
+    })
   })
+
+  await mediaService.deleteManagedMediaByIds(deleteMediaIds)
+  return user
 },
 
   /**
    * Delete user
    */
   async deleteUser(id: string) {
-  return await prisma.userProfile.delete({
-    where: { id }
+  const deleteMediaIds: string[] = []
+
+  const deletedUser = await prisma.$transaction(async (tx) => {
+    const attachedMedia = await tx.mediaAsset.findMany({
+      where: {
+        entityType: 'USER',
+        entityId: id,
+        status: 'ATTACHED',
+      },
+      select: { id: true },
+    })
+
+    if (attachedMedia.length > 0) {
+      deleteMediaIds.push(...attachedMedia.map(media => media.id))
+      await tx.mediaAsset.updateMany({
+        where: {
+          id: {
+            in: deleteMediaIds,
+          },
+        },
+        data: {
+          status: 'DELETE_PENDING',
+          deleteError: null,
+        },
+      })
+    }
+
+    return tx.userProfile.delete({
+      where: { id }
+    })
   })
+
+  await mediaService.deleteManagedMediaByIds(deleteMediaIds)
+  return deletedUser
 },
 
   /**

@@ -32,7 +32,7 @@ export const productController = {
 
   create: async (data: CreateProductInput, context: AuthContext) => {
     try {
-      const product = await productService.create(data, context.user.tenantId!)
+      const product = await productService.create(data, context.user.tenantId!, context.userId)
       return NextResponse.json(createApiResponse(product, 'Product created'))
     } catch (error) {
       return NextResponse.json(createApiError(error), { status: getErrorStatusCode(error) })
@@ -41,7 +41,7 @@ export const productController = {
 
   update: async (id: string, data: UpdateProductInput, context: AuthContext) => {
     try {
-      const product = await productService.update(id, data, context.user.tenantId!)
+      const product = await productService.update(id, data, context.user.tenantId!, context.userId)
       return NextResponse.json(createApiResponse(product, 'Product updated'))
     } catch (error) {
       const message = error instanceof Error ? error.message : ''

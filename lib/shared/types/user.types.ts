@@ -60,6 +60,8 @@ export interface CreateUserRequest {
   email: string
   pin?: string
   tenantId?: string
+  avatarUploadId?: string
+  removeAvatar?: boolean
   roleIds: string[]
   profile?: {
     position?: string

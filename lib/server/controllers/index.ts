@@ -8,3 +8,4 @@ export {tableController} from "./table.controller"
 export { ingredientController } from './ingredient.controller'
 export { inventoryLogController } from './inventory-log.controller'
 export { expenseController } from './expense.controller'
+export { mediaController } from './media.controller'

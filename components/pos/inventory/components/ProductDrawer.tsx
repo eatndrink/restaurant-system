@@ -114,6 +114,7 @@ export function ProductDrawer({
                     initialData={mode === 'edit' ? product || undefined : undefined}
                     onSubmit={(data) => handleSubmit(data, onClose)}
                     isLoading={isLoading}
+                    isOpen={isOpen}
                     portalContainer={bodyRef.current}
                     categories={categories}
                     availableVariants={availableVariants}

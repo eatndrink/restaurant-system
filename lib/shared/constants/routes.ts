@@ -66,6 +66,14 @@ export const API_ROUTES = {
     BASE: '/products',
     BY_ID: (id: string) => `/products/${id}`,
   },
+  MEDIA: {
+    PREPARE: '/media/prepare',
+    SIGN: '/media/sign',
+    CLEANUP: '/media/cleanup',
+    BY_ID: (id: string) => `/media/${id}`,
+    COMPLETE: (id: string) => `/media/${id}/complete`,
+    ATTACH: (id: string) => `/media/${id}/attach`,
+  },
   CATEGORIES: {
     BASE: '/categories',
     BY_ID: (id: string) => `/categories/${id}`,

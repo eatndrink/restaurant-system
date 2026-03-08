@@ -61,7 +61,7 @@ export const PUT = withPermission(
       }
 
       // Delegate to controller with validated data
-      return userController.updateUser(resolvedParams.id, bodyValidation.data!)
+      return userController.updateUser(resolvedParams.id, bodyValidation.data!, context)
 
     } catch (error: any) {
       console.error('❌ User update route error:', error)

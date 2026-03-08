@@ -42,6 +42,8 @@ export interface CreateProductRequest {
   categoryId: string
   description?: string
   image?: string
+  imageUploadId?: string
+  removeImage?: boolean
   isAvailable?: boolean
   variants: CreateProductVariantInput[]
 }
@@ -61,6 +63,8 @@ export interface UpdateProductRequest {
   categoryId?: string
   description?: string | null
   image?: string | null
+  imageUploadId?: string
+  removeImage?: boolean
   isActive?: boolean
   isAvailable?: boolean
   variants?: UpdateProductVariantInput[]

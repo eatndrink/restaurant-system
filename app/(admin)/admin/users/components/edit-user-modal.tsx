@@ -23,6 +23,8 @@ import { editUserFormSchema, type EditUserFormData } from '@/lib/client/validati
 import { useUpdateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
 import { useTenants } from '@/lib/client/queries/tenant.query'
+import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
+import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
 
 interface EditUserModalProps {
   isOpen: boolean
@@ -42,6 +44,24 @@ export default function EditUserModal({
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
   const { data: tenantsResponse, isLoading: loadingTenants } = useTenants()
   const tenants = tenantsResponse?.tenants || []
+  const avatarField = useMediaUploadField({
+    entityType: 'USER',
+    initialUrl: user?.avatar ?? null,
+  })
+  const {
+    displayUrl,
+    pendingUploadId,
+    removeExisting,
+    preparedUpload,
+    isPreparing,
+    isCompleting,
+    prepareUpload,
+    handleUploadSuccess,
+    handleWidgetClose,
+    removeImage,
+    markCommitted,
+    discardChanges,
+  } = avatarField
 
   const {
     control,
@@ -73,8 +93,10 @@ export default function EditUserModal({
         isActive: user.isActive,
       }
       reset(resetData)
+    } else if (!isOpen) {
+      void discardChanges(user?.avatar ?? null)
     }
-  }, [isOpen, user, reset])
+  }, [discardChanges, isOpen, reset, user])
 
   const onSubmit = async (data: EditUserFormData) => {
     if (!user) return
@@ -92,11 +114,15 @@ export default function EditUserModal({
         updateData.pin = data.pin
       }
 
+      updateData.avatarUploadId = pendingUploadId || undefined
+      updateData.removeAvatar = removeExisting || undefined
+
       await updateUserMutation.mutateAsync({
         id: user.id,
         data: updateData
       })
 
+      markCommitted()
       onSuccess()
       onClose()
     } catch (error: any) {
@@ -116,16 +142,24 @@ export default function EditUserModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      size="lg"
+      size="2xl"
+      scrollBehavior="inside"
       isDismissable={!isLoading}
+      isKeyboardDismissDisabled={isLoading}
       hideCloseButton={isLoading}
+      classNames={{
+        base: "mx-2 max-h-[90svh] sm:mx-4",
+        body: "gap-5 overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6",
+        header: "px-5 pt-5 pb-2 sm:px-6 sm:pt-6",
+        footer: "px-5 py-4 sm:px-6",
+      }}
     >
       <ModalContent>
         <form onSubmit={handleSubmit(onSubmit)}>
           <ModalHeader className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <Avatar
-                src={user?.avatar || undefined}
+                src={displayUrl || user?.avatar || undefined}
                 name={user?.name}
                 size="sm"
               />
@@ -136,145 +170,161 @@ export default function EditUserModal({
             </p>
           </ModalHeader>
 
-          <ModalBody className="gap-4">
-            <div ref={bodyRef}>
-            {/* Name Field */}
-            <Controller
-              name="name"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  label="Full Name"
-                  placeholder="Enter user's full name"
-                  isInvalid={Boolean(errors.name)}
-                  errorMessage={errors.name?.message}
-                  variant="flat"
-                />
-              )}
-            />
+          <ModalBody>
+            <div ref={bodyRef} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Full Name"
+                    placeholder="Enter user's full name"
+                    isInvalid={Boolean(errors.name)}
+                    errorMessage={errors.name?.message}
+                    variant="flat"
+                  />
+                )}
+              />
 
-            {/* Email Field */}
-            <Controller
-              name="email"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  type="email"
-                  label="Email Address"
-                  placeholder="Enter user's email"
-                  isInvalid={Boolean(errors.email)}
-                  errorMessage={errors.email?.message}
-                  variant="flat"
-                />
-              )}
-            />
+              <Controller
+                name="email"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    type="email"
+                    label="Email Address"
+                    placeholder="Enter user's email"
+                    isInvalid={Boolean(errors.email)}
+                    errorMessage={errors.email?.message}
+                    variant="flat"
+                  />
+                )}
+              />
 
-            {/* PIN Field */}
-            <Controller
-              name="pin"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  type="password"
-                  label="New PIN"
-                  placeholder="Leave empty to keep current PIN"
-                  isInvalid={Boolean(errors.pin)}
-                  errorMessage={errors.pin?.message}
-                  description="Enter a 6-digit PIN or leave empty to keep current PIN"
-                  variant="flat"
-                  maxLength={6}
-                />
-              )}
-            />
-
-            {/* Outlet/Tenant Field */}
-            <Controller
-              name="tenantId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  label="Outlet"
-                  placeholder="Select outlet/tenant"
-                  isLoading={loadingTenants}
-                  isInvalid={Boolean(errors.tenantId)}
-                  errorMessage={errors.tenantId?.message}
-                  variant="flat"
-                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
-                  onSelectionChange={(keys) => {
-                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
-                    field.onChange(selectedValue)
-                  }}
-                  {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
-                >
-                  {tenants.map((tenant) => (
-                    <SelectItem key={tenant.id}>
-                      {tenant.name}
-                    </SelectItem>
-                  ))}
-                </Select>
-              )}
-            />
-
-            {/* Role Field */}
-            <Controller
-              name="roleId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  label="Role"
-                  placeholder="Select user role"
-                  isLoading={loadingRoles}
-                  isInvalid={Boolean(errors.roleId)}
-                  errorMessage={errors.roleId?.message}
-                  variant="flat"
-                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
-                  onSelectionChange={(keys) => {
-                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
-                    field.onChange(selectedValue)
-                  }}
-                  {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
-                >
-                  {roles
-                    .filter(role => role.name !== 'Super Admin')
-                    .map((role) => (
-                      <SelectItem key={role.id}>
-                        {role.name}
+              <Controller
+                name="tenantId"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    label="Outlet"
+                    placeholder="Select outlet/tenant"
+                    isLoading={loadingTenants}
+                    isInvalid={Boolean(errors.tenantId)}
+                    errorMessage={errors.tenantId?.message}
+                    variant="flat"
+                    selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                    onSelectionChange={(keys) => {
+                      const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                      field.onChange(selectedValue)
+                    }}
+                    {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
+                  >
+                    {tenants.map((tenant) => (
+                      <SelectItem key={tenant.id}>
+                        {tenant.name}
                       </SelectItem>
                     ))}
-                </Select>
-              )}
-            />
+                  </Select>
+                )}
+              />
 
-            {/* Active Status */}
-            <Controller
-              name="isActive"
-              control={control}
-              render={({ field }) => (
-                <Checkbox
-                  isSelected={field.value}
-                  onValueChange={field.onChange}
-                >
-                  <div className="flex flex-col">
-                    <span>Active User</span>
-                    <span className="text-sm text-default-500">
-                      User can login and access the system
-                    </span>
-                  </div>
-                </Checkbox>
-              )}
-            />
+              <Controller
+                name="roleId"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    label="Role"
+                    placeholder="Select user role"
+                    isLoading={loadingRoles}
+                    isInvalid={Boolean(errors.roleId)}
+                    errorMessage={errors.roleId?.message}
+                    variant="flat"
+                    selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                    onSelectionChange={(keys) => {
+                      const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                      field.onChange(selectedValue)
+                    }}
+                    {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
+                  >
+                    {roles
+                      .filter(role => role.name !== 'Super Admin')
+                      .map((role) => (
+                        <SelectItem key={role.id}>
+                          {role.name}
+                        </SelectItem>
+                      ))}
+                  </Select>
+                )}
+              />
+
+              <div className="md:col-span-2">
+                <ManagedImageUploadField
+                  label="Avatar"
+                  description="Stage a replacement avatar here. Unsaved changes are cleaned up automatically."
+                  alt={user?.name ? `${user.name} avatar preview` : 'User avatar preview'}
+                  layout="compact"
+                  disabled={isLoading}
+                  displayUrl={displayUrl}
+                  preparedUpload={preparedUpload}
+                  isPreparing={isPreparing}
+                  isCompleting={isCompleting}
+                  onPrepareUpload={prepareUpload}
+                  onUploadSuccess={handleUploadSuccess}
+                  onWidgetClose={handleWidgetClose}
+                  onRemoveImage={removeImage}
+                  removeExisting={removeExisting}
+                />
+              </div>
+
+              <Controller
+                name="pin"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    type="password"
+                    label="New PIN"
+                    placeholder="Leave empty to keep current PIN"
+                    isInvalid={Boolean(errors.pin)}
+                    errorMessage={errors.pin?.message}
+                    description="Enter a 6-digit PIN only when you want to rotate the current one."
+                    variant="flat"
+                    maxLength={6}
+                  />
+                )}
+              />
+
+              <div className="flex items-center rounded-lg border border-default-200 bg-default-50 px-4 py-3">
+                <Controller
+                  name="isActive"
+                  control={control}
+                  render={({ field }) => (
+                    <Checkbox
+                      isSelected={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <div className="flex flex-col">
+                        <span>Active User</span>
+                        <span className="text-sm text-default-500">
+                          User can login and access the system.
+                        </span>
+                      </div>
+                    </Checkbox>
+                  )}
+                />
+              </div>
             </div>
           </ModalBody>
 
-          <ModalFooter>
+          <ModalFooter className="flex-col-reverse sm:flex-row">
             <Button
               color="danger"
               variant="light"
               onPress={handleClose}
               isDisabled={isLoading}
+              className="w-full sm:w-auto"
             >
               Cancel
             </Button>
@@ -283,6 +333,7 @@ export default function EditUserModal({
               type="submit"
               startContent={<FloppyDiskIcon size={16} />}
               isLoading={isLoading}
+              className="w-full sm:w-auto"
             >
               Update User
             </Button>

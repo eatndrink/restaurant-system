@@ -19,11 +19,14 @@ import {
   productFormSchema,
   type ProductFormData,
 } from '@/lib/client/validations/product-form.schema'
+import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
+import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
 
 interface ProductFormProps {
   initialData?: Product
   onSubmit: (data: CreateProductRequest | UpdateProductRequest) => Promise<void>
   isLoading?: boolean
+  isOpen?: boolean
   portalContainer?: HTMLElement | null
   categories: Category[]
   availableVariants: Variant[]
@@ -34,6 +37,7 @@ export function ProductForm({
   initialData,
   onSubmit,
   isLoading,
+  isOpen = true,
   portalContainer,
   categories,
   availableVariants,
@@ -56,7 +60,6 @@ export function ProductForm({
           name: initialData.name,
           categoryId: initialData.categoryId,
           description: initialData.description ?? '',
-          image: initialData.image ?? '',
           isAvailable: initialData.isAvailable,
           isActive: initialData.isActive,
           variants: initialData.variants.map((v) => ({
@@ -78,11 +81,29 @@ export function ProductForm({
           name: '',
           categoryId: '',
           description: '',
-          image: '',
           isAvailable: true,
           variants: [{ variantId: '', price: 0, costPrice: undefined, sku: '', isAvailable: true, ingredients: [] }],
         },
   })
+
+  const imageField = useMediaUploadField({
+    entityType: 'PRODUCT',
+    initialUrl: initialData?.image ?? null,
+  })
+  const {
+    displayUrl,
+    pendingUploadId,
+    removeExisting,
+    preparedUpload,
+    isPreparing,
+    isCompleting,
+    prepareUpload,
+    handleUploadSuccess,
+    handleWidgetClose,
+    removeImage,
+    markCommitted,
+    discardChanges,
+  } = imageField
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -108,7 +129,6 @@ export function ProductForm({
         name: initialData.name,
         categoryId: initialData.categoryId,
         description: initialData.description ?? '',
-        image: initialData.image ?? '',
         isAvailable: initialData.isAvailable,
         isActive: initialData.isActive,
         variants: initialData.variants.map((v) => ({
@@ -129,11 +149,18 @@ export function ProductForm({
     }
   }, [initialData, reset])
 
+  useEffect(() => {
+    if (!isOpen) {
+      void discardChanges(initialData?.image ?? null)
+    }
+  }, [discardChanges, initialData?.image, isOpen])
+
   const onSubmitForm = async (data: ProductFormData) => {
     const cleaned = {
       ...data,
       description: data.description || undefined,
-      image: data.image || undefined,
+      imageUploadId: pendingUploadId || undefined,
+      removeImage: removeExisting || undefined,
       isActive: isEditMode ? data.isActive : undefined,
       variants: data.variants.map((v) => ({
         ...v,
@@ -144,6 +171,7 @@ export function ProductForm({
       })),
     }
     await onSubmit(cleaned as CreateProductRequest | UpdateProductRequest)
+    markCommitted()
   }
 
   return (
@@ -202,20 +230,20 @@ export function ProductForm({
         )}
       />
 
-      <Controller
-        name="image"
-        control={control}
-        render={({ field }) => (
-          <Input
-            {...field}
-            value={field.value || ''}
-            label="Image URL (Optional)"
-            placeholder="https://..."
-            isInvalid={!!errors.image}
-            errorMessage={errors.image?.message}
-            radius="lg"
-          />
-        )}
+      <ManagedImageUploadField
+        label="Product Image"
+        description="Upload a product image to Cloudinary. If you close without saving, the staged upload is deleted."
+        alt={initialData?.name ?? 'Product image preview'}
+        disabled={isLoading}
+        displayUrl={displayUrl}
+        preparedUpload={preparedUpload}
+        isPreparing={isPreparing}
+        isCompleting={isCompleting}
+        onPrepareUpload={prepareUpload}
+        onUploadSuccess={handleUploadSuccess}
+        onWidgetClose={handleWidgetClose}
+        onRemoveImage={removeImage}
+        removeExisting={removeExisting}
       />
 
       <Controller

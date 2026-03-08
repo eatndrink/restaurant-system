@@ -23,6 +23,8 @@ export const createProductSchema = z.object({
   categoryId: z.string().uuid('Invalid category ID'),
   description: z.string().max(1000).optional(),
   image: z.string().url('Must be a valid URL').optional(),
+  imageUploadId: z.string().uuid('Invalid image upload ID').optional(),
+  removeImage: z.boolean().optional(),
   isAvailable: z.boolean().default(true),
   variants: z.array(productVariantInputSchema).min(1, 'At least one variant is required'),
 })
@@ -42,6 +44,8 @@ export const updateProductSchema = z.object({
   categoryId: z.string().uuid().optional(),
   description: z.string().max(1000).nullable().optional(),
   image: z.string().url().nullable().optional(),
+  imageUploadId: z.string().uuid('Invalid image upload ID').optional(),
+  removeImage: z.boolean().optional(),
   isActive: z.boolean().optional(),
   isAvailable: z.boolean().optional(),
   variants: z.array(updateProductVariantInputSchema).min(1).optional(),

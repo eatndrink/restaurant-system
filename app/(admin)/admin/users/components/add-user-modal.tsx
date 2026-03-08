@@ -18,6 +18,8 @@ import { useCreateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
 import { useTenants } from '@/lib/client/queries/tenant.query'
 import { addUserFormSchema, type AddUserFormData } from '@/lib/client/validations/user-form.schema'
+import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
+import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
 
 interface AddUserModalProps {
   isOpen: boolean
@@ -34,6 +36,24 @@ export default function AddUserModal({
   const createUserMutation = useCreateUser()
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
   const { data: tenantsData = { tenants: [] }, isLoading: loadingTenants } = useTenants()
+  const avatarField = useMediaUploadField({
+    entityType: 'USER',
+    initialUrl: null,
+  })
+  const {
+    displayUrl,
+    pendingUploadId,
+    removeExisting,
+    preparedUpload,
+    isPreparing,
+    isCompleting,
+    prepareUpload,
+    handleUploadSuccess,
+    handleWidgetClose,
+    removeImage,
+    markCommitted,
+    discardChanges,
+  } = avatarField
 
   const {
     control,
@@ -57,8 +77,9 @@ export default function AddUserModal({
   useEffect(() => {
     if (!isOpen) {
       reset()
+      void discardChanges(null)
     }
-  }, [isOpen, reset])
+  }, [discardChanges, isOpen, reset])
 
   const onSubmit = async (data: AddUserFormData) => {
     try {
@@ -68,8 +89,11 @@ export default function AddUserModal({
         pin: data.pin,
         roleIds: [data.roleId], // Convert single roleId to array for API compatibility
         tenantId: data.tenantId, // Add tenant ID
+        avatarUploadId: pendingUploadId || undefined,
+        removeAvatar: removeExisting || undefined,
       })
 
+      markCommitted()
       onSuccess()
       onClose()
     } catch (error: any) {
@@ -89,166 +113,195 @@ export default function AddUserModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      size="lg"
+      size="2xl"
+      scrollBehavior="inside"
       isDismissable={!isLoading}
+      isKeyboardDismissDisabled={isLoading}
       hideCloseButton={isLoading}
+      classNames={{
+        base: "mx-2 max-h-[90svh] sm:mx-4",
+        body: "gap-5 overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6",
+        header: "px-5 pt-5 pb-2 sm:px-6 sm:pt-6",
+        footer: "px-5 py-4 sm:px-6",
+      }}
     >
       <ModalContent>
-        <ModalHeader className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <PlusIcon size={20} />
-            Add New User
-          </div>
-        </ModalHeader>
-
-        <ModalBody className="gap-4">
-          <div ref={bodyRef}>
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-            {/* Name Field */}
-            <Controller
-              name="name"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  label="Full Name"
-                  placeholder="Enter user's full name"
-                  isInvalid={!!errors.name}
-                  errorMessage={errors.name?.message}
-                  variant="flat"
-                />
-              )}
-            />
-
-            {/* Email Field */}
-            <Controller
-              name="email"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  type="email"
-                  label="Email Address"
-                  placeholder="Enter user's email"
-                  isInvalid={!!errors.email}
-                  errorMessage={errors.email?.message}
-                  variant="flat"
-                />
-              )}
-            />
-
-            {/* PIN Field */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="pin-input" className="text-sm font-medium text-foreground">
-                PIN
-              </label>
-              <div className="flex justify-center">
-                <Controller
-                  name="pin"
-                  control={control}
-                  render={({ field }) => (
-                    <InputOtp
-                      {...field}
-                      id="pin-input"
-                      length={6}
-                      variant="flat"
-                      size='lg'
-                      isInvalid={!!errors.pin}
-                    />
-                  )}
-                />
-              </div>
-              {errors.pin && (
-                <p className="text-tiny text-danger text-center">{errors.pin.message}</p>
-              )}
-              <p className="text-tiny text-default-500 text-center">
-                Enter a 6-digit PIN for user authentication
-              </p>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <ModalHeader className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <PlusIcon size={20} />
+              Add New User
             </div>
+            <p className="text-sm font-normal text-default-500">
+              Create a staff account, assign access, and optionally stage an avatar.
+            </p>
+          </ModalHeader>
 
-            {/* Outlet/Tenant Field */}
-            <Controller
-              name="tenantId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  label="Outlet"
-                  placeholder="Select outlet/tenant"
-                  isLoading={loadingTenants}
-                  isInvalid={!!errors.tenantId}
-                  errorMessage={errors.tenantId?.message}
-                  variant="flat"
-                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
-                  onSelectionChange={(keys) => {
-                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
-                    field.onChange(selectedValue)
-                  }}
-                  {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
-                >
-                  {tenantsData.tenants.map((tenant) => (
-                    <SelectItem key={tenant.id}>
-                      {tenant.name}
-                    </SelectItem>
-                  ))}
-                </Select>
-              )}
-            />
+          <ModalBody>
+            <div ref={bodyRef} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Full Name"
+                    placeholder="Enter user's full name"
+                    isInvalid={!!errors.name}
+                    errorMessage={errors.name?.message}
+                    variant="flat"
+                  />
+                )}
+              />
 
-            {/* Role Field */}
-            <Controller
-              name="roleId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  label="Role"
-                  placeholder="Select user role"
-                  isLoading={loadingRoles}
-                  isInvalid={!!errors.roleId}
-                  errorMessage={errors.roleId?.message}
-                  variant="flat"
-                  selectedKeys={field.value ? new Set([field.value]) : new Set()}
-                  onSelectionChange={(keys) => {
-                    const selectedValue = Array.from(keys as Set<string>)[0] || ''
-                    field.onChange(selectedValue)
-                  }}
-                  {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
-                >
-                  {roles
-                    .filter(role => role.name !== 'Super Admin')
-                    .map((role) => (
-                      <SelectItem key={role.id}>
-                        {role.name}
+              <Controller
+                name="email"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    type="email"
+                    label="Email Address"
+                    placeholder="Enter user's email"
+                    isInvalid={!!errors.email}
+                    errorMessage={errors.email?.message}
+                    variant="flat"
+                  />
+                )}
+              />
+
+              <Controller
+                name="tenantId"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    label="Outlet"
+                    placeholder="Select outlet/tenant"
+                    isLoading={loadingTenants}
+                    isInvalid={!!errors.tenantId}
+                    errorMessage={errors.tenantId?.message}
+                    variant="flat"
+                    selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                    onSelectionChange={(keys) => {
+                      const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                      field.onChange(selectedValue)
+                    }}
+                    {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
+                  >
+                    {tenantsData.tenants.map((tenant) => (
+                      <SelectItem key={tenant.id}>
+                        {tenant.name}
                       </SelectItem>
                     ))}
-                </Select>
-              )}
-            />
+                  </Select>
+                )}
+              />
 
-            {/* Submit button inside form */}
+              <Controller
+                name="roleId"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    label="Role"
+                    placeholder="Select user role"
+                    isLoading={loadingRoles}
+                    isInvalid={!!errors.roleId}
+                    errorMessage={errors.roleId?.message}
+                    variant="flat"
+                    selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                    onSelectionChange={(keys) => {
+                      const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                      field.onChange(selectedValue)
+                    }}
+                    {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
+                  >
+                    {roles
+                      .filter(role => role.name !== 'Super Admin')
+                      .map((role) => (
+                        <SelectItem key={role.id}>
+                          {role.name}
+                        </SelectItem>
+                      ))}
+                  </Select>
+                )}
+              />
+
+              <div className="md:col-span-2">
+                <ManagedImageUploadField
+                  label="Avatar"
+                  description="Stage an avatar now; it is deleted automatically if you close without saving."
+                  alt="New user avatar preview"
+                  layout="compact"
+                  disabled={isLoading}
+                  displayUrl={displayUrl}
+                  preparedUpload={preparedUpload}
+                  isPreparing={isPreparing}
+                  isCompleting={isCompleting}
+                  onPrepareUpload={prepareUpload}
+                  onUploadSuccess={handleUploadSuccess}
+                  onWidgetClose={handleWidgetClose}
+                  onRemoveImage={removeImage}
+                  removeExisting={removeExisting}
+                />
+              </div>
+
+              <div className="md:col-span-2 rounded-lg border border-default-200 bg-default-50 p-4">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="pin-input" className="text-sm font-medium text-foreground">
+                    PIN
+                  </label>
+                  <div className="flex justify-center">
+                    <Controller
+                      name="pin"
+                      control={control}
+                      render={({ field }) => (
+                        <InputOtp
+                          {...field}
+                          id="pin-input"
+                          length={6}
+                          variant="flat"
+                          size="md"
+                          isInvalid={!!errors.pin}
+                          classNames={{
+                            base: "gap-2 sm:gap-3",
+                            input: "text-center text-base font-semibold",
+                          }}
+                        />
+                      )}
+                    />
+                  </div>
+                  {errors.pin && (
+                    <p className="text-center text-tiny text-danger">{errors.pin.message}</p>
+                  )}
+                  <p className="text-center text-tiny text-default-500">
+                    Enter a 6-digit PIN for user authentication.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </ModalBody>
+
+          <ModalFooter className="flex-col-reverse sm:flex-row">
+            <Button
+              color="danger"
+              variant="light"
+              onPress={handleClose}
+              isDisabled={isLoading}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
             <Button
               color="primary"
               type="submit"
               startContent={<FloppyDiskIcon size={16} />}
               isLoading={isLoading}
-              className="w-full mt-2"
+              className="w-full sm:w-auto"
             >
               Create User
             </Button>
-          </form>
-          </div>
-        </ModalBody>
-
-        <ModalFooter>
-          <Button
-            color="danger"
-            variant="light"
-            onPress={handleClose}
-            isDisabled={isLoading}
-            className="w-full"
-          >
-            Cancel
-          </Button>
-        </ModalFooter>
+          </ModalFooter>
+        </form>
       </ModalContent>
     </Modal>
   )

@@ -20,6 +20,8 @@ export const createUserSchema = z.object({
   email: commonSchemas.email,
   pin: commonSchemas.pin.optional(),
   tenantId: commonSchemas.id.optional(),
+  avatarUploadId: commonSchemas.id.optional(),
+  removeAvatar: z.boolean().optional(),
   roleIds: z.array(commonSchemas.id).min(1, 'At least one role is required'),
   profile: z.object({
     position: z.string().max(100, 'Position too long').optional(),

@@ -29,11 +29,11 @@ export const userController = {
     }
   },
 
-  async createUser(validatedData: CreateUserRequest) {
+  async createUser(validatedData: CreateUserRequest, context: AuthContext) {
     try {
       // Data is already validated in the route
       // Use service to create user
-      const user = await userService.createUser(validatedData)
+      const user = await userService.createUser(validatedData, context.userId)
       
       return NextResponse.json(
         createApiResponse(user, 'User created successfully'), 
@@ -71,11 +71,11 @@ export const userController = {
     }
   },
 
-  async updateUser(id: string, validatedData: UpdateUserRequest) {
+  async updateUser(id: string, validatedData: UpdateUserRequest, context: AuthContext) {
     try {
       // Data is already validated in the route
       // Use service to update user
-      const user = await userService.updateUser(id, validatedData)
+      const user = await userService.updateUser(id, validatedData, context.userId)
       
       return NextResponse.json(createApiResponse(user, 'User updated successfully'))
     } catch (error: any) {
