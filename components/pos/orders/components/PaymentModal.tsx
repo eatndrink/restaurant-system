@@ -13,6 +13,7 @@ import { Input } from "@heroui/input"
 import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react"
 import { Kbd } from "@heroui/kbd"
 
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useProcessPayment } from "@/lib/client/queries/order.query"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
 
@@ -31,7 +32,9 @@ const DIGITAL_PAYMENT_METHODS = [
 const QUICK_AMOUNTS = [20, 50, 100, 200, 500, 1000]
 
 export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps) {
-  if (!isOpen || !order) return null
+  const { hasPermission } = usePermissions()
+
+  if (!hasPermission('orders.update') || !isOpen || !order) return null
 
   return <PaymentModalContent onOpenChange={onOpenChange} order={order} />
 }

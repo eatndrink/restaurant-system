@@ -95,21 +95,28 @@ export const expenseService = {
     if (!sessionId && (startDate || endDate)) {
       const rangeStart = startDate || endDate!
       const rangeEnd = endDate || startDate!
-      where.date = {
+      const dateRange = {
         gte: toDateOnly(rangeStart),
         lte: toDateOnly(rangeEnd),
       }
-
       const sessionIds = await getSessionIdsForDateRange(tenantId, rangeStart, rangeEnd, timezone)
+      const scopeOr: any[] = []
 
       if (sessionIds.length > 0) {
-        where.OR = [{ sessionId: { in: sessionIds } }]
+        scopeOr.push({ sessionId: { in: sessionIds } })
+      }
 
-        if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
-          where.OR.push({ sessionId: null })
-        }
-      } else if (!INCLUDE_LEGACY_NULL_SESSION_DATA) {
-        where.sessionId = { not: null }
+      if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
+        scopeOr.push({
+          sessionId: null,
+          date: dateRange,
+        })
+      }
+
+      if (scopeOr.length > 0) {
+        where.OR = scopeOr
+      } else {
+        where.sessionId = { in: [] as string[] }
       }
     }
 

@@ -16,9 +16,27 @@ import {
   VariantsTable,
   VariantDrawer,
 } from "@/components/pos/inventory"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { VARIANT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function VariantsPage() {
+  return (
+    <PermissionGate
+      permission={VARIANT_PERMISSIONS.READ}
+      fallback={
+        <PermissionDeniedState
+          title="Variants unavailable"
+          description="You need product read access to view product variants."
+        />
+      }
+    >
+      <VariantsPageContent />
+    </PermissionGate>
+  )
+}
+
+function VariantsPageContent() {
   const { hasPermission } = usePermissions()
   const [searchQuery, setSearchQuery] = useState("")
 

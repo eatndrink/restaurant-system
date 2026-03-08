@@ -16,22 +16,39 @@ import {
   useProductDrawer,
 } from "@/lib/client/hooks/inventory"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import {
   ProductCard,
   ProductFilters,
   ProductDrawer,
 } from "@/components/pos/inventory"
 import { PRODUCT_PERMISSIONS } from "@/lib/shared/utils/permissions"
+import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function ProductsPage() {
+  return (
+    <PermissionGate
+      permission={PRODUCT_PERMISSIONS.READ}
+      fallback={
+        <PermissionDeniedState
+          title="Products unavailable"
+          description="You need product read access to view product inventory."
+        />
+      }
+    >
+      <ProductsPageContent />
+    </PermissionGate>
+  )
+}
+
+function ProductsPageContent() {
   const { hasPermission } = usePermissions()
   const [searchQuery, setSearchQuery] = useState("")
 
   const { data: productsData, isLoading: isLoadingProducts, error: productsError } = useProducts()
   const { data: categoriesData } = useCategories()
   const { data: variantsData } = useVariants()
-  const { data: ingredientsData } = useIngredients()
-
   const {
     selectedCategory,
     selectedAvailability,
@@ -57,7 +74,10 @@ export default function ProductsPage() {
     isDeleting,
   } = useProductDrawer()
 
+  const canReadIngredients = hasPermission(INGREDIENT_PERMISSIONS.READ)
   const canCreate = hasPermission(PRODUCT_PERMISSIONS.CREATE)
+  const shouldFetchIngredients = canReadIngredients && isProductDrawerOpen && productMode !== 'view'
+  const { data: ingredientsData } = useIngredients(undefined, shouldFetchIngredients)
   const productLoading = isCreating || isUpdating || isDeleting
 
   if (productsError) {

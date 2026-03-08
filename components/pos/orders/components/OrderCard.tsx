@@ -13,6 +13,7 @@ import { CircularProgress } from "@heroui/progress"
 import { OrderDetailsDrawer } from "./OrderDetailsDrawer"
 import { PaymentModal } from "./PaymentModal"
 
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
 
@@ -23,11 +24,12 @@ interface OrderCardProps {
 export function OrderCard({ order }: OrderCardProps) {
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
+  const { hasPermission } = usePermissions()
 
   const orderDate = formatOrderDate(order.createdAt)
   const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
 
-  const showPayButton = order.paymentStatus !== "PAID"
+  const showPayButton = hasPermission('orders.update') && order.paymentStatus !== "PAID"
 
   return (
     <>
@@ -56,6 +58,11 @@ export function OrderCard({ order }: OrderCardProps) {
             <div>
               <p className="text-xs text-default-500">Customer Name</p>
               <p className="text-sm font-medium">{order.customerName || "Walk-in Customer"}</p>
+              {order.customerPhone && (
+                <p className="text-xs text-default-500 mt-1">
+                  Phone: <span className="text-sm font-medium text-foreground">{order.customerPhone}</span>
+                </p>
+              )}
             </div>
           </div>
 

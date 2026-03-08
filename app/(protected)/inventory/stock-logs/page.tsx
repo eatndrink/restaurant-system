@@ -4,9 +4,28 @@ import { useState } from "react"
 import { Input } from "@heroui/input"
 import { MagnifyingGlassIcon } from "@phosphor-icons/react"
 
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { StockLogsTab } from "@/components/pos/inventory"
+import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function StockLogsPage() {
+  return (
+    <PermissionGate
+      permission={INGREDIENT_PERMISSIONS.READ}
+      fallback={
+        <PermissionDeniedState
+          title="Stock logs unavailable"
+          description="You need ingredient read access to review stock movement logs."
+        />
+      }
+    >
+      <StockLogsPageContent />
+    </PermissionGate>
+  )
+}
+
+function StockLogsPageContent() {
   const [searchQuery, setSearchQuery] = useState("")
 
   return (

@@ -6,22 +6,26 @@ import { Tabs, Tab } from "@heroui/tabs"
 import { BookOpenIcon } from "@phosphor-icons/react"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
-import { CASH_BOOK_TABS } from "@/lib/shared/constants/navigation"
+import { CASH_BOOK_TABS, canAccessPOSTab } from "@/lib/shared/constants/navigation"
 
 export default function CashBookLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
-  const { hasPermission } = usePermissions()
+  const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions()
 
   const visibleTabs = CASH_BOOK_TABS.filter(tab => {
-    if (!tab.permission) return true
-    return hasPermission(tab.permission)
+    return canAccessPOSTab(tab, {
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+    })
   })
 
   const selectedTab = useMemo(() => {
     const exact = visibleTabs.find(tab => tab.href === pathname)
     if (exact) return exact.href
-    return visibleTabs[0]?.href ?? pathname
+    const partial = visibleTabs.find(tab => pathname.startsWith(tab.href + '/'))
+    return partial?.href ?? pathname
   }, [pathname, visibleTabs])
 
   const handleTabChange = (key: React.Key) => {

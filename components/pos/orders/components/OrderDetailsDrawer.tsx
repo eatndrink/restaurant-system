@@ -1,10 +1,10 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@heroui/drawer"
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
-import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon, PrinterIcon, CookingPotIcon } from "@phosphor-icons/react/dist/ssr"
+import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon, PrinterIcon, CookingPotIcon, CopyIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr"
 import { Alert } from "@heroui/alert"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
@@ -14,6 +14,7 @@ import { OrderSummary } from "./OrderSummary"
 import { OrderStatusGate } from "./OrderStatusGate"
 import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
 
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useOrderDetailsDrawer } from "@/lib/client/hooks/orders"
 import { ORDER_STATUS_NEXT_ACTIONS } from "@/lib/shared/constants/order.constants"
 import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
@@ -21,6 +22,7 @@ import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
 import { KotTicket } from "@/components/pos/receipts/KotTicket"
 import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { toast } from "@/lib/client/toast"
 
 interface OrderDetailsDrawerProps {
   isOpen: boolean
@@ -36,9 +38,13 @@ export function OrderDetailsDrawer({
   onOpenPayment
 }: OrderDetailsDrawerProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
+  const [isPhoneCopied, setIsPhoneCopied] = useState(false)
+  const { hasPermission } = usePermissions()
   const { printContent } = usePrintFrame()
   const tenantSettings = useAuthStore(s => s.tenantSettings)
   const currentTenant = useAuthStore(s => s.currentTenant)
+  const canReadOrders = hasPermission('orders.read')
+  const canUpdateOrders = hasPermission('orders.update')
 
   const {
     order,
@@ -60,6 +66,7 @@ export function OrderDetailsDrawer({
   const handleOpenChangeInternal = (open: boolean) => {
     onOpenChange(open)
     if (!open) {
+      setIsPhoneCopied(false)
       handleReset()
     }
   }
@@ -81,6 +88,17 @@ export function OrderDetailsDrawer({
     if (!order) return
     const kotData = buildKotData(order)
     printContent(<KotTicket data={kotData} />)
+  }
+
+  const handleCopyPhone = async (phoneNumber: string) => {
+    try {
+      await navigator.clipboard.writeText(phoneNumber)
+      setIsPhoneCopied(true)
+      toast.success("Phone number copied")
+      setTimeout(() => setIsPhoneCopied(false), 2000)
+    } catch {
+      toast.error("Copy failed", "Unable to copy the phone number")
+    }
   }
 
   if (!isOpen) return null
@@ -106,9 +124,31 @@ export function OrderDetailsDrawer({
                   {order ? `Order ${order.orderNumber}` : "Order Details"}
                 </h2>
                 {order && (
-                  <p className="text-sm text-default-500">
-                    {order.customerName || "Walk-in Customer"}
-                  </p>
+                  <div className="space-y-1">
+                    <p className="text-sm text-default-500">
+                      {order.customerName || "Walk-in Customer"}
+                    </p>
+                    {order.customerPhone && (
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-default-700">
+                          {order.customerPhone}
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="flat"
+                          radius="lg"
+                          startContent={
+                            isPhoneCopied
+                              ? <CheckIcon size={14} weight="bold" />
+                              : <CopyIcon size={14} weight="bold" />
+                          }
+                          onPress={() => handleCopyPhone(order.customerPhone!)}
+                        >
+                          {isPhoneCopied ? "Copied" : "Copy"}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
               <Button
@@ -148,7 +188,7 @@ export function OrderDetailsDrawer({
                     />
 
                     {/* Status Action Button */}
-                    {validNextStatuses.length > 0 && (
+                    {canUpdateOrders && validNextStatuses.length > 0 && (
                       <div className="flex justify-center">
                         {validNextStatuses.length === 1 ? (
                           <Button
@@ -195,7 +235,7 @@ export function OrderDetailsDrawer({
                 </div>
               )}
 
-              {order && isAddingItems && (
+              {order && canUpdateOrders && isAddingItems && (
                 <div className="h-full flex flex-col">
                   {/* Warning Banner */}
                   {order.status !== "PENDING" && (
@@ -222,66 +262,74 @@ export function OrderDetailsDrawer({
                 <div className="flex items-center justify-between w-full max-w-6xl mx-auto gap-4">
                   {/* Left: Modify + Print actions */}
                   <div className="flex items-center gap-2">
-                    <OrderStatusGate status={order.status} hideWhenFinalized>
+                    {canUpdateOrders && (
+                      <OrderStatusGate status={order.status} hideWhenFinalized>
+                        <Button
+                          variant="bordered"
+                          size="lg"
+                          radius="lg"
+                          startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                          onPress={handleAddItems}
+                        >
+                          Modify Order
+                        </Button>
+                      </OrderStatusGate>
+                    )}
+
+                    {canReadOrders && (
                       <Button
                         variant="bordered"
                         size="lg"
                         radius="lg"
-                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                        onPress={handleAddItems}
+                        startContent={<PrinterIcon size={20} />}
+                        onPress={handlePrintBill}
                       >
-                        Modify Order
+                        Print Bill
                       </Button>
-                    </OrderStatusGate>
+                    )}
 
-                    <Button
-                      variant="bordered"
-                      size="lg"
-                      radius="lg"
-                      startContent={<PrinterIcon size={20} />}
-                      onPress={handlePrintBill}
-                    >
-                      Print Bill
-                    </Button>
-
-                    <OrderStatusGate
-                      status={order.status}
-                      allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
-                    >
-                      <Button
-                        variant="bordered"
-                        size="lg"
-                        radius="lg"
-                        startContent={<CookingPotIcon size={20} />}
-                        onPress={handlePrintKot}
+                    {canUpdateOrders && (
+                      <OrderStatusGate
+                        status={order.status}
+                        allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
                       >
-                        Print KOT
-                      </Button>
-                    </OrderStatusGate>
+                        <Button
+                          variant="bordered"
+                          size="lg"
+                          radius="lg"
+                          startContent={<CookingPotIcon size={20} />}
+                          onPress={handlePrintKot}
+                        >
+                          Print KOT
+                        </Button>
+                      </OrderStatusGate>
+                    )}
                   </div>
 
                   {/* Right: Payment */}
-                  <OrderStatusGate
-                    status={order.status}
-                    paymentStatus={order.paymentStatus}
-                    onlyWhenUnpaid
-                  >
-                    <Button
-                      color="success"
-                      size="lg"
-                      radius="lg"
-                      startContent={<CreditCardIcon size={20} weight="bold" />}
-                      onPress={() => handlePayBill(onClose)}
-                      className="font-semibold"
+                  {canUpdateOrders && (
+                    <OrderStatusGate
+                      status={order.status}
+                      paymentStatus={order.paymentStatus}
+                      onlyWhenUnpaid
                     >
-                      Pay Bills
-                    </Button>
-                  </OrderStatusGate>
+                      <Button
+                        color="success"
+                        size="lg"
+                        radius="lg"
+                        startContent={<CreditCardIcon size={20} weight="bold" />}
+                        onPress={() => handlePayBill(onClose)}
+                        className="font-semibold"
+                      >
+                        Pay Bills
+                      </Button>
+                    </OrderStatusGate>
+                  )}
                 </div>
               </DrawerFooter>
             )}
 
-            {order && isAddingItems && (
+            {order && canUpdateOrders && isAddingItems && (
               <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
                 <div className="flex items-center justify-between w-full max-w-6xl mx-auto">
                   <div className="text-sm text-default-600">

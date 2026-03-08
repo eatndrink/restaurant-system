@@ -10,10 +10,36 @@ import EditUserModal from './components/edit-user-modal'
 import UserTableSkeleton from './components/user-table-skeleton'
 import ConfirmationModals from './components/user-confirmation-modals'
 
+import { PermissionGate } from '@/components/auth/PermissionGate'
+import { PermissionDeniedState } from '@/components/auth/PermissionDeniedState'
 import { DataTable } from '@/components/ui/data-table'
+import { usePermissions } from '@/lib/client/hooks/usePermissions'
 import { useUsers, useUpdateUser, useDeleteUser } from '@/lib/client/queries/user.query'
 
 export default function UserManagementPage() {
+  return (
+    <PermissionGate
+      permission="users.read"
+      fallback={
+        <PermissionDeniedState
+          title="Users unavailable"
+          description="You need user read access to view and manage employee accounts."
+        />
+      }
+    >
+      <UserManagementPageContent />
+    </PermissionGate>
+  )
+}
+
+function UserManagementPageContent() {
+  const { hasPermission } = usePermissions()
+  const canReadRoles = hasPermission('roles.read')
+  const canCreateUser = hasPermission('users.create') && canReadRoles
+  const canEditUser = hasPermission('users.update') && canReadRoles
+  const canToggleUser = hasPermission('users.update')
+  const canDeleteUser = hasPermission('users.delete')
+
   // State for modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
@@ -131,9 +157,12 @@ export default function UserManagementPage() {
       handleToggleStatusClick,
       handleDeleteUserClick,
       loadingUsers.updating.has(user.id),
-      loadingUsers.deleting.has(user.id)
+      loadingUsers.deleting.has(user.id),
+      canEditUser,
+      canToggleUser,
+      canDeleteUser
     )
-  }, [handleEditUser, handleToggleStatusClick, handleDeleteUserClick, loadingUsers.updating, loadingUsers.deleting])
+  }, [canDeleteUser, canEditUser, canToggleUser, handleEditUser, handleToggleStatusClick, handleDeleteUserClick, loadingUsers.updating, loadingUsers.deleting])
 
   // Loading state
   if (isLoading) {
@@ -162,13 +191,15 @@ export default function UserManagementPage() {
             Manage employee accounts and role assignments
           </p>
         </div>
-        <Button
-          color="primary"
-          startContent={<PlusIcon size={20} />}
-          onPress={handleCreateUser}
-        >
-          Add User
-        </Button>
+        {canCreateUser && (
+          <Button
+            color="primary"
+            startContent={<PlusIcon size={20} />}
+            onPress={handleCreateUser}
+          >
+            Add User
+          </Button>
+        )}
       </div>
 
       {/* Data Table */}
@@ -186,28 +217,33 @@ export default function UserManagementPage() {
       />
 
       {/* Add User Modal */}
-      <AddUserModal
-        isOpen={isAddModalOpen}
-        onClose={handleCloseModal}
-        onSuccess={handleModalSuccess}
-      />
+      {canCreateUser && isAddModalOpen && (
+        <AddUserModal
+          isOpen={isAddModalOpen}
+          onClose={handleCloseModal}
+          onSuccess={handleModalSuccess}
+        />
+      )}
 
-      {/* Edit User Modal */}
-      <EditUserModal
-        isOpen={isEditModalOpen}
-        onClose={handleCloseModal}
-        onSuccess={handleModalSuccess}
-        user={selectedUser}
-      />
+      {canEditUser && isEditModalOpen && (
+        <EditUserModal
+          isOpen={isEditModalOpen}
+          onClose={handleCloseModal}
+          onSuccess={handleModalSuccess}
+          user={selectedUser}
+        />
+      )}
 
       {/* Confirmation Modals */}
-      <ConfirmationModals
-        confirmAction={confirmAction}
-        loadingUsers={loadingUsers}
-        onCancel={handleCancelConfirmation}
-        onConfirmToggle={handleConfirmedToggleStatus}
-        onConfirmDelete={handleConfirmedDeleteUser}
-      />
+      {(canToggleUser || canDeleteUser) && (
+        <ConfirmationModals
+          confirmAction={confirmAction}
+          loadingUsers={loadingUsers}
+          onCancel={handleCancelConfirmation}
+          onConfirmToggle={handleConfirmedToggleStatus}
+          onConfirmDelete={handleConfirmedDeleteUser}
+        />
+      )}
     </div>
   )
 }

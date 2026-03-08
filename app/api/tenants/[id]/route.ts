@@ -3,11 +3,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 import { tenantIdParamSchema, updateTenantSchema } from '@/lib/server/validations'
 import { tenantController } from '@/lib/server/controllers/tenant.controller'
+import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export async function GET(
+export const GET = withPermission('outlets.manage', async (
   request: NextRequest,
+  _context: unknown,
   { params }: { params: Promise<{ id: string }> }
-) {
+) => {
   try {
     const resolvedParams = await params
 
@@ -29,12 +31,13 @@ export async function GET(
       { status: 500 }
     )
   }
-}
+})
 
-export async function PATCH(
+export const PATCH = withPermission('outlets.manage', async (
   request: NextRequest,
+  _context: unknown,
   { params }: { params: Promise<{ id: string }> }
-) {
+) => {
   try {
     const resolvedParams = await params
 
@@ -66,12 +69,13 @@ export async function PATCH(
       { status: 500 }
     )
   }
-}
+})
 
-export async function DELETE(
+export const DELETE = withPermission('outlets.manage', async (
   request: NextRequest,
+  _context: unknown,
   { params }: { params: Promise<{ id: string }> }
-) {
+) => {
   try {
     const resolvedParams = await params
 
@@ -93,4 +97,4 @@ export async function DELETE(
       { status: 500 }
     )
   }
-}
+})

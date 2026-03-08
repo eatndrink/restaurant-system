@@ -14,9 +14,27 @@ import EditOutletModal from './components/edit-outlet-modal'
 import OutletSettingsModal from './components/outlet-settings-modal'
 import TenantConfirmationModals from './components/tenant-confirmation-modals'
 
+import { PermissionGate } from '@/components/auth/PermissionGate'
+import { PermissionDeniedState } from '@/components/auth/PermissionDeniedState'
 import { useTenants, useDisableTenant } from '@/lib/client/queries/tenant.query'
 
 export default function TenantsManagementPage() {
+  return (
+    <PermissionGate
+      permission="outlets.manage"
+      fallback={
+        <PermissionDeniedState
+          title="Outlets unavailable"
+          description="You need outlet management access to view and manage outlets."
+        />
+      }
+    >
+      <TenantsManagementPageContent />
+    </PermissionGate>
+  )
+}
+
+function TenantsManagementPageContent() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedTenant, setSelectedTenant] = useState<any>(null)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)

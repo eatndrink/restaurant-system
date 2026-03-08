@@ -86,33 +86,39 @@ export const cashBookService = {
       const sessionIds = sessions.map((session) => session.id)
       const { start, end } = getBusinessDayRange(dateStr, timezone)
       const expenseDate = toDateOnly(dateStr)
+      const orderScopeOr: any[] = []
+      const expenseScopeOr: any[] = []
 
       sessionCount = sessions.length
       openingCash = sessions.reduce((sum, session) => sum + (session.openingCash ?? 0), 0)
 
       if (sessionIds.length > 0) {
-        ordersWhere.OR = [{ sessionId: { in: sessionIds } }]
-        expensesWhere.OR = [{ sessionId: { in: sessionIds } }]
+        orderScopeOr.push({ sessionId: { in: sessionIds } })
+        expenseScopeOr.push({ sessionId: { in: sessionIds } })
+      }
 
-        if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
-          ordersWhere.OR.push({
-            sessionId: null,
-            createdAt: { gte: start, lte: end },
-          })
+      if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
+        orderScopeOr.push({
+          sessionId: null,
+          createdAt: { gte: start, lte: end },
+        })
 
-          expensesWhere.OR.push({
-            sessionId: null,
-            date: expenseDate,
-          })
-        }
+        expenseScopeOr.push({
+          sessionId: null,
+          date: expenseDate,
+        })
+      }
+
+      if (orderScopeOr.length > 0) {
+        ordersWhere.OR = orderScopeOr
       } else {
-        ordersWhere.createdAt = { gte: start, lte: end }
-        expensesWhere.date = expenseDate
+        ordersWhere.sessionId = { in: [] as string[] }
+      }
 
-        if (!INCLUDE_LEGACY_NULL_SESSION_DATA) {
-          ordersWhere.sessionId = { not: null }
-          expensesWhere.sessionId = { not: null }
-        }
+      if (expenseScopeOr.length > 0) {
+        expensesWhere.OR = expenseScopeOr
+      } else {
+        expensesWhere.sessionId = { in: [] as string[] }
       }
     }
 

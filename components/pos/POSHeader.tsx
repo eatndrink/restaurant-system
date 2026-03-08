@@ -12,28 +12,51 @@ import { UserMenu } from "./UserMenu"
 import { SessionStatusControl } from "./SessionStatusControl"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
-import { POS_TABS } from "@/lib/shared/constants/navigation"
+import { POS_TABS, canAccessPOSTab } from "@/lib/shared/constants/navigation"
+import { ROUTES } from "@/lib/shared/constants/routes"
 
 export function POSHeader() {
   const pathname = usePathname()
   const router = useRouter()
-  const { hasPermission } = usePermissions()
+  const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions()
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
 
-  const handleTabChange = (key: React.Key) => {
-    router.push(key.toString())
-  }
-
   const visibleTabs = POS_TABS.filter(tab => {
-    if (!tab.permission) return true
-    return hasPermission(tab.permission)
+    return canAccessPOSTab(tab, {
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+    })
+  }).map((tab) => {
+    if (
+      tab.key === 'inventory' &&
+      !hasPermission('products.read') &&
+      hasPermission('ingredients.read')
+    ) {
+      return {
+        ...tab,
+        navigateTo: ROUTES.POS.INVENTORY_INGREDIENTS,
+      }
+    }
+
+    return {
+      ...tab,
+      navigateTo: tab.href,
+    }
   })
 
+  const handleTabChange = (key: React.Key) => {
+    const selectedTab = visibleTabs.find((tab) => tab.key === key)
+    if (selectedTab) {
+      router.push(selectedTab.navigateTo)
+    }
+  }
+
   const selectedTab = useMemo(() => {
-    const exact = visibleTabs.find(tab => tab.href === pathname)
-    if (exact) return exact.href
+    const exact = visibleTabs.find(tab => tab.href === pathname || tab.navigateTo === pathname)
+    if (exact) return exact.key
     const partial = visibleTabs.find(tab => pathname.startsWith(tab.href + '/'))
-    return partial?.href ?? pathname
+    return partial?.key ?? pathname
   }, [pathname, visibleTabs])
 
   return (
@@ -66,7 +89,7 @@ export function POSHeader() {
               const IconComponent = tab.icon
               return (
                 <Tab
-                  key={tab.href}
+                  key={tab.key}
                   title={
                     <div className="flex items-center gap-2">
                       <IconComponent size={18} />
@@ -106,12 +129,12 @@ export function POSHeader() {
               <nav className="flex flex-col gap-1">
                 {visibleTabs.map((tab) => {
                   const IconComponent = tab.icon
-                  const isActive = selectedTab === tab.href
+                  const isActive = selectedTab === tab.key
                   return (
                     <button
-                      key={tab.href}
+                      key={tab.key}
                       onClick={() => {
-                        router.push(tab.href)
+                        router.push(tab.navigateTo)
                         onClose()
                       }}
                       className={`flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors ${

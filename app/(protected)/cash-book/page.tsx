@@ -17,9 +17,12 @@ import { useCashBook } from "@/lib/client/queries/expense.query"
 import { useSessionFilter } from "@/lib/client/hooks/useSessionFilter"
 import { useSessionViewMode } from "@/lib/client/hooks/useSessionViewMode"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_COLORS } from "@/lib/shared/constants/expense.constants"
 import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
+import { EXPENSE_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 function getLocalDateStr(timezone = 'Asia/Karachi') {
     return new Intl.DateTimeFormat('en-CA', {
@@ -51,6 +54,22 @@ function getDateStrInTimezone(date: Date, timezone = 'Asia/Karachi') {
 }
 
 export default function CashBookPage() {
+    return (
+        <PermissionGate
+            permission={EXPENSE_PERMISSIONS.READ}
+            fallback={
+                <PermissionDeniedState
+                    title="Cash book unavailable"
+                    description="You need expense read access to view cash-book summaries."
+                />
+            }
+        >
+            <CashBookPageContent />
+        </PermissionGate>
+    )
+}
+
+function CashBookPageContent() {
     const tenantTimezone = useAuthStore(state => state.tenantSettings?.timezone) || 'Asia/Karachi'
     const [selectedDate, setSelectedDate] = useState(() => getLocalDateStr(tenantTimezone))
     const {

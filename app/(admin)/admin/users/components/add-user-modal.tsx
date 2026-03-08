@@ -14,9 +14,11 @@ import { InputOtp } from '@heroui/input-otp'
 import { Select, SelectItem } from '@heroui/select'
 import { PlusIcon, FloppyDiskIcon } from '@phosphor-icons/react'
 
+import { usePermissions } from '@/lib/client/hooks/usePermissions'
 import { useCreateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
 import { useTenants } from '@/lib/client/queries/tenant.query'
+import { useAuthStore } from '@/lib/client/stores'
 import { addUserFormSchema, type AddUserFormData } from '@/lib/client/validations/user-form.schema'
 import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
 import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
@@ -34,8 +36,16 @@ export default function AddUserModal({
 }: AddUserModalProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const createUserMutation = useCreateUser()
+  const { hasPermission } = usePermissions()
+  const currentTenant = useAuthStore((state) => state.currentTenant)
+  const canManageOutlets = hasPermission('outlets.manage')
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
-  const { data: tenantsData = { tenants: [] }, isLoading: loadingTenants } = useTenants()
+  const { data: tenantsData = { tenants: [] }, isLoading: loadingTenants } = useTenants(undefined, isOpen && canManageOutlets)
+  const tenantOptions = canManageOutlets
+    ? tenantsData.tenants
+    : currentTenant
+      ? [currentTenant]
+      : []
   const avatarField = useMediaUploadField({
     entityType: 'USER',
     initialUrl: null,
@@ -69,7 +79,7 @@ export default function AddUserModal({
       email: '',
       pin: '',
       roleId: '',
-      tenantId: '',
+      tenantId: canManageOutlets ? '' : currentTenant?.id || '',
     },
   })
 
@@ -180,6 +190,8 @@ export default function AddUserModal({
                     isLoading={loadingTenants}
                     isInvalid={!!errors.tenantId}
                     errorMessage={errors.tenantId?.message}
+                    isDisabled={!canManageOutlets}
+                    description={!canManageOutlets ? 'Users created here will stay in your current outlet.' : undefined}
                     variant="flat"
                     selectedKeys={field.value ? new Set([field.value]) : new Set()}
                     onSelectionChange={(keys) => {
@@ -188,7 +200,7 @@ export default function AddUserModal({
                     }}
                     {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
                   >
-                    {tenantsData.tenants.map((tenant) => (
+                    {tenantOptions.map((tenant) => (
                       <SelectItem key={tenant.id}>
                         {tenant.name}
                       </SelectItem>

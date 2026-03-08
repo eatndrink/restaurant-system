@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 import { tenantQuerySchema, createTenantSchema } from '@/lib/server/validations'
 import { tenantController } from '@/lib/server/controllers/tenant.controller'
+import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export async function GET(request: NextRequest) {
+export const GET = withPermission('outlets.manage', async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
     const queryParams = Object.fromEntries(searchParams.entries())
@@ -27,9 +28,9 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})
 
-export async function POST(request: NextRequest) {
+export const POST = withPermission('outlets.manage', async (request: NextRequest) => {
   try {
     const body = await request.json()
     const validation = validateRequest(createTenantSchema, body)
@@ -50,4 +51,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

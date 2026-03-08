@@ -16,9 +16,27 @@ import {
   IngredientsTable,
   IngredientDrawer,
 } from "@/components/pos/inventory"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function IngredientsPage() {
+  return (
+    <PermissionGate
+      permission={INGREDIENT_PERMISSIONS.READ}
+      fallback={
+        <PermissionDeniedState
+          title="Ingredients unavailable"
+          description="You need ingredient read access to view stock and ingredient data."
+        />
+      }
+    >
+      <IngredientsPageContent />
+    </PermissionGate>
+  )
+}
+
+function IngredientsPageContent() {
   const { hasPermission } = usePermissions()
   const [searchQuery, setSearchQuery] = useState("")
 

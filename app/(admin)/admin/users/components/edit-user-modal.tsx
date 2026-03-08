@@ -19,10 +19,12 @@ import { Checkbox } from '@heroui/checkbox'
 import { Avatar } from '@heroui/avatar'
 import { FloppyDiskIcon } from '@phosphor-icons/react'
 
+import { usePermissions } from '@/lib/client/hooks/usePermissions'
 import { editUserFormSchema, type EditUserFormData } from '@/lib/client/validations'
 import { useUpdateUser } from '@/lib/client/queries/user.query'
 import { useRoles } from '@/lib/client/queries/role.query'
 import { useTenants } from '@/lib/client/queries/tenant.query'
+import { useAuthStore } from '@/lib/client/stores'
 import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
 import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
 
@@ -41,9 +43,19 @@ export default function EditUserModal({
 }: EditUserModalProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const updateUserMutation = useUpdateUser()
+  const { hasPermission } = usePermissions()
+  const currentTenant = useAuthStore((state) => state.currentTenant)
+  const canManageOutlets = hasPermission('outlets.manage')
   const { data: roles = [], isLoading: loadingRoles } = useRoles()
-  const { data: tenantsResponse, isLoading: loadingTenants } = useTenants()
-  const tenants = tenantsResponse?.tenants || []
+  const { data: tenantsResponse, isLoading: loadingTenants } = useTenants(undefined, isOpen && canManageOutlets)
+  const selectedTenantOption = user?.tenant
+    ? { id: user.tenant.id, name: user.tenant.name, slug: '' }
+    : currentTenant
+  const tenants = canManageOutlets
+    ? tenantsResponse?.tenants || []
+    : selectedTenantOption
+      ? [selectedTenantOption]
+      : []
   const avatarField = useMediaUploadField({
     entityType: 'USER',
     initialUrl: user?.avatar ?? null,
@@ -213,6 +225,8 @@ export default function EditUserModal({
                     isLoading={loadingTenants}
                     isInvalid={Boolean(errors.tenantId)}
                     errorMessage={errors.tenantId?.message}
+                    isDisabled={!canManageOutlets}
+                    description={!canManageOutlets ? 'You can only keep this user in your current outlet.' : undefined}
                     variant="flat"
                     selectedKeys={field.value ? new Set([field.value]) : new Set()}
                     onSelectionChange={(keys) => {

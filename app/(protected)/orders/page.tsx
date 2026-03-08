@@ -15,15 +15,36 @@ import { useCurrentSession } from "@/lib/client/queries/session.query"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useOrdersSocket } from "@/lib/client/hooks/useOrdersSocket"
 import { useOrdersPage } from "@/lib/client/hooks/orders"
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { OrderFilters, OrderCard, CreateOrderDrawer } from "@/components/pos/orders"
 
 export default function OrdersPage() {
+  return (
+    <PermissionGate
+      permission="orders.read"
+      fallback={
+        <PermissionDeniedState
+          title="Orders unavailable"
+          description="You need order read access to view the live order board."
+        />
+      }
+    >
+      <OrdersPageContent />
+    </PermissionGate>
+  )
+}
+
+function OrdersPageContent() {
   const { currentTenant } = useAuthStore()
+  const { hasPermission } = usePermissions()
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
   const { data: currentSession, isLoading: isLoadingSession } = useCurrentSession()
   const { data: workflowConfig } = useWorkflowConfig()
+  const canCreateOrder = hasPermission('orders.create')
 
   const workflowStatuses = useMemo<OrderStatus[] | undefined>(() => {
     if (!workflowConfig?.statuses) {
@@ -45,7 +66,7 @@ export default function OrdersPage() {
 
   useHotkeys('o', () => {
     if (currentSession) onOpen()
-  }, { enabled: !isOpen, enableOnFormTags: false })
+  }, { enabled: canCreateOrder && !isOpen, enableOnFormTags: false })
 
   const { data, isLoading, error } = useOrders(
     currentSession
@@ -80,15 +101,17 @@ export default function OrdersPage() {
         searchPlaceholder="Search Order ID or Customer Name"
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        actionLabel={currentSession ? "Create New Order" : undefined}
-        onAction={currentSession ? onOpen : undefined}
-        actionEndContent={currentSession ? <Kbd className="ml-1" >O</Kbd> : undefined}
+        actionLabel={currentSession && canCreateOrder ? "Create New Order" : undefined}
+        onAction={currentSession && canCreateOrder ? onOpen : undefined}
+        actionEndContent={currentSession && canCreateOrder ? <Kbd className="ml-1" >O</Kbd> : undefined}
       />
 
-      <CreateOrderDrawer
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-      />
+      {canCreateOrder && (
+        <CreateOrderDrawer
+          isOpen={isOpen}
+          onOpenChange={onOpenChange}
+        />
+      )}
 
       <OrderFilters
         selectedStatus={selectedStatus}

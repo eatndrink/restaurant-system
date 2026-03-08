@@ -1,5 +1,5 @@
 import type { Icon } from "@phosphor-icons/react"
-import type { PermissionString } from '../types/permissions.types'
+import type { PermissionCheck, PermissionString } from '../types/permissions.types'
 
 import {
   HouseIcon,
@@ -24,6 +24,25 @@ export interface POSTab {
   href: string
   icon: Icon
   permission?: PermissionString
+  permissions?: PermissionString[]
+  requireAll?: boolean
+}
+
+export function canAccessPOSTab(
+  tab: POSTab,
+  checks: Pick<PermissionCheck, 'hasPermission' | 'hasAnyPermission' | 'hasAllPermissions'>
+): boolean {
+  if (tab.permission) {
+    return checks.hasPermission(tab.permission)
+  }
+
+  if (tab.permissions && tab.permissions.length > 0) {
+    return tab.requireAll
+      ? checks.hasAllPermissions(tab.permissions)
+      : checks.hasAnyPermission(tab.permissions)
+  }
+
+  return true
 }
 
 export const POS_TABS: POSTab[] = [
@@ -52,7 +71,7 @@ export const POS_TABS: POSTab[] = [
     label: 'Inventory',
     href: ROUTES.POS.INVENTORY,
     icon: PackageIcon,
-    permission: 'products.read',
+    permissions: ['products.read', 'ingredients.read'],
   },
   {
     key: 'history',

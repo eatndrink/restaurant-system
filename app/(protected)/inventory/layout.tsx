@@ -10,39 +10,35 @@ import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useIngredients } from "@/lib/client/queries/ingredient.query"
 import { useStockIntakeDrawer } from "@/lib/client/hooks/inventory"
 import { StockIntakeDrawer } from "@/components/pos/inventory"
-import { INVENTORY_TABS } from "@/lib/shared/constants/navigation"
+import { INVENTORY_TABS, canAccessPOSTab } from "@/lib/shared/constants/navigation"
 import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function InventoryLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
-  const { hasPermission } = usePermissions()
+  const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions()
 
   const visibleTabs = INVENTORY_TABS.filter(tab => {
-    if (!tab.permission) return true
-    return hasPermission(tab.permission)
+    return canAccessPOSTab(tab, {
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+    })
   })
 
   const selectedTab = useMemo(() => {
     const exact = visibleTabs.find(tab => tab.href === pathname)
     if (exact) return exact.href
-    return visibleTabs[0]?.href ?? pathname
+    const partial = visibleTabs.find(tab => pathname.startsWith(tab.href + '/'))
+    return partial?.href ?? pathname
   }, [pathname, visibleTabs])
 
   const handleTabChange = (key: React.Key) => {
     router.push(key.toString())
   }
 
-  const { data: ingredientsData } = useIngredients()
-  const {
-    isOpen: isStockIntakeOpen,
-    onOpen: openStockIntake,
-    onOpenChange: onStockIntakeChange,
-    handleSubmit: handleStockIntakeSubmit,
-    isSubmitting: isStockIntakeSubmitting,
-  } = useStockIntakeDrawer()
-
-  const canRestock = hasPermission(INGREDIENT_PERMISSIONS.UPDATE)
+  const canReadIngredients = hasPermission(INGREDIENT_PERMISSIONS.READ)
+  const canRestock = canReadIngredients && hasPermission(INGREDIENT_PERMISSIONS.UPDATE)
 
   return (
     <div className="space-y-4">
@@ -51,18 +47,7 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
           <PackageIcon size={32} weight="duotone" className="text-foreground" />
           <h1 className="text-2xl font-bold">Inventory</h1>
         </div>
-        {canRestock && (
-          <Button
-            size="sm"
-            variant="flat"
-            color="secondary"
-            radius="lg"
-            startContent={<ArrowFatLineUpIcon size={16} weight="duotone" />}
-            onPress={openStockIntake}
-          >
-            Stock Intake
-          </Button>
-        )}
+        {canRestock && <InventoryStockIntakeControl />}
       </div>
 
       <div className="overflow-x-auto scrollbar-hide">
@@ -92,6 +77,32 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
       </div>
 
       {children}
+    </div>
+  )
+}
+
+function InventoryStockIntakeControl() {
+  const {
+    isOpen: isStockIntakeOpen,
+    onOpen: openStockIntake,
+    onOpenChange: onStockIntakeChange,
+    handleSubmit: handleStockIntakeSubmit,
+    isSubmitting: isStockIntakeSubmitting,
+  } = useStockIntakeDrawer()
+  const { data: ingredientsData } = useIngredients(undefined, isStockIntakeOpen)
+
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="flat"
+        color="secondary"
+        radius="lg"
+        startContent={<ArrowFatLineUpIcon size={16} weight="duotone" />}
+        onPress={openStockIntake}
+      >
+        Stock Intake
+      </Button>
 
       <StockIntakeDrawer
         isOpen={isStockIntakeOpen}
@@ -100,6 +111,6 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
         onSubmit={handleStockIntakeSubmit}
         isLoading={isStockIntakeSubmitting}
       />
-    </div>
+    </>
   )
 }

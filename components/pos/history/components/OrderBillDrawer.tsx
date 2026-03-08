@@ -13,6 +13,7 @@ import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_COLORS
 } from "@/lib/shared/constants/order.constants"
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
 import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
 import { buildBillReceiptData } from "@/lib/client/utils/receipt.builder"
@@ -25,11 +26,12 @@ interface OrderBillDrawerProps {
 }
 
 export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawerProps) {
+  const { hasPermission } = usePermissions()
   const { printContent } = usePrintFrame()
   const tenantSettings = useAuthStore(s => s.tenantSettings)
   const currentTenant = useAuthStore(s => s.currentTenant)
 
-  if (!order) return null
+  if (!order || !hasPermission('orders.read')) return null
 
   const handlePrint = () => {
     if (!tenantSettings || !currentTenant) return

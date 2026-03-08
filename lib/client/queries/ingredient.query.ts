@@ -21,10 +21,11 @@ export const INGREDIENT_QUERY_KEYS = {
   detail: (id: string) => [...INGREDIENT_QUERY_KEYS.details(), id] as const,
 }
 
-export function useIngredients(params?: IngredientQueryParams) {
+export function useIngredients(params?: IngredientQueryParams, enabled = true) {
   return useQuery({
     queryKey: INGREDIENT_QUERY_KEYS.list(params),
     queryFn: () => ingredientService.getAll(params),
+    enabled,
   })
 }
 

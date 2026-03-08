@@ -4,7 +4,7 @@ import { createApiError } from '@/lib/server/utils/api.utils'
 import { roleController } from '@/lib/server/controllers/role.controller'
 import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export const GET = withPermission('permissions.read', async (_request: NextRequest, context) => {
+export const GET = withPermission('roles.read', async (_request: NextRequest, context) => {
   try {
     return roleController.getAllPermissions(context)
   } catch (error: any) {

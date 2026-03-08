@@ -21,11 +21,12 @@ export const tenantKeys = {
   detail: (id: string) => [...tenantKeys.all, 'detail', id] as const,
 }
 
-export function useTenants(params?: TenantQueryParams) {
+export function useTenants(params?: TenantQueryParams, enabled = true) {
   return useQuery({
     queryKey: tenantKeys.list(params || {}),
     queryFn: () => tenantService.getAll(params),
     staleTime: 5 * 60 * 1000,
+    enabled,
   })
 }
 

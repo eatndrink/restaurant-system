@@ -44,7 +44,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { user, logout } = useAuthStore()
-  const { hasPermission, hasAnyPermission, isSuperAdmin } = usePermissions()
+  const { hasPermission, isSuperAdmin } = usePermissions()
 
   // Navigation structure
   const navigation: NavigationItem[] = [
@@ -57,13 +57,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       name: 'User Management',
       href: '/admin/users',
       icon: Users,
-      permissions: ['users.read', 'users.create', 'users.update'],
+      permission: 'users.read',
     },
     {
       name: 'Role Management',
       href: '/admin/roles',
       icon: Shield,
-      permissions: ['roles.read', 'roles.create', 'roles.update'],
+      permission: 'roles.read',
     },
     {
       name: 'Outlet Management',
@@ -110,9 +110,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const canAccessItem = (item: NavigationItem) => {
     if (item.permission) {
       return hasPermission(item.permission as any)
-    }
-    if (item.permissions) {
-      return hasAnyPermission(item.permissions as any[])
     }
     return true
   }

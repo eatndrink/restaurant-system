@@ -15,6 +15,8 @@ import { useExpensesPage, useExpenseDrawer } from "@/lib/client/hooks/expenses"
 import { useSessionFilter } from "@/lib/client/hooks/useSessionFilter"
 import { useSessionViewMode } from "@/lib/client/hooks/useSessionViewMode"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { ExpenseFilters, ExpenseDrawer } from "@/components/pos/expenses"
 import { renderExpenseCell } from "@/components/pos/expenses/components/columns"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
@@ -24,6 +26,22 @@ import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constan
 import { EXPENSE_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function ExpensesPage() {
+    return (
+        <PermissionGate
+            permission={EXPENSE_PERMISSIONS.READ}
+            fallback={
+                <PermissionDeniedState
+                    title="Expenses unavailable"
+                    description="You need expense read access to view logged expenses."
+                />
+            }
+        >
+            <ExpensesPageContent />
+        </PermissionGate>
+    )
+}
+
+function ExpensesPageContent() {
     const { hasPermission } = usePermissions()
     const { data: categoriesData } = useExpenseCategories()
 

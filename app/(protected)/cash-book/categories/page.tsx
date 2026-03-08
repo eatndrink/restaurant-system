@@ -12,6 +12,8 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react"
 import { useExpenseCategories } from "@/lib/client/queries/expense.query"
 import { useExpenseCategoriesPage, useExpenseCategoryDrawer } from "@/lib/client/hooks/expenses"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { ExpenseCategoryDrawer } from "@/components/pos/expenses"
 import { renderExpenseCategoryCell } from "@/components/pos/expenses/components/expense-category-columns"
 import { DataTable } from "@/components/ui/data-table"
@@ -19,6 +21,22 @@ import { EXPENSE_CATEGORY_COLUMNS } from "@/lib/shared/constants/expense-categor
 import { EXPENSE_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function ExpenseCategoriesPage() {
+  return (
+    <PermissionGate
+      permission={EXPENSE_PERMISSIONS.READ}
+      fallback={
+        <PermissionDeniedState
+          title="Expense categories unavailable"
+          description="You need expense read access to view expense categories."
+        />
+      }
+    >
+      <ExpenseCategoriesPageContent />
+    </PermissionGate>
+  )
+}
+
+function ExpenseCategoriesPageContent() {
   const { hasPermission } = usePermissions()
   const { data: categoriesData, isLoading } = useExpenseCategories()
 

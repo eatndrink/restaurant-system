@@ -17,9 +17,33 @@ import AddRoleModal from './components/add-role-modal'
 import EditRoleModal from './components/edit-role-modal'
 import RoleConfirmationModals from './components/role-confirmation-modals'
 
+import { PermissionGate } from '@/components/auth/PermissionGate'
+import { PermissionDeniedState } from '@/components/auth/PermissionDeniedState'
+import { usePermissions } from '@/lib/client/hooks/usePermissions'
 import { useRoles, useDeleteRole } from '@/lib/client/queries/role.query'
 
 export default function RoleManagementPage() {
+  return (
+    <PermissionGate
+      permission="roles.read"
+      fallback={
+        <PermissionDeniedState
+          title="Roles unavailable"
+          description="You need role read access to view and manage role definitions."
+        />
+      }
+    >
+      <RoleManagementPageContent />
+    </PermissionGate>
+  )
+}
+
+function RoleManagementPageContent() {
+  const { hasPermission } = usePermissions()
+  const canCreateRole = hasPermission('roles.create')
+  const canUpdateRole = hasPermission('roles.update')
+  const canDeleteRole = hasPermission('roles.delete')
+
   // State for modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
@@ -104,13 +128,15 @@ export default function RoleManagementPage() {
             Configure roles and assign permissions to control system access
           </p>
         </div>
-        <Button
-          color="primary"
-          startContent={<Plus size={20} />}
-          onPress={handleCreateRole}
-        >
-          Create Role
-        </Button>
+        {canCreateRole && (
+          <Button
+            color="primary"
+            startContent={<Plus size={20} />}
+            onPress={handleCreateRole}
+          >
+            Create Role
+          </Button>
+        )}
       </div>
 
       {/* Roles Grid */}
@@ -170,25 +196,29 @@ export default function RoleManagementPage() {
 
                 {/* Actions */}
                 <div className="flex gap-2 pt-2">
-                  <Button
-                    size="sm"
-                    variant="flat"
-                    color="primary"
-                    startContent={<Edit size={16} />}
-                    onPress={() => handleEditRole(role)}
-                    isDisabled={role.name === 'Super Admin'}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="flat"
-                    color="danger"
-                    startContent={<Trash size={16} />}
-                    onPress={() => handleDeleteRoleClick(role)}
-                  >
-                    Delete
-                  </Button>
+                  {canUpdateRole && (
+                    <Button
+                      size="sm"
+                      variant="flat"
+                      color="primary"
+                      startContent={<Edit size={16} />}
+                      onPress={() => handleEditRole(role)}
+                      isDisabled={role.name === 'Super Admin'}
+                    >
+                      Edit
+                    </Button>
+                  )}
+                  {canDeleteRole && (
+                    <Button
+                      size="sm"
+                      variant="flat"
+                      color="danger"
+                      startContent={<Trash size={16} />}
+                      onPress={() => handleDeleteRoleClick(role)}
+                    >
+                      Delete
+                    </Button>
+                  )}
                 </div>
               </div>
             </CardBody>
@@ -196,28 +226,31 @@ export default function RoleManagementPage() {
         ))}
       </div>
 
-      {/* Add Role Modal */}
-      <AddRoleModal
-        isOpen={isAddModalOpen}
-        onClose={handleCloseModal}
-        onSuccess={handleModalSuccess}
-      />
+      {canCreateRole && isAddModalOpen && (
+        <AddRoleModal
+          isOpen={isAddModalOpen}
+          onClose={handleCloseModal}
+          onSuccess={handleModalSuccess}
+        />
+      )}
 
-      {/* Edit Role Modal */}
-      <EditRoleModal
-        isOpen={isEditModalOpen}
-        onClose={handleCloseModal}
-        onSuccess={handleModalSuccess}
-        role={selectedRole}
-      />
+      {canUpdateRole && isEditModalOpen && (
+        <EditRoleModal
+          isOpen={isEditModalOpen}
+          onClose={handleCloseModal}
+          onSuccess={handleModalSuccess}
+          role={selectedRole}
+        />
+      )}
 
-      {/* Confirmation Modals */}
-      <RoleConfirmationModals
-        confirmAction={confirmAction}
-        onCancel={handleCancelConfirmation}
-        onConfirmDelete={handleConfirmedDeleteRole}
-        isDeleting={deleteRoleMutation.isPending}
-      />
+      {canDeleteRole && (
+        <RoleConfirmationModals
+          confirmAction={confirmAction}
+          onCancel={handleCancelConfirmation}
+          onConfirmDelete={handleConfirmedDeleteRole}
+          isDeleting={deleteRoleMutation.isPending}
+        />
+      )}
     </div>
   )
 }

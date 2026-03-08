@@ -7,11 +7,29 @@ import { Card, CardBody } from "@heroui/card"
 import { useTables } from "@/lib/client/queries/table.query"
 import { useTablesPage, useTableDrawer } from "@/lib/client/hooks/tables"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { TableCard, TableFilters, TableDrawer } from "@/components/pos/tables"
 import { TABLE_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function TablesPage() {
+  return (
+    <PermissionGate
+      permission={TABLE_PERMISSIONS.READ}
+      fallback={
+        <PermissionDeniedState
+          title="Tables unavailable"
+          description="You need table read access to view the floor layout."
+        />
+      }
+    >
+      <TablesPageContent />
+    </PermissionGate>
+  )
+}
+
+function TablesPageContent() {
   const { hasPermission } = usePermissions()
   const { data: tables, isLoading, error } = useTables()
 

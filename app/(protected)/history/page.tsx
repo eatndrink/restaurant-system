@@ -7,6 +7,8 @@ import { ClockCounterClockwiseIcon } from "@phosphor-icons/react"
 import { Button } from "@heroui/button"
 
 import { useHistoryPage, useHistoryDrawer } from "@/lib/client/hooks/history"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { DataTable } from "@/components/ui/data-table"
@@ -16,6 +18,22 @@ import { HISTORY_COLUMNS } from "@/lib/shared/constants/history.constants"
 import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
 
 export default function HistoryPage() {
+  return (
+    <PermissionGate
+      permission="orders.read"
+      fallback={
+        <PermissionDeniedState
+          title="History unavailable"
+          description="You need order read access to review order history."
+        />
+      }
+    >
+      <HistoryPageContent />
+    </PermissionGate>
+  )
+}
+
+function HistoryPageContent() {
   const {
     viewMode,
     handleViewModeChange,

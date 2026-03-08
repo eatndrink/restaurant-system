@@ -70,7 +70,10 @@ export const renderUserCell = (
   onToggleStatus?: (user: User) => void,
   onDelete?: (user: User) => void,
   isUpdating?: boolean,
-  isDeleting?: boolean
+  isDeleting?: boolean,
+  canEdit = true,
+  canToggleStatus = true,
+  canDelete = true
 ): React.ReactNode => {
   const cellValue = user[columnKey as keyof User]
 
@@ -169,36 +172,42 @@ export const renderUserCell = (
     case "actions":
       return (
         <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="flat"
-            color="primary"
-            startContent={<Edit size={16} />}
-            onPress={() => onEdit?.(user)}
-          >
-            Edit
-          </Button>
-          <Button
-            size="sm"
-            variant="flat"
-            color={user.isActive ? "warning" : "success"}
-            onPress={() => onToggleStatus?.(user)}
-            isLoading={isUpdating}
-            spinner={<div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
-          >
-            {user.isActive ? 'Disable' : 'Enable'}
-          </Button>
-          <Button
-            size="sm"
-            variant="flat"
-            color="danger"
-            startContent={isDeleting ? undefined : <TrashIcon size={16} />}
-            onPress={() => onDelete?.(user)}
-            isLoading={isDeleting}
-            spinner={<div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
-          >
-            Delete
-          </Button>
+          {canEdit && (
+            <Button
+              size="sm"
+              variant="flat"
+              color="primary"
+              startContent={<Edit size={16} />}
+              onPress={() => onEdit?.(user)}
+            >
+              Edit
+            </Button>
+          )}
+          {canToggleStatus && (
+            <Button
+              size="sm"
+              variant="flat"
+              color={user.isActive ? "warning" : "success"}
+              onPress={() => onToggleStatus?.(user)}
+              isLoading={isUpdating}
+              spinner={<div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
+            >
+              {user.isActive ? 'Disable' : 'Enable'}
+            </Button>
+          )}
+          {canDelete && (
+            <Button
+              size="sm"
+              variant="flat"
+              color="danger"
+              startContent={isDeleting ? undefined : <TrashIcon size={16} />}
+              onPress={() => onDelete?.(user)}
+              isLoading={isDeleting}
+              spinner={<div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
+            >
+              Delete
+            </Button>
+          )}
         </div>
       )
 

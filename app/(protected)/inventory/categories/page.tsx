@@ -16,9 +16,27 @@ import {
   CategoriesTable,
   CategoryDrawer,
 } from "@/components/pos/inventory"
+import { PermissionGate } from "@/components/auth/PermissionGate"
+import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { CATEGORY_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 export default function CategoriesPage() {
+  return (
+    <PermissionGate
+      permission={CATEGORY_PERMISSIONS.READ}
+      fallback={
+        <PermissionDeniedState
+          title="Categories unavailable"
+          description="You need product read access to view product categories."
+        />
+      }
+    >
+      <CategoriesPageContent />
+    </PermissionGate>
+  )
+}
+
+function CategoriesPageContent() {
   const { hasPermission } = usePermissions()
   const [searchQuery, setSearchQuery] = useState("")
 
