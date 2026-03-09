@@ -1,120 +1,69 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@heroui/button'
 import { Card, CardBody } from '@heroui/card'
+import { Input } from '@heroui/input'
 import { InputOtp } from '@heroui/input-otp'
-import { Avatar } from '@heroui/avatar'
-import { Select, SelectItem } from '@heroui/select'
-import { Switch } from '@heroui/switch'
-import { Crown } from '@phosphor-icons/react'
 
 import { ROUTES } from '@/lib/shared/constants/routes'
 import { toast } from '@/lib/client/toast'
-import { useActiveEmployees, useLoginWithPin, useTenants } from '@/lib/client/queries'
-import { loginFormSchema, type LoginFormData } from '@/lib/client/validations/auth.schema'
-
-interface Employee {
-  id: string
-  name: string
-  email: string
-  avatar: string | null
-  role: string
-  tenantId: string | null
-  isGlobal?: boolean
-}
+import { useStaffLogin } from '@/lib/client/queries'
+import { useAuthStore } from '@/lib/client/stores'
+import { staffLoginFormSchema, type StaffLoginFormData } from '@/lib/client/validations/auth.schema'
+import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 
 export default function LoginPage() {
-  const [showSuperAdmin, setShowSuperAdmin] = useState(false)
   const router = useRouter()
+  const { user } = useAuthStore()
+  const staffLoginMutation = useStaffLogin()
 
-  // React Hook Form setup
-  const form = useForm<LoginFormData>({
-    resolver: zodResolver(loginFormSchema),
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+    watch,
+  } = useForm<StaffLoginFormData>({
+    resolver: zodResolver(staffLoginFormSchema),
     defaultValues: {
-      tenantId: '',
-      userId: '',
+      outletCode: '',
+      staffCode: '',
       pin: ''
     }
   })
 
-  const { handleSubmit, watch, setValue, control, formState: { errors } } = form
-  const watchedValues = watch()
-
-  // Queries
-  const { data: tenantsResponse, isLoading: tenantsLoading } = useTenants()
-  const tenants = tenantsResponse?.tenants ?? []
-
-  const shouldFetchEmployees = showSuperAdmin || !!watchedValues.tenantId
-  const { data: employees = [], isLoading: employeesLoading } = useActiveEmployees(
-    showSuperAdmin ? undefined : (watchedValues.tenantId || undefined),
-    false,
-    showSuperAdmin,
-    shouldFetchEmployees
-  )
-
-  // Mutations
-  const loginMutation = useLoginWithPin()
-
-  // Auto-select Super Admin user when entering super admin mode
   useEffect(() => {
-    if (showSuperAdmin && employees.length > 0 && !watchedValues.userId) {
-      // Find the first Super Admin user and auto-select
-      const superAdmin = employees.find((emp: Employee) => emp.isGlobal)
-      if (superAdmin) {
-        setValue('userId', superAdmin.id)
-      }
-    }
-  }, [showSuperAdmin, employees, watchedValues.userId, setValue])
+    if (!user) return
 
-  const handleTenantChange = (tenantId: string) => {
-    setValue('tenantId', tenantId)
-    setValue('userId', '') // Reset user selection when tenant changes
-    setValue('pin', '') // Reset PIN when tenant changes
-    setShowSuperAdmin(false) // Reset super admin mode
-  }
-
-  const handleSuperAdminToggle = () => {
-    const newShowSuperAdmin = !showSuperAdmin
-    setShowSuperAdmin(newShowSuperAdmin)
-    setValue('tenantId', '') // Clear tenant selection for super admin
-    setValue('userId', '') // Reset user selection
-    setValue('pin', '') // Reset PIN
-
-    // Auto-select Super Admin user when entering super admin mode
-    // We'll set this after the employees data loads
-  }
-
-  const onSubmit = async (data: LoginFormData) => {
-    // For regular employees, tenant is required
-    if (!showSuperAdmin && !data.tenantId) {
-      toast.warning('Missing Information', 'Please select outlet')
+    if (user.mustChangePassword) {
+      router.replace(ROUTES.AUTH.ADMIN_RESET_PASSWORD)
       return
     }
 
+    if (user.roles.some(role => role.name === 'Super Admin')) {
+      router.replace(ROUTES.ADMIN.DASHBOARD)
+      return
+    }
+
+    router.replace(ROUTES.POS.DASHBOARD)
+  }, [router, user])
+
+  const values = watch()
+
+  const onSubmit = async (data: StaffLoginFormData) => {
     try {
-      await loginMutation.mutateAsync({
-        tenantId: showSuperAdmin ? null : (data.tenantId || null), // null for super admin
-        userId: data.userId,
+      const response = await staffLoginMutation.mutateAsync({
+        outletCode: normalizeAuthCode(data.outletCode),
+        staffCode: normalizeAuthCode(data.staffCode),
         pin: data.pin
       })
 
-      const selectedEmployee = employees.find((emp: Employee) => emp.id === data.userId)
-      const selectedTenantData = tenants.find(tenant => tenant.id === data.tenantId)
-
-      if (selectedEmployee?.isGlobal) {
-        toast.success('Welcome back!', `Logged in as ${selectedEmployee.name} - Super Admin Access`)
-        router.push(ROUTES.ADMIN.DASHBOARD) // Super admin goes to admin panel
-      } else {
-        toast.success(
-          'Welcome back!',
-          `Logged in as ${selectedEmployee?.name || 'User'}${selectedTenantData?.name ? ` at ${selectedTenantData.name}` : ''}`
-        )
-        router.push(ROUTES.POS.DASHBOARD) // Regular users go to dashboard
-      }
+      toast.success('Welcome back!', `Signed in as ${response.user.name}`)
+      router.push(ROUTES.POS.DASHBOARD)
     } catch (error: any) {
       const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Login failed. Please try again.'
       toast.error('Login Failed', errorMessage)
@@ -122,247 +71,162 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-grow">
-      {/* Left side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 lg:p-8">
-        <div className="w-full max-w-md">
-          <Card radius="lg" shadow="lg">
+    <div className="min-h-screen w-full bg-background text-foreground">
+      <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,460px)_minmax(0,1fr)]">
+        <div className="relative flex items-center justify-center overflow-hidden border-b border-divider px-4 py-10 lg:border-b-0 lg:border-r lg:px-10">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.1),_transparent_42%),linear-gradient(180deg,_rgba(15,23,42,0.98),_rgba(2,6,23,1))]" />
+
+          <Card radius="lg" shadow="lg" className="relative z-10 w-full max-w-md border border-white/8 bg-content1/88 backdrop-blur">
             <CardBody className="gap-6 p-8">
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-                <div className="text-center">
-                  <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center mx-auto mb-2">
-                    <span className="text-white font-bold text-lg">RFC</span>
+                <div className="space-y-4">
+                  <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-default-500">
+                    Terminal Login
                   </div>
-                  <h1 className="text-2xl font-bold">RFC Restaurant POS</h1>
-                  <p className="text-default-500 mt-2">Employee Login</p>
+
+                  <div>
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/12 text-xl font-bold text-primary">
+                      RFC
+                    </div>
+                    <h1 className="text-3xl font-semibold tracking-tight">Staff Login</h1>
+                    <p className="mt-2 text-sm leading-6 text-default-500">
+                      Use your assigned login details to access the outlet terminal.
+                    </p>
+                  </div>
                 </div>
 
-                {/* Super Admin Toggle */}
-                <div className="flex items-center justify-center gap-2 py-2">
-                  <Switch
-                    size="sm"
-                    isSelected={showSuperAdmin}
-                    onValueChange={handleSuperAdminToggle}
-                    startContent={<Crown size={16} />}
-                    color="warning"
-                  />
-                  <span className="text-sm text-default-600">
-                    {showSuperAdmin ? 'Super Admin Access' : 'Regular Employee'}
-                  </span>
-                </div>
-
-                {/* Outlet Selection - Hide for Super Admin */}
-                {!showSuperAdmin && (
-                  <Select
-                    label="Select Outlet"
-                    placeholder="Choose your outlet"
-                    selectedKeys={watchedValues.tenantId ? [watchedValues.tenantId] : []}
-                    onSelectionChange={(keys) => {
-                      const selected = Array.from(keys)[0] as string
-                      handleTenantChange(selected)
-                    }}
-                    isLoading={tenantsLoading}
-                    radius="lg"
-                    variant="flat"
-                    isInvalid={!!errors.tenantId}
-                    errorMessage={errors.tenantId?.message}
-                    renderValue={(items) => {
-                      return items.map((item) => {
-                        const tenant = tenants.find(t => t.id === item.key)
-                        return tenant ? (
-                          <div key={item.key} className="flex items-center gap-2">
-                            <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
-                              <span className="text-xs font-medium text-primary">
-                                {tenant.name.charAt(0)}
-                              </span>
-                            </div>
-                            <span>{tenant.name}</span>
-                          </div>
-                        ) : null
-                      })
-                    }}
-                  >
-                    {tenants.map((tenant) => (
-                      <SelectItem
-                        key={tenant.id}
-                        startContent={
-                          <div className="w-6 h-6 bg-primary/20 rounded flex items-center justify-center">
-                            <span className="text-xs font-medium text-primary">
-                              {tenant.name.charAt(0)}
-                            </span>
-                          </div>
-                        }
-                      >
-                        <div className="flex flex-col">
-                          <span>{tenant.name}</span>
-                          <span className="text-xs text-default-400">{tenant.address}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </Select>
-                )}
-
-                {/* Employee Selection */}
-                <Select
-                  label={showSuperAdmin ? "Super Admin Login" : "Select Your Profile"}
-                  placeholder={showSuperAdmin ? "Super Administrator" : "Choose your account"}
-                  selectedKeys={watchedValues.userId ? [watchedValues.userId] : []}
-                  onSelectionChange={(keys) => {
-                    const selected = Array.from(keys)[0] as string
-                    setValue('userId', selected)
-                    setValue('pin', '') // Reset PIN when user changes
-                  }}
-                  isDisabled={!showSuperAdmin && !watchedValues.tenantId}
-                  isLoading={employeesLoading}
-                  isInvalid={!!errors.userId}
-                  errorMessage={errors.userId?.message}
-                  radius="lg"
-                  variant="flat"
-                  renderValue={(items) => {
-                    return items.map((item) => {
-                      const employee = employees.find((emp: Employee) => emp.id === item.key)
-                      return employee ? (
-                        <div key={item.key} className="flex items-center gap-2">
-                          <Avatar
-                            src={employee.avatar || undefined}
-                            name={employee.name}
-                            size="sm"
-                          />
-                          <div className="flex items-center gap-1">
-                            <span>{employee.name}</span>
-                            {employee.isGlobal && (
-                              <Crown size={14} className="text-warning" />
-                            )}
-                          </div>
-                        </div>
-                      ) : null
-                    })
-                  }}
-                >
-                  {employees.map((employee: Employee) => (
-                    <SelectItem
-                      key={employee.id}
-                      startContent={
-                        <Avatar
-                          src={employee.avatar || undefined}
-                          name={employee.name}
-                          size="sm"
-                        />
-                      }
-                    >
-                      <div className="flex flex-col">
-                        <div className="flex items-center gap-2">
-                          <span>{employee.name}</span>
-                          {employee.isGlobal && (
-                            <Crown size={14} className="text-warning" />
-                          )}
-                        </div>
-                        <span className="text-xs text-default-400">{employee.role}</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </Select>
-
-                {/* PIN Input */}
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-foreground">
-                    Enter your 6-digit PIN
-                  </p>
-                  <div className="flex justify-center">
-                    <Controller
-                      control={control}
-                      name="pin"
-                      render={({ field }) => (
-                        <InputOtp
-                          {...field}
-                          length={6}
-                          size="lg"
-                          isDisabled={!watchedValues.userId}
-                          isInvalid={!!errors.pin}
-                          errorMessage={errors.pin?.message}
-                          radius="lg"
-                          variant="flat"
-                          classNames={{
-                            base: "gap-3",
-                            input: "text-center text-lg font-semibold",
-                          }}
-                        />
-                      )}
-                      rules={{
-                        required: "PIN is required",
-                        minLength: {
-                          value: 6,
-                          message: "PIN must be 6 digits",
-                        },
-                        pattern: {
-                          value: /^\d{6}$/,
-                          message: "PIN must contain only numbers",
-                        },
-                      }}
+                <Controller
+                  name="outletCode"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      label="Outlet Code"
+                      placeholder="Enter outlet login code"
+                      value={field.value}
+                      onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
+                      isInvalid={!!errors.outletCode}
+                      errorMessage={errors.outletCode?.message}
+                      radius="lg"
+                      variant="flat"
                     />
+                  )}
+                />
+
+                <Controller
+                  name="staffCode"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      label="Staff Code"
+                      placeholder="Enter your staff code"
+                      value={field.value}
+                      onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
+                      isInvalid={!!errors.staffCode}
+                      errorMessage={errors.staffCode?.message}
+                      radius="lg"
+                      variant="flat"
+                    />
+                  )}
+                />
+
+                <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="staff-pin-input" className="text-sm font-medium text-foreground">
+                      PIN
+                    </label>
+                    <div className="flex justify-center">
+                      <Controller
+                        name="pin"
+                        control={control}
+                        render={({ field }) => (
+                          <InputOtp
+                            {...field}
+                            id="staff-pin-input"
+                            length={6}
+                            variant="flat"
+                            size="md"
+                            isInvalid={!!errors.pin}
+                            classNames={{
+                              base: "gap-2 sm:gap-3",
+                              input: "text-center text-base font-semibold",
+                            }}
+                          />
+                        )}
+                      />
+                    </div>
+                    {errors.pin && (
+                      <p className="text-center text-tiny text-danger">{errors.pin.message}</p>
+                    )}
+                    <p className="text-center text-tiny text-default-500">
+                      Enter your 6-digit staff PIN.
+                    </p>
                   </div>
                 </div>
 
                 <Button
-                  type="submit"
                   color="primary"
-                  size="lg"
+                  type="submit"
                   radius="lg"
-                  className="w-full"
-                  isLoading={loginMutation.isPending}
-                  isDisabled={(!showSuperAdmin && !watchedValues.tenantId) || !watchedValues.userId || watchedValues.pin.length !== 6}
+                  isLoading={staffLoginMutation.isPending}
+                  isDisabled={!values.outletCode || !values.staffCode || values.pin.length !== 6}
+                  className="h-12 font-semibold"
                 >
                   Sign In
                 </Button>
 
-                {/* Login Credentials Helper */}
                 <div className="text-center text-sm text-default-500">
-                  <div className="space-y-1">
-                    <p>Test Credentials:</p>
-                    {showSuperAdmin ? (
-                      <p className="text-xs text-warning">Super Admin: PIN 000000</p>
-                    ) : (
-                      <>
-                        <p className="text-xs">Managers: PIN 111111</p>
-                        <p className="text-xs">Cashiers: PIN 222222</p>
-                        <p className="text-xs">Waiters: PIN 333333</p>
-                      </>
-                    )}
-                  </div>
+                  Need admin access?{' '}
+                  <Link href={ROUTES.AUTH.ADMIN_LOGIN} className="font-medium text-primary">
+                    Admin Login
+                  </Link>
                 </div>
               </form>
             </CardBody>
           </Card>
         </div>
-      </div>
 
-      {/* Right side - Preview (hidden on mobile) */}
-      <div className="hidden lg:block lg:w-1/2 relative">
-        <div className="absolute inset-0 m-8 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-lg flex items-center justify-center">
-          <div className="text-center text-white p-8">
-            <div className="w-24 h-24 bg-white/20 rounded-lg flex items-center justify-center mx-auto mb-4">
-              <span className="text-4xl">🍽️</span>
+        <div className="relative hidden overflow-hidden lg:flex">
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,_rgba(15,23,42,1)_0%,_rgba(9,14,26,1)_48%,_rgba(17,24,39,0.98)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_20%,_rgba(56,189,248,0.1),_transparent_30%),radial-gradient(circle_at_78%_22%,_rgba(148,163,184,0.08),_transparent_26%),radial-gradient(circle_at_70%_78%,_rgba(255,255,255,0.05),_transparent_22%)]" />
+
+          <div className="relative z-10 flex w-full flex-col justify-between p-14 text-white">
+            <div className="max-w-2xl space-y-6">
+              <div className="inline-flex items-center rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.24em] text-slate-300">
+                RFC POS
+              </div>
+              <div className="space-y-3">
+                <h2 className="max-w-3xl text-4xl font-semibold leading-tight text-white/92">
+                  Terminal access, reduced to the essentials.
+                </h2>
+                <p className="max-w-xl text-base leading-7 text-white/60">
+                  A clean sign-in surface for shared devices, with outlet context and permissions applied immediately after authentication.
+                </p>
+              </div>
             </div>
-            <h2 className="text-2xl font-bold mb-2">Multi-Tenant POS System</h2>
-            <p className="text-white/80 mb-6">
-              Streamline operations across all your restaurant outlets with secure role-based access
-            </p>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="bg-white/10 p-3 rounded-lg">
-                <div className="font-semibold">Fast Orders</div>
-                <div className="text-white/60">Quick order processing</div>
+
+            <div className="grid max-w-3xl gap-4 md:grid-cols-3">
+              <div className="rounded-3xl border border-white/8 bg-white/[0.04] p-5 backdrop-blur-sm">
+                <div className="text-xs uppercase tracking-[0.2em] text-slate-300">Shared</div>
+                <div className="mt-3 text-lg font-semibold text-white/92">Device ready</div>
+                <p className="mt-2 text-sm leading-6 text-white/58">
+                  Fast handoff for outlet terminals used across shifts.
+                </p>
               </div>
-              <div className="bg-white/10 p-3 rounded-lg">
-                <div className="font-semibold">Multi-Outlet</div>
-                <div className="text-white/60">Manage multiple locations</div>
+              <div className="rounded-3xl border border-white/8 bg-white/[0.04] p-5 backdrop-blur-sm">
+                <div className="text-xs uppercase tracking-[0.2em] text-slate-300">Context</div>
+                <div className="mt-3 text-lg font-semibold text-white/92">Outlet aware</div>
+                <p className="mt-2 text-sm leading-6 text-white/58">
+                  Each sign-in lands in the correct outlet scope automatically.
+                </p>
               </div>
-              <div className="bg-white/10 p-3 rounded-lg">
-                <div className="font-semibold">Real-time Reports</div>
-                <div className="text-white/60">Live sales analytics</div>
-              </div>
-              <div className="bg-white/10 p-3 rounded-lg">
-                <div className="font-semibold">Role Management</div>
-                <div className="text-white/60">Secure access control</div>
+              <div className="rounded-3xl border border-white/8 bg-white/[0.04] p-5 backdrop-blur-sm">
+                <div className="text-xs uppercase tracking-[0.2em] text-slate-300">Access</div>
+                <div className="mt-3 text-lg font-semibold text-white/92">Role filtered</div>
+                <p className="mt-2 text-sm leading-6 text-white/58">
+                  Permissions remain aligned with the assigned staff role.
+                </p>
               </div>
             </div>
           </div>

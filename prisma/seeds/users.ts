@@ -18,6 +18,7 @@ export async function seedUsers() {
 
   // Hash PINs
   const adminPin = await bcrypt.hash('000000', 10) // Super Admin PIN: 000000
+  const adminPassword = await bcrypt.hash(process.env.INITIAL_SUPER_ADMIN_PASSWORD || 'ChangeMe123456', 10)
   const managerPin = await bcrypt.hash('111111', 10) // Manager PIN: 111111
   const cashierPin = await bcrypt.hash('222222', 10) // Cashier PIN: 222222
   const waiterPin = await bcrypt.hash('333333', 10) // Waiter PIN: 333333
@@ -28,6 +29,8 @@ export async function seedUsers() {
       email: 'admin@rfcrestaurant.com',
       name: 'Super Administrator',
       pin: adminPin,
+      passwordHash: adminPassword,
+      mustChangePassword: true,
       tenantId: null, // Super admin has no specific tenant
       roles: [superAdminRole]
     },
@@ -36,6 +39,7 @@ export async function seedUsers() {
     {
       email: 'manager.downtown@rfcrestaurant.com', 
       name: 'Downtown Manager',
+      staffCode: 'DOWMGR',
       pin: managerPin,
       tenantId: downtownTenant?.id,
       roles: [managerRole]
@@ -43,6 +47,7 @@ export async function seedUsers() {
     {
       email: 'cashier.downtown@rfcrestaurant.com',
       name: 'Downtown Cashier',
+      staffCode: 'DWTCASH',
       pin: cashierPin,
       tenantId: downtownTenant?.id,
       roles: [cashierRole]
@@ -50,6 +55,7 @@ export async function seedUsers() {
     {
       email: 'waiter.downtown@rfcrestaurant.com',
       name: 'Downtown Waiter',
+      staffCode: 'DWTWAIT',
       pin: waiterPin,
       tenantId: downtownTenant?.id,
       roles: [waiterRole]
@@ -59,6 +65,7 @@ export async function seedUsers() {
     {
       email: 'manager.mall@rfcrestaurant.com',
       name: 'Mall Manager', 
+      staffCode: 'MALMGR',
       pin: managerPin,
       tenantId: mallTenant?.id,
       roles: [managerRole]
@@ -66,6 +73,7 @@ export async function seedUsers() {
     {
       email: 'cashier.mall@rfcrestaurant.com',
       name: 'Mall Cashier',
+      staffCode: 'MALCASH',
       pin: cashierPin,
       tenantId: mallTenant?.id,
       roles: [cashierRole]
@@ -73,6 +81,7 @@ export async function seedUsers() {
     {
       email: 'waiter.mall@rfcrestaurant.com',
       name: 'Mall Waiter',
+      staffCode: 'MALWAIT',
       pin: waiterPin,
       tenantId: mallTenant?.id,
       roles: [waiterRole]
@@ -98,10 +107,9 @@ export async function seedUsers() {
 
   console.log(`✅ Created ${users.length} users`)
   console.log('\n📋 Login Credentials:')
-  console.log('🔑 Super Admin: admin@rfcrestaurant.com PIN: 000000')
-  console.log('🔑 Managers: PIN 111111')
-  console.log('🔑 Cashiers: PIN 222222') 
-  console.log('🔑 Waiters: PIN 333333')
+  console.log('🔑 Super Admin: admin@rfcrestaurant.com / ChangeMe123456')
+  console.log('🔑 Downtown staff login: DWTN01 + DOWMGR/DWTCASH/DWTWAIT + PIN')
+  console.log('🔑 Mall staff login: MALL01 + MALMGR/MALCASH/MALWAIT + PIN')
   
   return users.length
 }

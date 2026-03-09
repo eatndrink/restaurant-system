@@ -8,10 +8,6 @@ import { userService } from '../services/user.service'
 // Query Keys
 export const userKeys = {
   all: ['users'] as const,
-  employees: (tenantId?: string) => 
-    tenantId 
-      ? [...userKeys.all, 'employees', tenantId] as const
-      : [...userKeys.all, 'employees'] as const,
 }
 
 // Queries
@@ -23,15 +19,6 @@ export function useUsers() {
   })
 }
 
-export function useActiveEmployees(tenantId?: string, includeGlobal = false, onlyGlobal = false, enabled = true) {
-  return useQuery({
-    queryKey: [...userKeys.employees(tenantId), includeGlobal, onlyGlobal],
-    queryFn: () => userService.getActiveEmployees(tenantId, includeGlobal, onlyGlobal),
-    staleTime: 1 * 60 * 1000,
-    enabled
-  })
-}
-
 // Mutations
 export function useCreateUser() {
   const queryClient = useQueryClient()
@@ -40,7 +27,6 @@ export function useCreateUser() {
     mutationFn: (data: CreateUserRequest) => userService.create(data),
     onSuccess: (user) => {
       queryClient.invalidateQueries({ queryKey: userKeys.all })
-      queryClient.invalidateQueries({ queryKey: userKeys.employees() })
       handleApiSuccess(user, `${user.name} has been successfully created`, 'User Created')
     },
     onError: (error) => {
@@ -57,7 +43,6 @@ export function useUpdateUser() {
       userService.update(id, data),
     onSuccess: (user) => {
       queryClient.invalidateQueries({ queryKey: userKeys.all })
-      queryClient.invalidateQueries({ queryKey: userKeys.employees() })
       handleApiSuccess(user, `${user.name} has been successfully updated`, 'User Updated')
     },
     onError: (error) => {
@@ -73,7 +58,6 @@ export function useDeleteUser() {
     mutationFn: (id: string) => userService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.all })
-      queryClient.invalidateQueries({ queryKey: userKeys.employees() })
       handleApiSuccess(null, 'User has been successfully deleted', 'User Deleted')
     },
     onError: (error) => {

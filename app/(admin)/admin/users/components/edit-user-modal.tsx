@@ -27,6 +27,7 @@ import { useTenants } from '@/lib/client/queries/tenant.query'
 import { useAuthStore } from '@/lib/client/stores'
 import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
 import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
+import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 
 interface EditUserModalProps {
   isOpen: boolean
@@ -86,6 +87,7 @@ export default function EditUserModal({
     defaultValues: {
       name: '',
       email: '',
+      staffCode: '',
       pin: '',
       roleId: '',
       tenantId: '',
@@ -99,6 +101,7 @@ export default function EditUserModal({
       const resetData = {
         name: user.name,
         email: user.email,
+        staffCode: user.staffCode || '',
         pin: '',
         roleId: user.roles?.[0]?.id || '',
         tenantId: user.tenantId || '',
@@ -117,6 +120,7 @@ export default function EditUserModal({
       const updateData: any = {
         name: data.name,
         email: data.email,
+        staffCode: normalizeAuthCode(data.staffCode),
         roleIds: [data.roleId],
         tenantId: data.tenantId,
         isActive: data.isActive,
@@ -211,6 +215,23 @@ export default function EditUserModal({
                     isInvalid={Boolean(errors.email)}
                     errorMessage={errors.email?.message}
                     variant="flat"
+                  />
+                )}
+              />
+
+              <Controller
+                name="staffCode"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Staff Code"
+                    placeholder="CASH01"
+                    onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
+                    isInvalid={Boolean(errors.staffCode)}
+                    errorMessage={errors.staffCode?.message}
+                    variant="flat"
+                    description="Used by staff on the public outlet login screen."
                   />
                 )}
               />

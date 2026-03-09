@@ -2,6 +2,8 @@
 export const ROUTES = {
   AUTH: {
     LOGIN: '/login',
+    ADMIN_LOGIN: '/admin/login',
+    ADMIN_RESET_PASSWORD: '/admin/reset-password',
   },
   ADMIN: {
     DASHBOARD: '/admin',
@@ -30,12 +32,14 @@ export const ROUTES = {
 // API Route Constants
 export const API_ROUTES = {
   AUTH: {
-    PIN_LOGIN: '/auth/pin-login',
+    STAFF_LOGIN: '/auth/staff-login',
+    ADMIN_LOGIN: '/auth/admin-login',
     LOGOUT: '/auth/logout',
     SESSION: '/auth/session',
     REFRESH: '/auth/refresh',
     VERIFY: '/auth/verify',
     CHANGE_PIN: '/auth/change-pin',
+    CHANGE_PASSWORD: '/auth/change-password',
   },
   USERS: {
     BASE: '/users',

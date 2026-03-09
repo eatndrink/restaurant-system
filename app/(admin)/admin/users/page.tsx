@@ -208,8 +208,8 @@ function UserManagementPageContent() {
         columns={userColumns}
         data={users}
         renderCell={cellRenderer}
-        searchKeys={['name', 'email']}
-        searchPlaceholder="Search users by name or email..."
+        searchKeys={['name', 'email', 'staffCode']}
+        searchPlaceholder="Search users by name, email, or staff code..."
         emptyContent="No users found"
         enablePagination
         enableSearch

@@ -1,6 +1,5 @@
 import type { 
   User, 
-  Employee,
   CreateUserRequest, 
   UpdateUserRequest
 } from '@/lib/shared/types'
@@ -31,19 +30,6 @@ export const userService = {
   delete: async (id: string): Promise<void> => {
     await apiClient.delete(API_ROUTES.USERS.BY_ID(id))
   },
-
-  // Get active employees for a tenant
-  getActiveEmployees: async (tenantId?: string, includeGlobal = false, onlyGlobal = false): Promise<Employee[]> => {
-    const params = new URLSearchParams()
-    if (tenantId) params.append('tenantId', tenantId)
-    if (includeGlobal) params.append('includeGlobal', 'true')
-    if (onlyGlobal) params.append('onlyGlobal', 'true')
-    
-    const url = `/employees/active?${params.toString()}`
-    const response = await apiClient.get(url)
-    return response.data
-  },
-
   // Assign role to user
   assignRole: async (userId: string, roleId: string): Promise<void> => {
     await apiClient.post(API_ROUTES.USERS.ASSIGN_ROLE(userId), { roleId })

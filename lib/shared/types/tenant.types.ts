@@ -2,6 +2,7 @@ export interface Tenant {
   id: string
   name: string
   slug: string
+  loginCode: string
   address: string
   phone: string
   email: string | null
@@ -30,6 +31,7 @@ export interface TenantSettings {
 export interface CreateTenantRequest {
   name: string
   slug: string
+  loginCode: string
   address: string
   phone: string
   currency: string

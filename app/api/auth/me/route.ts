@@ -23,7 +23,11 @@ export const GET = withAuth(async (_request: NextRequest, context) => {
 
   return Response.json(
     createApiResponse(
-      { user, tenantSettings },
+      {
+        user,
+        tenantSettings,
+        mustChangePassword: user.mustChangePassword,
+      },
       'User authenticated successfully'
     )
   )

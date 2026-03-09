@@ -6,6 +6,7 @@ import {
 } from '@/lib/server/validations/tenant.schema'
 import { AppError } from '@/lib/server/errors/app-error'
 import { prisma } from '@/lib/server/prisma'
+import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 import { isOrderLockStatusValid } from '@/lib/shared/utils/workflow.utils'
 
 export const tenantService = {
@@ -86,6 +87,7 @@ export const tenantService = {
       data: {
         name: data.name,
         slug: data.slug,
+        loginCode: normalizeAuthCode(data.loginCode),
         address: data.address,
         phone: data.phone,
         settings: {
@@ -105,6 +107,7 @@ export const tenantService = {
       data: {
         name: data.name,
         slug: data.slug,
+        loginCode: data.loginCode ? normalizeAuthCode(data.loginCode) : undefined,
         address: data.address,
         phone: data.phone,
         isActive: data.isActive

@@ -5,6 +5,7 @@ const commonSchemas = {
   id: z.string().uuid('Invalid ID format - must be a valid UUID'),
   email: z.string().email('Invalid email address'),
   pin: z.string().length(6, 'PIN must be exactly 6 digits').regex(/^\d+$/, 'PIN must contain only numbers'),
+  staffCode: z.string().min(4, 'Staff code must be at least 4 characters').max(12, 'Staff code must be at most 12 characters').regex(/^[A-Za-z0-9]+$/, 'Staff code must contain only letters and numbers'),
   phone: z.string().regex(/^[\+]?[0-9\-\(\)\s]+$/, 'Invalid phone number format').min(10, 'Phone number too short'),
   pagination: z.object({
     page: z.coerce.number().int().min(1).default(1),
@@ -18,6 +19,7 @@ const commonSchemas = {
 export const createUserSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100, 'Name too long'),
   email: commonSchemas.email,
+  staffCode: commonSchemas.staffCode.optional(),
   pin: commonSchemas.pin.optional(),
   tenantId: commonSchemas.id.optional(),
   avatarUploadId: commonSchemas.id.optional(),
@@ -29,6 +31,12 @@ export const createUserSchema = z.object({
     address: z.string().max(500, 'Address too long').optional(),
     hireDate: z.coerce.date().optional()
   }).optional()
+}).refine((data) => {
+  if (!data.tenantId) return true
+  return !!data.pin && !!data.staffCode
+}, {
+  message: 'Tenant users require both a staff code and PIN',
+  path: ['staffCode']
 })
 
 export const updateUserSchema = createUserSchema.partial().extend({

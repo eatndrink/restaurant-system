@@ -18,6 +18,7 @@ import { FloppyDiskIcon } from '@phosphor-icons/react'
 
 import { useUpdateTenant } from '@/lib/client/queries/tenant.query'
 import { editTenantFormSchema, type EditTenantFormData } from '@/lib/client/validations/tenant-form.schema'
+import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 
 interface EditOutletModalProps {
     isOpen: boolean
@@ -47,6 +48,7 @@ export default function EditOutletModal({
         defaultValues: {
             name: '',
             slug: '',
+            loginCode: '',
             address: '',
             phone: '',
             currency: 'PKR',
@@ -60,6 +62,7 @@ export default function EditOutletModal({
             reset({
                 name: tenant.name || '',
                 slug: tenant.slug || '',
+                loginCode: tenant.loginCode || '',
                 address: tenant.address || '',
                 phone: tenant.phone || '',
                 currency: tenant.settings?.currency || 'PKR',
@@ -94,6 +97,7 @@ export default function EditOutletModal({
                 data: {
                     name: data.name,
                     slug: data.slug,
+                    loginCode: normalizeAuthCode(data.loginCode),
                     address: data.address,
                     phone: data.phone,
                     isActive: data.isActive
@@ -189,6 +193,25 @@ export default function EditOutletModal({
                                         />
                                     )}
                                 />
+
+                                <Controller
+                                    name="loginCode"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Input
+                                            label="Login Code"
+                                            placeholder="OUTLET01"
+                                            value={field.value}
+                                            onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
+                                            onBlur={field.onBlur}
+                                            errorMessage={errors.loginCode?.message}
+                                            isInvalid={!!errors.loginCode}
+                                            variant="flat"
+                                            description="Used by staff on the public login screen"
+                                            isRequired
+                                        />
+                                    )}
+                                />
                             </div>
 
                             <Controller
@@ -231,6 +254,13 @@ export default function EditOutletModal({
                                 <p className="text-xs text-default-600">
                                     To modify outlet settings (currency, tax rates, receipt templates),
                                     use the Settings button from the outlet card.
+                                </p>
+                            </div>
+
+                            <div className="p-4 bg-warning/5 rounded-lg border border-warning/20">
+                                <h5 className="text-sm font-medium text-warning mb-2">Login Code Notice</h5>
+                                <p className="text-xs text-default-600">
+                                    Changing the login code affects how outlet staff sign in on shared POS terminals.
                                 </p>
                             </div>
                         </div>

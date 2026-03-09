@@ -1,7 +1,6 @@
 export { userService } from './user.service'
 export { roleService } from './role.service'
 export { tenantService } from './tenant.service'
-export { employeeService } from './employee.service'
 export { authService } from './auth.service'
 export { tokenBlacklistService } from './token-blacklist.service'
 export { orderService } from './order.service'

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -17,6 +17,7 @@ import { FloppyDiskIcon } from '@phosphor-icons/react'
 
 import { useCreateTenant } from '@/lib/client/queries/tenant.query'
 import { tenantFormSchema, type TenantFormData } from '@/lib/client/validations/tenant-form.schema'
+import { generateAuthCode, normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 
 interface AddOutletModalProps {
     isOpen: boolean
@@ -30,6 +31,7 @@ export default function AddOutletModal({
     onSuccess,
 }: AddOutletModalProps) {
     const createTenantMutation = useCreateTenant()
+    const lastGeneratedLoginCode = useRef('')
 
     const {
         control,
@@ -43,6 +45,7 @@ export default function AddOutletModal({
         defaultValues: {
             name: '',
             slug: '',
+            loginCode: '',
             address: '',
             phone: '',
             currency: 'PKR',
@@ -60,8 +63,15 @@ export default function AddOutletModal({
                 .replace(/\s+/g, '-')
                 .replace(/^-+|-+$/g, '')
             setValue('slug', slug)
+            const generatedLoginCode = generateAuthCode(watchedName, 'OUTLET')
+            const currentLoginCode = watch('loginCode')
+
+            if (!currentLoginCode || currentLoginCode === lastGeneratedLoginCode.current) {
+                setValue('loginCode', generatedLoginCode)
+                lastGeneratedLoginCode.current = generatedLoginCode
+            }
         }
-    }, [watchedName, setValue])
+    }, [watchedName, setValue, watch])
 
     const handleClose = () => {
         reset()
@@ -73,6 +83,7 @@ export default function AddOutletModal({
             await createTenantMutation.mutateAsync({
                 name: data.name,
                 slug: data.slug,
+                loginCode: normalizeAuthCode(data.loginCode),
                 address: data.address || '',
                 phone: data.phone || '',
                 currency: data.currency,
@@ -141,6 +152,24 @@ export default function AddOutletModal({
                                             isInvalid={!!errors.slug}
                                             variant="flat"
                                             description="Used for API identification (auto-generated from name)"
+                                        />
+                                    )}
+                                />
+
+                                <Controller
+                                    name="loginCode"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Input
+                                            label="Login Code"
+                                            placeholder="OUTLET01"
+                                            value={field.value}
+                                            onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
+                                            onBlur={field.onBlur}
+                                            errorMessage={errors.loginCode?.message}
+                                            isInvalid={!!errors.loginCode}
+                                            variant="flat"
+                                            description="Used by staff on the public login screen"
                                         />
                                     )}
                                 />

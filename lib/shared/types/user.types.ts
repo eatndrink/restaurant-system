@@ -3,9 +3,12 @@ export interface User {
   name: string
   email: string
   avatar: string | null
+  staffCode: string | null
   pin: string | null
+  mustChangePassword: boolean
   isActive: boolean
   tenantId: string | null
+  lockedUntil?: Date | string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -26,6 +29,7 @@ export interface AuthUser {
   name: string
   email: string
   avatar: string | null
+  mustChangePassword: boolean
   tenantId: string | null
   tenant: {
     id: string
@@ -58,6 +62,7 @@ export interface Employee {
 export interface CreateUserRequest {
   name: string
   email: string
+  staffCode?: string
   pin?: string
   tenantId?: string
   avatarUploadId?: string

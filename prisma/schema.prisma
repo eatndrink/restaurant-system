@@ -16,6 +16,7 @@ model Tenant {
   id          String   @id @default(uuid())
   name        String   // "RFC Downtown", "RFC Mall Road"
   slug        String   @unique // "rfc-downtown", "rfc-mall"
+  loginCode   String   @unique
   address     String?
   phone       String?
   isActive    Boolean  @default(true)
@@ -84,8 +85,13 @@ model UserProfile {
   email     String   @unique
   name      String
   avatar    String?
+  staffCode String?
   pin       String?  // Hashed PIN for POS login
+  passwordHash String?
   isActive  Boolean  @default(true)
+  mustChangePassword Boolean @default(false)
+  failedLoginAttempts Int @default(0)
+  lockedUntil DateTime?
   
   // Auth tracking
   lastLoginAt    DateTime?
@@ -114,6 +120,7 @@ model UserProfile {
   uploadedMediaAssets MediaAsset[] @relation("MediaUploadedBy")
 
   @@index([tenantId, isActive])
+  @@unique([tenantId, staffCode])
   @@map("user_profiles")
 }
 

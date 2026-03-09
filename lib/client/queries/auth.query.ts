@@ -3,31 +3,58 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../stores'
 import { authService } from '../services'
 
-import { LoginCredentials } from '@/lib/shared/types'
+import {
+  AdminLoginCredentials,
+  ChangePasswordRequest,
+  StaffLoginCredentials
+} from '@/lib/shared/types'
 
-// Mutations
-export function useLoginWithPin() {
+export function useStaffLogin() {
   const queryClient = useQueryClient()
   const { setAuth, clearAuth } = useAuthStore()
 
   return useMutation({
-    mutationFn: (credentials: LoginCredentials) => authService.loginWithPin(credentials),
+    mutationFn: (credentials: StaffLoginCredentials) => authService.staffLogin(credentials),
     onSuccess: (data) => {
-      // HttpOnly cookies are automatically set by server
-      // Just update the store with user data
-      console.log("DATA IN LOGIN MUTATION", data)
-      setAuth(data.user)
-      // Invalidate and refetch user-related queries
+      setAuth(data.user, data.tenantSettings ?? null)
       queryClient.invalidateQueries({ queryKey: ['user'] })
     },
-    onError: (e) => {
-      console.log(`Login failed: ${e}`)
+    onError: () => {
       clearAuth()
     },
   })
 }
 
-// Queries
+export function useAdminLogin() {
+  const queryClient = useQueryClient()
+  const { setAuth, clearAuth } = useAuthStore()
+
+  return useMutation({
+    mutationFn: (credentials: AdminLoginCredentials) => authService.adminLogin(credentials),
+    onSuccess: (data) => {
+      setAuth(data.user, data.tenantSettings ?? null)
+      queryClient.invalidateQueries({ queryKey: ['user'] })
+    },
+    onError: () => {
+      clearAuth()
+    },
+  })
+}
+
+export function useChangePassword() {
+  const queryClient = useQueryClient()
+  const { setAuth } = useAuthStore()
+
+  return useMutation({
+    mutationFn: (data: ChangePasswordRequest) => authService.changePassword(data),
+    onSuccess: (data) => {
+      setAuth(data.user, data.tenantSettings ?? null)
+      queryClient.invalidateQueries({ queryKey: ['user'] })
+      queryClient.invalidateQueries({ queryKey: ['auth', 'currentUser'] })
+    },
+  })
+}
+
 export function useCurrentUser() {
   return useQuery({
     queryKey: ['auth', 'currentUser'],

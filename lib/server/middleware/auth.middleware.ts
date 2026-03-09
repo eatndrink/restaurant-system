@@ -34,12 +34,19 @@ export interface AuthContext {
   tenantSettings: TokenTenantSettings | null
   permissions: string[]
   isSuperAdmin: boolean
+  mustChangePassword: boolean
   user: NonNullable<AuthenticatedRequest['user']>
   openSession?: {
     id: string
     status: BusinessSessionStatus
   }
 }
+
+const passwordChangeAllowedPaths = new Set([
+  '/api/auth/me',
+  '/api/auth/logout',
+  '/api/auth/change-password',
+])
 
 export async function extractAuthContext(request: NextRequest): Promise<AuthContext | null> {
   try {
@@ -81,6 +88,7 @@ export async function extractAuthContext(request: NextRequest): Promise<AuthCont
       tenantSettings: payload.tenantSettings || null,
       permissions: payload.permissions,
       isSuperAdmin: payload.isSuperAdmin || false,
+      mustChangePassword: payload.mustChangePassword || false,
       user: userData
     }
   } catch (error) {
@@ -116,6 +124,22 @@ export function withAuth<T extends any[]>(
     const authenticatedRequest = request as AuthenticatedRequest
     authenticatedRequest.user = authContext.user
     authenticatedRequest.tenantId = authContext.tenantId
+
+    const pathname = new URL(request.url).pathname
+
+    if (authContext.mustChangePassword && !passwordChangeAllowedPaths.has(pathname)) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'Password change required',
+          code: 'PASSWORD_CHANGE_REQUIRED'
+        }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+    }
 
     return handler(authenticatedRequest, authContext, ...args)
   }

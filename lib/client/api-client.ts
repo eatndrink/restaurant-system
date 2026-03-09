@@ -30,6 +30,48 @@ let failedQueue: Array<{
   reject: (error?: any) => void
 }> = []
 
+function getStoredAuthState() {
+  if (typeof window === 'undefined') return null
+
+  try {
+    const raw = window.localStorage.getItem('auth-store')
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed?.state ?? null
+  } catch {
+    return null
+  }
+}
+
+function getUnauthRedirectPath() {
+  if (typeof window !== 'undefined') {
+    const { pathname } = window.location
+
+    if (
+      pathname.startsWith('/admin') ||
+      pathname === ROUTES.AUTH.ADMIN_LOGIN ||
+      pathname === ROUTES.AUTH.ADMIN_RESET_PASSWORD
+    ) {
+      return ROUTES.AUTH.ADMIN_LOGIN
+    }
+  }
+
+  const authState = getStoredAuthState()
+  const roles = authState?.user?.roles ?? []
+  const isSuperAdmin = roles.some((role: { name?: string }) => role?.name === 'Super Admin')
+
+  return isSuperAdmin ? ROUTES.AUTH.ADMIN_LOGIN : ROUTES.AUTH.LOGIN
+}
+
+function redirectToAuth() {
+  if (typeof window === 'undefined') return
+
+  const target = getUnauthRedirectPath()
+  if (window.location.pathname !== target) {
+    window.location.href = target
+  }
+}
+
 const processQueue = (error: any, token: string | null = null) => {
   failedQueue.forEach(({ resolve, reject }) => {
     if (error) {
@@ -78,13 +120,9 @@ apiClient.interceptors.response.use(
       const apiResponse = response.data as ApiResponse
 
       if (apiResponse.success) {
-        // Return just the data for successful responses
-        // This automatically unwraps { success: true, data: actualData } to just actualData
         const unwrapped = { ...response, data: apiResponse.data }
         return unwrapped
       } else {
-        // Reject with the error message for failed responses
-        console.log('❌ [API-CLIENT] API returned error:', apiResponse.error)
         return Promise.reject({
           response: {
             status: response.status,
@@ -104,11 +142,16 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config
+
+    if (error.response?.status === 403 && error.response?.data?.code === 'PASSWORD_CHANGE_REQUIRED') {
+      if (typeof window !== 'undefined' && window.location.pathname !== ROUTES.AUTH.ADMIN_RESET_PASSWORD) {
+        window.location.href = ROUTES.AUTH.ADMIN_RESET_PASSWORD
+      }
+      return Promise.reject(error)
+    }
     
-    // Handle 401 errors with automatic token refresh
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
-        // If refresh is already in progress, queue this request
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject })
         }).then(() => {
@@ -128,20 +171,13 @@ apiClient.interceptors.response.use(
           processQueue(null, 'success')
           return apiClient(originalRequest)
         } else {
-          // Refresh failed, redirect to login
           processQueue(error, null)
-          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-            console.log('🔒 Authentication failed, redirecting to login...')
-            window.location.href = ROUTES.AUTH.LOGIN
-          }
+          redirectToAuth()
           return Promise.reject(error)
         }
       } catch (refreshError) {
         processQueue(refreshError, null)
-        if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-          console.log('🔒 Authentication failed, redirecting to login...')
-          window.location.href = ROUTES.AUTH.LOGIN
-        }
+        redirectToAuth()
         return Promise.reject(error)
       } finally {
         isRefreshing = false

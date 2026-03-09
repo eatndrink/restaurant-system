@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -45,6 +45,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const router = useRouter()
   const { user, logout } = useAuthStore()
   const { hasPermission, isSuperAdmin } = usePermissions()
+
+  useEffect(() => {
+    if (user?.mustChangePassword) {
+      router.replace(ROUTES.AUTH.ADMIN_RESET_PASSWORD)
+    }
+  }, [router, user?.mustChangePassword])
 
   // Navigation structure
   const navigation: NavigationItem[] = [
@@ -94,7 +100,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     try {
       await logout()
       toast.success('Logged out', 'You have been successfully logged out.')
-      router.push(ROUTES.AUTH.LOGIN)
+      router.push(user?.roles?.some(role => role.name === 'Super Admin') ? ROUTES.AUTH.ADMIN_LOGIN : ROUTES.AUTH.LOGIN)
     } catch {
       toast.error('Logout Failed', 'Something went wrong during logout')
     }

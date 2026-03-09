@@ -31,6 +31,7 @@ export interface AccessTokenPayload {
   tenantSettings?: TokenTenantSettings | null
   permissions: string[]
   isSuperAdmin: boolean
+  mustChangePassword?: boolean
   type: 'access'
   iat: number
   exp: number

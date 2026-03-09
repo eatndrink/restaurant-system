@@ -36,6 +36,9 @@ export async function clearDatabase() {
     const deletedOrders = await prisma.order.deleteMany()
     console.log(`   Deleted ${deletedOrders.count} orders`)
 
+    const deletedBusinessSessions = await prisma.businessSession.deleteMany()
+    console.log(`   Deleted ${deletedBusinessSessions.count} business sessions`)
+
     const deletedTables = await prisma.table.deleteMany()
     console.log(`   Deleted ${deletedTables.count} tables`)
 
@@ -53,6 +56,9 @@ export async function clearDatabase() {
 
     const deletedCategories = await prisma.category.deleteMany()
     console.log(`   Deleted ${deletedCategories.count} categories`)
+
+    const deletedMediaAssets = await prisma.mediaAsset.deleteMany()
+    console.log(`   Deleted ${deletedMediaAssets.count} media assets`)
 
     const deletedTokens = await prisma.tokenBlacklist.deleteMany()
     console.log(`   Deleted ${deletedTokens.count} blacklisted tokens`)

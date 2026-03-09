@@ -14,6 +14,9 @@ export type User = BaseUser & {
   // Optional properties that might come from API joins/includes
   lastLoginAt?: string | Date | null
   pinExpiresAt?: string | Date | null
+  staffCode?: string | null
+  mustChangePassword?: boolean
+  lockedUntil?: string | Date | null
   tenant?: {
     id: string
     name: string
@@ -92,8 +95,11 @@ export const renderUserCell = (
               {user.roles?.some((role) => role.name === 'Super Admin') && (
                 <CrownIcon size={16} className="text-warning" />
               )}
-            </div>
+          </div>
             <span className="text-sm text-default-500">{user.email}</span>
+            {user.staffCode && (
+              <span className="text-xs text-default-400">Code: {user.staffCode}</span>
+            )}
           </div>
         </div>
       )
@@ -155,6 +161,9 @@ export const renderUserCell = (
               }
             </div>
           )}
+          {user.mustChangePassword && (
+            <div className="text-xs text-warning">Password reset required</div>
+          )}
         </div>
       )
 
@@ -164,7 +173,11 @@ export const renderUserCell = (
           <div className={`w-2 h-2 rounded-full ${user.isActive ? 'bg-success' : 'bg-default-300'
             }`} />
           <span className="text-sm">
-            {user.isActive ? 'Active' : 'Inactive'}
+            {user.lockedUntil && new Date(user.lockedUntil) > new Date()
+              ? 'Locked'
+              : user.isActive
+                ? 'Active'
+                : 'Inactive'}
           </span>
         </div>
       )

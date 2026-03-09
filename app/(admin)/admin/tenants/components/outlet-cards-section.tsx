@@ -149,6 +149,7 @@ export default function OutletCardsSection({
                 </Chip>
               </div>
               <p className="text-sm text-default-500">{tenant.slug}</p>
+              <p className="text-xs text-default-400">Login: {tenant.loginCode}</p>
             </div>
           </CardHeader>
 

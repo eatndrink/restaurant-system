@@ -48,8 +48,7 @@ export const useAuthStore = create<AuthState>()(
       // Actions
       initialize: async () => {
         try {
-          // Only try to validate auth if we're in browser and not on login page
-          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+          if (typeof window !== 'undefined') {
             await get().validateAuth()
           }
         } catch {

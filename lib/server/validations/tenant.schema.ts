@@ -14,6 +14,7 @@ const commonSchemas = {
 export const createTenantSchema = z.object({
   name: z.string().min(1, 'Outlet name is required').max(100, 'Outlet name too long'),
   slug: z.string().min(1, 'Slug is required').regex(/^[a-z0-9-]+$/, 'Only lowercase letters, numbers, and hyphens allowed'),
+  loginCode: z.string().min(4, 'Login code must be at least 4 characters').max(12, 'Login code must be at most 12 characters').regex(/^[A-Za-z0-9]+$/, 'Login code must contain only letters and numbers'),
   address: z.string().optional(),
   phone: z.string().optional(),
   currency: z.string().default('PKR'),

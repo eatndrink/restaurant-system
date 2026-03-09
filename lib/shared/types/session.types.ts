@@ -1,16 +1,30 @@
+import type { TenantSettings } from './tenant.types'
+import type { AuthUser } from './user.types'
 import type { OrderStatus, PaymentStatus } from './order.types'
 import type { TableStatus } from './table.types'
 
-export interface LoginCredentials {
-  tenantId: string | null // Allow null for Super Admin
-  userId: string
+export interface StaffLoginCredentials {
+  outletCode: string
+  staffCode: string
   pin: string
 }
 
+export interface AdminLoginCredentials {
+  email: string
+  password: string
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string
+  newPassword: string
+}
+
 export interface LoginResponse {
-  user: import('./user.types').AuthUser
+  user: AuthUser
+  tenantSettings?: TenantSettings | null
   token: string
   expiresAt: Date
+  mustChangePassword?: boolean
 }
 
 export type BusinessSessionStatus = 'OPEN' | 'CLOSED'

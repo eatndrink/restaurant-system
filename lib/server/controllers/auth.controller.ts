@@ -1,4 +1,9 @@
-import type { LoginCredentials } from '@/lib/server/validations/auth.schema'
+import type {
+  AdminLoginRequest,
+  ChangePasswordRequest,
+  StaffLoginRequest,
+} from '@/lib/server/validations/auth.schema'
+import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
 
 import { NextResponse, NextRequest } from 'next/server'
 
@@ -6,18 +11,30 @@ import { createApiResponse, createApiError } from '@/lib/server/utils/api.utils'
 import { authService, tokenBlacklistService, tenantService } from '@/lib/server/services'
 import { logger } from '@/lib/shared/utils/logger'
 
+function setAuthCookies(response: NextResponse, accessToken: string, refreshToken: string) {
+  response.cookies.set('access-token', accessToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: 15 * 60,
+    path: '/'
+  })
+
+  response.cookies.set('refresh-token', refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: 7 * 24 * 60 * 60,
+    path: '/api/auth'
+  })
+}
+
 export const authController = {
-  async loginWithPin(validatedData: LoginCredentials) {
+  async loginStaff(validatedData: StaffLoginRequest) {
     try {
-      const { userId, tenantId } = validatedData
-
-      logger.info('🔐 PIN Login attempt:', { userId, tenantId })
-
-      // Use service to validate login
-      const loginResult = await authService.validateLogin(validatedData)
+      const loginResult = await authService.validateStaffLogin(validatedData)
 
       if (!loginResult.success) {
-        logger.info('❌ Login failed:', loginResult.error)
         return NextResponse.json(
           createApiError(loginResult.error!),
           { status: 401 }
@@ -26,16 +43,15 @@ export const authController = {
 
       const { user } = loginResult
 
-      logger.info('✅ PIN login successful for:', user!.name)
-
       const [, { accessToken, refreshToken, accessExpiresAt }, tenantSettings] = await Promise.all([
-        authService.updateLastLogin(userId),
+        authService.markStaffLoginSuccess(user!.id),
         authService.generateTokenPair({
           id: user!.id,
           tenantId: user!.tenantId,
           name: user!.name,
           tenant: user!.tenant,
-          roles: user!.roles
+          roles: user!.roles,
+          mustChangePassword: user!.mustChangePassword
         }),
         user!.tenantId
           ? tenantService.getTenantSettings(user!.tenantId)
@@ -43,37 +59,18 @@ export const authController = {
       ])
 
       const userData = authService.toAuthUser(user!)
-
-      const responseData = {
+      const response = NextResponse.json(createApiResponse({
         user: userData,
         tenantSettings,
         token: accessToken,
-        expiresAt: accessExpiresAt
-      }
+        expiresAt: accessExpiresAt,
+        mustChangePassword: userData.mustChangePassword
+      }))
 
-      const response = NextResponse.json(createApiResponse(responseData))
-
-      // Set httpOnly cookies for secure token storage
-      response.cookies.set('access-token', accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 15 * 60, // 15 minutes
-        path: '/'
-      })
-
-      response.cookies.set('refresh-token', refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 7 * 24 * 60 * 60, // 7 days
-        path: '/api/auth'
-      })
-
+      setAuthCookies(response, accessToken, refreshToken)
       return response
-
     } catch (error: any) {
-      logger.error('❌ PIN login error:', error)
+      logger.error('Staff login error:', error)
       return NextResponse.json(
         createApiError('Login failed', { error: error.message }),
         { status: 500 }
@@ -81,12 +78,115 @@ export const authController = {
     }
   },
 
+  async loginAdmin(validatedData: AdminLoginRequest) {
+    try {
+      const loginResult = await authService.validateAdminLogin(validatedData)
+
+      if (!loginResult.success) {
+        return NextResponse.json(
+          createApiError(loginResult.error!),
+          { status: 401 }
+        )
+      }
+
+      const { user } = loginResult
+      const [, { accessToken, refreshToken, accessExpiresAt }] = await Promise.all([
+        authService.markAdminLoginSuccess(user!.id),
+        authService.generateTokenPair({
+          id: user!.id,
+          tenantId: user!.tenantId,
+          name: user!.name,
+          tenant: user!.tenant,
+          roles: user!.roles,
+          mustChangePassword: user!.mustChangePassword
+        })
+      ])
+
+      const userData = authService.toAuthUser(user!)
+      const response = NextResponse.json(createApiResponse({
+        user: userData,
+        tenantSettings: null,
+        token: accessToken,
+        expiresAt: accessExpiresAt,
+        mustChangePassword: userData.mustChangePassword
+      }))
+
+      setAuthCookies(response, accessToken, refreshToken)
+      return response
+    } catch (error: any) {
+      logger.error('Admin login error:', error)
+      return NextResponse.json(
+        createApiError('Login failed', { error: error.message }),
+        { status: 500 }
+      )
+    }
+  },
+
+  async changePassword(context: AuthContext, validatedData: ChangePasswordRequest) {
+    try {
+      if (!context.isSuperAdmin) {
+        return NextResponse.json(
+          createApiError('Only super admins can change passwords here.'),
+          { status: 403 }
+        )
+      }
+
+      const user = await authService.findUserById(context.userId)
+
+      if (!user || !user.passwordHash) {
+        return NextResponse.json(
+          createApiError('Invalid credentials'),
+          { status: 401 }
+        )
+      }
+
+      const isCurrentPasswordValid = await authService.verifyPassword(
+        user.passwordHash,
+        validatedData.currentPassword
+      )
+
+      if (!isCurrentPasswordValid) {
+        return NextResponse.json(
+          createApiError('Current password is incorrect'),
+          { status: 401 }
+        )
+      }
+
+      const updatedUser = await authService.updatePassword(user.id, validatedData)
+      const { accessToken, refreshToken, accessExpiresAt } = await authService.generateTokenPair({
+        id: updatedUser.id,
+        tenantId: updatedUser.tenantId,
+        name: updatedUser.name,
+        tenant: updatedUser.tenant,
+        roles: updatedUser.roles,
+        mustChangePassword: updatedUser.mustChangePassword
+      })
+
+      const userData = authService.toAuthUser(updatedUser)
+      const response = NextResponse.json(createApiResponse({
+        user: userData,
+        tenantSettings: null,
+        token: accessToken,
+        expiresAt: accessExpiresAt,
+        mustChangePassword: false
+      }))
+
+      setAuthCookies(response, accessToken, refreshToken)
+      return response
+    } catch (error: any) {
+      logger.error('Change password error:', error)
+      return NextResponse.json(
+        createApiError('Password change failed', { error: error.message }),
+        { status: 500 }
+      )
+    }
+  },
+
   async verifyToken(request: NextRequest) {
     try {
-      // Get access token from httpOnly cookie (preferred) or Authorization header (fallback)
-      const accessToken = request.cookies.get('access-token')?.value || 
-                         request.headers.get('authorization')?.substring(7)
-      
+      const accessToken = request.cookies.get('access-token')?.value ||
+        request.headers.get('authorization')?.substring(7)
+
       if (!accessToken) {
         return NextResponse.json(
           createApiError('No token provided'),
@@ -105,18 +205,10 @@ export const authController = {
 
       return NextResponse.json(createApiResponse({
         valid: true,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          avatar: user.avatar,
-          tenantId: user.tenantId,
-          tenant: user.tenant,
-          roles: user.roles
-        }
+        user: authService.toAuthUser(user),
+        mustChangePassword: user.mustChangePassword
       }))
-    } catch (error: any) {
-      console.error('❌ Token verification error:', error)
+    } catch {
       return NextResponse.json(
         createApiError('Token verification failed'),
         { status: 401 }
@@ -126,10 +218,9 @@ export const authController = {
 
   async refreshToken(request: NextRequest) {
     try {
-      // Get refresh token from httpOnly cookie (preferred) or Authorization header (fallback)
-      const refreshToken = request.cookies.get('refresh-token')?.value || 
-                          request.headers.get('authorization')?.substring(7)
-      
+      const refreshToken = request.cookies.get('refresh-token')?.value ||
+        request.headers.get('authorization')?.substring(7)
+
       if (!refreshToken) {
         return NextResponse.json(
           createApiError('No refresh token provided'),
@@ -137,7 +228,6 @@ export const authController = {
         )
       }
 
-      // Verify refresh token specifically
       const user = await authService.verifyRefreshToken(refreshToken)
 
       if (!user) {
@@ -147,44 +237,25 @@ export const authController = {
         )
       }
 
-      // Generate new token pair
       const { accessToken, refreshToken: newRefreshToken, accessExpiresAt } = await authService.generateTokenPair({
-        id: user!.id,
-        tenantId: user!.tenantId,
-        name: user!.name,
-        tenant: user!.tenant,
-        roles: user!.roles
+        id: user.id,
+        tenantId: user.tenantId,
+        name: user.name,
+        tenant: user.tenant,
+        roles: user.roles,
+        mustChangePassword: user.mustChangePassword
       })
 
-      const userData = authService.toAuthUser(user)
-
-      // Create response with new tokens
       const response = NextResponse.json(createApiResponse({
-        user: userData,
-        token: accessToken, // Match LoginResponse interface
-        expiresAt: accessExpiresAt
+        user: authService.toAuthUser(user),
+        token: accessToken,
+        expiresAt: accessExpiresAt,
+        mustChangePassword: user.mustChangePassword
       }))
 
-      // Set new httpOnly cookies
-      response.cookies.set('access-token', accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 15 * 60, // 15 minutes
-        path: '/'
-      })
-
-      response.cookies.set('refresh-token', newRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 7 * 24 * 60 * 60, // 7 days
-        path: '/api/auth'
-      })
-
+      setAuthCookies(response, accessToken, newRefreshToken)
       return response
-    } catch (error: any) {
-      console.error('❌ Token refresh error:', error)
+    } catch {
       return NextResponse.json(
         createApiError('Token refresh failed'),
         { status: 401 }
@@ -194,54 +265,49 @@ export const authController = {
 
   async logout(request: NextRequest) {
     try {
-      // Get tokens from cookies and headers
-      const accessToken = request.cookies.get('access-token')?.value || 
-                         request.headers.get('authorization')?.substring(7)
+      const accessToken = request.cookies.get('access-token')?.value ||
+        request.headers.get('authorization')?.substring(7)
       const refreshToken = request.cookies.get('refresh-token')?.value
 
-      // Blacklist tokens for immediate revocation
       if (accessToken || refreshToken) {
         const jwt = await import('jsonwebtoken')
-        
+
         try {
           if (accessToken) {
             const accessPayload = jwt.verify(accessToken, process.env.JWT_SECRET!) as any
             await tokenBlacklistService.blacklistToken(
-              accessToken, 
-              accessPayload.userId, 
+              accessToken,
+              accessPayload.userId,
               'ACCESS',
               new Date(accessPayload.exp * 1000),
               'User logout'
             )
           }
-          
+
           if (refreshToken) {
             const refreshPayload = jwt.verify(refreshToken, process.env.JWT_SECRET!) as any
             await tokenBlacklistService.blacklistToken(
-              refreshToken, 
-              refreshPayload.userId, 
+              refreshToken,
+              refreshPayload.userId,
               'REFRESH',
               new Date(refreshPayload.exp * 1000),
               'User logout'
             )
           }
         } catch {
-          // If tokens are invalid, that's fine - they're being logged out anyway
-          console.log('Token decode error during logout (expected for invalid tokens)')
+          logger.debug('Token decode error during logout')
         }
       }
 
-      // Create response
       const response = NextResponse.json(createApiResponse({
         message: 'Logged out successfully'
       }))
 
-      // Clear httpOnly cookies
       response.cookies.set('access-token', '', {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 0, // Expire immediately
+        maxAge: 0,
         path: '/'
       })
 
@@ -249,13 +315,12 @@ export const authController = {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 0, // Expire immediately
+        maxAge: 0,
         path: '/api/auth'
       })
 
       return response
-    } catch (error: any) {
-      console.error('❌ Logout error:', error)
+    } catch {
       return NextResponse.json(
         createApiError('Logout failed'),
         { status: 500 }

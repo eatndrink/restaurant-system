@@ -22,6 +22,7 @@ import { useAuthStore } from '@/lib/client/stores'
 import { addUserFormSchema, type AddUserFormData } from '@/lib/client/validations/user-form.schema'
 import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
 import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
+import { generateAuthCode, normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 
 interface AddUserModalProps {
   isOpen: boolean
@@ -35,6 +36,7 @@ export default function AddUserModal({
   onSuccess,
 }: AddUserModalProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
+  const lastGeneratedStaffCode = useRef('')
   const createUserMutation = useCreateUser()
   const { hasPermission } = usePermissions()
   const currentTenant = useAuthStore((state) => state.currentTenant)
@@ -65,37 +67,56 @@ export default function AddUserModal({
     discardChanges,
   } = avatarField
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<AddUserFormData>({
+  const form = useForm<AddUserFormData>({
     resolver: zodResolver(addUserFormSchema),
     mode: "onSubmit",
     reValidateMode: "onChange",
     defaultValues: {
       name: '',
       email: '',
+      staffCode: '',
       pin: '',
       roleId: '',
       tenantId: canManageOutlets ? '' : currentTenant?.id || '',
     },
   })
 
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = form
+
   // Reset form when modal closes
   useEffect(() => {
     if (!isOpen) {
       reset()
       void discardChanges(null)
+      lastGeneratedStaffCode.current = ''
     }
   }, [discardChanges, isOpen, reset])
+
+  const watchedName = form.watch('name')
+  const watchedStaffCode = form.watch('staffCode')
+
+  useEffect(() => {
+    if (!watchedName) return
+
+    const generatedStaffCode = generateAuthCode(watchedName, 'STAFF')
+
+    if (!watchedStaffCode || watchedStaffCode === lastGeneratedStaffCode.current) {
+      form.setValue('staffCode', generatedStaffCode)
+      lastGeneratedStaffCode.current = generatedStaffCode
+    }
+  }, [form, watchedName, watchedStaffCode])
 
   const onSubmit = async (data: AddUserFormData) => {
     try {
       await createUserMutation.mutateAsync({
         name: data.name,
         email: data.email,
+        staffCode: normalizeAuthCode(data.staffCode),
         pin: data.pin,
         roleIds: [data.roleId], // Convert single roleId to array for API compatibility
         tenantId: data.tenantId, // Add tenant ID
@@ -176,6 +197,23 @@ export default function AddUserModal({
                     isInvalid={!!errors.email}
                     errorMessage={errors.email?.message}
                     variant="flat"
+                  />
+                )}
+              />
+
+              <Controller
+                name="staffCode"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Staff Code"
+                    placeholder="CASH01"
+                    onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
+                    isInvalid={!!errors.staffCode}
+                    errorMessage={errors.staffCode?.message}
+                    variant="flat"
+                    description="Used by staff on the public outlet login screen."
                   />
                 )}
               />

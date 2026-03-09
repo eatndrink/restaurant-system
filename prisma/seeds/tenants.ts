@@ -9,6 +9,7 @@ export async function seedTenants() {
     {
       name: 'RFC Downtown',
       slug: 'rfc-downtown',
+      loginCode: 'DWTN01',
       address: '123 Main Street, Downtown',
       phone: '+92-300-1234567',
       isActive: true
@@ -16,6 +17,7 @@ export async function seedTenants() {
     {
       name: 'RFC Mall Road',
       slug: 'rfc-mall',
+      loginCode: 'MALL01',
       address: 'Mall Road, Shopping Plaza, 2nd Floor',
       phone: '+92-300-7654321',
       isActive: true
