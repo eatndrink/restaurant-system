@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { WorkflowTemplate } from '@prisma/client'
+import { OrderStatus, WorkflowTemplate } from '@prisma/client'
 
 const commonSchemas = {
   id: z.string().uuid('Invalid ID format - must be a valid UUID'),
@@ -41,7 +41,8 @@ export const updateTenantSettingsSchema = z.object({
   serviceCharge: z.number().min(0, 'Service charge cannot be negative').max(1, 'Service charge cannot exceed 100%').optional(),
   receiptHeader: z.string().max(255, 'Receipt header too long').optional(),
   receiptFooter: z.string().max(255, 'Receipt footer too long').optional(),
-  workflowTemplate: z.nativeEnum(WorkflowTemplate).optional()
+  workflowTemplate: z.nativeEnum(WorkflowTemplate).optional(),
+  orderLockStatus: z.nativeEnum(OrderStatus)
 })
 
 export const basicTenantQuerySchema = z.object({})

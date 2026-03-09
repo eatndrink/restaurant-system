@@ -1,15 +1,12 @@
 import type { WorkflowTemplate, OrderStatus } from '@prisma/client'
+import type { WorkflowTemplateConfig } from '@/lib/shared/types/workflow.types'
 
-export type WorkflowConfig = {
-  statuses: OrderStatus[]
-  transitions: Record<OrderStatus, OrderStatus[]>
-}
+export const DEFAULT_ORDER_LOCK_STATUS: OrderStatus = 'CONFIRMED'
 
-export const WORKFLOW_TEMPLATES: Record<WorkflowTemplate, WorkflowConfig> = {
+export const WORKFLOW_TEMPLATES: Record<WorkflowTemplate, WorkflowTemplateConfig> = {
   SIMPLE: {
-    statuses: ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'],
+    statuses: ['CONFIRMED', 'COMPLETED'],
     transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
       CONFIRMED: ['COMPLETED', 'CANCELLED'],
       PREPARING: [],
       READY: [],
@@ -19,9 +16,8 @@ export const WORKFLOW_TEMPLATES: Record<WorkflowTemplate, WorkflowConfig> = {
     }
   },
   STANDARD: {
-    statuses: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'],
+    statuses: ['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'],
     transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
       CONFIRMED: ['PREPARING', 'CANCELLED'],
       PREPARING: ['READY', 'CANCELLED'],
       READY: ['SERVED', 'CANCELLED'],
@@ -31,9 +27,8 @@ export const WORKFLOW_TEMPLATES: Record<WorkflowTemplate, WorkflowConfig> = {
     }
   },
   DELIVERY_FOCUSED: {
-    statuses: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'COMPLETED', 'CANCELLED'],
+    statuses: ['CONFIRMED', 'PREPARING', 'READY', 'COMPLETED'],
     transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
       CONFIRMED: ['PREPARING', 'CANCELLED'],
       PREPARING: ['READY', 'CANCELLED'],
       READY: ['COMPLETED', 'CANCELLED'],
@@ -43,9 +38,8 @@ export const WORKFLOW_TEMPLATES: Record<WorkflowTemplate, WorkflowConfig> = {
     }
   },
   CUSTOM: {
-    statuses: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'],
+    statuses: ['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'],
     transitions: {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
       CONFIRMED: ['PREPARING', 'CANCELLED'],
       PREPARING: ['READY', 'CANCELLED'],
       READY: ['SERVED', 'CANCELLED'],
@@ -64,17 +58,17 @@ export const WORKFLOW_TEMPLATE_LABELS: Record<WorkflowTemplate, string> = {
 }
 
 export const WORKFLOW_TEMPLATE_DESCRIPTIONS: Record<WorkflowTemplate, string> = {
-  SIMPLE: 'Streamlined 3-step process for quick service counters',
-  STANDARD: 'Complete 6-step workflow for full-service restaurants',
-  DELIVERY_FOCUSED: 'Optimized 5-step flow for delivery operations',
+  SIMPLE: 'Streamlined 2-step process for quick service counters',
+  STANDARD: 'Complete 5-step workflow for full-service restaurants',
+  DELIVERY_FOCUSED: 'Optimized 4-step flow for delivery operations',
   CUSTOM: 'Build your own custom workflow (Coming Soon)'
 }
 
 export const WORKFLOW_STATUS_FLOWS: Record<WorkflowTemplate, OrderStatus[]> = {
-  SIMPLE: ['PENDING', 'CONFIRMED', 'COMPLETED'],
-  STANDARD: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'],
-  DELIVERY_FOCUSED: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'COMPLETED'],
-  CUSTOM: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED']
+  SIMPLE: ['CONFIRMED', 'COMPLETED'],
+  STANDARD: ['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'],
+  DELIVERY_FOCUSED: ['CONFIRMED', 'PREPARING', 'READY', 'COMPLETED'],
+  CUSTOM: ['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED']
 }
 
 export const WORKFLOW_TEMPLATE_COLORS: Record<WorkflowTemplate, string> = {

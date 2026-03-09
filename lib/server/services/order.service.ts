@@ -13,6 +13,7 @@ import {
 import { prisma } from '@/lib/server/prisma'
 import { AppError } from '@/lib/server/errors/app-error'
 import { getStartOfBusinessDay, getBusinessDayRange, formatOrderNumber, getDateStrInTimezone } from '@/lib/server/utils/timezone'
+import { isOrderLockedForChanges } from '@/lib/shared/utils/workflow.utils'
 
 const INCLUDE_LEGACY_NULL_SESSION_DATA = true
 
@@ -22,7 +23,6 @@ const INCLUDE_LEGACY_NULL_SESSION_DATA = true
 
 function calculateOrderProgress(status: string): number {
   const progressMap: Record<string, number> = {
-    PENDING: 10,
     CONFIRMED: 25,
     PREPARING: 50,
     READY: 75,
@@ -206,6 +206,20 @@ function assertOrderBelongsToOpenSession(
       409
     )
   }
+}
+
+function assertOrderCanBeChanged(
+  orderStatus: OrderStatus,
+  workflowStatuses: OrderStatus[],
+  lockStatus: OrderStatus,
+  message: string,
+  code: string
+) {
+  if (!isOrderLockedForChanges(orderStatus, workflowStatuses, lockStatus)) {
+    return
+  }
+
+  throw new AppError(code, message, 409)
 }
 
 type DbClient = Prisma.TransactionClient | typeof prisma
@@ -605,6 +619,7 @@ export const orderService = {
         data: {
           orderNumber,
           type: data.type,
+          status: 'CONFIRMED',
           customerName: data.customerName,
           customerPhone: data.customerPhone,
           tableId: data.tableId,
@@ -790,9 +805,15 @@ export const orderService = {
     }
     assertOrderBelongsToOpenSession(order, sessionId)
 
-    if (order.status !== 'PENDING') {
-      throw new Error('Can only update items for pending orders')
-    }
+    const workflowConfig = await workflowService.getWorkflowConfig(tenantId)
+
+    assertOrderCanBeChanged(
+      order.status as OrderStatus,
+      workflowConfig.statuses,
+      workflowConfig.lockStatus,
+      `Cannot update items once the order reaches ${workflowConfig.lockStatus}`,
+      'ORDER_LOCKED_FOR_ITEM_UPDATES'
+    )
 
     const variantIds = getUniqueVariantIds(data.items)
     const productVariants = await prisma.productVariant.findMany({
@@ -943,9 +964,19 @@ export const orderService = {
     }
     assertOrderBelongsToOpenSession(order, sessionId)
 
-    if (order.status === 'COMPLETED') {
-      throw new Error('Cannot cancel completed order')
+    if (order.status === 'CANCELLED') {
+      throw new AppError('ORDER_ALREADY_CANCELLED', 'Order is already cancelled', 409)
     }
+
+    const workflowConfig = await workflowService.getWorkflowConfig(tenantId)
+
+    assertOrderCanBeChanged(
+      order.status as OrderStatus,
+      workflowConfig.statuses,
+      workflowConfig.lockStatus,
+      `Cannot cancel order once it reaches ${workflowConfig.lockStatus}`,
+      'ORDER_LOCKED_FOR_CANCELLATION'
+    )
 
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },

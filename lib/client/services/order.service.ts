@@ -66,7 +66,7 @@ export const orderService = {
   },
 
   /**
-   * Update order items (only for PENDING orders)
+   * Update order items (only before the outlet's lock status)
    */
   updateItems: async (id: string, data: UpdateOrderItemsRequest): Promise<Order> => {
     const response = await apiClient.patch(API_ROUTES.ORDERS.UPDATE_ITEMS(id), data)

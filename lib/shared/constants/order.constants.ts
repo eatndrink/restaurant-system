@@ -1,7 +1,6 @@
 import type { OrderStatus, OrderType } from "../types/order.types"
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  PENDING: "Pending",
   CONFIRMED: "Confirmed",
   PREPARING: "In Progress",
   READY: "Ready to Served",
@@ -11,7 +10,6 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 }
 
 export const ORDER_STATUS_COLORS: Record<OrderStatus, "warning" | "primary" | "success" | "default" | "danger"> = {
-  PENDING: "warning",
   CONFIRMED: "primary",
   PREPARING: "warning",
   READY: "success",
@@ -27,8 +25,7 @@ export const ORDER_TYPE_LABELS: Record<OrderType, string> = {
 }
 
 export const ORDER_STATUS_PROGRESS: Record<OrderStatus, number> = {
-  PENDING: 10,
-  CONFIRMED: 30,
+  CONFIRMED: 25,
   PREPARING: 50,
   READY: 75,
   SERVED: 90,
@@ -37,8 +34,7 @@ export const ORDER_STATUS_PROGRESS: Record<OrderStatus, number> = {
 }
 
 export const ORDER_STATUS_ACTIONS: Record<OrderStatus, string> = {
-  PENDING: "Confirm Order",
-  CONFIRMED: "Send to Kitchen",
+  CONFIRMED: "Advance Order",
   PREPARING: "Mark as Ready",
   READY: "Serve to Customer",
   SERVED: "Complete Order",
@@ -47,13 +43,9 @@ export const ORDER_STATUS_ACTIONS: Record<OrderStatus, string> = {
 }
 
 export const ORDER_STATUS_NEXT_ACTIONS: Record<OrderStatus, Partial<Record<OrderStatus, string>>> = {
-  PENDING: {
-    CONFIRMED: "Confirm Order",
-    COMPLETED: "Complete Immediately",
-    CANCELLED: "Cancel Order"
-  },
   CONFIRMED: {
     PREPARING: "Send to Kitchen",
+    COMPLETED: "Complete Order",
     CANCELLED: "Cancel Order"
   },
   PREPARING: {
@@ -62,6 +54,7 @@ export const ORDER_STATUS_NEXT_ACTIONS: Record<OrderStatus, Partial<Record<Order
   },
   READY: {
     SERVED: "Serve to Customer",
+    COMPLETED: "Complete Order",
     CANCELLED: "Cancel Order"
   },
   SERVED: {

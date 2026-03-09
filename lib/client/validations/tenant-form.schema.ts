@@ -19,7 +19,8 @@ export const tenantSettingsFormSchema = z.object({
   serviceCharge: z.number().min(0, 'Service charge cannot be negative').max(1, 'Service charge cannot exceed 100%').optional(),
   receiptHeader: z.string().max(255, 'Receipt header too long').optional(),
   receiptFooter: z.string().max(255, 'Receipt footer too long').optional(),
-  workflowTemplate: z.enum(['SIMPLE', 'STANDARD', 'DELIVERY_FOCUSED', 'CUSTOM']).optional()
+  workflowTemplate: z.enum(['SIMPLE', 'STANDARD', 'DELIVERY_FOCUSED', 'CUSTOM']).optional(),
+  orderLockStatus: z.enum(['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'])
 })
 
 export type TenantFormData = z.infer<typeof tenantFormSchema>

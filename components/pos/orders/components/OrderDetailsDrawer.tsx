@@ -5,7 +5,6 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
 import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon, PrinterIcon, CookingPotIcon, CopyIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr"
-import { Alert } from "@heroui/alert"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
@@ -54,6 +53,7 @@ export function OrderDetailsDrawer({
     orderCreation,
     workflowStatuses,
     validNextStatuses,
+    isLockedForChanges,
     updateStatusMutation,
     updateItemsMutation,
     handleAddItems,
@@ -62,6 +62,8 @@ export function OrderDetailsDrawer({
     handleStatusChange,
     handleReset
   } = useOrderDetailsDrawer(orderId)
+
+  const canModifyOrder = canUpdateOrders && !!order && !isLockedForChanges
 
   const handleOpenChangeInternal = (open: boolean) => {
     onOpenChange(open)
@@ -237,18 +239,6 @@ export function OrderDetailsDrawer({
 
               {order && canUpdateOrders && isAddingItems && (
                 <div className="h-full flex flex-col">
-                  {/* Warning Banner */}
-                  {order.status !== "PENDING" && (
-                    <div className="px-6 pt-6">
-                      <Alert
-                        color="warning"
-                        radius="lg"
-                        title="Warning"
-                        description="This order has been confirmed. Modifying items may cause kitchen confusion."
-                      />
-                    </div>
-                  )}
-
                   <div className="flex-1 overflow-hidden">
                     <MenuSelectionStep orderCreation={orderCreation} hideFooter portalContainer={bodyRef.current} />
                   </div>
@@ -262,7 +252,7 @@ export function OrderDetailsDrawer({
                 <div className="flex items-center justify-between w-full max-w-6xl mx-auto gap-4">
                   {/* Left: Modify + Print actions */}
                   <div className="flex items-center gap-2">
-                    {canUpdateOrders && (
+                    {canModifyOrder && (
                       <OrderStatusGate status={order.status} hideWhenFinalized>
                         <Button
                           variant="bordered"

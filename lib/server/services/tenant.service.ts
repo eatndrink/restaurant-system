@@ -4,7 +4,9 @@ import {
   type TenantQuery,
   UpdateTenantSettingsRequest
 } from '@/lib/server/validations/tenant.schema'
+import { AppError } from '@/lib/server/errors/app-error'
 import { prisma } from '@/lib/server/prisma'
+import { isOrderLockStatusValid } from '@/lib/shared/utils/workflow.utils'
 
 export const tenantService = {
   async getTenants(params: TenantQuery) {
@@ -125,10 +127,25 @@ export const tenantService = {
   },
 
   async updateTenantSettings(tenantId: string, data: UpdateTenantSettingsRequest) {
+    const currentSettings = await prisma.tenantSettings.findUnique({
+      where: { tenantId },
+      select: { workflowTemplate: true }
+    })
+
+    const workflowTemplate = data.workflowTemplate ?? currentSettings?.workflowTemplate ?? 'STANDARD'
+
+    if (data.orderLockStatus === 'CANCELLED' || !isOrderLockStatusValid(workflowTemplate, data.orderLockStatus)) {
+      throw new AppError(
+        'INVALID_ORDER_LOCK_STATUS',
+        'Selected lock status is not valid for the chosen workflow.',
+        400
+      )
+    }
+
     return await prisma.tenantSettings.upsert({
       where: { tenantId },
-      create: { tenantId, ...data },
-      update: data,
+      create: { tenantId, ...data, workflowTemplate },
+      update: { ...data, workflowTemplate },
       include: { tenant: true }
     })
   }

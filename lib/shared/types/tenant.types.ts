@@ -22,6 +22,7 @@ export interface TenantSettings {
   allowDiscount: boolean
   maxDiscountPercent: number
   workflowTemplate: "SIMPLE" | "STANDARD" | "DELIVERY_FOCUSED" | "CUSTOM"
+  orderLockStatus: "CONFIRMED" | "PREPARING" | "READY" | "SERVED" | "COMPLETED"
   receiptHeader: string | null
   receiptFooter: string | null
 }

@@ -14,17 +14,15 @@ interface OrderStatusTabsProps {
 }
 
 const STATUS_ORDER: Record<OrderStatus, number> = {
-  PENDING: 0,
-  CONFIRMED: 1,
-  PREPARING: 2,
-  READY: 3,
-  SERVED: 4,
-  COMPLETED: 5,
-  CANCELLED: 6
+  CONFIRMED: 0,
+  PREPARING: 1,
+  READY: 2,
+  SERVED: 3,
+  COMPLETED: 4,
+  CANCELLED: 5
 }
 
 const DEFAULT_WORKFLOW_STATUSES: OrderStatus[] = [
-  "PENDING",
   "CONFIRMED",
   "PREPARING",
   "READY",

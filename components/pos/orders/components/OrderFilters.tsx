@@ -24,7 +24,6 @@ const SORT_OPTIONS = [
 ]
 
 const DEFAULT_WORKFLOW_STATUSES: OrderStatus[] = [
-  "PENDING",
   "CONFIRMED",
   "PREPARING",
   "READY",

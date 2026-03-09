@@ -7,8 +7,9 @@ import { useOrderCreation } from "./useOrderCreation"
 import { useOrder, useUpdateOrderItems, useUpdateOrderStatus } from "@/lib/client/queries/order.query"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
-import { WORKFLOW_TEMPLATES } from "@/lib/shared/constants/workflow-data.constants"
+import { DEFAULT_ORDER_LOCK_STATUS, WORKFLOW_TEMPLATES } from "@/lib/shared/constants/workflow-data.constants"
 import { logger } from "@/lib/shared/utils/logger"
+import { buildWorkflowRuntimeConfig, isOrderLockedForChanges } from "@/lib/shared/utils/workflow.utils"
 
 export function useOrderDetailsDrawer(orderId: string | null) {
   const [isAddingItems, setIsAddingItems] = useState(false)
@@ -25,17 +26,32 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     serviceCharge: tenantSettings?.serviceCharge ?? 0.1
   })
 
-  const workflowStatuses = workflowConfig?.statuses ?? WORKFLOW_TEMPLATES.STANDARD.statuses
+  const runtimeWorkflowConfig = useMemo(
+    () => workflowConfig ?? buildWorkflowRuntimeConfig(WORKFLOW_TEMPLATES.STANDARD, DEFAULT_ORDER_LOCK_STATUS),
+    [workflowConfig]
+  )
+
+  const workflowStatuses = runtimeWorkflowConfig.statuses
 
   const validNextStatuses = useMemo(() => {
     if (!order) return []
-    return workflowConfig?.transitions[order.status] ?? []
-  }, [order, workflowConfig])
+    return runtimeWorkflowConfig.transitions[order.status] ?? []
+  }, [order, runtimeWorkflowConfig])
+
+  const isLockedForChanges = useMemo(() => {
+    if (!order) return true
+
+    return isOrderLockedForChanges(
+      order.status,
+      runtimeWorkflowConfig.statuses,
+      runtimeWorkflowConfig.lockStatus
+    )
+  }, [order, runtimeWorkflowConfig])
 
   const handleAddItems = () => {
-    if (order) {
-      orderCreation.initializeFromOrderItems(order.items)
-    }
+    if (!order || isLockedForChanges) return
+
+    orderCreation.initializeFromOrderItems(order.items)
     setIsAddingItems(true)
   }
 
@@ -131,6 +147,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     orderCreation,
     workflowStatuses,
     validNextStatuses,
+    isLockedForChanges,
     updateStatusMutation,
     updateItemsMutation,
     handleAddItems,

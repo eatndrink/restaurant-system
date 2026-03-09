@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+const orderStatusSchema = z.enum(['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'])
+
 const commonSchemas = {
   id: z.string().uuid('Invalid ID format - must be a valid UUID'),
   pagination: z.object({
@@ -15,7 +17,7 @@ export const createOrderItemSchema = z.object({
 })
 
 export const updateOrderStatusSchema = z.object({
-  status: z.enum(['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'])
+  status: orderStatusSchema
 })
 
 export const updateOrderItemsSchema = z.object({
@@ -59,7 +61,7 @@ export const orderQuerySchema = z.object({
   sessionId: commonSchemas.id.optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD').optional(),
   scope: z.enum(['SESSION', 'DATE_AGGREGATE']).optional(),
-  status: z.enum(['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED']).optional(),
+  status: orderStatusSchema.optional(),
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']).optional(),
   search: z.string().optional(),
   startDate: z.string().refine(

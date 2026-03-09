@@ -17,6 +17,7 @@ import { Input } from '@heroui/input'
 import { Textarea } from '@heroui/input'
 import { Tabs, Tab } from '@heroui/tabs'
 import { RadioGroup, Radio } from '@heroui/radio'
+import { Select, SelectItem } from '@heroui/select'
 import { FloppyDiskIcon, ArrowRightIcon } from '@phosphor-icons/react'
 
 import { useUpdateTenantSettings } from '@/lib/client/queries/tenant.query'
@@ -46,6 +47,7 @@ export default function OutletSettingsModal({
         control,
         handleSubmit,
         reset,
+        setValue,
         watch,
         formState: { errors, isSubmitting, isDirty },
     } = useForm<TenantSettingsFormData>({
@@ -56,7 +58,8 @@ export default function OutletSettingsModal({
             serviceCharge: 0.0,
             receiptHeader: '',
             receiptFooter: '',
-            workflowTemplate: 'STANDARD'
+            workflowTemplate: 'STANDARD',
+            orderLockStatus: 'CONFIRMED'
         }
     })
 
@@ -68,7 +71,8 @@ export default function OutletSettingsModal({
                 serviceCharge: tenant.settings.serviceCharge || 0.0,
                 receiptHeader: tenant.settings.receiptHeader || '',
                 receiptFooter: tenant.settings.receiptFooter || '',
-                workflowTemplate: tenant.settings.workflowTemplate || 'STANDARD'
+                workflowTemplate: tenant.settings.workflowTemplate || 'STANDARD',
+                orderLockStatus: tenant.settings.orderLockStatus || 'CONFIRMED'
             })
         }
     }, [tenant, isOpen, reset])
@@ -93,6 +97,20 @@ export default function OutletSettingsModal({
 
     const isLoading = isSubmitting || updateSettingsMutation.isPending
     const selectedWorkflow = watch('workflowTemplate') || 'STANDARD'
+    const selectedLockStatus = watch('orderLockStatus')
+    const workflowStatuses =
+        (WORKFLOW_STATUS_FLOWS[selectedWorkflow as WorkflowTemplate] ?? WORKFLOW_STATUS_FLOWS.STANDARD) as TenantSettingsFormData['orderLockStatus'][]
+
+    useEffect(() => {
+        if (selectedLockStatus && workflowStatuses.includes(selectedLockStatus)) {
+            return
+        }
+
+        const defaultLockStatus = workflowStatuses[0]
+        if (defaultLockStatus) {
+            setValue('orderLockStatus', defaultLockStatus, { shouldDirty: Boolean(selectedLockStatus) })
+        }
+    }, [selectedLockStatus, setValue, workflowStatuses])
 
     if (!tenant) return null
 
@@ -258,12 +276,41 @@ export default function OutletSettingsModal({
                                                 </RadioGroup>
                                             )}
                                         />
+
+                                        <div className="mt-6">
+                                            <Controller
+                                                name="orderLockStatus"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Select
+                                                        label="Lock order at status"
+                                                        placeholder="Select lock status"
+                                                        description="Item edits and cancellation are blocked once an order reaches this status."
+                                                        selectedKeys={field.value ? new Set([field.value]) : new Set()}
+                                                        onSelectionChange={(keys) => {
+                                                            const selectedValue = Array.from(keys as Set<string>)[0] || ''
+                                                            field.onChange(selectedValue)
+                                                        }}
+                                                        isInvalid={!!errors.orderLockStatus}
+                                                        errorMessage={errors.orderLockStatus?.message}
+                                                        variant="flat"
+                                                        className="max-w-md"
+                                                    >
+                                                        {workflowStatuses.map((status) => (
+                                                            <SelectItem key={status}>
+                                                                {ORDER_STATUS_LABELS[status]}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </Select>
+                                                )}
+                                            />
+                                        </div>
                                     </div>
 
                                     <div className="p-4 bg-default-50 rounded-lg">
                                         <h5 className="text-sm font-medium mb-3">Workflow Preview</h5>
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            {WORKFLOW_STATUS_FLOWS[selectedWorkflow as WorkflowTemplate]?.map((status, index, array) => (
+                                            {workflowStatuses.map((status, index, array) => (
                                                 <React.Fragment key={status}>
                                                     <div className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-lg">
                                                         {ORDER_STATUS_LABELS[status as keyof typeof ORDER_STATUS_LABELS]}
@@ -275,7 +322,8 @@ export default function OutletSettingsModal({
                                             ))}
                                         </div>
                                         <p className="text-xs text-default-500 mt-3">
-                                            {WORKFLOW_STATUS_FLOWS[selectedWorkflow as WorkflowTemplate]?.length || 0} steps total
+                                            {workflowStatuses.length} steps total. Orders lock at{' '}
+                                            {ORDER_STATUS_LABELS[(selectedLockStatus || workflowStatuses[0]) as keyof typeof ORDER_STATUS_LABELS]}.
                                         </p>
                                     </div>
                                 </div>

@@ -28,8 +28,11 @@ interface OrderStatusGateProps {
     // Shorthand: hide for completed/cancelled orders (common use case)
     hideWhenFinalized?: boolean
 
-    // Shorthand: show only for pending orders (editable state)
+    // Shorthand: show only for editable orders
     onlyWhenEditable?: boolean
+
+    // Optional override for which statuses are editable
+    editableStatuses?: OrderStatus[]
 
     // Shorthand: show only for unpaid orders
     onlyWhenUnpaid?: boolean
@@ -40,9 +43,6 @@ interface OrderStatusGateProps {
 
 // Finalized statuses where orders cannot be modified
 const FINALIZED_STATUSES: OrderStatus[] = ["COMPLETED", "CANCELLED"]
-
-// Editable status (before kitchen confirmation)
-const EDITABLE_STATUSES: OrderStatus[] = ["PENDING"]
 
 // Unpaid payment statuses
 const UNPAID_STATUSES: PaymentStatus[] = ["PENDING", "PARTIAL"]
@@ -57,6 +57,7 @@ export function OrderStatusGate({
     blockedPaymentStatuses,
     hideWhenFinalized = false,
     onlyWhenEditable = false,
+    editableStatuses,
     onlyWhenUnpaid = false,
     fallback = null
 }: OrderStatusGateProps) {
@@ -66,7 +67,11 @@ export function OrderStatusGate({
     }
 
     // Check onlyWhenEditable shorthand
-    if (onlyWhenEditable && !EDITABLE_STATUSES.includes(status)) {
+    if (onlyWhenEditable && editableStatuses && !editableStatuses.includes(status)) {
+        return <>{fallback}</>
+    }
+
+    if (onlyWhenEditable && !editableStatuses && FINALIZED_STATUSES.includes(status)) {
         return <>{fallback}</>
     }
 

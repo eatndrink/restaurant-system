@@ -1,7 +1,10 @@
+import type { WorkflowRuntimeConfig, WorkflowTemplateConfig } from '@/lib/shared/types'
+
 import { OrderStatus, WorkflowTemplate } from '@prisma/client'
 
+import { DEFAULT_ORDER_LOCK_STATUS, WORKFLOW_TEMPLATES } from '@/lib/shared/constants/workflow-data.constants'
 import { prisma } from '@/lib/server/prisma'
-import { WORKFLOW_TEMPLATES, WorkflowConfig } from '@/lib/shared/constants/workflow-data.constants'
+import { buildWorkflowRuntimeConfig, resolveOrderLockStatus } from '@/lib/shared/utils/workflow.utils'
 
 export const workflowService = {
   WORKFLOW_TEMPLATES,
@@ -9,21 +12,29 @@ export const workflowService = {
   /**
    * Get workflow configuration for a tenant
    */
-  async getWorkflowConfig(tenantId: string): Promise<WorkflowConfig> {
+  async getWorkflowConfig(tenantId: string): Promise<WorkflowRuntimeConfig> {
     const settings = await prisma.tenantSettings.findUnique({
       where: { tenantId },
-      select: { workflowTemplate: true, customWorkflow: true }
+      select: { workflowTemplate: true, customWorkflow: true, orderLockStatus: true }
     })
 
     if (!settings) {
-      return WORKFLOW_TEMPLATES.STANDARD
+      return buildWorkflowRuntimeConfig(WORKFLOW_TEMPLATES.STANDARD, DEFAULT_ORDER_LOCK_STATUS)
     }
 
-    if (settings.workflowTemplate === 'CUSTOM' && settings.customWorkflow) {
-      return settings.customWorkflow as WorkflowConfig
-    }
+    const hasLegacyPendingStatus =
+      settings.workflowTemplate === 'CUSTOM' &&
+      Array.isArray((settings.customWorkflow as { statuses?: unknown[] } | null)?.statuses) &&
+      (settings.customWorkflow as { statuses: unknown[] }).statuses.includes('PENDING')
 
-    return WORKFLOW_TEMPLATES[settings.workflowTemplate]
+    const baseConfig: WorkflowTemplateConfig =
+      settings.workflowTemplate === 'CUSTOM' && settings.customWorkflow && !hasLegacyPendingStatus
+        ? settings.customWorkflow as unknown as WorkflowTemplateConfig
+        : WORKFLOW_TEMPLATES[settings.workflowTemplate]
+
+    const lockStatus = resolveOrderLockStatus(settings.workflowTemplate, settings.orderLockStatus)
+
+    return buildWorkflowRuntimeConfig(baseConfig, lockStatus)
   },
 
   /**
