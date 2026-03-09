@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
         <div className="relative flex items-center justify-center overflow-hidden border-b border-divider px-4 py-10 lg:border-b-0 lg:border-r lg:px-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(245,158,11,0.18),_transparent_42%),linear-gradient(180deg,_rgba(24,24,27,0.98),_rgba(9,9,11,1))]" />
 
-          <Card radius="lg" shadow="lg" className="relative z-10 w-full max-w-md border border-white/10 bg-content1/90 backdrop-blur">
+          <Card radius="lg" shadow="lg" className="relative z-10 w-full max-w-lg">
             <CardBody className="gap-6 p-8">
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
                 <div className="space-y-4">

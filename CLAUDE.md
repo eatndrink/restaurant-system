@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Essential Commands
 
 ### Development
+
 ```bash
 bun run dev           # Start development server with Turbopack
 bun run build         # Build production version
@@ -13,17 +14,21 @@ bun run lint          # Lint and fix code with ESLint
 ```
 
 ### Database Management
+
 ```bash
 bun run db:generate   # Generate Prisma client
 bun run db:push      # Push schema changes to dev DB
 bun run db:migrate   # Generate and run migrations
-bun run db:seed      # Seed database with test data
+bun run db:migrate:deploy # Apply existing migrations in production
+bun run db:seed:dev  # Reset and seed local dev data
+bun run db:bootstrap:prod # Non-destructive production bootstrap
 bun run db:studio    # Open Prisma Studio
 ```
 
 ## Architecture Overview
 
 ### Project Structure
+
 RFC POS is a multi-tenant Point of Sale system using Next.js 15 with strict separation of concerns:
 
 - `lib/client/` - Client-side only code (TanStack Query hooks, Zustand stores, services)
@@ -31,17 +36,21 @@ RFC POS is a multi-tenant Point of Sale system using Next.js 15 with strict sepa
 - `lib/shared/` - Shared code (TypeScript types, Zod validation schemas, constants)
 
 ### Data Flow Pattern
+
 **Express-like Server Architecture:**
+
 ```
 API Route → Validation → Controller → Service → Prisma
 ```
 
 **Client Side:**
+
 ```
 React Components → TanStack Query → Client Services → API Routes
 ```
 
 ### Key Technologies
+
 - **Framework:** Next.js 15 (app directory) with Turbopack
 - **UI:** HeroUI v2 components with Tailwind CSS
 - **Database:** Prisma ORM with PostgreSQL
@@ -50,12 +59,14 @@ React Components → TanStack Query → Client Services → API Routes
 - **Validation:** Zod schemas shared between client/server
 
 ### Route Groups Structure
+
 - `(admin)/` - Admin interface with separate layout for user/role management
 - `(auth)/` - Authentication pages (PIN login)
 - `(protected)/` - Main POS interface with tab navigation
 - `api/` - API routes following controller pattern
 
 ### Multi-Tenant Architecture
+
 - Users belong to tenants (outlets) or are global admins (tenantId: null)
 - All API queries filter by tenantId except for super admins
 - Frontend stores currentTenant in Zustand for context switching
@@ -68,39 +79,49 @@ React Components → TanStack Query → Client Services → API Routes
 ## Development Conventions
 
 ### File Naming
+
 Follow `resource.usecase.ts` pattern:
+
 - `user.query.ts`, `user.service.ts`, `user.controller.ts`, `user.schema.ts`
 - `auth.store.ts`, `tenant.service.ts`, `role.controller.ts`
 
 ### API Development Pattern
+
 Express-like architecture with clear separation using **functional paradigm**:
+
 ```typescript
 // Route: app/api/users/route.ts - Handle HTTP, validate, delegate
-export const POST = withPermission('users.create', async (req: NextRequest, context) => {
-  const json = await req.json()
-  const validation = validateRequest(createUserSchema, json)
+export const POST = withPermission(
+  "users.create",
+  async (req: NextRequest, context) => {
+    const json = await req.json();
+    const validation = validateRequest(createUserSchema, json);
 
-  if (!validation.success) {
-    return NextResponse.json(createApiError('Invalid data', validation.errors), { status: 400 })
-  }
+    if (!validation.success) {
+      return NextResponse.json(
+        createApiError("Invalid data", validation.errors),
+        { status: 400 },
+      );
+    }
 
-  return userController.create(validation.data, context)
-})
+    return userController.create(validation.data, context);
+  },
+);
 
 // Controller: lib/server/controllers/user.controller.ts - Business logic
 export const userController = {
   create: async (validatedData: CreateUserInput, context: AuthContext) => {
-    const user = await userService.create(validatedData)
-    return NextResponse.json(createApiResponse(user, 'User created'))
-  }
-}
+    const user = await userService.create(validatedData);
+    return NextResponse.json(createApiResponse(user, "User created"));
+  },
+};
 
 // Service: lib/server/services/user.service.ts - Database operations
 export const userService = {
   create: async (data: CreateUserInput) => {
-    return prisma.user.create({ data })
-  }
-}
+    return prisma.user.create({ data });
+  },
+};
 ```
 
 1. **Routes** handle HTTP and validation, delegate to controllers
@@ -110,31 +131,36 @@ export const userService = {
 5. **Use functional paradigm** - object exports, NOT classes (except Prisma client)
 
 ### Client State Management
+
 - **TanStack Query** for all server state with optimistic updates
 - **Zustand** with persistence for auth state and tenant selection
 - Query keys follow pattern: `['entity', 'action', ...filters]`
 
 ### Zustand Store Pattern
+
 Always follow this structure: State + Actions + initialState
+
 ```typescript
 const useEntityStore = create<EntityState & EntityActions>((set) => ({
   ...initialState,
 
   setData: (data) => set({ data }),
   fetchData: async () => {
-    set({ loading: true })
+    set({ loading: true });
     try {
-      const response = await entityService.getAll()
-      set({ data: response, error: null })
+      const response = await entityService.getAll();
+      set({ data: response, error: null });
     } finally {
-      set({ loading: false })
+      set({ loading: false });
     }
-  }
-}))
+  },
+}));
 ```
 
 ### Permission System
+
 Three-layer approach implemented:
+
 - `usePermissions()` hook for complex permission logic
 - `<PermissionGate>` components for declarative UI protection
 - `<RouteProtection>` for page-level access control
@@ -142,14 +168,17 @@ Three-layer approach implemented:
 ## Important Notes
 
 ### Authentication
+
 - PIN-based system with 6-digit codes stored as hashed values
 - JWT tokens with automatic refresh mechanism
 - Middleware for route protection (currently disabled for development)
 
 ### YAGNI Principle
+
 The codebase follows "You Aren't Gonna Need It" - build only what's currently needed, avoid over-engineering or future-proofing until explicitly required.
 
 ### Code Style
+
 - Minimal comments policy - code should be self-explanatory
 - HeroUI components with consistent `radius="lg"` and `shadow="sm"`
 - Phosphor Icons for consistency
@@ -159,59 +188,68 @@ The codebase follows "You Aren't Gonna Need It" - build only what's currently ne
   <Spinner size="lg" label="Loading..." variant="wave" />
   ```
 - **Phosphor Icons**: Always import with `Icon` postfix to avoid deprecation warnings
+
   ```typescript
   // ✅ Correct
-  import { TableIcon, ReceiptIcon, PlusIcon } from "@phosphor-icons/react"
+  import { TableIcon, ReceiptIcon, PlusIcon } from "@phosphor-icons/react";
 
   // ❌ Wrong - causes deprecation warnings
-  import { Table, Receipt, Plus } from "@phosphor-icons/react"
+  import { Table, Receipt, Plus } from "@phosphor-icons/react";
   ```
+
 - **Select inside Drawer/Modal**: HeroUI Select/Autocomplete/Dropdown portals break inside focus-trapping overlays. Use the `bodyRef` + `portalContainer` pattern. See `components/CLAUDE.md` for detailed examples.
 
 ### Logging
+
 Always use the centralized logger utility instead of direct console calls:
+
 ```typescript
-import { logger } from '@/lib/shared/utils/logger'
+import { logger } from "@/lib/shared/utils/logger";
 
 // Use logger methods
-logger.info('User created:', user)
-logger.warn('Cache miss for key:', key)
-logger.error('Failed to fetch data:', error)
-logger.debug('Debug info:', data)
+logger.info("User created:", user);
+logger.warn("Cache miss for key:", key);
+logger.error("Failed to fetch data:", error);
+logger.debug("Debug info:", data);
 
 // Performance timing (dev only)
-logger.time('database-query')
+logger.time("database-query");
 // ... operation
-logger.timeEnd('database-query')
+logger.timeEnd("database-query");
 
 // Grouped logs (dev only)
-logger.group('Order Creation')
-logger.info('Step 1: Validate input')
-logger.info('Step 2: Create order')
-logger.groupEnd()
+logger.group("Order Creation");
+logger.info("Step 1: Validate input");
+logger.info("Step 2: Create order");
+logger.groupEnd();
 ```
 
 **Benefits:**
+
 - Automatic environment-based filtering (dev vs production)
 - Errors always logged, other levels only in development
 - Consistent logging format across the codebase
 - Easy to grep/search in logs
 
 ## Navigation Constants
+
 Use centralized route constants for consistency:
+
 ```typescript
 // lib/shared/constants/routes.ts
 export const ROUTES = {
-  AUTH: { LOGIN: '/login' },
-  ADMIN: { USERS: '/admin/users', ROLES: '/admin/roles' },
-  POS: { DASHBOARD: '/dashboard', ORDERS: '/orders' }
-}
+  AUTH: { LOGIN: "/login" },
+  ADMIN: { USERS: "/admin/users", ROLES: "/admin/roles" },
+  POS: { DASHBOARD: "/dashboard", ORDERS: "/orders" },
+};
 ```
 
 ## Constants & Lookup Tables
+
 **Prefer lookup tables over switch statements** for status/type mappings:
 
 ### Structure:
+
 ```
 lib/shared/constants/
   ├── routes.ts           # Navigation routes
@@ -220,15 +258,17 @@ lib/shared/constants/
 ```
 
 ### Pattern:
+
 1. Define types in `lib/shared/types/`
 2. Define constants in `lib/shared/constants/`
 3. Use lookup tables instead of switch statements
 4. Keep icons in component (if component-specific)
 
 ### Example:
+
 ```typescript
 // lib/shared/constants/order.constants.ts
-import type { OrderStatus } from "../types/order.types"
+import type { OrderStatus } from "../types/order.types";
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: "Pending",
@@ -236,24 +276,28 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PREPARING: "In Progress",
   READY: "Ready",
   COMPLETED: "Completed",
-  CANCELLED: "Cancelled"
-}
+  CANCELLED: "Cancelled",
+};
 
-export const ORDER_STATUS_COLORS: Record<OrderStatus, "warning" | "primary" | "success" | "danger"> = {
+export const ORDER_STATUS_COLORS: Record<
+  OrderStatus,
+  "warning" | "primary" | "success" | "danger"
+> = {
   PENDING: "warning",
   CONFIRMED: "primary",
   // ...
-}
+};
 
 // Usage in component - lookup instead of switch
 const getStatusLabel = (status: string) =>
-  ORDER_STATUS_LABELS[status as OrderStatus] ?? status
+  ORDER_STATUS_LABELS[status as OrderStatus] ?? status;
 
 const getStatusColor = (status: string) =>
-  ORDER_STATUS_COLORS[status as OrderStatus] ?? 'default'
+  ORDER_STATUS_COLORS[status as OrderStatus] ?? "default";
 ```
 
 **Benefits:**
+
 - Single source of truth for labels/colors
 - Easier to maintain and extend
 - Type-safe with TypeScript
@@ -261,9 +305,11 @@ const getStatusColor = (status: string) =>
 - More readable than switch statements
 
 ## Type Management Strategy
+
 **Single Source of Truth**: All shared types live in `/lib/shared/types/`
 
 ### Core Principles:
+
 1. **ONE type used by BOTH frontend AND backend** - no duplication
 2. Types in `/lib/shared/types/` are imported by both client and server code
 3. Prisma-generated types used internally within service layer only
@@ -272,29 +318,29 @@ const getStatusColor = (status: string) =>
 ```typescript
 // lib/shared/types/user.ts - SINGLE source of truth
 export interface User {
-  id: string
-  name: string
-  email: string
+  id: string;
+  name: string;
+  email: string;
   // ... fields
 }
 
 export interface CreateUserRequest {
-  name: string
-  email: string
+  name: string;
+  email: string;
   // ... input fields
 }
 
 // Backend service uses shared types
-import { User, CreateUserRequest } from '@/lib/shared/types/user'
+import { User, CreateUserRequest } from "@/lib/shared/types/user";
 
 export const userService = {
   create: async (data: CreateUserRequest): Promise<User> => {
-    return prisma.user.create({ data }) // Maps to User type
-  }
-}
+    return prisma.user.create({ data }); // Maps to User type
+  },
+};
 
 // Frontend component uses same types
-import { User } from '@/lib/shared/types/user'
+import { User } from "@/lib/shared/types/user";
 
 export function UserCard({ user }: { user: User }) {
   // Same type!
@@ -302,6 +348,7 @@ export function UserCard({ user }: { user: User }) {
 ```
 
 ### Service Layer Transformations
+
 When Prisma results don't match shared types exactly, **add transform functions in the service layer**:
 
 ```typescript
@@ -357,6 +404,7 @@ export const orderService = {
 ```
 
 **When to use transformations:**
+
 - Adding computed fields (e.g., `progress` from status)
 - Providing defaults for optional fields (e.g., `discount ?? 0`)
 - Converting Date objects to ISO strings
@@ -364,7 +412,9 @@ export const orderService = {
 - Ensuring frontend receives ready-to-use data
 
 ## Validation Strategy
+
 Zod schemas in `lib/server/validations/` for server-side validation:
+
 ```typescript
 // Schema validates incoming data
 export const createUserSchema = z.object({...})
@@ -376,12 +426,14 @@ Note: Validation schemas live in `/lib/server/` (server-only), but types live in
 ## Security & Best Practices
 
 ### UUID Safety for Internal Systems
+
 - **UUIDs are safe for internal POS systems** - non-sequential, non-guessable
 - Always send IDs to frontend (needed for React `key` props, API calls, resource references)
 - Auth middleware + UUIDs = sufficient security for internal tools
 - **No serialization/obfuscation needed** (only required for public third-party APIs)
 
 ### Order Status Workflow
+
 - **PENDING status is critical** - allows order editing before kitchen confirmation
   - `PENDING` = Order being created, fully editable (like shopping cart)
   - `CONFIRMED` = Order finalized and sent to kitchen, locked for editing
@@ -391,9 +443,11 @@ Note: Validation schemas live in `/lib/server/` (server-only), but types live in
 ## POS Feature Architecture Pattern (NEW - Tables Implementation)
 
 ### Overview
+
 Clean, maintainable architecture for POS features (tables, orders, menu, history). Separates concerns with dedicated hooks, organized components, and permission utilities.
 
 ### Folder Structure
+
 ```
 components/pos/{feature}/
 ├── components/           # All UI components
@@ -416,7 +470,9 @@ lib/shared/utils/permissions/
 ### Component Patterns
 
 #### 1. Unified Drawer with Mode Switching
+
 Single drawer component handles view/edit/create modes:
+
 ```typescript
 // components/pos/tables/components/TableDrawer.tsx
 type DrawerMode = 'view' | 'edit' | 'create'
@@ -447,16 +503,18 @@ interface TableDrawerProps {
 ```
 
 #### 2. Page State Hook (use{Feature}Page)
+
 Encapsulates page-level filtering, search, and sorting:
+
 ```typescript
 // lib/client/hooks/tables/useTablesPage.ts
 export function useTablesPage({ tables }: { tables: Table[] | undefined }) {
-  const [selectedStatus, setSelectedStatus] = useState<Status | "ALL">("ALL")
-  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedStatus, setSelectedStatus] = useState<Status | "ALL">("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const filteredItems = useMemo(() => {
     // Filter logic
-  }, [tables, selectedStatus, searchQuery])
+  }, [tables, selectedStatus, searchQuery]);
 
   return {
     selectedStatus,
@@ -464,88 +522,117 @@ export function useTablesPage({ tables }: { tables: Table[] | undefined }) {
     filteredItems,
     setSelectedStatus,
     setSearchQuery,
-  }
+  };
 }
 ```
 
 #### 3. Drawer Orchestration Hook (use{Feature}Drawer)
+
 Manages drawer state and CRUD operations:
+
 ```typescript
 // lib/client/hooks/tables/useTableDrawer.ts
 export function useTableDrawer() {
-  const [mode, setMode] = useState<DrawerMode>('view')
-  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
-  const { isOpen, onOpen, onClose } = useDisclosure()
+  const [mode, setMode] = useState<DrawerMode>("view");
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const createMutation = useCreate()
-  const updateMutation = useUpdate()
-  const deleteMutation = useDelete()
+  const createMutation = useCreate();
+  const updateMutation = useUpdate();
+  const deleteMutation = useDelete();
 
-  const openView = (item: Item) => { setSelectedItem(item); setMode('view'); onOpen() }
-  const openEdit = (item: Item) => { setSelectedItem(item); setMode('edit'); onOpen() }
-  const openCreate = () => { setSelectedItem(null); setMode('create'); onOpen() }
+  const openView = (item: Item) => {
+    setSelectedItem(item);
+    setMode("view");
+    onOpen();
+  };
+  const openEdit = (item: Item) => {
+    setSelectedItem(item);
+    setMode("edit");
+    onOpen();
+  };
+  const openCreate = () => {
+    setSelectedItem(null);
+    setMode("create");
+    onOpen();
+  };
 
   // IMPORTANT: Let drawer handle onClose via render prop, just track state cleanup
   const handleOpenChange = () => {
-    const wasOpen = isOpen
+    const wasOpen = isOpen;
     if (wasOpen) {
-      onClose()
-      setTimeout(() => { setSelectedItem(null); setMode('view') }, 300)
+      onClose();
+      setTimeout(() => {
+        setSelectedItem(null);
+        setMode("view");
+      }, 300);
     } else {
-      onOpen()
+      onOpen();
     }
-  }
+  };
 
   return {
-    mode, selectedItem, isOpen,
-    openView, openEdit, openCreate,
+    mode,
+    selectedItem,
+    isOpen,
+    openView,
+    openEdit,
+    openCreate,
     onOpenChange: handleOpenChange,
     handleCreate: (data) => createMutation.mutateAsync(data),
     handleUpdate: (id, data) => updateMutation.mutateAsync({ id, data }),
     handleDelete: (id) => deleteMutation.mutateAsync(id),
-  }
+  };
 }
 ```
 
 #### 4. Permission Utilities
+
 Helper functions for permission logic:
+
 ```typescript
 // lib/shared/utils/permissions/table.permissions.ts
 export const TABLE_PERMISSIONS = {
-  READ: 'tables.read' as PermissionString,
-  CREATE: 'tables.create' as PermissionString,
-  UPDATE: 'tables.update' as PermissionString,
-  DELETE: 'tables.delete' as PermissionString,
-}
+  READ: "tables.read" as PermissionString,
+  CREATE: "tables.create" as PermissionString,
+  UPDATE: "tables.update" as PermissionString,
+  DELETE: "tables.delete" as PermissionString,
+};
 
 export const canManageTables = (hasPermission: HasPermissionFn): boolean => {
-  return hasPermission(TABLE_PERMISSIONS.CREATE) ||
-         hasPermission(TABLE_PERMISSIONS.UPDATE) ||
-         hasPermission(TABLE_PERMISSIONS.DELETE)
-}
+  return (
+    hasPermission(TABLE_PERMISSIONS.CREATE) ||
+    hasPermission(TABLE_PERMISSIONS.UPDATE) ||
+    hasPermission(TABLE_PERMISSIONS.DELETE)
+  );
+};
 ```
 
 #### 5. Generic Tab Permission Filtering
+
 Navigation constants with optional permission field:
+
 ```typescript
 // lib/shared/constants/navigation.ts
 export interface POSTab {
-  key: string
-  label: string
-  href: string
-  icon: Icon
-  permission?: PermissionString  // Optional permission check
+  key: string;
+  label: string;
+  href: string;
+  icon: Icon;
+  permission?: PermissionString; // Optional permission check
 }
 
 // components/pos/POSHeader.tsx
-const visibleTabs = POS_TABS.filter(tab => {
-  if (!tab.permission) return true  // No permission = always visible
-  return hasPermission(tab.permission)
-})
+const visibleTabs = POS_TABS.filter((tab) => {
+  if (!tab.permission) return true; // No permission = always visible
+  return hasPermission(tab.permission);
+});
 ```
 
 #### 6. Thin Page Components
+
 Pages orchestrate hooks, minimal logic:
+
 ```typescript
 export default function TablesPage() {
   const { hasPermission } = usePermissions()
@@ -571,6 +658,7 @@ export default function TablesPage() {
 ```
 
 ### Key Benefits
+
 - **Separation of Concerns**: UI (components) vs Logic (hooks) vs Permissions (utils)
 - **Reusability**: Hooks can be tested independently, reused across features
 - **Discoverability**: Clear folder structure, easy to find related code
@@ -578,11 +666,13 @@ export default function TablesPage() {
 - **Scalability**: Pattern scales to new features (menu, history, etc.)
 
 ### Migration Notes
+
 - **Tables**: Fully implemented with new pattern (reference implementation)
 - **Orders**: Uses older pattern, will be refactored incrementally
 - **Future Features**: Follow tables pattern from the start
 
 ## Common Anti-Patterns to Avoid
+
 - ❌ Don't use class-based services/controllers - use functional paradigm with object exports
 - ❌ Don't duplicate types between frontend/backend - use shared types in `/lib/shared/types/`
 - ❌ Don't put validation in controllers - validate in route handlers then pass clean data
@@ -598,6 +688,7 @@ export default function TablesPage() {
 - ❌ Don't put hooks in components directory - use `/lib/client/hooks/{feature}/`
 
 ## AI Interaction Workflow
+
 **Always follow this 4-step process:**
 
 1. **Research**: Analyze codebase related to the issue thoroughly
@@ -608,7 +699,9 @@ export default function TablesPage() {
 **Never implement changes without first understanding the problem and getting approval.**
 
 ## Testing and Quality
+
 Always run linting after making changes:
+
 ```bash
 bun run lint
 ```

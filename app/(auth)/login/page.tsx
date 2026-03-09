@@ -1,19 +1,20 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@heroui/button'
 import { Card, CardBody } from '@heroui/card'
+import { Checkbox } from '@heroui/checkbox'
 import { Input } from '@heroui/input'
 import { InputOtp } from '@heroui/input-otp'
 
 import { ROUTES } from '@/lib/shared/constants/routes'
 import { toast } from '@/lib/client/toast'
 import { useStaffLogin } from '@/lib/client/queries'
-import { useAuthStore } from '@/lib/client/stores'
+import { useAuthStore, useStaffLoginPreferencesStore } from '@/lib/client/stores'
 import { staffLoginFormSchema, type StaffLoginFormData } from '@/lib/client/validations/auth.schema'
 import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 
@@ -21,10 +22,18 @@ export default function LoginPage() {
   const router = useRouter()
   const { user } = useAuthStore()
   const staffLoginMutation = useStaffLogin()
+  const rememberedOutletCode = useStaffLoginPreferencesStore((state) => state.rememberedOutletCode)
+  const hasRememberedOutlet = useStaffLoginPreferencesStore((state) => state.hasRememberedOutlet)
+  const hasHydrated = useStaffLoginPreferencesStore((state) => state.hasHydrated)
+  const setRememberedOutlet = useStaffLoginPreferencesStore((state) => state.setRememberedOutlet)
+  const clearRememberedOutlet = useStaffLoginPreferencesStore((state) => state.clearRememberedOutlet)
+  const [rememberDevice, setRememberDevice] = useState(false)
 
   const {
     control,
     handleSubmit,
+    reset,
+    setFocus,
     formState: { errors },
     watch,
   } = useForm<StaffLoginFormData>({
@@ -35,6 +44,32 @@ export default function LoginPage() {
       pin: ''
     }
   })
+
+  useEffect(() => {
+    if (!hasHydrated) return
+
+    const savedOutletCode = hasRememberedOutlet && rememberedOutletCode
+      ? normalizeAuthCode(rememberedOutletCode)
+      : ''
+
+    reset({
+      outletCode: savedOutletCode,
+      staffCode: '',
+      pin: '',
+    })
+    setRememberDevice(Boolean(savedOutletCode))
+
+    const focusTimer = window.setTimeout(() => {
+      if (savedOutletCode) {
+        setFocus('staffCode')
+        return
+      }
+
+      setFocus('outletCode')
+    }, 0)
+
+    return () => window.clearTimeout(focusTimer)
+  }, [hasHydrated, hasRememberedOutlet, rememberedOutletCode, reset, setFocus])
 
   useEffect(() => {
     if (!user) return
@@ -56,11 +91,20 @@ export default function LoginPage() {
 
   const onSubmit = async (data: StaffLoginFormData) => {
     try {
+      const normalizedOutletCode = normalizeAuthCode(data.outletCode)
+      const normalizedStaffCode = normalizeAuthCode(data.staffCode)
+
       const response = await staffLoginMutation.mutateAsync({
-        outletCode: normalizeAuthCode(data.outletCode),
-        staffCode: normalizeAuthCode(data.staffCode),
+        outletCode: normalizedOutletCode,
+        staffCode: normalizedStaffCode,
         pin: data.pin
       })
+
+      if (rememberDevice) {
+        setRememberedOutlet(normalizedOutletCode)
+      } else {
+        clearRememberedOutlet()
+      }
 
       toast.success('Welcome back!', `Signed in as ${response.user.name}`)
       router.push(ROUTES.POS.DASHBOARD)
@@ -70,13 +114,24 @@ export default function LoginPage() {
     }
   }
 
+  const handleForgetRememberedOutlet = () => {
+    clearRememberedOutlet()
+    setRememberDevice(false)
+    reset({
+      outletCode: '',
+      staffCode: '',
+      pin: '',
+    })
+    setFocus('outletCode')
+  }
+
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
-      <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,560px)_minmax(0,1fr)]">
+      <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,660px)_minmax(0,1fr)]">
         <div className="relative flex items-center justify-center overflow-hidden border-b border-divider px-4 py-10 lg:border-b-0 lg:border-r lg:px-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.1),_transparent_42%),linear-gradient(180deg,_rgba(15,23,42,0.98),_rgba(2,6,23,1))]" />
 
-          <Card radius="lg" shadow="lg" className="relative z-10 w-full max-w-md border border-white/8 bg-content1/88 backdrop-blur">
+          <Card radius="lg" shadow="lg" className="relative z-10 w-full max-w-lg">
             <CardBody className="gap-6 p-8">
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
                 <div className="space-y-4">
@@ -95,23 +150,38 @@ export default function LoginPage() {
                   </div>
                 </div>
 
-                <Controller
-                  name="outletCode"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      label="Outlet Code"
-                      placeholder="Enter outlet login code"
-                      value={field.value}
-                      onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
-                      isInvalid={!!errors.outletCode}
-                      errorMessage={errors.outletCode?.message}
-                      radius="lg"
-                      variant="flat"
-                    />
+                <div className="space-y-2">
+                  <Controller
+                    name="outletCode"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        {...field}
+                        label="Outlet Code"
+                        placeholder="Enter outlet login code"
+                        value={field.value}
+                        onChange={(event) => field.onChange(normalizeAuthCode(event.target.value))}
+                        isInvalid={!!errors.outletCode}
+                        errorMessage={errors.outletCode?.message}
+                        radius="lg"
+                        variant="flat"
+                      />
+                    )}
+                  />
+
+                  {hasRememberedOutlet && (
+                    <div className="flex items-center justify-between px-1 text-xs">
+                      <p className="text-default-500">Saved on this terminal.</p>
+                      <button
+                        type="button"
+                        onClick={handleForgetRememberedOutlet}
+                        className="font-medium text-primary underline-offset-2 transition-colors hover:underline"
+                      >
+                        Forget saved outlet
+                      </button>
+                    </div>
                   )}
-                />
+                </div>
 
                 <Controller
                   name="staffCode"
@@ -163,6 +233,20 @@ export default function LoginPage() {
                       Enter your 6-digit staff PIN.
                     </p>
                   </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+                  <Checkbox
+                    isSelected={rememberDevice}
+                    onValueChange={setRememberDevice}
+                  >
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-foreground">Remember this device</span>
+                      <span className="text-tiny text-default-500">
+                        Saves this outlet code on this terminal. PIN is never saved.
+                      </span>
+                    </div>
+                  </Checkbox>
                 </div>
 
                 <Button
