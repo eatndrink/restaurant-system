@@ -134,10 +134,7 @@ export default function LoginPage() {
           <Card radius="lg" shadow="lg" className="relative z-10 w-full max-w-lg">
             <CardBody className="gap-6 p-8">
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-                <div className="space-y-4">
-                  <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-default-500">
-                    Terminal Login
-                  </div>
+                <div className="space-y-3">
 
                   <div>
                     <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/12 text-xl font-bold text-primary">
@@ -201,9 +198,8 @@ export default function LoginPage() {
                   )}
                 />
 
-                <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="staff-pin-input" className="text-sm font-medium text-foreground">
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="staff-pin-input" className="text-sm font-medium text-foreground text-center">
                       PIN
                     </label>
                     <div className="flex justify-center">
@@ -218,10 +214,6 @@ export default function LoginPage() {
                             variant="flat"
                             size="md"
                             isInvalid={!!errors.pin}
-                            classNames={{
-                              base: "gap-2 sm:gap-3",
-                              input: "text-center text-base font-semibold",
-                            }}
                           />
                         )}
                       />
@@ -233,7 +225,6 @@ export default function LoginPage() {
                       Enter your 6-digit staff PIN.
                     </p>
                   </div>
-                </div>
 
                 <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
                   <Checkbox
