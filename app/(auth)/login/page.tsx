@@ -72,7 +72,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
-      <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,460px)_minmax(0,1fr)]">
+      <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,560px)_minmax(0,1fr)]">
         <div className="relative flex items-center justify-center overflow-hidden border-b border-divider px-4 py-10 lg:border-b-0 lg:border-r lg:px-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.1),_transparent_42%),linear-gradient(180deg,_rgba(15,23,42,0.98),_rgba(2,6,23,1))]" />
 

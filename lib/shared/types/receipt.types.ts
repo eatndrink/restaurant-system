@@ -41,12 +41,10 @@ export type KotData = {
   orderNumber: string
   orderType: OrderType
   tableNumber: string | null
-  createdBy: string
   createdAt: Date
 
   items: {
-    productName: string
-    variantName: string | null
+    sku: string | null
     quantity: number
     notes: string | null
   }[]

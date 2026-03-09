@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
-      <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,460px)_minmax(0,1fr)]">
+      <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,560px)_minmax(0,1fr)]">
         <div className="relative flex items-center justify-center overflow-hidden border-b border-divider px-4 py-10 lg:border-b-0 lg:border-r lg:px-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(245,158,11,0.18),_transparent_42%),linear-gradient(180deg,_rgba(24,24,27,0.98),_rgba(9,9,11,1))]" />
 
@@ -127,10 +127,6 @@ export default function AdminLoginPage() {
                     />
                   )}
                 />
-
-                <div className="rounded-2xl border border-warning/20 bg-warning/10 p-4 text-sm text-default-600">
-                  First-time super admin sign-ins are forced through a password reset before dashboard access is granted.
-                </div>
 
                 <Button
                   color="warning"

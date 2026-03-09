@@ -11,6 +11,7 @@ export interface OrderItem {
   productVariantId: string
   productName: string
   variantName: string
+  sku?: string | null
   quantity: number
   price: number
   notes?: string

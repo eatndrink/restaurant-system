@@ -50,12 +50,10 @@ export function buildKotData(order: Order): KotData {
     orderNumber: order.orderNumber,
     orderType: order.type,
     tableNumber: order.tableNumber ?? null,
-    createdBy: order.createdByName ?? 'Staff',
     createdAt: new Date(order.createdAt),
 
     items: order.items.map(item => ({
-      productName: item.productName,
-      variantName: item.variantName !== 'Default' ? item.variantName : null,
+      sku: item.sku ?? null,
       quantity: item.quantity,
       notes: item.notes ?? null,
     })),

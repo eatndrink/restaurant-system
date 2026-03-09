@@ -112,17 +112,13 @@ export function KotTicket({ data }: KotTicketProps) {
         <span style={styles.label}>Time:</span>
         <span style={styles.value}>{formatTime(data.createdAt)}</span>
       </div>
-      <div style={styles.row}>
-        <span style={styles.label}>Waiter:</span>
-        <span style={styles.value}>{data.createdBy}</span>
-      </div>
 
       <div style={styles.divider} />
 
       {/* Items Header */}
       <div style={styles.itemsHeader}>
         <span style={styles.itemQty}>Qty</span>
-        <span style={styles.itemName}>Item</span>
+        <span style={styles.itemName}>SKU</span>
       </div>
 
       <div style={styles.divider} />
@@ -132,10 +128,7 @@ export function KotTicket({ data }: KotTicketProps) {
         <div key={i}>
           <div style={styles.itemRow}>
             <span style={styles.itemQty}>{item.quantity}</span>
-            <span style={styles.itemName}>
-              {item.productName}
-              {item.variantName ? ` (${item.variantName})` : ''}
-            </span>
+            <span style={styles.itemName}>{item.sku ?? 'NO SKU'}</span>
           </div>
           {item.notes && (
             <div style={styles.itemNotes}>&gt;&gt; {item.notes}</div>

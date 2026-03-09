@@ -39,6 +39,7 @@ function toOrderItem(prismaItem: any): OrderItem {
     productVariantId: prismaItem.productVariantId,
     productName: prismaItem.productName ?? 'Unknown Product',
     variantName: prismaItem.variantName ?? 'Default',
+    sku: prismaItem.productVariant?.sku ?? null,
     quantity: prismaItem.quantity,
     price: prismaItem.unitPrice,
     notes: prismaItem.notes ?? undefined
@@ -155,7 +156,15 @@ async function fetchOrderPrerequisites(
 }
 
 const orderItemsInclude = {
-  items: true
+  items: {
+    include: {
+      productVariant: {
+        select: {
+          sku: true
+        }
+      }
+    }
+  }
 }
 
 async function getSessionIdsForDateRange(
