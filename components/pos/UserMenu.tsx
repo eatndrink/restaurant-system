@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { Avatar } from "@heroui/avatar"
 import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, DropdownSection } from "@heroui/dropdown"
-import { SignOutIcon } from "@phosphor-icons/react"
+import { GearIcon, SignOutIcon } from "@phosphor-icons/react"
 
 import { useAuthStore } from "@/lib/client/stores"
 import { ROUTES } from "@/lib/shared/constants/routes"
@@ -43,6 +43,13 @@ export function UserMenu() {
           </DropdownItem>
         </DropdownSection>
         <DropdownSection>
+          <DropdownItem
+            key="settings"
+            startContent={<GearIcon size={18} />}
+            onPress={() => router.push(ROUTES.POS.SETTINGS)}
+          >
+            Settings
+          </DropdownItem>
           <DropdownItem
             key="logout"
             color="danger"

@@ -14,6 +14,7 @@ import {
 import { isAppError } from '@/lib/server/errors/app-error'
 import { createApiResponse, createApiError, getErrorStatusCode } from '@/lib/server/utils/api.utils'
 import { orderService } from '@/lib/server/services/order.service'
+import { amountToCents } from '@/lib/shared/utils/order-pricing'
 
 function handleControllerError(error: any, fallbackMessage: string, fallbackStatus: number) {
   if (isAppError(error)) {
@@ -84,11 +85,23 @@ export const orderController = {
       const userId = context.userId
       const tenantId = context.tenantId
       const tenantSettings = context.tenantSettings
+      const applyingDiscount = amountToCents(validatedData.discount ?? 0) > 0
 
       if (!tenantId || !tenantSettings) {
         return NextResponse.json(
           createApiError('Tenant context required'),
           { status: 400 }
+        )
+      }
+
+      if (
+        applyingDiscount &&
+        !context.isSuperAdmin &&
+        !context.permissions.includes('orders.update')
+      ) {
+        return NextResponse.json(
+          createApiError('Insufficient permissions to apply discounts'),
+          { status: 403 }
         )
       }
 

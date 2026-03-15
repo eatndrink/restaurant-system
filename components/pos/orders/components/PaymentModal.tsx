@@ -13,9 +13,12 @@ import { Input } from "@heroui/input"
 import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react"
 import { Kbd } from "@heroui/kbd"
 
+import { PaymentDiscountFields } from "./shared/PaymentDiscountFields"
+
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useProcessPayment } from "@/lib/client/queries/order.query"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
+import { amountToCents, calculateOrderPricing, getDiscountValidationError } from "@/lib/shared/utils/order-pricing"
 
 interface PaymentModalProps {
   isOpen: boolean
@@ -45,18 +48,30 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
   const [paymentType, setPaymentType] = useState<PaymentMethod>("CASH")
   const [cashAmount, setCashAmount] = useState("")
   const [digitalMethod, setDigitalMethod] = useState("")
+  const [discountAmount, setDiscountAmount] = useState("")
+  const [discountReason, setDiscountReason] = useState("")
 
   const processPaymentMutation = useProcessPayment()
 
   const cash = parseFloat(cashAmount) || 0
-  // Compare in integer cents to avoid floating-point precision errors
-  const cashCents = Math.round(cash * 100)
-  const totalCents = Math.round(order.total * 100)
-  const changeCents = cashCents - totalCents
+  const discount = parseFloat(discountAmount) || 0
+  const pricing = calculateOrderPricing({
+    subtotal: order.subtotal,
+    taxAmount: order.taxAmount,
+    serviceCharge: order.serviceCharge,
+    discount
+  })
+  const discountError = getDiscountValidationError({
+    discount,
+    discountReason,
+    maxDiscount: pricing.preDiscountTotal
+  })
+  const cashCents = amountToCents(cash)
+  const changeCents = cashCents - pricing.totalCents
   const change = changeCents / 100
 
   const fillExactAmount = () => {
-    setCashAmount(order.total.toFixed(2))
+    setCashAmount(pricing.total.toFixed(2))
     cashInputRef.current?.focus()
   }
 
@@ -69,19 +84,37 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
     if (paymentType !== "CASH") return
     const handler = (e: KeyboardEvent) => {
       if (e.key === "e" || e.key === "E") {
-        if (document.activeElement === cashInputRef.current) return
+        if (e.metaKey || e.ctrlKey || e.altKey) return
+
+        const activeElement = document.activeElement as HTMLElement | null
+        const isEditableElement =
+          activeElement?.isContentEditable ||
+          activeElement?.tagName === "INPUT" ||
+          activeElement?.tagName === "TEXTAREA" ||
+          activeElement?.tagName === "SELECT"
+
+        if (isEditableElement) return
+
         e.preventDefault()
         fillExactAmount()
       }
     }
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
-  }, [paymentType, order.total])
+  }, [paymentType, pricing.total])
 
   const handleConfirmPayment = async (closeModal: () => void) => {
+    if (discountError) {
+      return
+    }
+
     const paymentData = {
       paymentMethod: paymentType,
-      paidAmount: paymentType === "CASH" ? cash : order.total
+      paidAmount: paymentType === "CASH"
+        ? (cashAmount === "" && pricing.totalCents === 0 ? 0 : cash)
+        : pricing.total,
+      discount: pricing.discount,
+      discountReason: discountReason.trim() || undefined
     }
 
     try {
@@ -96,9 +129,11 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
   }
 
   const canPay =
-    paymentType === "CASH"
-      ? cashCents >= totalCents
-      : digitalMethod !== ""
+    !discountError && (
+      paymentType === "CASH"
+        ? pricing.totalCents === 0 || cashCents >= pricing.totalCents
+        : pricing.totalCents === 0 || digitalMethod !== ""
+    )
 
   const orderDate = formatOrderDate(order.createdAt)
   const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
@@ -136,7 +171,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                 {/* Left Side - Order Details */}
                 <div className="p-6 space-y-4">
                   <div>
-                    <p className="text-xs text-default-500 mb-2">Customer Information</p>
+                    <p className="mb-2 text-xs text-default-500">Customer Information</p>
                     <div className="flex items-center gap-3">
                       <Avatar
                         name={customerInitials}
@@ -153,25 +188,25 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                           Order# {order.orderNumber} / {order.type.replace("_", " ")}
                         </p>
                       </div>
-                      <p className="text-xs text-default-400 ml-auto">{orderDate}</p>
+                      <p className="ml-auto text-xs text-default-400">{orderDate}</p>
                     </div>
                   </div>
 
                   <Divider />
 
                   <div>
-                    <p className="text-sm font-semibold mb-3">Order Details</p>
-                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                    <p className="mb-3 text-sm font-semibold">Order Details</p>
+                    <div className="space-y-2 overflow-y-auto max-h-60">
                       {order.items.map((item) => (
                         <div key={item.id} className="flex justify-between text-sm">
                           <div className="flex-1">
                             <p className="font-medium">{item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}</p>
                             <p className="text-xs text-default-500">
-                              ${item.price.toFixed(2)} × {item.quantity}
+                              {item.price.toFixed(2)} × {item.quantity}
                             </p>
                           </div>
                           <p className="font-semibold">
-                            ${(item.price * item.quantity).toFixed(2)}
+                            {(item.price * item.quantity).toFixed(2)}
                           </p>
                         </div>
                       ))}
@@ -183,29 +218,43 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-default-600">Subtotal</span>
-                      <span className="font-semibold">${order.subtotal.toFixed(2)}</span>
+                      <span className="font-semibold">{order.subtotal.toFixed(2)}</span>
                     </div>
 
                     {order.taxAmount > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-default-600">Tax</span>
-                        <span className="font-semibold">${order.taxAmount.toFixed(2)}</span>
+                        <span className="font-semibold">{order.taxAmount.toFixed(2)}</span>
                       </div>
                     )}
 
                     {order.serviceCharge > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-default-600">Service Charge</span>
-                        <span className="font-semibold">${order.serviceCharge.toFixed(2)}</span>
+                        <span className="font-semibold">{order.serviceCharge.toFixed(2)}</span>
                       </div>
+                    )}
+
+                    {pricing.discount > 0 && (
+                      <>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-danger-600">Discount</span>
+                          <span className="font-semibold text-danger">-{pricing.discount.toFixed(2)}</span>
+                        </div>
+                        {discountReason.trim() && (
+                          <p className="text-xs text-default-500">
+                            Reason: {discountReason.trim()}
+                          </p>
+                        )}
+                      </>
                     )}
 
                     <Divider />
 
                     <div className="flex justify-between">
                       <span className="font-bold">Total Payment</span>
-                      <span className="font-bold text-primary text-lg">
-                        ${order.total.toFixed(2)}
+                      <span className="text-lg font-bold text-primary">
+                        {pricing.total.toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -213,6 +262,17 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
 
                 {/* Right Side - Payment Interface */}
                 <div className="p-6" ref={bodyRef}>
+                  <div className="mb-6">
+                    <PaymentDiscountFields
+                      discountAmount={discountAmount}
+                      discountReason={discountReason}
+                      maxDiscount={pricing.preDiscountTotal}
+                      errorMessage={discountError}
+                      onDiscountAmountChange={setDiscountAmount}
+                      onDiscountReasonChange={setDiscountReason}
+                    />
+                  </div>
+
                   <Tabs
                     selectedKey={paymentType}
                     onSelectionChange={(key) => setPaymentType(key as "CASH" | "CARD")}
@@ -241,7 +301,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                           step="0.01"
                           label="Cash Received"
                           placeholder="0.00"
-                          startContent={<span className="text-default-500 text-sm">$</span>}
+                          startContent={<span className="text-sm text-default-500">Rs</span>}
                           value={cashAmount}
                           onValueChange={setCashAmount}
                           onKeyDown={(e) => {
@@ -262,7 +322,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                             size="sm"
                             className="w-full font-semibold"
                           >
-                             {order.total.toFixed(2)}&nbsp;
+                             {pricing.total.toFixed(2)}&nbsp;
                             <Kbd >E</Kbd>
                           </Button>
                           <div className="grid grid-cols-4 gap-2">
@@ -274,7 +334,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                                 onPress={() => handleQuickAmount(amount)}
                                 size="sm"
                               >
-                                ${amount}
+                                {amount}
                               </Button>
                             ))}
                           </div>
@@ -283,14 +343,14 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                         {/* Change Display */}
                         {cash > 0 && (
                           <div className="p-3 rounded-lg bg-default-100">
-                            <div className="flex justify-between items-center">
+                            <div className="flex items-center justify-between">
                               <span className="text-sm text-default-600">Change</span>
                               <span className={`text-lg font-bold ${change >= 0 ? 'text-success' : 'text-danger'}`}>
-                                ${Math.abs(change).toFixed(2)}
+                                {Math.abs(change).toFixed(2)}
                               </span>
                             </div>
                             {change < 0 && (
-                              <p className="text-xs text-danger mt-1 text-center">
+                              <p className="mt-1 text-xs text-center text-danger">
                                 Insufficient amount
                               </p>
                             )}
@@ -310,14 +370,14 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                     >
                       <div className="mt-6 space-y-6">
                         <div className="text-center">
-                          <p className="text-sm text-default-600 mb-2">Total Amount</p>
-                          <div className="text-4xl font-bold text-primary mb-6">
-                            ${order.total.toFixed(2)}
+                          <p className="mb-2 text-sm text-default-600">Total Amount</p>
+                          <div className="mb-6 text-4xl font-bold text-primary">
+                            {pricing.total.toFixed(2)}
                           </div>
                         </div>
 
                         <div>
-                          <p className="text-sm font-semibold mb-3">Select Payment Method</p>
+                          <p className="mb-3 text-sm font-semibold">Select Payment Method</p>
                           <Select
                             placeholder="Choose digital payment method"
                             selectedKeys={digitalMethod ? [digitalMethod] : []}
@@ -334,9 +394,11 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                           </Select>
                         </div>
 
-                        <div className="p-4 rounded-lg bg-warning-50 border border-warning-200">
-                          <p className="text-sm text-warning-800 text-center">
-                            Payment will be marked as completed. Please ensure payment is received before confirming.
+                        <div className="p-4 border rounded-lg bg-warning-50 border-warning-200">
+                          <p className="text-sm text-center text-warning-800">
+                            {pricing.totalCents === 0
+                              ? 'This order will be fully discounted and marked as paid.'
+                              : 'Payment will be marked as completed. Please ensure payment is received before confirming.'}
                           </p>
                         </div>
                       </div>
@@ -347,7 +409,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
             </ModalBody>
 
             <ModalFooter className="px-6 py-4 border-t border-default-200">
-              <div className="flex justify-end gap-3 w-full">
+              <div className="flex justify-end w-full gap-3">
                 <Button
                   variant="flat"
                   radius="lg"

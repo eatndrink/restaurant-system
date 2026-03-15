@@ -45,6 +45,7 @@ export interface AuthContext {
 const passwordChangeAllowedPaths = new Set([
   '/api/auth/me',
   '/api/auth/logout',
+  '/api/auth/change-pin',
   '/api/auth/change-password',
 ])
 

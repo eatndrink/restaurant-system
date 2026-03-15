@@ -28,7 +28,16 @@ export const changePasswordSchema = z.object({
   path: ['newPassword']
 })
 
+export const changePinSchema = z.object({
+  currentPin: commonSchemas.pin,
+  newPin: commonSchemas.pin
+}).refine((data) => data.currentPin !== data.newPin, {
+  message: 'New PIN must be different from current PIN',
+  path: ['newPin']
+})
+
 // Type exports
 export type StaffLoginRequest = z.infer<typeof staffLoginSchema>
 export type AdminLoginRequest = z.infer<typeof adminLoginSchema>
 export type ChangePasswordRequest = z.infer<typeof changePasswordSchema>
+export type ChangePinRequest = z.infer<typeof changePinSchema>

@@ -1,5 +1,7 @@
 import {
   AdminLoginCredentials,
+  ChangePinRequest,
+  ChangePinResponse,
   ChangePasswordRequest,
   LoginResponse,
   StaffLoginCredentials
@@ -20,6 +22,11 @@ export const authService = {
 
   changePassword: async (data: ChangePasswordRequest): Promise<LoginResponse> => {
     const response = await apiClient.post(API_ROUTES.AUTH.CHANGE_PASSWORD, data)
+    return response.data
+  },
+
+  changePin: async (data: ChangePinRequest): Promise<ChangePinResponse> => {
+    const response = await apiClient.post(API_ROUTES.AUTH.CHANGE_PIN, data)
     return response.data
   },
 

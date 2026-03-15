@@ -111,8 +111,8 @@ export function TableDrawer({
 
             <DrawerBody className="py-4">
               {mode === 'view' && table && (
-                <div className="max-w-xl mx-auto w-full space-y-4">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="w-full max-w-xl mx-auto space-y-4">
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                     <div>
                       <p className="text-xs text-default-500">Table Number</p>
                       <p className="text-lg font-bold">{table.number}</p>
@@ -158,9 +158,9 @@ export function TableDrawer({
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
                             <ReceiptIcon size={16} className="text-default-400" />
-                            <p className="text-xs font-semibold text-default-500 uppercase">Current Order</p>
+                            <p className="text-xs font-semibold uppercase text-default-500">Current Order</p>
                           </div>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-lg bg-default-100 p-3">
+                          <div className="grid grid-cols-2 gap-4 p-3 rounded-lg sm:grid-cols-4 bg-default-100">
                             <div>
                               <p className="text-xs text-default-500">Order</p>
                               <div className="flex items-center gap-1">
@@ -195,7 +195,7 @@ export function TableDrawer({
                             </div>
                             <div>
                               <p className="text-xs text-default-500">Total</p>
-                              <p className="text-sm font-semibold">${currentOrder.total.toFixed(2)}</p>
+                              <p className="text-sm font-semibold">{currentOrder.total.toFixed(2)}</p>
                             </div>
                           </div>
                         </div>
@@ -237,7 +237,7 @@ export function TableDrawer({
               )}
 
               {(mode === 'edit' || mode === 'create') && (
-                <div className="max-w-xl mx-auto w-full" ref={bodyRef}>
+                <div className="w-full max-w-xl mx-auto" ref={bodyRef}>
                   <TableForm
                     initialData={mode === 'edit' ? table || undefined : undefined}
                     onSubmit={(data) => handleSubmit(data, onClose)}

@@ -32,27 +32,29 @@ function formatPercent(rate: number): string {
   return `${Math.round(rate * 100)}%`
 }
 
+const THERMAL_FONT_STACK = "'Arial Narrow', Arial, 'Helvetica Neue', Helvetica, sans-serif"
+
 const styles = {
   container: {
     width: '302px',
-    fontFamily: "'Courier New', 'Lucida Console', monospace",
-    fontSize: '13px',
-    lineHeight: '1.35',
+    fontFamily: THERMAL_FONT_STACK,
+    fontSize: '12px',
+    lineHeight: '1.3',
     color: '#000',
-    fontWeight: 700,
+    fontWeight: 600,
     padding: '0 4px 4px',
   } as const,
   tenantName: {
     textAlign: 'center' as const,
     fontWeight: 800,
-    fontSize: '18px',
+    fontSize: '17px',
     lineHeight: '1.2',
     marginBottom: '2px',
   },
   headerText: {
     textAlign: 'center' as const,
-    fontSize: '12px',
-    fontWeight: 700,
+    fontSize: '11px',
+    fontWeight: 600,
     lineHeight: '1.25',
     whiteSpace: 'pre-line' as const,
     marginBottom: '4px',
@@ -65,47 +67,59 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: '8px',
-    fontSize: '13px',
-    lineHeight: '1.45',
+    gap: '6px',
+    fontSize: '12px',
+    lineHeight: '1.35',
   },
   label: {
     color: '#000',
-    fontWeight: 700,
+    fontWeight: 600,
   },
   value: {
     color: '#000',
-    fontWeight: 800,
+    fontWeight: 700,
     textAlign: 'right' as const,
+  },
+  multilineValue: {
+    color: '#000',
+    fontWeight: 700,
+    textAlign: 'right' as const,
+    whiteSpace: 'pre-line' as const,
+    wordBreak: 'break-word' as const,
+    maxWidth: '180px',
   },
   itemRow: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: '8px',
-    fontSize: '13px',
-    lineHeight: '1.45',
-    fontWeight: 800,
+    gap: '6px',
+    fontSize: '12px',
+    lineHeight: '1.25',
+    fontWeight: 700,
   },
   itemName: {
     flex: 1,
     color: '#000',
-    paddingRight: '8px',
+    fontSize: '11px',
+    lineHeight: '1.2',
+    paddingRight: '6px',
   },
   itemMeta: {
+    width: '82px',
     color: '#000',
-    fontWeight: 800,
+    fontWeight: 700,
     whiteSpace: 'nowrap' as const,
+    textAlign: 'right' as const,
   },
   itemVariant: {
-    fontSize: '12px',
-    fontWeight: 700,
+    fontSize: '11px',
+    fontWeight: 600,
     paddingLeft: '12px',
     color: '#000',
   },
   itemNotes: {
-    fontSize: '12px',
-    fontWeight: 700,
+    fontSize: '11px',
+    fontWeight: 600,
     paddingLeft: '12px',
     color: '#000',
     fontStyle: 'italic' as const,
@@ -114,24 +128,24 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: '8px',
-    fontSize: '18px',
-    fontWeight: 900,
-    lineHeight: '1.5',
+    gap: '6px',
+    fontSize: '16px',
+    fontWeight: 800,
+    lineHeight: '1.35',
   },
   footerText: {
     textAlign: 'center' as const,
-    fontSize: '12px',
-    fontWeight: 700,
+    fontSize: '11px',
+    fontWeight: 600,
     whiteSpace: 'pre-line' as const,
     marginTop: '4px',
   },
   itemsHeader: {
     display: 'flex',
     justifyContent: 'space-between',
-    gap: '8px',
-    fontSize: '12px',
-    fontWeight: 800,
+    gap: '6px',
+    fontSize: '11px',
+    fontWeight: 700,
     color: '#000',
   },
 }
@@ -143,6 +157,7 @@ interface BillReceiptProps {
 export function BillReceipt({ data }: BillReceiptProps) {
   const receiptHeader = data.receiptHeader?.trim() || null
   const receiptFooter = data.receiptFooter?.trim() || null
+  const isDelivery = data.orderType === 'DELIVERY'
 
   return (
     <div style={styles.container}>
@@ -178,6 +193,18 @@ export function BillReceipt({ data }: BillReceiptProps) {
         <div style={styles.row}>
           <span style={styles.label}>Customer:</span>
           <span style={styles.value}>{data.customerName}</span>
+        </div>
+      )}
+      {isDelivery && data.customerPhone && (
+        <div style={styles.row}>
+          <span style={styles.label}>Phone:</span>
+          <span style={styles.value}>{data.customerPhone}</span>
+        </div>
+      )}
+      {isDelivery && data.customerAddress && (
+        <div style={styles.row}>
+          <span style={styles.label}>Address:</span>
+          <span style={styles.multilineValue}>{data.customerAddress}</span>
         </div>
       )}
 

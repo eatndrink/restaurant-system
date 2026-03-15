@@ -55,7 +55,7 @@ const productInclude = {
 
 export const productService = {
   getAll: async (params: ProductQueryInput, tenantId: string): Promise<ProductListResponse> => {
-    const { search, categoryId, isActive, isAvailable, page, limit } = params
+    const { search, categoryId, isActive, isAvailable, fetchAll, page, limit } = params
 
     const where: any = { tenantId }
 
@@ -70,22 +70,26 @@ export const productService = {
       ]
     }
 
-    const [products, total] = await Promise.all([
-      prisma.product.findMany({
-        where,
-        include: productInclude,
-        orderBy: [{ category: { sortOrder: 'asc' } }, { name: 'asc' }],
+    const queryOptions = {
+      where,
+      include: productInclude,
+      orderBy: [{ category: { sortOrder: 'asc' as const } }, { name: 'asc' as const }],
+      ...(fetchAll ? {} : {
         skip: (page - 1) * limit,
         take: limit,
       }),
+    }
+
+    const [products, total] = await Promise.all([
+      prisma.product.findMany(queryOptions),
       prisma.product.count({ where }),
     ])
 
     return {
       products: products.map(toProduct),
       total,
-      page,
-      limit,
+      page: fetchAll ? 1 : page,
+      limit: fetchAll ? total : limit,
     }
   },
 

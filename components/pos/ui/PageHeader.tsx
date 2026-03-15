@@ -10,6 +10,7 @@ interface PageHeaderProps {
   searchPlaceholder?: string
   searchQuery?: string
   onSearchChange?: (query: string) => void
+  endContent?: React.ReactNode
   actionLabel?: React.ReactNode
   onAction?: () => void
   actionIcon?: React.ReactNode
@@ -22,6 +23,7 @@ export function PageHeader({
   searchPlaceholder,
   searchQuery,
   onSearchChange,
+  endContent,
   actionLabel,
   onAction,
   actionIcon,
@@ -51,6 +53,8 @@ export function PageHeader({
             />
           </div>
         )}
+
+        {endContent}
 
         {actionLabel && onAction && (
           <Button

@@ -19,6 +19,15 @@ export interface ChangePasswordRequest {
   newPassword: string
 }
 
+export interface ChangePinRequest {
+  currentPin: string
+  newPin: string
+}
+
+export interface ChangePinResponse {
+  user: AuthUser
+}
+
 export interface LoginResponse {
   user: AuthUser
   tenantSettings?: TenantSettings | null

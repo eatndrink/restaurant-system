@@ -129,7 +129,12 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
           {/* Customer Number */}
           <div className="space-y-2">
             <p className="text-xs font-semibold text-foreground">
-              Customer Number <span className="text-default-400 font-normal">(Optional)</span>
+              Customer Number{" "}
+              {orderCreation.orderType === "DELIVERY" ? (
+                <span className="text-danger">*</span>
+              ) : (
+                <span className="text-default-400 font-normal">(Optional)</span>
+              )}
             </p>
             <Input
               type="number"
@@ -143,7 +148,7 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
           {orderCreation.orderType === "DELIVERY" && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-foreground">
-                Delivery Address <span className="text-danger">*</span>
+                Delivery Address <span className="text-default-400 font-normal">(Optional)</span>
               </p>
               <Textarea
                 placeholder="Enter delivery address"

@@ -33,9 +33,9 @@ export function ProductCard({ product, onAdd, isFocused }: ProductCardProps) {
         ),
       }}
     >
-      <CardBody className="p-0 flex flex-col h-full">
+      <CardBody className="flex flex-col h-full p-0">
         {/* Product Image */}
-        <div className="relative w-full aspect-square bg-default-100 overflow-hidden rounded-t-lg flex-shrink-0">
+        <div className="relative flex-shrink-0 w-full overflow-hidden rounded-t-lg aspect-square bg-default-100">
           {product.image ? (
             <Image
               src={product.image}
@@ -84,7 +84,7 @@ export function ProductCard({ product, onAdd, isFocused }: ProductCardProps) {
         {/* Product Info */}
         <div className="p-1.5 space-y-0.5 flex-grow flex flex-col justify-between">
           <div className="min-h-0">
-            <h4 className="font-semibold text-xs line-clamp-1 leading-tight">{product.name}</h4>
+            <h4 className="text-xs font-semibold leading-tight line-clamp-1">{product.name}</h4>
             {product.description && (
               <p className="text-xs text-default-500 line-clamp-1 mt-0.5 leading-tight">
                 {product.description}
@@ -93,11 +93,11 @@ export function ProductCard({ product, onAdd, isFocused }: ProductCardProps) {
           </div>
 
           <div className="flex items-center justify-between mt-auto pt-0.5">
-            <span className="text-primary font-bold text-xs">
+            <span className="text-xs font-bold text-primary">
               {product.variants.length === 1
-                ? `$${product.variants[0].price.toFixed(2)}`
+                ? `${product.variants[0].price.toFixed(2)}`
                 : product.variants.length > 1
-                  ? `From $${Math.min(...product.variants.map(v => v.price)).toFixed(2)}`
+                  ? `From ${Math.min(...product.variants.map(v => v.price)).toFixed(2)}`
                   : ''}
             </span>
           </div>

@@ -324,6 +324,7 @@ model Order {
   taxAmount     Float @default(0)
   serviceCharge Float @default(0)
   discount      Float @default(0)
+  discountReason String?
   total         Float @default(0)
 
   // Payment

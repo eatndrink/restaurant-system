@@ -14,6 +14,8 @@ export function buildBillReceiptData(
     orderType: order.type,
     tableNumber: order.tableNumber ?? null,
     customerName: order.customerName ?? null,
+    customerPhone: order.customerPhone ?? null,
+    customerAddress: order.customerAddress ?? null,
     createdBy: order.createdByName ?? 'Staff',
     createdAt: new Date(order.createdAt),
     completedAt: order.completedAt ? new Date(order.completedAt) : null,

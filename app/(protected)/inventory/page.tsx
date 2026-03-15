@@ -46,7 +46,7 @@ function ProductsPageContent() {
   const { hasPermission } = usePermissions()
   const [searchQuery, setSearchQuery] = useState("")
 
-  const { data: productsData, isLoading: isLoadingProducts, error: productsError } = useProducts()
+  const { data: productsData, isLoading: isLoadingProducts, error: productsError } = useProducts({ fetchAll: true })
   const { data: categoriesData } = useCategories()
   const { data: variantsData } = useVariants()
   const {

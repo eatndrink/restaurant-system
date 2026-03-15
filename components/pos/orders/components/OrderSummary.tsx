@@ -14,41 +14,52 @@ export function OrderSummary({ order }: OrderSummaryProps) {
   return (
     <Card radius="lg" shadow="sm">
       <CardBody className="p-4">
-        <h3 className="text-sm font-bold mb-3">Order Summary</h3>
+        <h3 className="mb-3 text-sm font-bold">Order Summary</h3>
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-default-600">Subtotal</span>
-            <span className="font-semibold">${order.subtotal.toFixed(2)}</span>
+            <span className="font-semibold">{order.subtotal.toFixed(2)}</span>
           </div>
 
           {order.taxAmount > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-default-600">Tax</span>
-              <span className="font-semibold">${order.taxAmount.toFixed(2)}</span>
+              <span className="font-semibold">{order.taxAmount.toFixed(2)}</span>
             </div>
           )}
 
           {order.serviceCharge > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-default-600">Service Charge</span>
-              <span className="font-semibold">${order.serviceCharge.toFixed(2)}</span>
+              <span className="font-semibold">{order.serviceCharge.toFixed(2)}</span>
             </div>
           )}
 
           {order.discount > 0 && (
-            <div className="flex justify-between text-sm">
-              <span className="text-danger-600">Discount</span>
-              <span className="font-semibold text-danger">-${order.discount.toFixed(2)}</span>
-            </div>
+            <>
+              <div className="flex justify-between text-sm">
+                <span className="text-danger-600">Discount</span>
+                <span className="font-semibold text-danger">-{order.discount.toFixed(2)}</span>
+              </div>
+
+              {order.discountReason && (
+                <div className="px-3 py-2 rounded-lg bg-default-100">
+                  <p className="text-xs font-semibold tracking-wide uppercase text-default-500">
+                    Discount Reason
+                  </p>
+                  <p className="text-sm text-default-700">{order.discountReason}</p>
+                </div>
+              )}
+            </>
           )}
 
           <Divider className="my-2" />
 
           <div className="flex justify-between text-base">
             <span className="font-bold">Total Amount</span>
-            <span className="font-bold text-primary text-lg">
-              ${order.total.toFixed(2)}
+            <span className="text-lg font-bold text-primary">
+              {order.total.toFixed(2)}
             </span>
           </div>
 
@@ -74,7 +85,7 @@ export function OrderSummary({ order }: OrderSummaryProps) {
                 {order.paidAmount && (
                   <div className="flex justify-between text-sm">
                     <span className="text-default-600">Amount Paid</span>
-                    <span className="font-semibold">${order.paidAmount.toFixed(2)}</span>
+                    <span className="font-semibold">{order.paidAmount.toFixed(2)}</span>
                   </div>
                 )}
 
@@ -82,7 +93,7 @@ export function OrderSummary({ order }: OrderSummaryProps) {
                   <div className="flex justify-between text-sm">
                     <span className="text-default-600">Change</span>
                     <span className="font-semibold text-success">
-                      ${(order.paidAmount - order.total).toFixed(2)}
+                      {(order.paidAmount - order.total).toFixed(2)}
                     </span>
                   </div>
                 )}

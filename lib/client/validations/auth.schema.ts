@@ -23,6 +23,19 @@ export const passwordResetFormSchema = z.object({
   path: ['newPassword']
 })
 
+export const changePinFormSchema = z.object({
+  currentPin: z.string().length(6, 'Current PIN must be exactly 6 digits').regex(/^\d+$/, 'PIN must contain only numbers'),
+  newPin: z.string().length(6, 'New PIN must be exactly 6 digits').regex(/^\d+$/, 'PIN must contain only numbers'),
+  confirmPin: z.string().length(6, 'Please confirm the new PIN').regex(/^\d+$/, 'PIN must contain only numbers')
+}).refine((data) => data.newPin === data.confirmPin, {
+  message: 'PINs do not match',
+  path: ['confirmPin']
+}).refine((data) => data.currentPin !== data.newPin, {
+  message: 'New PIN must be different from current PIN',
+  path: ['newPin']
+})
+
 export type StaffLoginFormData = z.infer<typeof staffLoginFormSchema>
 export type AdminLoginFormData = z.infer<typeof adminLoginFormSchema>
 export type PasswordResetFormData = z.infer<typeof passwordResetFormSchema>
+export type ChangePinFormData = z.infer<typeof changePinFormSchema>

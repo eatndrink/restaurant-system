@@ -2,6 +2,7 @@ import type {
   AdminLoginRequest,
   StaffLoginRequest,
   ChangePasswordRequest,
+  ChangePinRequest,
 } from '@/lib/server/validations/auth.schema'
 import type { AccessTokenPayload, RefreshTokenPayload, TokenTenantSettings } from '@/lib/shared/types'
 import type { AuthUser } from '@/lib/shared/types/user.types'
@@ -128,6 +129,10 @@ export const authService = {
     return await bcrypt.hash(password, 12)
   },
 
+  async hashPin(pin: string) {
+    return await bcrypt.hash(pin, 12)
+  },
+
   async recordFailedLogin(user: { id: string; failedLoginAttempts: number }) {
     const failedLoginAttempts = user.failedLoginAttempts + 1
 
@@ -175,6 +180,21 @@ export const authService = {
         mustChangePassword: false,
         failedLoginAttempts: 0,
         lockedUntil: null
+      },
+      select: authUserSelect
+    })
+  },
+
+  async updatePin(userId: string, input: ChangePinRequest) {
+    const pin = await authService.hashPin(input.newPin)
+
+    return await prisma.userProfile.update({
+      where: { id: userId },
+      data: {
+        pin,
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        pinExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
       },
       select: authUserSelect
     })

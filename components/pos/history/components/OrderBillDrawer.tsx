@@ -61,7 +61,7 @@ export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawer
 
             <DrawerBody className="gap-4 py-6">
               <div className="space-y-3">
-                <h3 className="font-semibold text-sm text-default-500 uppercase">Order Details</h3>
+                <h3 className="text-sm font-semibold uppercase text-default-500">Order Details</h3>
 
                 <div className="flex justify-between text-sm">
                   <span className="text-default-500">Order Type</span>
@@ -99,18 +99,18 @@ export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawer
               <Divider />
 
               <div className="space-y-3">
-                <h3 className="font-semibold text-sm text-default-500 uppercase">Items</h3>
+                <h3 className="text-sm font-semibold uppercase text-default-500">Items</h3>
 
                 {order.items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <div className="flex-1">
                       <span className="font-medium">{item.quantity}x {item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}</span>
                       {item.notes && (
-                        <p className="text-xs text-default-400 mt-1">{item.notes}</p>
+                        <p className="mt-1 text-xs text-default-400">{item.notes}</p>
                       )}
                     </div>
-                    <span className="font-semibold ml-4">
-                      ${(item.price * item.quantity).toFixed(2)}
+                    <span className="ml-4 font-semibold">
+                      {(item.price * item.quantity).toFixed(2)}
                     </span>
                   </div>
                 ))}
@@ -121,35 +121,45 @@ export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawer
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-default-500">Subtotal</span>
-                  <span>${order.subtotal.toFixed(2)}</span>
+                  <span>{order.subtotal.toFixed(2)}</span>
                 </div>
 
                 {order.taxAmount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-default-500">Tax</span>
-                    <span>${order.taxAmount.toFixed(2)}</span>
+                    <span>{order.taxAmount.toFixed(2)}</span>
                   </div>
                 )}
 
                 {order.serviceCharge > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-default-500">Service Charge</span>
-                    <span>${order.serviceCharge.toFixed(2)}</span>
+                    <span>{order.serviceCharge.toFixed(2)}</span>
                   </div>
                 )}
 
                 {order.discount > 0 && (
-                  <div className="flex justify-between text-sm text-warning">
-                    <span>Discount</span>
-                    <span>-${order.discount.toFixed(2)}</span>
-                  </div>
+                  <>
+                    <div className="flex justify-between text-sm text-warning">
+                      <span>Discount</span>
+                      <span>-{order.discount.toFixed(2)}</span>
+                    </div>
+                    {order.discountReason && (
+                      <div className="p-3 rounded-lg bg-default-100">
+                        <p className="text-xs font-semibold tracking-wide uppercase text-default-500">
+                          Discount Reason
+                        </p>
+                        <p className="mt-1 text-sm text-default-700">{order.discountReason}</p>
+                      </div>
+                    )}
+                  </>
                 )}
 
                 <Divider className="my-2" />
 
                 <div className="flex justify-between text-lg font-bold">
                   <span>Total</span>
-                  <span>${order.total.toFixed(2)}</span>
+                  <span>{order.total.toFixed(2)}</span>
                 </div>
               </div>
 
@@ -157,7 +167,7 @@ export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawer
                 <>
                   <Divider />
                   <div className="space-y-2">
-                    <h3 className="font-semibold text-sm text-default-500 uppercase">Payment</h3>
+                    <h3 className="text-sm font-semibold uppercase text-default-500">Payment</h3>
                     <div className="flex justify-between text-sm">
                       <span className="text-default-500">Method</span>
                       <span className="font-semibold">{order.paymentMethod}</span>

@@ -100,8 +100,8 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
         if (!state.orderType) {
           return { isValid: false, message: 'Please select an order type' }
         }
-        if (state.orderType === 'DELIVERY' && !state.customerAddress.trim()) {
-          return { isValid: false, message: 'Please enter a delivery address' }
+        if (state.orderType === 'DELIVERY' && !state.customerPhone.trim()) {
+          return { isValid: false, message: 'Please enter a customer phone number for delivery orders' }
         }
         return { isValid: true }
 

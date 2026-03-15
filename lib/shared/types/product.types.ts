@@ -76,6 +76,7 @@ export interface ProductQueryParams {
   categoryId?: string
   isActive?: boolean
   isAvailable?: boolean
+  fetchAll?: boolean
   page?: number
   limit?: number
 }

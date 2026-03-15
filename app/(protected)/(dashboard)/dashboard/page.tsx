@@ -3,7 +3,7 @@
 import type { DashboardRecentOrder } from "@/lib/shared/types"
 
 import Link from "next/link"
-import { useMemo } from "react"
+import { useCallback, useMemo } from "react"
 import { HouseIcon, ReceiptIcon, WalletIcon, MoneyIcon, TableIcon, WarningCircleIcon, ClockCounterClockwiseIcon, ArrowUpIcon } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody, CardHeader } from "@heroui/card"
@@ -12,7 +12,9 @@ import { Button } from "@heroui/button"
 import { Divider } from "@heroui/divider"
 
 import { useDashboardOverview } from "@/lib/client/queries/dashboard.query"
+import { useFinancialVisibility } from "@/lib/client/hooks/useFinancialVisibility"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { AmountVisibilityToggle } from "@/components/pos/ui/AmountVisibilityToggle"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { ROUTES } from "@/lib/shared/constants/routes"
 
@@ -95,6 +97,7 @@ function MetricCard({ title, value, note, icon }: MetricCardProps) {
 }
 
 export default function DashboardPage() {
+  const { isAmountVisible } = useFinancialVisibility()
   const { hasPermission } = usePermissions()
   const { data, isLoading, error } = useDashboardOverview()
 
@@ -102,6 +105,9 @@ export default function DashboardPage() {
   const canViewTables = hasPermission('tables.read')
   const canViewCashBook = hasPermission('expenses.read')
   const canViewInventory = hasPermission('ingredients.read')
+  const formatSensitiveCurrency = useCallback((amount: number) => (
+    isAmountVisible ? formatCurrency(amount) : '₨ ••••••'
+  ), [isAmountVisible])
 
   const metrics = useMemo(() => {
     if (!data) {
@@ -126,19 +132,19 @@ export default function DashboardPage() {
       cards.push(
         {
           title: 'Revenue',
-          value: formatCurrency(data.cashBook.snapshot.income.totalRevenue),
+          value: formatSensitiveCurrency(data.cashBook.snapshot.income.totalRevenue),
           note: `${data.cashBook.snapshot.income.orderCount} paid orders`,
           icon: <ArrowUpIcon size={22} weight="bold" />,
         },
         {
           title: 'Cash In Hand',
-          value: formatCurrency(data.cashBook.snapshot.summary.cashInHand),
-          note: `Opening ${formatCurrency(data.cashBook.snapshot.summary.openingCash)}`,
+          value: formatSensitiveCurrency(data.cashBook.snapshot.summary.cashInHand),
+          note: `Opening ${formatSensitiveCurrency(data.cashBook.snapshot.summary.openingCash)}`,
           icon: <WalletIcon size={22} weight="duotone" />,
         },
         {
           title: 'Expenses Logged',
-          value: formatCurrency(data.cashBook.snapshot.expenses.totalExpenses),
+          value: formatSensitiveCurrency(data.cashBook.snapshot.expenses.totalExpenses),
           note: `${data.cashBook.expenseEntryCount} entries across ${data.cashBook.distinctExpenseCategoryCount} categories`,
           icon: <MoneyIcon size={22} weight="duotone" />,
         }
@@ -164,7 +170,7 @@ export default function DashboardPage() {
     }
 
     return cards
-  }, [data])
+  }, [data, formatSensitiveCurrency])
 
   const quickActions = [
     canViewOrders ? { href: ROUTES.POS.ORDERS, label: 'View orders' } : null,
@@ -197,6 +203,7 @@ export default function DashboardPage() {
       <PageHeader
         icon={<HouseIcon size={32} weight="duotone" className="text-foreground" />}
         title="Dashboard"
+        endContent={<AmountVisibilityToggle />}
       />
 
       <Card radius="lg" shadow="sm" className="border border-default-200/70 bg-content1">
@@ -229,13 +236,13 @@ export default function DashboardPage() {
                 <div>
                   <p className="text-xs uppercase tracking-wide text-default-500">Cash in</p>
                   <p className="text-lg font-semibold text-success">
-                    {formatCurrency(data.cashBook.snapshot.summary.cashIn)}
+                    {formatSensitiveCurrency(data.cashBook.snapshot.summary.cashIn)}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-default-500">Cash out</p>
                   <p className="text-lg font-semibold text-danger">
-                    {formatCurrency(data.cashBook.snapshot.summary.cashOut)}
+                    {formatSensitiveCurrency(data.cashBook.snapshot.summary.cashOut)}
                   </p>
                 </div>
                 <div>
@@ -332,7 +339,7 @@ export default function DashboardPage() {
                         <p className="text-sm font-medium">{item.paymentMethod.replaceAll('_', ' ')}</p>
                         <p className="text-xs text-default-500">{item.count} paid orders</p>
                       </div>
-                      <p className="font-semibold">{formatCurrency(item.total)}</p>
+                      <p className="font-semibold">{formatSensitiveCurrency(item.total)}</p>
                     </div>
                   ))
                 ) : (
@@ -347,11 +354,11 @@ export default function DashboardPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-2xl bg-default-50 p-3">
                   <p className="text-xs uppercase tracking-wide text-default-500">Opening cash</p>
-                  <p className="text-lg font-semibold">{formatCurrency(data.cashBook.snapshot.summary.openingCash)}</p>
+                  <p className="text-lg font-semibold">{formatSensitiveCurrency(data.cashBook.snapshot.summary.openingCash)}</p>
                 </div>
                 <div className="rounded-2xl bg-default-50 p-3">
                   <p className="text-xs uppercase tracking-wide text-default-500">In register</p>
-                  <p className="text-lg font-semibold">{formatCurrency(data.cashBook.snapshot.summary.cashInHand)}</p>
+                  <p className="text-lg font-semibold">{formatSensitiveCurrency(data.cashBook.snapshot.summary.cashInHand)}</p>
                 </div>
               </div>
             </CardBody>
@@ -386,7 +393,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">{formatCurrency(order.total)}</p>
+                        <p className="font-semibold">{formatSensitiveCurrency(order.total)}</p>
                         <p className="text-xs text-default-400">{formatOrderTime(order.createdAt)}</p>
                       </div>
                     </div>
@@ -476,7 +483,7 @@ export default function DashboardPage() {
                     {data.cashBook.snapshot.expenses.items.slice(0, 4).map((item) => (
                       <div key={`${item.categoryName}-${item.paymentMethod}`} className="flex items-center justify-between text-sm">
                         <span className="text-default-600">{item.categoryName}</span>
-                        <span className="font-medium">{formatCurrency(item.total)}</span>
+                        <span className="font-medium">{formatSensitiveCurrency(item.total)}</span>
                       </div>
                     ))}
                     {data.cashBook.snapshot.expenses.items.length === 0 && (

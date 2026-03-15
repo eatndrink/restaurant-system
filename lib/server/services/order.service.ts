@@ -5,6 +5,7 @@ import { workflowService } from './workflow.service'
 
 import {
   CreateOrderInput,
+  CreateOrderWithPaymentInput,
   UpdateOrderStatusInput,
   UpdateOrderItemsInput,
   ProcessPaymentInput,
@@ -14,6 +15,13 @@ import { prisma } from '@/lib/server/prisma'
 import { AppError } from '@/lib/server/errors/app-error'
 import { getStartOfBusinessDay, getBusinessDayRange, formatOrderNumber, getDateStrInTimezone } from '@/lib/server/utils/timezone'
 import { isOrderLockedForChanges } from '@/lib/shared/utils/workflow.utils'
+import {
+  amountToCents,
+  calculateOrderPricing,
+  getDiscountValidationError,
+  normalizeCurrencyAmount,
+  normalizeDiscountReason
+} from '@/lib/shared/utils/order-pricing'
 
 const INCLUDE_LEGACY_NULL_SESSION_DATA = true
 
@@ -63,6 +71,7 @@ function toOrder(prismaOrder: any): Order {
     taxAmount: prismaOrder.taxAmount,
     serviceCharge: prismaOrder.serviceCharge,
     discount: prismaOrder.discount ?? 0,
+    discountReason: prismaOrder.discountReason ?? undefined,
     total: prismaOrder.total,
     paymentStatus: prismaOrder.paymentStatus,
     paymentMethod: prismaOrder.paymentMethod ?? undefined,
@@ -94,9 +103,18 @@ function calculateTotalsFromVariants(
 
   const taxAmount = subtotal * (tenantSettings.taxRate / 100)
   const serviceCharge = subtotal * (tenantSettings.serviceCharge / 100)
-  const total = subtotal + taxAmount + serviceCharge
+  const pricing = calculateOrderPricing({
+    subtotal,
+    taxAmount,
+    serviceCharge
+  })
 
-  return { subtotal, taxAmount, serviceCharge, total }
+  return {
+    subtotal: pricing.subtotal,
+    taxAmount: pricing.taxAmount,
+    serviceCharge: pricing.serviceCharge,
+    total: pricing.total
+  }
 }
 
 async function fetchOrderPrerequisites(
@@ -279,6 +297,33 @@ const ingredientStockSelect = {
     }
   }
 } as const
+
+type DiscountInput = {
+  discount?: number
+  discountReason?: string
+}
+
+function resolveDiscountPayload(
+  input: DiscountInput,
+  maxDiscount: number
+) {
+  const discount = normalizeCurrencyAmount(input.discount ?? 0)
+  const discountReason = normalizeDiscountReason(input.discountReason)
+  const discountError = getDiscountValidationError({
+    discount,
+    discountReason,
+    maxDiscount
+  })
+
+  if (discountError) {
+    throw new AppError('INVALID_ORDER_DISCOUNT', discountError, 400)
+  }
+
+  return {
+    discount,
+    discountReason
+  }
+}
 
 function getUniqueVariantIds(items: ItemQuantityInput[]) {
   return Array.from(new Set(items.map(item => item.productVariantId)))
@@ -675,7 +720,7 @@ export const orderService = {
   },
 
   async createOrderWithPayment(
-    data: CreateOrderInput & { paymentMethod: string; paidAmount?: number },
+    data: CreateOrderWithPaymentInput,
     userId: string,
     tenantId: string,
     tenantSettings: TokenTenantSettings,
@@ -684,8 +729,25 @@ export const orderService = {
     const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
 
-    if (data.paymentMethod === 'CASH' && data.paidAmount && data.paidAmount < total) {
-      throw new Error('Paid amount is less than order total')
+    const { discount, discountReason } = resolveDiscountPayload(data, total)
+    const pricing = calculateOrderPricing({
+      subtotal,
+      taxAmount,
+      serviceCharge,
+      discount
+    })
+    const paidAmount = data.paidAmount === undefined
+      ? undefined
+      : normalizeCurrencyAmount(data.paidAmount)
+
+    if (data.paymentMethod === 'CASH') {
+      if (pricing.totalCents > 0 && paidAmount === undefined) {
+        throw new Error('Paid amount is required for cash payments')
+      }
+
+      if (paidAmount !== undefined && amountToCents(paidAmount) < pricing.totalCents) {
+        throw new Error('Paid amount is less than order total')
+      }
     }
 
     const order = await prisma.$transaction(async (tx) => {
@@ -704,11 +766,13 @@ export const orderService = {
           subtotal,
           taxAmount,
           serviceCharge,
-          total,
+          discount,
+          discountReason,
+          total: pricing.total,
           status: 'COMPLETED',
           paymentStatus: 'PAID',
           paymentMethod: data.paymentMethod as any,
-          paidAmount: data.paidAmount,
+          paidAmount,
           completedAt: new Date(),
           items: {
             create: data.items.map(item => {
@@ -898,7 +962,13 @@ export const orderService = {
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { tableId: true, total: true, sessionId: true }
+      select: {
+        tableId: true,
+        sessionId: true,
+        subtotal: true,
+        taxAmount: true,
+        serviceCharge: true
+      }
     })
 
     if (!order) {
@@ -906,8 +976,26 @@ export const orderService = {
     }
     assertOrderBelongsToOpenSession(order, sessionId)
 
-    if (data.paymentMethod === 'CASH' && data.paidAmount) {
-      if (data.paidAmount < order.total) {
+    const { discount, discountReason } = resolveDiscountPayload(
+      data,
+      order.subtotal + order.taxAmount + order.serviceCharge
+    )
+    const pricing = calculateOrderPricing({
+      subtotal: order.subtotal,
+      taxAmount: order.taxAmount,
+      serviceCharge: order.serviceCharge,
+      discount
+    })
+    const paidAmount = data.paidAmount === undefined
+      ? undefined
+      : normalizeCurrencyAmount(data.paidAmount)
+
+    if (data.paymentMethod === 'CASH') {
+      if (pricing.totalCents > 0 && paidAmount === undefined) {
+        throw new Error('Paid amount is required for cash payments')
+      }
+
+      if (paidAmount !== undefined && amountToCents(paidAmount) < pricing.totalCents) {
         throw new Error('Paid amount is less than order total')
       }
     }
@@ -943,9 +1031,12 @@ export const orderService = {
       const paidOrder = await tx.order.update({
         where: { id: orderId },
         data: {
+          discount,
+          discountReason,
+          total: pricing.total,
           paymentStatus: 'PAID',
           paymentMethod: data.paymentMethod,
-          paidAmount: data.paidAmount
+          paidAmount
         },
         include: orderItemsInclude
       })

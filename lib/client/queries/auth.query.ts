@@ -5,6 +5,7 @@ import { authService } from '../services'
 
 import {
   AdminLoginCredentials,
+  ChangePinRequest,
   ChangePasswordRequest,
   StaffLoginCredentials
 } from '@/lib/shared/types'
@@ -49,6 +50,20 @@ export function useChangePassword() {
     mutationFn: (data: ChangePasswordRequest) => authService.changePassword(data),
     onSuccess: (data) => {
       setAuth(data.user, data.tenantSettings ?? null)
+      queryClient.invalidateQueries({ queryKey: ['user'] })
+      queryClient.invalidateQueries({ queryKey: ['auth', 'currentUser'] })
+    },
+  })
+}
+
+export function useChangePin() {
+  const queryClient = useQueryClient()
+  const { setAuth, tenantSettings } = useAuthStore()
+
+  return useMutation({
+    mutationFn: (data: ChangePinRequest) => authService.changePin(data),
+    onSuccess: (data) => {
+      setAuth(data.user, tenantSettings ?? null)
       queryClient.invalidateQueries({ queryKey: ['user'] })
       queryClient.invalidateQueries({ queryKey: ['auth', 'currentUser'] })
     },

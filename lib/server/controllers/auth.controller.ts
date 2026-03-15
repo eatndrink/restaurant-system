@@ -1,6 +1,7 @@
 import type {
   AdminLoginRequest,
   ChangePasswordRequest,
+  ChangePinRequest,
   StaffLoginRequest,
 } from '@/lib/server/validations/auth.schema'
 import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
@@ -177,6 +178,54 @@ export const authController = {
       logger.error('Change password error:', error)
       return NextResponse.json(
         createApiError('Password change failed', { error: error.message }),
+        { status: 500 }
+      )
+    }
+  },
+
+  async changePin(context: AuthContext, validatedData: ChangePinRequest) {
+    try {
+      if (!context.tenantId) {
+        return NextResponse.json(
+          createApiError('Only outlet staff can change PIN here.'),
+          { status: 403 }
+        )
+      }
+
+      const user = await authService.findUserById(context.userId)
+
+      if (!user || !user.pin) {
+        return NextResponse.json(
+          createApiError('Invalid credentials'),
+          { status: 401 }
+        )
+      }
+
+      const isCurrentPinValid = await authService.verifyPin(
+        user.pin,
+        validatedData.currentPin
+      )
+
+      if (!isCurrentPinValid) {
+        return NextResponse.json(
+          createApiError('Current PIN is incorrect'),
+          { status: 401 }
+        )
+      }
+
+      const updatedUser = await authService.updatePin(user.id, validatedData)
+      const userData = authService.toAuthUser(updatedUser)
+
+      return NextResponse.json(
+        createApiResponse(
+          { user: userData },
+          'PIN updated successfully'
+        )
+      )
+    } catch (error: any) {
+      logger.error('Change PIN error:', error)
+      return NextResponse.json(
+        createApiError('PIN change failed', { error: error.message }),
         { status: 500 }
       )
     }

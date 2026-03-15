@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { getDiscountValidationError, isCurrencyAmount } from '@/lib/shared/utils/order-pricing'
+
 const orderStatusSchema = z.enum(['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'])
 
 const commonSchemas = {
@@ -24,10 +26,52 @@ export const updateOrderItemsSchema = z.object({
   items: z.array(createOrderItemSchema).min(1, 'At least one item is required')
 })
 
-export const processPaymentSchema = z.object({
+function createCurrencyAmountSchema(message: string) {
+  return z.number().refine(
+    Number.isFinite,
+    'Amount must be a valid number'
+  ).refine(
+    (value) => value >= 0,
+    message
+  ).refine(
+    isCurrencyAmount,
+    'Amount must use at most 2 decimal places'
+  )
+}
+
+const paymentPayloadShape = {
   paymentMethod: z.enum(['CASH', 'CARD', 'BANK_TRANSFER', 'DIGITAL_WALLET']),
-  paidAmount: z.number().positive('Paid amount must be positive').optional()
-})
+  paidAmount: createCurrencyAmountSchema('Paid amount cannot be negative').optional(),
+  discount: createCurrencyAmountSchema('Discount amount cannot be negative').optional(),
+  discountReason: z.string().trim().max(255, 'Discount reason too long').optional()
+}
+
+function validateDiscountFields(
+  data: { discount?: number; discountReason?: string },
+  ctx: z.RefinementCtx
+) {
+  const discountError = getDiscountValidationError({
+    discount: data.discount,
+    discountReason: data.discountReason
+  })
+
+  if (!discountError) {
+    return
+  }
+
+  const hasReasonWithoutDiscount =
+    (data.discount ?? 0) === 0 &&
+    typeof data.discountReason === 'string' &&
+    data.discountReason.trim().length > 0
+
+  ctx.addIssue({
+    code: z.ZodIssueCode.custom,
+    message: discountError,
+    path: hasReasonWithoutDiscount ? ['discountReason'] : ['discount']
+  })
+}
+
+export const processPaymentSchema = z.object(paymentPayloadShape).superRefine(validateDiscountFields)
 
 const baseOrderSchema = z.object({
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY'], {
@@ -41,7 +85,7 @@ const baseOrderSchema = z.object({
 })
 
 function validateOrderTypeRequirements(
-  data: { type: string; tableId?: string; customerAddress?: string },
+  data: { type: string; tableId?: string; customerPhone?: string },
   ctx: z.RefinementCtx
 ) {
   if (data.type === 'DINE_IN' && !data.tableId) {
@@ -52,11 +96,11 @@ function validateOrderTypeRequirements(
     })
   }
 
-  if (data.type === 'DELIVERY' && !data.customerAddress?.trim()) {
+  if (data.type === 'DELIVERY' && !data.customerPhone?.trim()) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'Customer address is required for delivery orders',
-      path: ['customerAddress']
+      message: 'Customer phone is required for delivery orders',
+      path: ['customerPhone']
     })
   }
 }
@@ -64,8 +108,11 @@ function validateOrderTypeRequirements(
 export const createOrderSchema = baseOrderSchema.superRefine(validateOrderTypeRequirements)
 
 export const createOrderWithPaymentSchema = baseOrderSchema
-  .extend(processPaymentSchema.shape)
-  .superRefine(validateOrderTypeRequirements)
+  .extend(paymentPayloadShape)
+  .superRefine((data, ctx) => {
+    validateOrderTypeRequirements(data, ctx)
+    validateDiscountFields(data, ctx)
+  })
 
 export const orderQuerySchema = z.object({
   sessionId: commonSchemas.id.optional(),

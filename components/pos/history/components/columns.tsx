@@ -39,7 +39,7 @@ export const renderOrderCell = (
         )
 
       case "total":
-        return <span className="font-semibold">${order.total.toFixed(2)}</span>
+        return <span className="font-semibold">{order.total.toFixed(2)}</span>
 
       case "createdAt":
         return (

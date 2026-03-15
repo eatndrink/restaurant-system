@@ -14,11 +14,13 @@ import { DatePicker } from "@heroui/date-picker"
 import { today, getLocalTimeZone, parseDate } from "@internationalized/date"
 
 import { useCashBook } from "@/lib/client/queries/expense.query"
+import { useFinancialVisibility } from "@/lib/client/hooks/useFinancialVisibility"
 import { useSessionFilter } from "@/lib/client/hooks/useSessionFilter"
 import { useSessionViewMode } from "@/lib/client/hooks/useSessionViewMode"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { PermissionGate } from "@/components/auth/PermissionGate"
 import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
+import { AmountVisibilityToggle } from "@/components/pos/ui/AmountVisibilityToggle"
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_COLORS } from "@/lib/shared/constants/expense.constants"
 import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
@@ -70,6 +72,7 @@ export default function CashBookPage() {
 }
 
 function CashBookPageContent() {
+    const { isAmountVisible } = useFinancialVisibility()
     const tenantTimezone = useAuthStore(state => state.tenantSettings?.timezone) || 'Asia/Karachi'
     const [selectedDate, setSelectedDate] = useState(() => getLocalDateStr(tenantTimezone))
     const {
@@ -104,6 +107,8 @@ function CashBookPageContent() {
 
     const formatCurrency = (amount: number) =>
         `₨ ${amount.toLocaleString('en-PK')}`
+    const formatSensitiveCurrency = (amount: number) =>
+        isAmountVisible ? formatCurrency(amount) : '₨ ••••••'
 
     const isToday = selectedDate === getLocalDateStr(tenantTimezone)
 
@@ -162,6 +167,7 @@ function CashBookPageContent() {
                         {formatDisplayDate(cashBook?.date || queryDate)}
                     </p>
                     <div className="flex items-center gap-2">
+                        <AmountVisibilityToggle />
                         <div className="flex items-center gap-1 p-1 rounded-xl bg-default-100">
                             <Button
                                 size="sm"
@@ -266,7 +272,7 @@ function CashBookPageContent() {
                                     </div>
                                     <span className="text-xs text-default-500">Total Revenue</span>
                                 </div>
-                                <p className="text-xl font-bold text-success">{formatCurrency(cashBook.income.totalRevenue)}</p>
+                                <p className="text-xl font-bold text-success">{formatSensitiveCurrency(cashBook.income.totalRevenue)}</p>
                                 <p className="text-xs text-default-400">{cashBook.income.orderCount} orders</p>
                             </CardBody>
                         </Card>
@@ -279,7 +285,7 @@ function CashBookPageContent() {
                                     </div>
                                     <span className="text-xs text-default-500">Total Expenses</span>
                                 </div>
-                                <p className="text-xl font-bold text-danger">{formatCurrency(cashBook.expenses.totalExpenses)}</p>
+                                <p className="text-xl font-bold text-danger">{formatSensitiveCurrency(cashBook.expenses.totalExpenses)}</p>
                                 <p className="text-xs text-default-400">{cashBook.expenses.items.length} entries</p>
                             </CardBody>
                         </Card>
@@ -293,7 +299,7 @@ function CashBookPageContent() {
                                     <span className="text-xs text-default-500">Cash Out</span>
                                 </div>
                                 <p className={`text-xl font-bold ${cashBook.summary.cashOut > 0 ? 'text-danger' : 'text-default-500'}`}>
-                                    {formatCurrency(cashBook.summary.cashOut)}
+                                    {formatSensitiveCurrency(cashBook.summary.cashOut)}
                                 </p>
                                 <p className="text-xs text-default-400">Cash expenses paid out</p>
                             </CardBody>
@@ -308,7 +314,7 @@ function CashBookPageContent() {
                                     <span className="text-xs text-default-500">Cash in Hand</span>
                                 </div>
                                 <p className={`text-xl font-bold ${cashBook.summary.cashInHand >= 0 ? 'text-primary' : 'text-danger'}`}>
-                                    {formatCurrency(cashBook.summary.cashInHand)}
+                                    {formatSensitiveCurrency(cashBook.summary.cashInHand)}
                                 </p>
                                 <p className="text-xs text-default-400">In register</p>
                             </CardBody>
@@ -338,7 +344,7 @@ function CashBookPageContent() {
                                             <span className="text-sm text-default-600">{item.label}</span>
                                         </div>
                                         <span className={`font-semibold text-sm ${item.value > 0 ? '' : 'text-default-300'}`}>
-                                            {formatCurrency(item.value)}
+                                            {formatSensitiveCurrency(item.value)}
                                         </span>
                                     </div>
                                 ))}
@@ -348,7 +354,7 @@ function CashBookPageContent() {
                                 <div className="flex justify-between items-center">
                                     <span className="font-bold text-sm">Total Revenue</span>
                                     <span className="font-bold text-success">
-                                        {formatCurrency(cashBook.income.totalRevenue)}
+                                        {formatSensitiveCurrency(cashBook.income.totalRevenue)}
                                     </span>
                                 </div>
                             </CardBody>
@@ -381,7 +387,7 @@ function CashBookPageContent() {
                                                     )}
                                                 </div>
                                                 <span className="font-semibold text-sm text-danger">
-                                                    {formatCurrency(item.total)}
+                                                    {formatSensitiveCurrency(item.total)}
                                                 </span>
                                             </div>
                                         ))}
@@ -391,7 +397,7 @@ function CashBookPageContent() {
                                         <div className="flex justify-between items-center">
                                             <span className="font-bold text-sm">Total Expenses</span>
                                             <span className="font-bold text-danger">
-                                                {formatCurrency(cashBook.expenses.totalExpenses)}
+                                                {formatSensitiveCurrency(cashBook.expenses.totalExpenses)}
                                             </span>
                                         </div>
                                     </>
@@ -414,24 +420,24 @@ function CashBookPageContent() {
                                     <div className="flex items-center gap-2">
                                         <WalletIcon size={14} className="text-warning" weight="bold" />
                                         <span className="text-sm text-default-500">Opening Cash:</span>
-                                        <span className="font-semibold text-warning">{formatCurrency(cashBook.summary.openingCash)}</span>
+                                        <span className="font-semibold text-warning">{formatSensitiveCurrency(cashBook.summary.openingCash)}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <ArrowUpIcon size={14} className="text-success" weight="bold" />
                                         <span className="text-sm text-default-500">Cash In:</span>
-                                        <span className="font-semibold text-success">{formatCurrency(cashBook.summary.cashIn)}</span>
+                                        <span className="font-semibold text-success">{formatSensitiveCurrency(cashBook.summary.cashIn)}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <ArrowDownIcon size={14} className="text-danger" weight="bold" />
                                         <span className="text-sm text-default-500">Cash Out:</span>
-                                        <span className="font-semibold text-danger">{formatCurrency(cashBook.summary.cashOut)}</span>
+                                        <span className="font-semibold text-danger">{formatSensitiveCurrency(cashBook.summary.cashOut)}</span>
                                     </div>
                                     <Divider orientation="vertical" className="h-6" />
                                     <div className="flex items-center gap-2">
                                         <WalletIcon size={14} className="text-primary" weight="bold" />
                                         <span className="text-sm text-default-500">In Register:</span>
                                         <span className={`font-bold ${cashBook.summary.cashInHand >= 0 ? 'text-primary' : 'text-danger'}`}>
-                                            {formatCurrency(cashBook.summary.cashInHand)}
+                                            {formatSensitiveCurrency(cashBook.summary.cashInHand)}
                                         </span>
                                     </div>
                                 </div>

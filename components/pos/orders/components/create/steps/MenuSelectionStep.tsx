@@ -133,9 +133,9 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-hidden">
-        <div className="h-full flex flex-col lg:flex-row gap-3 p-4">
+        <div className="flex flex-col h-full gap-3 p-4 lg:flex-row">
           {/* Left Side: Menu Selection */}
-          <div className="flex-1 flex flex-col min-h-0 min-w-0 lg:w-2/3">
+          <div className="flex flex-col flex-1 min-w-0 min-h-0 lg:w-2/3">
             <div className="mb-3 ">
 
               {/* Search */}
@@ -168,13 +168,13 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
             </div>
 
             {/* Products Grid */}
-            <div className="flex-1 overflow-y-auto -mr-2 pr-2">
+            <div className="flex-1 pr-2 -mr-2 overflow-y-auto">
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
                   <Spinner size="lg" label="Loading menu..." variant="wave" />
                 </div>
               ) : filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-2 pb-4 auto-rows-fr">
+                <div className="grid grid-cols-2 gap-2 pb-4 md:grid-cols-4 xl:grid-cols-6 auto-rows-fr">
                   {filteredProducts.map((product, index) => (
                     <ProductCard
                       key={product.id}
@@ -186,10 +186,10 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="text-5xl mb-2">🔍</div>
+                  <div className="mb-2 text-5xl">🔍</div>
                   <p className="text-default-500">No products found</p>
                   {searchQuery && (
-                    <p className="text-sm text-default-400 mt-1">
+                    <p className="mt-1 text-sm text-default-400">
                       Try a different search term
                     </p>
                   )}
@@ -199,16 +199,16 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
           </div>
 
           {/* Right Side: Order Details */}
-          <div className="lg:w-1/3 flex flex-col min-h-0">
-            <div className="p-2 lg:p-3 rounded-lg border-2 border-default-200 bg-content1 flex flex-col h-full">
+          <div className="flex flex-col min-h-0 lg:w-1/3">
+            <div className="flex flex-col h-full p-2 border-2 rounded-lg lg:p-3 border-default-200 bg-content1">
               <div className="mb-2 lg:mb-3">
-                <h4 className="font-bold text-sm lg:text-base">Order Details</h4>
+                <h4 className="text-sm font-bold lg:text-base">Order Details</h4>
                 <p className="text-xs text-default-500">
                   {itemsArray.length} {itemsArray.length === 1 ? 'item' : 'items'} • {orderCreation.totalQuantity} total
                 </p>
               </div>
 
-              <div className="flex-1 overflow-y-auto -mr-1 pr-1 lg:-mr-2 lg:pr-2">
+              <div className="flex-1 pr-1 -mr-1 overflow-y-auto lg:-mr-2 lg:pr-2">
                 <OrderItemsList
                   items={itemsArray}
                   onUpdateQuantity={orderCreation.updateItemQuantity}
@@ -232,8 +232,8 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
               <p className="text-xs text-default-500">
                 {itemsArray.length} {itemsArray.length === 1 ? 'item' : 'items'} added
               </p>
-              <p className="font-bold text-base text-primary">
-                Total: ${orderCreation.total.toFixed(2)}
+              <p className="text-base font-bold text-primary">
+                Total: {orderCreation.total.toFixed(2)}
               </p>
             </div>
 

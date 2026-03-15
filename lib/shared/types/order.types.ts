@@ -34,6 +34,7 @@ export interface Order {
   taxAmount: number
   serviceCharge: number
   discount: number
+  discountReason?: string
   total: number
   paymentStatus: PaymentStatus
   paymentMethod?: PaymentMethod
@@ -71,6 +72,8 @@ export interface CreateOrderWithPaymentRequest {
   items: CreateOrderItemInput[]
   paymentMethod: PaymentMethod
   paidAmount?: number
+  discount?: number
+  discountReason?: string
 }
 
 export interface UpdateOrderStatusRequest {
@@ -84,6 +87,8 @@ export interface UpdateOrderItemsRequest {
 export interface ProcessPaymentRequest {
   paymentMethod: PaymentMethod
   paidAmount?: number
+  discount?: number
+  discountReason?: string
 }
 
 export interface OrderQuery {

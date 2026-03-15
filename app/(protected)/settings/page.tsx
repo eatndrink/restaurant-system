@@ -1,17 +1,238 @@
+"use client"
+
+import { Controller, useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Button } from "@heroui/button"
 import { Card, CardBody } from "@heroui/card"
+import { InputOtp } from "@heroui/input-otp"
+import { Tab, Tabs } from "@heroui/tabs"
+import { GearIcon, LockIcon, ShieldIcon } from "@phosphor-icons/react"
+
+import { PageHeader } from "@/components/pos/ui/PageHeader"
+import { useChangePin } from "@/lib/client/queries"
+import { useAuthStore } from "@/lib/client/stores"
+import { toast } from "@/lib/client/toast"
+import { changePinFormSchema, type ChangePinFormData } from "@/lib/client/validations/auth.schema"
 
 export default function SettingsPage() {
+  const { user, currentTenant } = useAuthStore()
+  const changePinMutation = useChangePin()
+  const roleName = user?.roles?.[0]?.name || "Employee"
+  const outletName = currentTenant?.name || "Outlet staff account"
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<ChangePinFormData>({
+    resolver: zodResolver(changePinFormSchema),
+    defaultValues: {
+      currentPin: "",
+      newPin: "",
+      confirmPin: "",
+    },
+  })
+
+  const values = watch()
+
+  const onSubmit = async (data: ChangePinFormData) => {
+    try {
+      await changePinMutation.mutateAsync({
+        currentPin: data.currentPin,
+        newPin: data.newPin,
+      })
+
+      toast.success("PIN updated", "Your POS login PIN has been changed successfully.")
+      reset({
+        currentPin: "",
+        newPin: "",
+        confirmPin: "",
+      })
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.error || error.response?.data?.message || "PIN change failed."
+      toast.error("Update Failed", errorMessage)
+    }
+  }
+
+  const isSubmitDisabled = (
+    values.currentPin.length !== 6 ||
+    values.newPin.length !== 6 ||
+    values.confirmPin.length !== 6
+  )
+
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Settings</h1>
-      </div>
+      <PageHeader
+        icon={<GearIcon size={32} weight="duotone" className="text-foreground" />}
+        title="Settings"
+      />
 
-      <Card radius="lg" shadow="sm">
-        <CardBody className="p-6">
-          <p className="text-default-500">Settings will be implemented in a future phase</p>
-        </CardBody>
-      </Card>
+      <Tabs
+        aria-label="Settings sections"
+        defaultSelectedKey="change-password"
+        variant="underlined"
+        color="primary"
+      >
+        <Tab
+          key="change-password"
+          title={(
+            <div className="flex items-center gap-2">
+              <LockIcon size={18} />
+              <span>Change Password</span>
+            </div>
+          )}
+        >
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <Card radius="lg" shadow="sm">
+              <CardBody className="gap-6 p-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                    POS security
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-semibold">Change your login PIN</h2>
+                    <p className="mt-1 text-sm text-default-500">
+                      Verify your current PIN, then set a new 6-digit PIN for future POS sign-ins.
+                    </p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                  <div className="space-y-2">
+                    <label htmlFor="current-pin-input" className="text-sm font-medium text-foreground">
+                      Current PIN
+                    </label>
+                    <Controller
+                      name="currentPin"
+                      control={control}
+                      render={({ field }) => (
+                        <InputOtp
+                          {...field}
+                          id="current-pin-input"
+                          length={6}
+                          variant="flat"
+                          size="md"
+                          isInvalid={!!errors.currentPin}
+                        />
+                      )}
+                    />
+                    {errors.currentPin && (
+                      <p className="text-tiny text-danger">{errors.currentPin.message}</p>
+                    )}
+                    <p className="text-tiny text-default-500">
+                      Enter the PIN you currently use to sign in.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="new-pin-input" className="text-sm font-medium text-foreground">
+                      New PIN
+                    </label>
+                    <Controller
+                      name="newPin"
+                      control={control}
+                      render={({ field }) => (
+                        <InputOtp
+                          {...field}
+                          id="new-pin-input"
+                          length={6}
+                          variant="flat"
+                          size="md"
+                          isInvalid={!!errors.newPin}
+                        />
+                      )}
+                    />
+                    {errors.newPin && (
+                      <p className="text-tiny text-danger">{errors.newPin.message}</p>
+                    )}
+                    <p className="text-tiny text-default-500">
+                      Pick a 6-digit PIN that is different from the current one.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="confirm-pin-input" className="text-sm font-medium text-foreground">
+                      Confirm new PIN
+                    </label>
+                    <Controller
+                      name="confirmPin"
+                      control={control}
+                      render={({ field }) => (
+                        <InputOtp
+                          {...field}
+                          id="confirm-pin-input"
+                          length={6}
+                          variant="flat"
+                          size="md"
+                          isInvalid={!!errors.confirmPin}
+                        />
+                      )}
+                    />
+                    {errors.confirmPin && (
+                      <p className="text-tiny text-danger">{errors.confirmPin.message}</p>
+                    )}
+                    <p className="text-tiny text-default-500">
+                      Re-enter the new PIN to confirm it.
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-default-200 bg-default-50/50 p-4 text-sm text-default-600 dark:bg-default-100/10">
+                    Email-based verification will be added later. For now, the current PIN is required before any change is saved.
+                  </div>
+
+                  <Button
+                    color="primary"
+                    type="submit"
+                    radius="lg"
+                    className="h-12 font-semibold"
+                    isLoading={changePinMutation.isPending}
+                    isDisabled={isSubmitDisabled}
+                  >
+                    Update PIN
+                  </Button>
+                </form>
+              </CardBody>
+            </Card>
+
+            <Card radius="lg" shadow="sm">
+              <CardBody className="gap-5 p-6">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-2xl bg-success/10 p-3 text-success">
+                    <ShieldIcon size={22} weight="duotone" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold">Account security</h3>
+                    <p className="mt-1 text-sm text-default-500">
+                      PIN changes apply immediately for this employee account.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3 rounded-2xl border border-default-200 p-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Employee</p>
+                    <p className="mt-1 font-medium">{user?.name || "Current user"}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Role</p>
+                    <p className="mt-1 font-medium">{roleName}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Outlet</p>
+                    <p className="mt-1 font-medium">{outletName}</p>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-default-700 dark:text-default-500">
+                  After the change, use the new PIN the next time you log into the POS terminal.
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+        </Tab>
+      </Tabs>
     </div>
   )
 }

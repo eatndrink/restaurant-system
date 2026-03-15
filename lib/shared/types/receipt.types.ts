@@ -9,6 +9,8 @@ export type BillReceiptData = {
   orderType: OrderType
   tableNumber: string | null
   customerName: string | null
+  customerPhone: string | null
+  customerAddress: string | null
   createdBy: string
   createdAt: Date
   completedAt: Date | null
