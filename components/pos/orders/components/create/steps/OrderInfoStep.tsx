@@ -4,7 +4,7 @@ import type { OrderType } from "@/lib/shared/types/order.types"
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
 
 import { Button } from "@heroui/button"
-import { Input } from "@heroui/input"
+import { Input, Textarea } from "@heroui/input"
 import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
 import { ArrowRight, Storefront, Package, Truck } from "@phosphor-icons/react"
@@ -139,6 +139,21 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
               radius="lg"
             />
           </div>
+
+          {orderCreation.orderType === "DELIVERY" && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-foreground">
+                Delivery Address <span className="text-danger">*</span>
+              </p>
+              <Textarea
+                placeholder="Enter delivery address"
+                value={orderCreation.customerAddress}
+                onValueChange={orderCreation.setCustomerAddress}
+                radius="lg"
+                minRows={3}
+              />
+            </div>
+          )}
         </div>
       </div>
 

@@ -35,6 +35,11 @@ export function usePrintFrame() {
       return
     }
 
+    iframeDoc.documentElement.style.margin = '0'
+    iframeDoc.documentElement.style.padding = '0'
+    iframeDoc.body.style.margin = '0'
+    iframeDoc.body.style.padding = '0'
+
     // Inject print CSS
     const printCssLink = iframeDoc.createElement('link')
     printCssLink.rel = 'stylesheet'

@@ -310,6 +310,7 @@ model Order {
   // Customer info (optional)
   customerName  String?
   customerPhone String?
+  customerAddress String?
 
   // Order details
   status OrderStatus @default(CONFIRMED)

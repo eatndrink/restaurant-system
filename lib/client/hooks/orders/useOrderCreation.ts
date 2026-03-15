@@ -25,6 +25,7 @@ export interface OrderCreationState {
   orderType: OrderType
   customerName: string
   customerPhone: string
+  customerAddress: string
   tableId: string
   tableNumber: string
   items: Map<string, CartItem>
@@ -40,6 +41,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     orderType: 'DINE_IN',
     customerName: '',
     customerPhone: '',
+    customerAddress: '',
     tableId: '',
     tableNumber: '',
     items: new Map(),
@@ -98,6 +100,9 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
         if (!state.orderType) {
           return { isValid: false, message: 'Please select an order type' }
         }
+        if (state.orderType === 'DELIVERY' && !state.customerAddress.trim()) {
+          return { isValid: false, message: 'Please enter a delivery address' }
+        }
         return { isValid: true }
 
       case 'TABLE_SELECTION':
@@ -139,6 +144,10 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
 
   const setCustomerPhone = (phone: string) => {
     setState((prev) => ({ ...prev, customerPhone: phone }))
+  }
+
+  const setCustomerAddress = (address: string) => {
+    setState((prev) => ({ ...prev, customerAddress: address }))
   }
 
   const setTable = (id: string, number?: string) => {
@@ -237,6 +246,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
       orderType: 'DINE_IN',
       customerName: '',
       customerPhone: '',
+      customerAddress: '',
       tableId: '',
       tableNumber: '',
       items: new Map(),
@@ -307,6 +317,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setOrderType,
     setCustomerName,
     setCustomerPhone,
+    setCustomerAddress,
     setTable,
     addItem,
     updateItemQuantity,

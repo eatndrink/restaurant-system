@@ -55,6 +55,7 @@ function toOrder(prismaOrder: any): Order {
     status: prismaOrder.status as OrderStatus,
     customerName: prismaOrder.customerName ?? undefined,
     customerPhone: prismaOrder.customerPhone ?? undefined,
+    customerAddress: prismaOrder.customerAddress ?? undefined,
     tableNumber: prismaOrder.tableNumber ?? prismaOrder.table?.number ?? undefined,
     tableId: prismaOrder.tableId ?? undefined,
     items: prismaOrder.items?.map(toOrderItem) ?? [],
@@ -514,7 +515,8 @@ export const orderService = {
       andClauses.push({
         OR: [
           { orderNumber: { contains: search, mode: 'insensitive' } },
-          { customerName: { contains: search, mode: 'insensitive' } }
+          { customerName: { contains: search, mode: 'insensitive' } },
+          { customerAddress: { contains: search, mode: 'insensitive' } }
         ]
       })
     }
@@ -631,6 +633,7 @@ export const orderService = {
           status: 'CONFIRMED',
           customerName: data.customerName,
           customerPhone: data.customerPhone,
+          customerAddress: data.customerAddress || undefined,
           tableId: data.tableId,
           tableNumber,
           tenantId,
@@ -692,6 +695,7 @@ export const orderService = {
           type: data.type,
           customerName: data.customerName,
           customerPhone: data.customerPhone,
+          customerAddress: data.customerAddress || undefined,
           tableId: data.tableId,
           tableNumber,
           tenantId,

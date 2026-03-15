@@ -4,7 +4,7 @@ import type { Order } from "@/lib/shared/types"
 
 import { Card, CardBody } from "@heroui/card"
 import { Chip } from "@heroui/chip"
-import { UserIcon, TableIcon, ClockIcon, ReceiptIcon } from "@phosphor-icons/react"
+import { UserIcon, TableIcon, ClockIcon, ReceiptIcon, MapPin } from "@phosphor-icons/react"
 
 import { ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
@@ -50,6 +50,18 @@ export function OrderInfoCard({ order }: OrderInfoCardProps) {
               <div>
                 <p className="text-xs text-default-500">Customer Name</p>
                 <p className="text-sm font-semibold">{order.customerName}</p>
+              </div>
+            </div>
+          )}
+
+          {order.customerAddress && (
+            <div className="col-span-2 flex items-start gap-3">
+              <div className="p-2 rounded-lg bg-danger/10">
+                <MapPin size={20} weight="duotone" className="text-danger" />
+              </div>
+              <div>
+                <p className="text-xs text-default-500">Delivery Address</p>
+                <p className="text-sm font-semibold whitespace-pre-line">{order.customerAddress}</p>
               </div>
             </div>
           )}

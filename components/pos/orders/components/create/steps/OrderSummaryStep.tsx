@@ -21,6 +21,9 @@ interface OrderSummaryStepProps {
 
 export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepProps) {
   const createOrderMutation = useCreateOrder()
+  const deliveryAddress = orderCreation.orderType === 'DELIVERY'
+    ? orderCreation.customerAddress.trim()
+    : ''
 
   useHotkeys('enter', () => handleCreateOrder(), {
     enableOnFormTags: false,
@@ -62,6 +65,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
         type: orderCreation.orderType,
         customerName: orderCreation.customerName || undefined,
         customerPhone: orderCreation.customerPhone || undefined,
+        customerAddress: deliveryAddress || undefined,
         tableId: orderCreation.tableId || undefined,
         items: Array.from(orderCreation.items.values()).map((item) => ({
           productVariantId: item.selectedVariant.id,
@@ -126,6 +130,13 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
                 <div>
                   <p className="text-xs text-default-500 mb-1">Customer Number</p>
                   <p className="font-semibold text-sm">{orderCreation.customerPhone}</p>
+                </div>
+              )}
+
+              {deliveryAddress && (
+                <div className="md:col-span-2">
+                  <p className="text-xs text-default-500 mb-1">Delivery Address</p>
+                  <p className="font-semibold text-sm whitespace-pre-line">{deliveryAddress}</p>
                 </div>
               )}
 

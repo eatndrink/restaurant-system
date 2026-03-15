@@ -9,6 +9,7 @@ import { Drawer, DrawerContent, DrawerBody } from "@heroui/drawer"
 import { useDisclosure } from "@heroui/use-disclosure"
 
 import { UserMenu } from "./UserMenu"
+import { ThemeToggleButton } from "./ThemeToggleButton"
 import { SessionStatusControl } from "./SessionStatusControl"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
@@ -104,6 +105,7 @@ export function POSHeader() {
 
         <div className="flex items-center gap-3">
           <SessionStatusControl />
+          <ThemeToggleButton />
           <Button
             isIconOnly
             variant="light"

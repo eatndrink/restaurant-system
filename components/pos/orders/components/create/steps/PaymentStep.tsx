@@ -23,6 +23,9 @@ interface PaymentStepProps {
 export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH')
   const [cashReceived, setCashReceived] = useState('')
+  const deliveryAddress = orderCreation.orderType === 'DELIVERY'
+    ? orderCreation.customerAddress.trim()
+    : ''
 
   const createOrderWithPaymentMutation = useCreateOrderWithPayment()
 
@@ -46,6 +49,7 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
         type: orderCreation.orderType,
         customerName: orderCreation.customerName || undefined,
         customerPhone: orderCreation.customerPhone || undefined,
+        customerAddress: deliveryAddress || undefined,
         tableId: orderCreation.tableId || undefined,
         items: Array.from(orderCreation.items.values()).map((item) => ({
           productVariantId: item.selectedVariant.id,

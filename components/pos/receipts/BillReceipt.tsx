@@ -36,81 +36,103 @@ const styles = {
   container: {
     width: '302px',
     fontFamily: "'Courier New', 'Lucida Console', monospace",
-    fontSize: '12px',
-    lineHeight: '1.4',
+    fontSize: '13px',
+    lineHeight: '1.35',
     color: '#000',
-    padding: '8px 4px',
+    fontWeight: 700,
+    padding: '0 4px 4px',
   } as const,
-  center: {
-    textAlign: 'center' as const,
-  },
-  bold: {
-    fontWeight: 'bold' as const,
-  },
   tenantName: {
     textAlign: 'center' as const,
-    fontWeight: 'bold' as const,
-    fontSize: '16px',
+    fontWeight: 800,
+    fontSize: '18px',
+    lineHeight: '1.2',
     marginBottom: '2px',
   },
   headerText: {
     textAlign: 'center' as const,
-    fontSize: '11px',
+    fontSize: '12px',
+    fontWeight: 700,
+    lineHeight: '1.25',
     whiteSpace: 'pre-line' as const,
     marginBottom: '4px',
   },
   divider: {
     borderTop: '1px dashed #000',
-    margin: '6px 0',
+    margin: '4px 0',
   },
   row: {
     display: 'flex',
     justifyContent: 'space-between',
-    fontSize: '12px',
-    lineHeight: '1.6',
+    alignItems: 'flex-start',
+    gap: '8px',
+    fontSize: '13px',
+    lineHeight: '1.45',
   },
   label: {
-    color: '#333',
+    color: '#000',
+    fontWeight: 700,
   },
   value: {
-    fontWeight: 'bold' as const,
+    color: '#000',
+    fontWeight: 800,
+    textAlign: 'right' as const,
   },
   itemRow: {
     display: 'flex',
     justifyContent: 'space-between',
-    fontSize: '12px',
-    lineHeight: '1.5',
+    alignItems: 'flex-start',
+    gap: '8px',
+    fontSize: '13px',
+    lineHeight: '1.45',
+    fontWeight: 800,
+  },
+  itemName: {
+    flex: 1,
+    color: '#000',
+    paddingRight: '8px',
+  },
+  itemMeta: {
+    color: '#000',
+    fontWeight: 800,
+    whiteSpace: 'nowrap' as const,
   },
   itemVariant: {
-    fontSize: '11px',
-    paddingLeft: '16px',
-    color: '#333',
+    fontSize: '12px',
+    fontWeight: 700,
+    paddingLeft: '12px',
+    color: '#000',
   },
   itemNotes: {
-    fontSize: '11px',
-    paddingLeft: '16px',
-    color: '#555',
+    fontSize: '12px',
+    fontWeight: 700,
+    paddingLeft: '12px',
+    color: '#000',
     fontStyle: 'italic' as const,
   },
   totalRow: {
     display: 'flex',
     justifyContent: 'space-between',
-    fontSize: '16px',
-    fontWeight: 'bold' as const,
-    lineHeight: '1.8',
+    alignItems: 'flex-start',
+    gap: '8px',
+    fontSize: '18px',
+    fontWeight: 900,
+    lineHeight: '1.5',
   },
   footerText: {
     textAlign: 'center' as const,
-    fontSize: '11px',
+    fontSize: '12px',
+    fontWeight: 700,
     whiteSpace: 'pre-line' as const,
     marginTop: '4px',
   },
   itemsHeader: {
     display: 'flex',
     justifyContent: 'space-between',
-    fontSize: '11px',
-    fontWeight: 'bold' as const,
-    color: '#333',
+    gap: '8px',
+    fontSize: '12px',
+    fontWeight: 800,
+    color: '#000',
   },
 }
 
@@ -119,12 +141,15 @@ interface BillReceiptProps {
 }
 
 export function BillReceipt({ data }: BillReceiptProps) {
+  const receiptHeader = data.receiptHeader?.trim() || null
+  const receiptFooter = data.receiptFooter?.trim() || null
+
   return (
     <div style={styles.container}>
       {/* Header */}
       <div style={styles.tenantName}>{data.tenantName}</div>
-      {data.receiptHeader && (
-        <div style={styles.headerText}>{data.receiptHeader}</div>
+      {receiptHeader && (
+        <div style={styles.headerText}>{receiptHeader}</div>
       )}
 
       <div style={styles.divider} />
@@ -169,8 +194,8 @@ export function BillReceipt({ data }: BillReceiptProps) {
       {data.items.map((item, i) => (
         <div key={i}>
           <div style={styles.itemRow}>
-            <span>{item.productName}</span>
-            <span style={{ whiteSpace: 'nowrap' }}>
+            <span style={styles.itemName}>{item.productName}</span>
+            <span style={styles.itemMeta}>
               {item.quantity}&nbsp;&nbsp;&nbsp;{item.total.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
             </span>
           </div>
@@ -235,8 +260,8 @@ export function BillReceipt({ data }: BillReceiptProps) {
       )}
 
       {/* Footer */}
-      {data.receiptFooter && (
-        <div style={styles.footerText}>{data.receiptFooter}</div>
+      {receiptFooter && (
+        <div style={styles.footerText}>{receiptFooter}</div>
       )}
     </div>
   )

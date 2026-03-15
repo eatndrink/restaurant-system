@@ -35,27 +35,37 @@ const baseOrderSchema = z.object({
   }),
   customerName: z.string().max(100, 'Customer name too long').optional(),
   customerPhone: z.string().max(20, 'Customer phone too long').optional(),
+  customerAddress: z.string().trim().max(500, 'Customer address too long').optional(),
   tableId: commonSchemas.id.optional(),
   items: z.array(createOrderItemSchema).min(1, 'At least one item is required')
 })
 
-const dineInRefinement = <T extends { type: string; tableId?: string }>(data: T) => {
-  if (data.type === 'DINE_IN' && data.tableId) return true
-  if (data.type !== 'DINE_IN') return true
-  return false
+function validateOrderTypeRequirements(
+  data: { type: string; tableId?: string; customerAddress?: string },
+  ctx: z.RefinementCtx
+) {
+  if (data.type === 'DINE_IN' && !data.tableId) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Table is required for dine-in orders',
+      path: ['tableId']
+    })
+  }
+
+  if (data.type === 'DELIVERY' && !data.customerAddress?.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Customer address is required for delivery orders',
+      path: ['customerAddress']
+    })
+  }
 }
 
-export const createOrderSchema = baseOrderSchema.refine(dineInRefinement, {
-  message: 'Table is required for dine-in orders',
-  path: ['tableId']
-})
+export const createOrderSchema = baseOrderSchema.superRefine(validateOrderTypeRequirements)
 
 export const createOrderWithPaymentSchema = baseOrderSchema
   .extend(processPaymentSchema.shape)
-  .refine(dineInRefinement, {
-    message: 'Table is required for dine-in orders',
-    path: ['tableId']
-  })
+  .superRefine(validateOrderTypeRequirements)
 
 export const orderQuerySchema = z.object({
   sessionId: commonSchemas.id.optional(),
