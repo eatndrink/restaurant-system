@@ -29,6 +29,7 @@ export type BillReceiptData = {
   taxAmount: number
   serviceChargeRate: number
   serviceCharge: number
+  deliveryCharge: number
   discount: number
   total: number
 

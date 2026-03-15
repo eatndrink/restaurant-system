@@ -2,23 +2,29 @@
 
 import type { Order, PaymentMethod } from "@/lib/shared/types"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type Key } from "react"
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal"
 import { Button } from "@heroui/button"
 import { Tab, Tabs } from "@heroui/tabs"
+import { Accordion, AccordionItem } from "@heroui/accordion"
 import { Avatar } from "@heroui/avatar"
+import { Chip } from "@heroui/chip"
 import { Divider } from "@heroui/divider"
-import { Select, SelectItem } from "@heroui/select"
 import { Input } from "@heroui/input"
 import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react"
 import { Kbd } from "@heroui/kbd"
 
-import { PaymentDiscountFields } from "./shared/PaymentDiscountFields"
+import { PaymentAdjustmentsFields } from "./shared/PaymentAdjustmentsFields"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useProcessPayment } from "@/lib/client/queries/order.query"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
-import { amountToCents, calculateOrderPricing, getDiscountValidationError } from "@/lib/shared/utils/order-pricing"
+import {
+  amountToCents,
+  calculateOrderPricing,
+  getDeliveryChargeValidationError,
+  getDiscountValidationError
+} from "@/lib/shared/utils/order-pricing"
 
 interface PaymentModalProps {
   isOpen: boolean
@@ -26,13 +32,9 @@ interface PaymentModalProps {
   order: Order | null
 }
 
-const DIGITAL_PAYMENT_METHODS = [
-  { value: "JAZZCASH", label: "JazzCash" },
-  { value: "EASYPAISA", label: "Easypaisa" },
-  { value: "BANK_TRANSFER", label: "Bank Transfer" }
-]
-
 const QUICK_AMOUNTS = [20, 50, 100, 200, 500, 1000]
+
+type AccordionSelection = Set<Key> | "all"
 
 export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps) {
   const { hasPermission } = usePermissions()
@@ -43,22 +45,27 @@ export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps)
 }
 
 function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: boolean) => void; order: Order }) {
-  const bodyRef = useRef<HTMLDivElement>(null)
   const cashInputRef = useRef<HTMLInputElement>(null)
   const [paymentType, setPaymentType] = useState<PaymentMethod>("CASH")
   const [cashAmount, setCashAmount] = useState("")
-  const [digitalMethod, setDigitalMethod] = useState("")
-  const [discountAmount, setDiscountAmount] = useState("")
-  const [discountReason, setDiscountReason] = useState("")
+  const [discountAmount, setDiscountAmount] = useState(order.discount > 0 ? order.discount.toFixed(2) : "")
+  const [discountReason, setDiscountReason] = useState(order.discountReason ?? "")
+  const [deliveryChargeAmount, setDeliveryChargeAmount] = useState(
+    order.deliveryCharge > 0 ? order.deliveryCharge.toFixed(2) : ""
+  )
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
+  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
 
   const processPaymentMutation = useProcessPayment()
 
   const cash = parseFloat(cashAmount) || 0
   const discount = parseFloat(discountAmount) || 0
+  const deliveryCharge = parseFloat(deliveryChargeAmount) || 0
   const pricing = calculateOrderPricing({
     subtotal: order.subtotal,
     taxAmount: order.taxAmount,
     serviceCharge: order.serviceCharge,
+    deliveryCharge,
     discount
   })
   const discountError = getDiscountValidationError({
@@ -66,9 +73,39 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
     discountReason,
     maxDiscount: pricing.preDiscountTotal
   })
+  const deliveryChargeValidationError = getDeliveryChargeValidationError({
+    orderType: order.type,
+    deliveryCharge,
+    required: order.type === "DELIVERY"
+  })
+  const shouldShowDeliveryChargeError =
+    order.type === "DELIVERY" &&
+    (hasAttemptedSubmit || deliveryChargeAmount.trim().length > 0 || order.deliveryCharge > 0)
+  const deliveryChargeError = shouldShowDeliveryChargeError ? deliveryChargeValidationError : null
   const cashCents = amountToCents(cash)
   const changeCents = cashCents - pricing.totalCents
   const change = changeCents / 100
+  const orderDate = formatOrderDate(order.createdAt)
+  const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
+  const basePayable = order.subtotal + order.taxAmount + order.serviceCharge
+  const hasAdjustmentValues =
+    deliveryChargeAmount.trim().length > 0 ||
+    discountAmount.trim().length > 0 ||
+    discountReason.trim().length > 0 ||
+    order.deliveryCharge > 0 ||
+    order.discount > 0
+
+  useEffect(() => {
+    if (!hasAdjustmentValues && !deliveryChargeError && !discountError) {
+      return
+    }
+
+    setExpandedKeys((prev) => (
+      prev.has("adjustments")
+        ? prev
+        : new Set([...Array.from(prev), "adjustments"])
+    ))
+  }, [deliveryChargeError, discountError, hasAdjustmentValues])
 
   const fillExactAmount = () => {
     setCashAmount(pricing.total.toFixed(2))
@@ -80,31 +117,43 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
     cashInputRef.current?.focus()
   }
 
+  const handleExpandedKeysChange = (keys: AccordionSelection) => {
+    if (keys === "all") {
+      setExpandedKeys(new Set(["adjustments", "details"]))
+      return
+    }
+
+    setExpandedKeys(new Set(Array.from(keys, (key) => String(key))))
+  }
+
   useEffect(() => {
     if (paymentType !== "CASH") return
+
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "e" || e.key === "E") {
-        if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key !== "e" && e.key !== "E") return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
 
-        const activeElement = document.activeElement as HTMLElement | null
-        const isEditableElement =
-          activeElement?.isContentEditable ||
-          activeElement?.tagName === "INPUT" ||
-          activeElement?.tagName === "TEXTAREA" ||
-          activeElement?.tagName === "SELECT"
+      const activeElement = document.activeElement as HTMLElement | null
+      const isEditableElement =
+        activeElement?.isContentEditable ||
+        activeElement?.tagName === "INPUT" ||
+        activeElement?.tagName === "TEXTAREA" ||
+        activeElement?.tagName === "SELECT"
 
-        if (isEditableElement) return
+      if (isEditableElement) return
 
-        e.preventDefault()
-        fillExactAmount()
-      }
+      e.preventDefault()
+      fillExactAmount()
     }
+
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
   }, [paymentType, pricing.total])
 
   const handleConfirmPayment = async (closeModal: () => void) => {
-    if (discountError) {
+    setHasAttemptedSubmit(true)
+
+    if (discountError || deliveryChargeValidationError) {
       return
     }
 
@@ -113,6 +162,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
       paidAmount: paymentType === "CASH"
         ? (cashAmount === "" && pricing.totalCents === 0 ? 0 : cash)
         : pricing.total,
+      deliveryCharge: order.type === "DELIVERY" ? pricing.deliveryCharge : undefined,
       discount: pricing.discount,
       discountReason: discountReason.trim() || undefined
     }
@@ -129,20 +179,18 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
   }
 
   const canPay =
-    !discountError && (
+    !discountError &&
+    !deliveryChargeValidationError && (
       paymentType === "CASH"
         ? pricing.totalCents === 0 || cashCents >= pricing.totalCents
-        : pricing.totalCents === 0 || digitalMethod !== ""
+        : true
     )
-
-  const orderDate = formatOrderDate(order.createdAt)
-  const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
 
   return (
     <Modal
       isOpen
       onOpenChange={onOpenChange}
-      size="5xl"
+      size="4xl"
       scrollBehavior="inside"
       hideCloseButton
       classNames={{
@@ -153,8 +201,10 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
       <ModalContent>
         {(onClose) => (
           <>
-            <ModalHeader className="flex items-center justify-between px-6 py-4 border-b border-default-200">
-              <h2 className="text-xl font-bold">Payment</h2>
+            <ModalHeader className="flex items-center justify-between px-5 py-3 border-b border-default-200">
+              <div>
+                <h2 className="text-xl font-bold">Payment</h2>
+              </div>
               <Button
                 isIconOnly
                 variant="light"
@@ -166,254 +216,392 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
               </Button>
             </ModalHeader>
 
-            <ModalBody>
-              <div className="grid grid-cols-2 divide-x divide-default-200">
-                {/* Left Side - Order Details */}
-                <div className="p-6 space-y-4">
-                  <div>
-                    <p className="mb-2 text-xs text-default-500">Customer Information</p>
-                    <div className="flex items-center gap-3">
-                      <Avatar
-                        name={customerInitials}
-                        classNames={{
-                          base: "bg-primary text-white font-bold",
-                          name: "text-sm"
-                        }}
-                        radius="lg"
-                        size="md"
-                      />
-                      <div>
-                        <p className="font-semibold">{order.customerName || "Walk-in Customer"}</p>
-                        <p className="text-xs text-default-500">
-                          Order# {order.orderNumber} / {order.type.replace("_", " ")}
-                        </p>
+            <ModalBody className="px-0 py-0">
+              <div className="mx-auto flex w-full max-w-[54rem] flex-col gap-3 px-4 py-4">
+                <div className="p-4 border shadow-sm rounded-3xl border-default-200 bg-gradient-to-br from-primary-50 via-content1 to-success-50">
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-default-500">
+                        {pricing.totalCents === 0 ? "Ready To Close" : "Amount Due"}
+                      </p>
+                      <div className="mt-1.5 whitespace-nowrap text-[2.7rem] font-black leading-none tracking-tight text-foreground">
+                        Rs {pricing.total.toFixed(2)}
                       </div>
-                      <p className="ml-auto text-xs text-default-400">{orderDate}</p>
+                      <p className="mt-1.5 text-sm text-default-600">
+                        {order.orderNumber} • {order.type.replace("_", " ")} • {order.items.length} {order.items.length === 1 ? "item" : "items"}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Chip size="sm" variant="flat" color="warning">
+                        {order.paymentStatus === "PENDING" ? "Unpaid" : order.paymentStatus}
+                      </Chip>
+                      {pricing.deliveryCharge > 0 && (
+                        <Chip size="sm" variant="flat" color="primary">
+                          Delivery Rs {pricing.deliveryCharge.toFixed(2)}
+                        </Chip>
+                      )}
+                      {pricing.discount > 0 && (
+                        <Chip size="sm" variant="flat" color="danger">
+                          Discount Rs {pricing.discount.toFixed(2)}
+                        </Chip>
+                      )}
                     </div>
                   </div>
 
-                  <Divider />
+                  <div className="mt-4 grid gap-3 xl:grid-cols-[1.15fr_0.85fr]">
+                    <div className="p-3 border shadow-sm rounded-2xl border-default-200 bg-content1/90">
+                      <p className="mb-2.5 text-sm font-semibold text-foreground">Payment Method</p>
 
-                  <div>
-                    <p className="mb-3 text-sm font-semibold">Order Details</p>
-                    <div className="space-y-2 overflow-y-auto max-h-60">
-                      {order.items.map((item) => (
-                        <div key={item.id} className="flex justify-between text-sm">
-                          <div className="flex-1">
-                            <p className="font-medium">{item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}</p>
-                            <p className="text-xs text-default-500">
-                              {item.price.toFixed(2)} × {item.quantity}
+                      <Tabs
+                        selectedKey={paymentType}
+                        onSelectionChange={(key) => setPaymentType(key as PaymentMethod)}
+                        variant="bordered"
+                        radius="lg"
+                        classNames={{
+                          tabList: "w-full",
+                          tab: "flex-1"
+                        }}
+                      >
+                        <Tab
+                          key="CASH"
+                          title={
+                            <div className="flex items-center gap-2">
+                              <MoneyIcon size={18} weight="duotone" />
+                              <span>Cash</span>
+                            </div>
+                          }
+                        >
+                          <div className="mt-3 space-y-3">
+                            <Input
+                              ref={cashInputRef}
+                              type="number"
+                              min={0}
+                              step="0.01"
+                              label="Cash Received"
+                              placeholder="0.00"
+                              startContent={<span className="text-sm text-default-500">Rs</span>}
+                              value={cashAmount}
+                              onValueChange={setCashAmount}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" && canPay) {
+                                  handleConfirmPayment(onClose)
+                                }
+                              }}
+                              radius="lg"
+                              size="md"
+                              classNames={{
+                                input: "text-lg font-semibold",
+                                inputWrapper: "bg-default-50"
+                              }}
+                            />
+
+                            <div className="space-y-2">
+                              <Button
+                                variant="flat"
+                                color="primary"
+                                radius="lg"
+                                onPress={fillExactAmount}
+                                className="justify-between w-full gap-3 px-4 text-sm font-semibold h-11"
+                              >
+                                <span className="whitespace-nowrap">Use exact amount</span>
+                                <span className="flex items-center gap-2 whitespace-nowrap">
+                                  Rs {pricing.total.toFixed(2)}
+                                  <Kbd>E</Kbd>
+                                </span>
+                              </Button>
+
+                              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                                {QUICK_AMOUNTS.map((amount) => (
+                                  <Button
+                                    key={amount}
+                                    variant="flat"
+                                    radius="lg"
+                                    onPress={() => handleQuickAmount(amount)}
+                                    size="sm"
+                                    className="h-9"
+                                  >
+                                    {amount}
+                                  </Button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="p-3 border rounded-2xl border-default-200 bg-default-50">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-default-500">
+                                    {pricing.totalCents === 0 ? "No Cash Needed" : changeCents >= 0 ? "Change" : "Still Needed"}
+                                  </p>
+                                  <p className="mt-1 text-sm text-default-500">
+                                    {pricing.totalCents === 0
+                                      ? "Adjustments bring this payment down to zero."
+                                      : changeCents >= 0
+                                        ? "Customer has given enough cash."
+                                        : "Cash received is short of the total due."}
+                                  </p>
+                                </div>
+
+                                <div className={`min-w-fit whitespace-nowrap text-right text-xl font-bold leading-none ${pricing.totalCents === 0 || changeCents >= 0 ? "text-success" : "text-danger"}`}>
+                                  Rs {Math.abs(change).toFixed(2)}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </Tab>
+
+                        <Tab
+                          key="CARD"
+                          title={
+                            <div className="flex items-center gap-2">
+                              <CreditCardIcon size={18} weight="duotone" />
+                              <span>Card</span>
+                            </div>
+                          }
+                        >
+                          <div className="p-3 mt-3 border rounded-2xl border-default-200 bg-default-50">
+                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-default-500">
+                              Card Settlement
+                            </p>
+                            <div className="mt-2 whitespace-nowrap text-[2rem] font-black leading-none tracking-tight text-primary">
+                              Rs {pricing.total.toFixed(2)}
+                            </div>
+                            <p className="mt-2 text-sm text-default-600">
+                              {pricing.totalCents === 0
+                                ? "This order will close at zero after adjustments are applied."
+                                : "Use this when the outlet has already collected the amount digitally or by card."}
                             </p>
                           </div>
-                          <p className="font-semibold">
-                            {(item.price * item.quantity).toFixed(2)}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <Divider />
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-default-600">Subtotal</span>
-                      <span className="font-semibold">{order.subtotal.toFixed(2)}</span>
+                        </Tab>
+                      </Tabs>
                     </div>
 
-                    {order.taxAmount > 0 && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-default-600">Tax</span>
-                        <span className="font-semibold">{order.taxAmount.toFixed(2)}</span>
-                      </div>
-                    )}
+                    <div className="p-3 border shadow-sm rounded-2xl border-default-200 bg-content1/90">
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-default-500">
+                        Settlement Snapshot
+                      </p>
 
-                    {order.serviceCharge > 0 && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-default-600">Service Charge</span>
-                        <span className="font-semibold">{order.serviceCharge.toFixed(2)}</span>
-                      </div>
-                    )}
-
-                    {pricing.discount > 0 && (
-                      <>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-danger-600">Discount</span>
-                          <span className="font-semibold text-danger">-{pricing.discount.toFixed(2)}</span>
+                      <div className="mt-3 space-y-2.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-default-600">Order + tax + service</span>
+                          <span className="font-semibold whitespace-nowrap">Rs {basePayable.toFixed(2)}</span>
                         </div>
-                        {discountReason.trim() && (
-                          <p className="text-xs text-default-500">
-                            Reason: {discountReason.trim()}
-                          </p>
-                        )}
-                      </>
-                    )}
 
-                    <Divider />
-
-                    <div className="flex justify-between">
-                      <span className="font-bold">Total Payment</span>
-                      <span className="text-lg font-bold text-primary">
-                        {pricing.total.toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Side - Payment Interface */}
-                <div className="p-6" ref={bodyRef}>
-                  <div className="mb-6">
-                    <PaymentDiscountFields
-                      discountAmount={discountAmount}
-                      discountReason={discountReason}
-                      maxDiscount={pricing.preDiscountTotal}
-                      errorMessage={discountError}
-                      onDiscountAmountChange={setDiscountAmount}
-                      onDiscountReasonChange={setDiscountReason}
-                    />
-                  </div>
-
-                  <Tabs
-                    selectedKey={paymentType}
-                    onSelectionChange={(key) => setPaymentType(key as "CASH" | "CARD")}
-                    variant="bordered"
-                    radius="lg"
-                    classNames={{
-                      tabList: "w-full",
-                      tab: "flex-1"
-                    }}
-                  >
-                    <Tab
-                      key="CASH"
-                      title={
-                        <div className="flex items-center gap-2">
-                          <MoneyIcon size={18} weight="duotone" />
-                          <span>Cash</span>
-                        </div>
-                      }
-                    >
-                      <div className="mt-6 space-y-4">
-                        {/* Cash Input */}
-                        <Input
-                          ref={cashInputRef}
-                          type="number"
-                          min={0}
-                          step="0.01"
-                          label="Cash Received"
-                          placeholder="0.00"
-                          startContent={<span className="text-sm text-default-500">Rs</span>}
-                          value={cashAmount}
-                          onValueChange={setCashAmount}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" && canPay) handleConfirmPayment(onClose)
-                          }}
-                          radius="lg"
-                          size="lg"
-                          classNames={{ input: "text-xl font-semibold" }}
-                        />
-
-                        {/* Quick Amount Buttons */}
-                        <div className="space-y-2">
-                          <Button
-                            variant="flat"
-                            color="primary"
-                            radius="lg"
-                            onPress={fillExactAmount}
-                            size="sm"
-                            className="w-full font-semibold"
-                          >
-                             {pricing.total.toFixed(2)}&nbsp;
-                            <Kbd >E</Kbd>
-                          </Button>
-                          <div className="grid grid-cols-4 gap-2">
-                            {QUICK_AMOUNTS.map((amount) => (
-                              <Button
-                                key={amount}
-                                variant="flat"
-                                radius="lg"
-                                onPress={() => handleQuickAmount(amount)}
-                                size="sm"
-                              >
-                                {amount}
-                              </Button>
-                            ))}
+                        {pricing.deliveryCharge > 0 && (
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-default-600">Delivery charge</span>
+                            <span className="font-semibold whitespace-nowrap">Rs {pricing.deliveryCharge.toFixed(2)}</span>
                           </div>
+                        )}
+
+                        {pricing.discount > 0 && (
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-danger-600">Discount</span>
+                            <span className="font-semibold whitespace-nowrap text-danger">-Rs {pricing.discount.toFixed(2)}</span>
+                          </div>
+                        )}
+
+                        <Divider />
+
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold">Total due</span>
+                          <span className="text-lg font-bold whitespace-nowrap text-primary">
+                            Rs {pricing.total.toFixed(2)}
+                          </span>
                         </div>
 
-                        {/* Change Display */}
-                        {cash > 0 && (
-                          <div className="p-3 rounded-lg bg-default-100">
+                        {paymentType === "CASH" && (
+                          <div className="rounded-2xl bg-default-50 p-2.5 text-sm text-default-600">
                             <div className="flex items-center justify-between">
-                              <span className="text-sm text-default-600">Change</span>
-                              <span className={`text-lg font-bold ${change >= 0 ? 'text-success' : 'text-danger'}`}>
-                                {Math.abs(change).toFixed(2)}
-                              </span>
+                              <span>Received</span>
+                              <span className="font-semibold whitespace-nowrap">Rs {cash.toFixed(2)}</span>
                             </div>
-                            {change < 0 && (
-                              <p className="mt-1 text-xs text-center text-danger">
-                                Insufficient amount
-                              </p>
+                            {cashAmount !== "" && (
+                              <div className="flex items-center justify-between mt-2">
+                                <span>{changeCents >= 0 ? "Change" : "Outstanding"}</span>
+                                <span className={`whitespace-nowrap font-semibold ${changeCents >= 0 ? "text-success" : "text-danger"}`}>
+                                  Rs {Math.abs(change).toFixed(2)}
+                                </span>
+                              </div>
                             )}
                           </div>
                         )}
                       </div>
-                    </Tab>
+                    </div>
+                  </div>
+                </div>
 
-                    <Tab
-                      key="CARD"
-                      title={
-                        <div className="flex items-center gap-2">
-                          <CreditCardIcon size={18} weight="duotone" />
-                          <span>Card</span>
-                        </div>
-                      }
-                    >
-                      <div className="mt-6 space-y-6">
-                        <div className="text-center">
-                          <p className="mb-2 text-sm text-default-600">Total Amount</p>
-                          <div className="mb-6 text-4xl font-bold text-primary">
-                            {pricing.total.toFixed(2)}
-                          </div>
-                        </div>
-
+                <Accordion
+                  variant="bordered"
+                  selectionMode="multiple"
+                  selectedKeys={expandedKeys}
+                  onSelectionChange={(keys) => handleExpandedKeysChange(keys as AccordionSelection)}
+                >
+                  <AccordionItem
+                    key="adjustments"
+                    aria-label="Adjustments"
+                    title={
+                      <div className="flex flex-wrap items-center justify-between w-full gap-2 pr-2">
                         <div>
-                          <p className="mb-3 text-sm font-semibold">Select Payment Method</p>
-                          <Select
-                            placeholder="Choose digital payment method"
-                            selectedKeys={digitalMethod ? [digitalMethod] : []}
-                            onChange={(e) => setDigitalMethod(e.target.value)}
-                            radius="lg"
-                            size="lg"
-                            popoverProps={{ portalContainer: bodyRef.current! }}
-                          >
-                            {DIGITAL_PAYMENT_METHODS.map((method) => (
-                              <SelectItem key={method.value}>
-                                {method.label}
-                              </SelectItem>
-                            ))}
-                          </Select>
+                          <p className="text-sm font-semibold">Adjustments</p>
+                          <p className="text-xs text-default-500">Delivery charge and order discount stay here.</p>
                         </div>
-
-                        <div className="p-4 border rounded-lg bg-warning-50 border-warning-200">
-                          <p className="text-sm text-center text-warning-800">
-                            {pricing.totalCents === 0
-                              ? 'This order will be fully discounted and marked as paid.'
-                              : 'Payment will be marked as completed. Please ensure payment is received before confirming.'}
-                          </p>
+                        <div className="flex flex-wrap gap-2">
+                          {order.type === "DELIVERY" && pricing.deliveryCharge === 0 && (
+                            <Chip size="sm" variant="flat" color="warning">
+                              Delivery required
+                            </Chip>
+                          )}
+                          {pricing.deliveryCharge > 0 && (
+                            <Chip size="sm" variant="flat" color="primary">
+                              Delivery Rs {pricing.deliveryCharge.toFixed(2)}
+                            </Chip>
+                          )}
+                          {pricing.discount > 0 && (
+                            <Chip size="sm" variant="flat" color="danger">
+                              Discount Rs {pricing.discount.toFixed(2)}
+                            </Chip>
+                          )}
                         </div>
                       </div>
-                    </Tab>
-                  </Tabs>
-                </div>
+                    }
+                  >
+                    <PaymentAdjustmentsFields
+                      orderType={order.type}
+                      deliveryChargeAmount={deliveryChargeAmount}
+                      deliveryChargeError={deliveryChargeError}
+                      onDeliveryChargeChange={setDeliveryChargeAmount}
+                      discountAmount={discountAmount}
+                      discountReason={discountReason}
+                      maxDiscount={pricing.preDiscountTotal}
+                      discountError={discountError}
+                      onDiscountAmountChange={setDiscountAmount}
+                      onDiscountReasonChange={setDiscountReason}
+                    />
+                  </AccordionItem>
+
+                  <AccordionItem
+                    key="details"
+                    aria-label="Order details"
+                    title={
+                      <div className="flex flex-wrap items-center justify-between w-full gap-2 pr-2">
+                        <div>
+                          <p className="text-sm font-semibold">Order Details</p>
+                          <p className="text-xs text-default-500">Customer, line items, and pricing breakdown.</p>
+                        </div>
+                        <Chip size="sm" variant="flat">
+                          {order.items.length} {order.items.length === 1 ? "item" : "items"}
+                        </Chip>
+                      </div>
+                    }
+                  >
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center gap-3 p-4 border rounded-2xl border-default-200 bg-default-50">
+                        <Avatar
+                          name={customerInitials}
+                          classNames={{
+                            base: "bg-primary text-white font-bold",
+                            name: "text-sm"
+                          }}
+                          radius="lg"
+                          size="md"
+                        />
+
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold">{order.customerName || "Walk-in Customer"}</p>
+                          <p className="text-xs text-default-500">
+                            {order.customerPhone || "No phone added"}{order.customerAddress ? ` • ${order.customerAddress}` : ""}
+                          </p>
+                        </div>
+
+                        <div className="text-xs text-right text-default-500">
+                          <p>{order.type.replace("_", " ")}</p>
+                          <p>{orderDate}</p>
+                        </div>
+                      </div>
+
+                      <div className="p-4 border rounded-2xl border-default-200 bg-content1">
+                        <div className="space-y-3">
+                          {order.items.map((item) => (
+                            <div key={item.id} className="flex items-start justify-between gap-3 text-sm">
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium">
+                                  {item.productName}{item.variantName !== "Default" ? ` (${item.variantName})` : ""}
+                                </p>
+                                <p className="text-xs text-default-500">
+                                  {item.quantity} × {item.price.toFixed(2)}
+                                </p>
+                              </div>
+                              <p className="font-semibold">{(item.price * item.quantity).toFixed(2)}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="p-4 border rounded-2xl border-default-200 bg-default-50">
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-default-600">Subtotal</span>
+                            <span className="font-semibold">Rs {order.subtotal.toFixed(2)}</span>
+                          </div>
+
+                          {order.taxAmount > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-default-600">Tax</span>
+                              <span className="font-semibold">Rs {order.taxAmount.toFixed(2)}</span>
+                            </div>
+                          )}
+
+                          {order.serviceCharge > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-default-600">Service Charge</span>
+                              <span className="font-semibold">Rs {order.serviceCharge.toFixed(2)}</span>
+                            </div>
+                          )}
+
+                          {pricing.deliveryCharge > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-default-600">Delivery Charge</span>
+                              <span className="font-semibold">Rs {pricing.deliveryCharge.toFixed(2)}</span>
+                            </div>
+                          )}
+
+                          {pricing.discount > 0 && (
+                            <>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-danger-600">Discount</span>
+                                <span className="font-semibold text-danger">-Rs {pricing.discount.toFixed(2)}</span>
+                              </div>
+                              {discountReason.trim() && (
+                                <p className="text-xs text-default-500">
+                                  Reason: {discountReason.trim()}
+                                </p>
+                              )}
+                            </>
+                          )}
+
+                          <Divider className="my-2" />
+
+                          <div className="flex justify-between text-base">
+                            <span className="font-bold">Total Payment</span>
+                            <span className="text-lg font-bold text-primary">
+                              Rs {pricing.total.toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </AccordionItem>
+                </Accordion>
               </div>
             </ModalBody>
 
-            <ModalFooter className="px-6 py-4 border-t border-default-200">
-              <div className="flex justify-end w-full gap-3">
+            <ModalFooter className="px-5 py-3 border-t border-default-200 bg-content1">
+              <div className="mx-auto flex w-full max-w-[54rem] justify-end gap-3">
                 <Button
                   variant="flat"
                   radius="lg"
-                  size="lg"
+                  size="md"
                   onPress={onClose}
                 >
                   Cancel
@@ -421,7 +609,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                 <Button
                   color="primary"
                   radius="lg"
-                  size="lg"
+                  size="md"
                   startContent={<CheckCircleIcon size={20} weight="bold" />}
                   onPress={() => handleConfirmPayment(onClose)}
                   isDisabled={!canPay}

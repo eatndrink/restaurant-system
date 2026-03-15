@@ -33,6 +33,7 @@ export interface Order {
   subtotal: number
   taxAmount: number
   serviceCharge: number
+  deliveryCharge: number
   discount: number
   discountReason?: string
   total: number
@@ -59,6 +60,7 @@ export interface CreateOrderRequest {
   customerName?: string
   customerPhone?: string
   customerAddress?: string
+  deliveryCharge?: number
   tableId?: string
   items: CreateOrderItemInput[]
 }
@@ -68,6 +70,7 @@ export interface CreateOrderWithPaymentRequest {
   customerName?: string
   customerPhone?: string
   customerAddress?: string
+  deliveryCharge?: number
   tableId?: string
   items: CreateOrderItemInput[]
   paymentMethod: PaymentMethod
@@ -84,9 +87,17 @@ export interface UpdateOrderItemsRequest {
   items: CreateOrderItemInput[]
 }
 
+export interface UpdateOrderMetadataRequest {
+  customerName?: string
+  customerPhone?: string
+  customerAddress?: string
+  deliveryCharge?: number
+}
+
 export interface ProcessPaymentRequest {
   paymentMethod: PaymentMethod
   paidAmount?: number
+  deliveryCharge?: number
   discount?: number
   discountReason?: string
 }

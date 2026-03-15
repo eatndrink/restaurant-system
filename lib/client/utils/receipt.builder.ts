@@ -34,6 +34,7 @@ export function buildBillReceiptData(
     taxAmount: order.taxAmount,
     serviceChargeRate: tenantSettings.serviceCharge,
     serviceCharge: order.serviceCharge,
+    deliveryCharge: order.deliveryCharge,
     discount: order.discount,
     total: order.total,
 

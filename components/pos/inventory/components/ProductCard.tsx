@@ -5,6 +5,7 @@ import type { Product } from "@/lib/shared/types/product.types"
 import { Card, CardBody, CardFooter } from "@heroui/card"
 import { Chip } from "@heroui/chip"
 import { CurrencyDollarIcon } from "@phosphor-icons/react"
+import Image from "next/image"
 
 interface ProductCardProps {
   product: Product
@@ -23,26 +24,30 @@ export function ProductCard({ product, onClick }: ProductCardProps) {
     <Card
       isPressable
       onPress={() => onClick(product)}
-      className="h-full border-none shadow-sm hover:shadow-md transition-shadow"
+      className="h-full transition-shadow border-none shadow-sm hover:shadow-md"
       radius="lg"
     >
-      <CardBody className="flex flex-col items-center justify-center py-6 gap-2">
+      <CardBody className="flex flex-col items-center justify-center gap-2 py-6">
         {product.image ? (
-          <div className="w-16 h-16 rounded-xl bg-default-100 overflow-hidden mb-1">
-            <img
+          <div className="mb-1 overflow-hidden size-10 rounded-xl bg-default-100 aspect-square">
+            <Image
               src={product.image}
               alt={product.name}
-              className="w-full h-full object-cover"
+              fill
+              className="object-contain w-full"
+              priority={false}
+              loading="lazy"
+              sizes="50"
             />
           </div>
         ) : (
-          <div className="w-16 h-16 rounded-xl bg-default-100 flex items-center justify-center mb-1">
+          <div className="flex items-center justify-center w-16 h-16 mb-1 rounded-xl bg-default-100">
             <span className="text-2xl font-bold text-default-300">
               {product.name.charAt(0)}
             </span>
           </div>
         )}
-        <h3 className="text-sm font-bold text-default-900 text-center line-clamp-2">
+        <h3 className="text-sm font-bold text-center text-default-900 line-clamp-2">
           {product.name}
         </h3>
         <Chip

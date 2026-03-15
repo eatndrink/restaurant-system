@@ -146,18 +146,36 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
           </div>
 
           {orderCreation.orderType === "DELIVERY" && (
-            <div className="space-y-2">
-              <p className="text-xs font-semibold text-foreground">
-                Delivery Address <span className="text-default-400 font-normal">(Optional)</span>
-              </p>
-              <Textarea
-                placeholder="Enter delivery address"
-                value={orderCreation.customerAddress}
-                onValueChange={orderCreation.setCustomerAddress}
-                radius="lg"
-                minRows={3}
-              />
-            </div>
+            <>
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">
+                  Delivery Address <span className="text-default-400 font-normal">(Optional)</span>
+                </p>
+                <Textarea
+                  placeholder="Enter delivery address"
+                  value={orderCreation.customerAddress}
+                  onValueChange={orderCreation.setCustomerAddress}
+                  radius="lg"
+                  minRows={3}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">
+                  Delivery Charge <span className="text-default-400 font-normal">(Optional until payment)</span>
+                </p>
+                <Input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  placeholder="Enter delivery charge"
+                  value={orderCreation.deliveryCharge}
+                  onValueChange={orderCreation.setDeliveryCharge}
+                  radius="lg"
+                  startContent={<span className="text-default-400">Rs</span>}
+                />
+              </div>
+            </>
           )}
         </div>
       </div>

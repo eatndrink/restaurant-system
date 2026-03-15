@@ -138,6 +138,13 @@ export function OrderBillDrawer({ isOpen, order, onOpenChange }: OrderBillDrawer
                   </div>
                 )}
 
+                {order.deliveryCharge > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-default-500">Delivery Charge</span>
+                    <span>{order.deliveryCharge.toFixed(2)}</span>
+                  </div>
+                )}
+
                 {order.discount > 0 && (
                   <>
                     <div className="flex justify-between text-sm text-warning">

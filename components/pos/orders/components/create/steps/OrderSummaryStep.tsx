@@ -66,6 +66,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
         customerName: orderCreation.customerName || undefined,
         customerPhone: orderCreation.customerPhone || undefined,
         customerAddress: deliveryAddress || undefined,
+        deliveryCharge: orderCreation.deliveryChargeAmount || undefined,
         tableId: orderCreation.tableId || undefined,
         items: Array.from(orderCreation.items.values()).map((item) => ({
           productVariantId: item.selectedVariant.id,
@@ -140,6 +141,13 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
                 </div>
               )}
 
+              {orderCreation.orderType === 'DELIVERY' && orderCreation.deliveryChargeAmount > 0 && (
+                <div>
+                  <p className="text-xs text-default-500 mb-1">Delivery Charge</p>
+                  <p className="font-semibold text-sm">{orderCreation.deliveryChargeAmount.toFixed(2)}</p>
+                </div>
+              )}
+
               {orderCreation.tableNumber && (
                 <div>
                   <p className="text-xs text-default-500 mb-1">Table</p>
@@ -161,6 +169,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
               subtotal={orderCreation.subtotal}
               taxAmount={orderCreation.taxAmount}
               serviceCharge={orderCreation.serviceCharge}
+              deliveryCharge={orderCreation.deliveryChargeAmount}
               total={orderCreation.total}
             />
           </div>

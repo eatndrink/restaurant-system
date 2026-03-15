@@ -4,6 +4,7 @@ import { validateRequest, createApiError } from '@/lib/server/utils/api.utils'
 import {
   updateOrderStatusSchema,
   updateOrderItemsSchema,
+  updateOrderMetadataSchema,
   processPaymentSchema
 } from '@/lib/server/validations/order.schema'
 import { orderController } from '@/lib/server/controllers/order.controller'
@@ -69,6 +70,23 @@ export const PATCH = withOpenSession(
         }
 
         return orderController.processPayment(resolvedParams.id, validation.data!, context)
+      } else if (
+        Object.prototype.hasOwnProperty.call(body, 'customerName') ||
+        Object.prototype.hasOwnProperty.call(body, 'customerPhone') ||
+        Object.prototype.hasOwnProperty.call(body, 'customerAddress') ||
+        Object.prototype.hasOwnProperty.call(body, 'deliveryCharge')
+      ) {
+        // Metadata update
+        const validation = validateRequest(updateOrderMetadataSchema, body)
+
+        if (!validation.success) {
+          return NextResponse.json(
+            createApiError('Invalid request data', validation.errors),
+            { status: 400 }
+          )
+        }
+
+        return orderController.updateOrderMetadata(resolvedParams.id, validation.data!, context)
       } else {
         return NextResponse.json(
           createApiError('Invalid update type'),

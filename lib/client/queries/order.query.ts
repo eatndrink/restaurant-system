@@ -5,6 +5,7 @@ import type {
   CreateOrderWithPaymentRequest,
   UpdateOrderStatusRequest,
   UpdateOrderItemsRequest,
+  UpdateOrderMetadataRequest,
   ProcessPaymentRequest
 } from '@/lib/shared/types'
 
@@ -121,6 +122,25 @@ export function useUpdateOrderItems() {
     },
     onError: (error: any) => {
       handleApiError(error, 'Failed to update order items')
+    },
+  })
+}
+
+export function useUpdateOrderMetadata() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateOrderMetadataRequest }) =>
+      orderService.updateMetadata(id, data),
+    onSuccess: (updatedOrder) => {
+      queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
+      queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      toast.success('Order info updated')
+    },
+    onError: (error: any) => {
+      handleApiError(error, 'Failed to update order info')
     },
   })
 }

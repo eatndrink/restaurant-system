@@ -2,6 +2,7 @@ export interface OrderPricingInput {
   subtotal: number
   taxAmount?: number
   serviceCharge?: number
+  deliveryCharge?: number
   discount?: number
 }
 
@@ -9,12 +10,14 @@ export interface OrderPricingSummary {
   subtotal: number
   taxAmount: number
   serviceCharge: number
+  deliveryCharge: number
   preDiscountTotal: number
   discount: number
   total: number
   subtotalCents: number
   taxAmountCents: number
   serviceChargeCents: number
+  deliveryChargeCents: number
   preDiscountTotalCents: number
   discountCents: number
   totalCents: number
@@ -24,6 +27,12 @@ export interface DiscountValidationInput {
   discount?: number
   discountReason?: string | null
   maxDiscount?: number
+}
+
+export interface DeliveryChargeValidationInput {
+  orderType: string
+  deliveryCharge?: number
+  required?: boolean
 }
 
 export function amountToCents(amount: number): number {
@@ -59,20 +68,23 @@ export function calculateOrderPricing(input: OrderPricingInput): OrderPricingSum
   const subtotalCents = amountToCents(input.subtotal)
   const taxAmountCents = amountToCents(input.taxAmount ?? 0)
   const serviceChargeCents = amountToCents(input.serviceCharge ?? 0)
+  const deliveryChargeCents = Math.max(0, amountToCents(input.deliveryCharge ?? 0))
   const discountCents = Math.max(0, amountToCents(input.discount ?? 0))
-  const preDiscountTotalCents = subtotalCents + taxAmountCents + serviceChargeCents
+  const preDiscountTotalCents = subtotalCents + taxAmountCents + serviceChargeCents + deliveryChargeCents
   const totalCents = Math.max(0, preDiscountTotalCents - discountCents)
 
   return {
     subtotal: centsToAmount(subtotalCents),
     taxAmount: centsToAmount(taxAmountCents),
     serviceCharge: centsToAmount(serviceChargeCents),
+    deliveryCharge: centsToAmount(deliveryChargeCents),
     preDiscountTotal: centsToAmount(preDiscountTotalCents),
     discount: centsToAmount(discountCents),
     total: centsToAmount(totalCents),
     subtotalCents,
     taxAmountCents,
     serviceChargeCents,
+    deliveryChargeCents,
     preDiscountTotalCents,
     discountCents,
     totalCents,
@@ -106,6 +118,33 @@ export function getDiscountValidationError(input: DiscountValidationInput): stri
 
   if (amountToCents(discount) === 0 && normalizedReason) {
     return 'Enter a discount amount or remove the reason'
+  }
+
+  return null
+}
+
+export function getDeliveryChargeValidationError(input: DeliveryChargeValidationInput): string | null {
+  const deliveryCharge = input.deliveryCharge ?? 0
+  const deliveryChargeCents = amountToCents(deliveryCharge)
+
+  if (!Number.isFinite(deliveryCharge)) {
+    return 'Delivery charge is invalid'
+  }
+
+  if (deliveryCharge < 0) {
+    return 'Delivery charge cannot be negative'
+  }
+
+  if (!isCurrencyAmount(deliveryCharge)) {
+    return 'Delivery charge must use at most 2 decimal places'
+  }
+
+  if (input.orderType !== 'DELIVERY' && deliveryChargeCents > 0) {
+    return 'Delivery charge is only available for delivery orders'
+  }
+
+  if (input.orderType === 'DELIVERY' && input.required && deliveryChargeCents <= 0) {
+    return 'Delivery charge is required for delivery orders'
   }
 
   return null

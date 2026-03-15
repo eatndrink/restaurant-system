@@ -7,6 +7,7 @@ import {
   CreateOrderWithPaymentInput,
   UpdateOrderStatusInput,
   UpdateOrderItemsInput,
+  UpdateOrderMetadataInput,
   ProcessPaymentInput,
   type OrderQueryInput,
   orderIdParamSchema
@@ -209,6 +210,35 @@ export const orderController = {
     } catch (error: any) {
       console.error('Error updating order items:', error)
       return handleControllerError(error, 'Failed to update order items', 400)
+    }
+  },
+
+  async updateOrderMetadata(
+    orderId: string,
+    validatedData: UpdateOrderMetadataInput,
+    context: AuthContext
+  ) {
+    try {
+      const tenantId = context.tenantId
+
+      if (!tenantId) {
+        return NextResponse.json(
+          createApiError('Tenant context required'),
+          { status: 400 }
+        )
+      }
+
+      const order = await orderService.updateOrderMetadata(
+        orderId,
+        validatedData,
+        tenantId,
+        context.openSession!.id
+      )
+
+      return NextResponse.json(createApiResponse(order, 'Order info updated successfully'))
+    } catch (error: any) {
+      console.error('Error updating order metadata:', error)
+      return handleControllerError(error, 'Failed to update order info', 400)
     }
   },
 

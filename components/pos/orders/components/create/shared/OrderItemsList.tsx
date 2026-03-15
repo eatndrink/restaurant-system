@@ -16,6 +16,7 @@ interface OrderItemsListProps {
   subtotal: number
   taxAmount: number
   serviceCharge: number
+  deliveryCharge?: number
   total: number
   className?: string
 }
@@ -27,6 +28,7 @@ export function OrderItemsList({
   subtotal,
   taxAmount,
   serviceCharge,
+  deliveryCharge = 0,
   total,
   className,
 }: OrderItemsListProps) {
@@ -170,6 +172,13 @@ export function OrderItemsList({
           <div className="flex justify-between text-xs">
             <span className="text-default-600">Service Charge</span>
             <span className="font-semibold">{serviceCharge.toFixed(2)}</span>
+          </div>
+        )}
+
+        {deliveryCharge > 0 && (
+          <div className="flex justify-between text-xs">
+            <span className="text-default-600">Delivery Charge</span>
+            <span className="font-semibold">{deliveryCharge.toFixed(2)}</span>
           </div>
         )}
 

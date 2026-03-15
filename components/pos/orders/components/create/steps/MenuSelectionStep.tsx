@@ -216,6 +216,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
                   subtotal={orderCreation.subtotal}
                   taxAmount={orderCreation.taxAmount}
                   serviceCharge={orderCreation.serviceCharge}
+                  deliveryCharge={orderCreation.deliveryChargeAmount}
                   total={orderCreation.total}
                 />
               </div>

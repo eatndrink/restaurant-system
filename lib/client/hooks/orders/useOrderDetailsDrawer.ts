@@ -1,10 +1,15 @@
-import type { CreateOrderItemInput, OrderStatus } from "@/lib/shared/types"
+import type { CreateOrderItemInput, OrderStatus, UpdateOrderMetadataRequest } from "@/lib/shared/types"
 
 import { useState, useMemo } from "react"
 
 import { useOrderCreation } from "./useOrderCreation"
 
-import { useOrder, useUpdateOrderItems, useUpdateOrderStatus } from "@/lib/client/queries/order.query"
+import {
+  useOrder,
+  useUpdateOrderItems,
+  useUpdateOrderMetadata,
+  useUpdateOrderStatus
+} from "@/lib/client/queries/order.query"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { DEFAULT_ORDER_LOCK_STATUS, WORKFLOW_TEMPLATES } from "@/lib/shared/constants/workflow-data.constants"
@@ -12,13 +17,20 @@ import { logger } from "@/lib/shared/utils/logger"
 import { buildWorkflowRuntimeConfig, isOrderLockedForChanges } from "@/lib/shared/utils/workflow.utils"
 
 export function useOrderDetailsDrawer(orderId: string | null) {
-  const [isAddingItems, setIsAddingItems] = useState(false)
+  const [editMode, setEditMode] = useState<"items" | "metadata" | null>(null)
+  const [metadataDraft, setMetadataDraft] = useState({
+    customerName: '',
+    customerPhone: '',
+    customerAddress: '',
+    deliveryCharge: '',
+  })
 
   const { data: order, isLoading, error } = useOrder(orderId || "")
   const { data: workflowConfig } = useWorkflowConfig(Boolean(orderId))
   const { tenantSettings } = useAuthStore()
 
   const updateItemsMutation = useUpdateOrderItems()
+  const updateMetadataMutation = useUpdateOrderMetadata()
   const updateStatusMutation = useUpdateOrderStatus()
 
   const orderCreation = useOrderCreation({
@@ -51,13 +63,36 @@ export function useOrderDetailsDrawer(orderId: string | null) {
   const handleAddItems = () => {
     if (!order || isLockedForChanges) return
 
+    orderCreation.setDeliveryCharge(order.deliveryCharge > 0 ? order.deliveryCharge.toFixed(2) : '')
     orderCreation.initializeFromOrderItems(order.items)
-    setIsAddingItems(true)
+    setEditMode("items")
+  }
+
+  const handleEditMetadata = () => {
+    if (!order || isLockedForChanges) return
+
+    setMetadataDraft({
+      customerName: order.customerName ?? '',
+      customerPhone: order.customerPhone ?? '',
+      customerAddress: order.customerAddress ?? '',
+      deliveryCharge: order.deliveryCharge > 0 ? order.deliveryCharge.toFixed(2) : '',
+    })
+    setEditMode("metadata")
   }
 
   const handleCancelAddItems = () => {
-    setIsAddingItems(false)
+    setEditMode(null)
     orderCreation.reset()
+  }
+
+  const handleCancelEditMetadata = () => {
+    setEditMode(null)
+    setMetadataDraft({
+      customerName: '',
+      customerPhone: '',
+      customerAddress: '',
+      deliveryCharge: '',
+    })
   }
 
   const handleConfirmAddItems = async () => {
@@ -74,10 +109,43 @@ export function useOrderDetailsDrawer(orderId: string | null) {
         id: order.id,
         data: { items: selectedItems }
       })
-      setIsAddingItems(false)
+      setEditMode(null)
       orderCreation.reset()
     } catch (error) {
       logger.error("Failed to update items:", error)
+    }
+  }
+
+  const handleMetadataDraftChange = (
+    field: keyof typeof metadataDraft,
+    value: string
+  ) => {
+    setMetadataDraft((prev) => ({
+      ...prev,
+      [field]: value
+    }))
+  }
+
+  const handleConfirmEditMetadata = async () => {
+    if (!order) return
+
+    const metadata: UpdateOrderMetadataRequest = {
+      customerName: metadataDraft.customerName,
+      customerPhone: metadataDraft.customerPhone,
+      customerAddress: metadataDraft.customerAddress,
+      ...(order.type === 'DELIVERY'
+        ? { deliveryCharge: parseFloat(metadataDraft.deliveryCharge) || 0 }
+        : {})
+    }
+
+    try {
+      await updateMetadataMutation.mutateAsync({
+        id: order.id,
+        data: metadata
+      })
+      handleCancelEditMetadata()
+    } catch (error) {
+      logger.error("Failed to update order metadata:", error)
     }
   }
 
@@ -135,24 +203,37 @@ export function useOrderDetailsDrawer(orderId: string | null) {
   }
 
   const handleReset = () => {
-    setIsAddingItems(false)
+    setEditMode(null)
     orderCreation.reset()
+    setMetadataDraft({
+      customerName: '',
+      customerPhone: '',
+      customerAddress: '',
+      deliveryCharge: '',
+    })
   }
 
   return {
     order,
     isLoading,
     error,
-    isAddingItems,
+    isAddingItems: editMode === "items",
+    isEditingMetadata: editMode === "metadata",
+    metadataDraft,
     orderCreation,
     workflowStatuses,
     validNextStatuses,
     isLockedForChanges,
     updateStatusMutation,
     updateItemsMutation,
+    updateMetadataMutation,
     handleAddItems,
+    handleEditMetadata,
     handleCancelAddItems,
+    handleCancelEditMetadata,
     handleConfirmAddItems,
+    handleMetadataDraftChange,
+    handleConfirmEditMetadata,
     handleUpdateQuantity,
     handleRemoveItem,
     handleStatusChange,

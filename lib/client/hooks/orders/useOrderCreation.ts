@@ -8,6 +8,7 @@ import { useState, useMemo } from 'react'
 import { OrderType } from '@/lib/shared/types/order.types'
 import { toast } from '@/lib/client/toast'
 import { logger } from '@/lib/shared/utils/logger'
+import { calculateOrderPricing } from '@/lib/shared/utils/order-pricing'
 
 export interface CartItem {
   product: Product
@@ -26,6 +27,7 @@ export interface OrderCreationState {
   customerName: string
   customerPhone: string
   customerAddress: string
+  deliveryCharge: string
   tableId: string
   tableNumber: string
   items: Map<string, CartItem>
@@ -42,6 +44,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     customerName: '',
     customerPhone: '',
     customerAddress: '',
+    deliveryCharge: '',
     tableId: '',
     tableNumber: '',
     items: new Map(),
@@ -71,9 +74,18 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     return subtotal * (tenantSettings?.serviceCharge || 0)
   }, [subtotal, tenantSettings?.serviceCharge])
 
+  const deliveryChargeAmount = useMemo(() => {
+    return parseFloat(state.deliveryCharge) || 0
+  }, [state.deliveryCharge])
+
   const total = useMemo(() => {
-    return subtotal + taxAmount + serviceCharge
-  }, [subtotal, taxAmount, serviceCharge])
+    return calculateOrderPricing({
+      subtotal,
+      taxAmount,
+      serviceCharge,
+      deliveryCharge: deliveryChargeAmount
+    }).total
+  }, [subtotal, taxAmount, serviceCharge, deliveryChargeAmount])
 
   // Helper to determine which logical step we're on
   const getCurrentLogicalStep = (stepNumber: number): string => {
@@ -148,6 +160,10 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
 
   const setCustomerAddress = (address: string) => {
     setState((prev) => ({ ...prev, customerAddress: address }))
+  }
+
+  const setDeliveryCharge = (deliveryCharge: string) => {
+    setState((prev) => ({ ...prev, deliveryCharge }))
   }
 
   const setTable = (id: string, number?: string) => {
@@ -247,6 +263,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
       customerName: '',
       customerPhone: '',
       customerAddress: '',
+      deliveryCharge: '',
       tableId: '',
       tableNumber: '',
       items: new Map(),
@@ -303,6 +320,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     subtotal,
     taxAmount,
     serviceCharge,
+    deliveryChargeAmount,
     total,
     itemCount: state.items.size,
     totalQuantity: Array.from(state.items.values()).reduce((sum, item) => sum + item.quantity, 0),
@@ -318,6 +336,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setCustomerName,
     setCustomerPhone,
     setCustomerAddress,
+    setDeliveryCharge,
     setTable,
     addItem,
     updateItemQuantity,

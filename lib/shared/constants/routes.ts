@@ -63,6 +63,7 @@ export const API_ROUTES = {
     BY_ID: (id: string) => `/orders/${id}`,
     UPDATE_STATUS: (id: string) => `/orders/${id}`,
     UPDATE_ITEMS: (id: string) => `/orders/${id}`,
+    UPDATE_METADATA: (id: string) => `/orders/${id}`,
     PROCESS_PAYMENT: (id: string) => `/orders/${id}`,
     CANCEL: (id: string) => `/orders/${id}`,
     CREATE_WITH_PAYMENT: '/orders/create-with-payment',

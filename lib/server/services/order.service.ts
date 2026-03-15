@@ -1,4 +1,4 @@
-import type { Order, OrderItem, OrderStatus, TokenTenantSettings } from '@/lib/shared/types'
+import type { Order, OrderItem, OrderStatus, OrderType, TokenTenantSettings } from '@/lib/shared/types'
 import type { Prisma } from '@prisma/client'
 
 import { workflowService } from './workflow.service'
@@ -8,6 +8,7 @@ import {
   CreateOrderWithPaymentInput,
   UpdateOrderStatusInput,
   UpdateOrderItemsInput,
+  UpdateOrderMetadataInput,
   ProcessPaymentInput,
   type OrderQueryInput
 } from '@/lib/server/validations/order.schema'
@@ -18,6 +19,7 @@ import { isOrderLockedForChanges } from '@/lib/shared/utils/workflow.utils'
 import {
   amountToCents,
   calculateOrderPricing,
+  getDeliveryChargeValidationError,
   getDiscountValidationError,
   normalizeCurrencyAmount,
   normalizeDiscountReason
@@ -70,6 +72,7 @@ function toOrder(prismaOrder: any): Order {
     subtotal: prismaOrder.subtotal,
     taxAmount: prismaOrder.taxAmount,
     serviceCharge: prismaOrder.serviceCharge,
+    deliveryCharge: prismaOrder.deliveryCharge ?? 0,
     discount: prismaOrder.discount ?? 0,
     discountReason: prismaOrder.discountReason ?? undefined,
     total: prismaOrder.total,
@@ -91,7 +94,8 @@ function toOrder(prismaOrder: any): Order {
 function calculateTotalsFromVariants(
   items: Array<{ productVariantId: string; quantity: number }>,
   productVariants: Array<{ id: string; price: number }>,
-  tenantSettings: { taxRate: number; serviceCharge: number }
+  tenantSettings: { taxRate: number; serviceCharge: number },
+  deliveryCharge = 0
 ) {
   let subtotal = 0
   items.forEach(item => {
@@ -106,13 +110,15 @@ function calculateTotalsFromVariants(
   const pricing = calculateOrderPricing({
     subtotal,
     taxAmount,
-    serviceCharge
+    serviceCharge,
+    deliveryCharge
   })
 
   return {
     subtotal: pricing.subtotal,
     taxAmount: pricing.taxAmount,
     serviceCharge: pricing.serviceCharge,
+    deliveryCharge: pricing.deliveryCharge,
     total: pricing.total
   }
 }
@@ -121,7 +127,8 @@ async function fetchOrderPrerequisites(
   items: Array<{ productVariantId: string; quantity: number }>,
   tenantId: string,
   tenantSettings: TokenTenantSettings,
-  tableId?: string
+  tableId?: string,
+  deliveryCharge = 0
 ) {
   const variantIds = getUniqueVariantIds(items)
   const todayStart = getStartOfBusinessDay(tenantSettings.timezone)
@@ -164,7 +171,7 @@ async function fetchOrderPrerequisites(
 
   const orderNumber = formatOrderNumber(orderCount, tenantSettings.timezone)
 
-  const totals = calculateTotalsFromVariants(items, productVariants, tenantSettings)
+  const totals = calculateTotalsFromVariants(items, productVariants, tenantSettings, deliveryCharge)
 
   return {
     productVariants,
@@ -301,6 +308,38 @@ const ingredientStockSelect = {
 type DiscountInput = {
   discount?: number
   discountReason?: string
+}
+
+type DeliveryChargeInput = {
+  deliveryCharge?: number
+}
+
+function normalizeOptionalTextValue(value?: string): string | null {
+  const trimmedValue = value?.trim()
+  return trimmedValue ? trimmedValue : null
+}
+
+function resolveDeliveryChargePayload(
+  orderType: OrderType,
+  input: DeliveryChargeInput,
+  options?: {
+    fallbackDeliveryCharge?: number
+    required?: boolean
+  }
+) {
+  const rawDeliveryCharge = input.deliveryCharge ?? options?.fallbackDeliveryCharge ?? 0
+  const deliveryCharge = normalizeCurrencyAmount(rawDeliveryCharge)
+  const deliveryChargeError = getDeliveryChargeValidationError({
+    orderType,
+    deliveryCharge,
+    required: options?.required
+  })
+
+  if (deliveryChargeError) {
+    throw new AppError('INVALID_ORDER_DELIVERY_CHARGE', deliveryChargeError, 400)
+  }
+
+  return deliveryCharge
 }
 
 function resolveDiscountPayload(
@@ -667,8 +706,9 @@ export const orderService = {
     tenantSettings: TokenTenantSettings,
     sessionId: string
   ) {
+    const deliveryCharge = resolveDeliveryChargePayload(data.type, data)
     const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
-      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
+      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId, deliveryCharge)
 
     const order = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({
@@ -687,6 +727,7 @@ export const orderService = {
           subtotal,
           taxAmount,
           serviceCharge,
+          deliveryCharge,
           total,
           items: {
             create: data.items.map(item => {
@@ -726,14 +767,24 @@ export const orderService = {
     tenantSettings: TokenTenantSettings,
     sessionId: string
   ) {
-    const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
-      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId)
+    const deliveryCharge = resolveDeliveryChargePayload(data.type, data, {
+      required: data.type === 'DELIVERY'
+    })
+    const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge } =
+      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId, deliveryCharge)
 
-    const { discount, discountReason } = resolveDiscountPayload(data, total)
+    const pricingBeforeDiscount = calculateOrderPricing({
+      subtotal,
+      taxAmount,
+      serviceCharge,
+      deliveryCharge
+    })
+    const { discount, discountReason } = resolveDiscountPayload(data, pricingBeforeDiscount.preDiscountTotal)
     const pricing = calculateOrderPricing({
       subtotal,
       taxAmount,
       serviceCharge,
+      deliveryCharge,
       discount
     })
     const paidAmount = data.paidAmount === undefined
@@ -766,6 +817,7 @@ export const orderService = {
           subtotal,
           taxAmount,
           serviceCharge,
+          deliveryCharge,
           discount,
           discountReason,
           total: pricing.total,
@@ -874,7 +926,13 @@ export const orderService = {
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { status: true, sessionId: true }
+      select: {
+        status: true,
+        sessionId: true,
+        type: true,
+        deliveryCharge: true,
+        discount: true
+      }
     })
 
     if (!order) {
@@ -921,7 +979,19 @@ export const orderService = {
 
     assertIngredientStockAvailability(data.items, productVariants)
 
-    const { subtotal, taxAmount, serviceCharge, total } = calculateTotalsFromVariants(data.items, productVariants, tenantSettings)
+    const { subtotal, taxAmount, serviceCharge } = calculateTotalsFromVariants(
+      data.items,
+      productVariants,
+      tenantSettings,
+      order.deliveryCharge ?? 0
+    )
+    const pricing = calculateOrderPricing({
+      subtotal,
+      taxAmount,
+      serviceCharge,
+      deliveryCharge: order.deliveryCharge ?? 0,
+      discount: order.discount ?? 0
+    })
 
     await prisma.orderItem.deleteMany({ where: { orderId } })
 
@@ -931,7 +1001,7 @@ export const orderService = {
         subtotal,
         taxAmount,
         serviceCharge,
-        total,
+        total: pricing.total,
         items: {
           create: data.items.map(item => {
             const pv = productVariants.find(v => v.id === item.productVariantId)!
@@ -953,6 +1023,88 @@ export const orderService = {
     return toOrder(updatedOrder)
   },
 
+  async updateOrderMetadata(
+    orderId: string,
+    data: UpdateOrderMetadataInput,
+    tenantId: string,
+    sessionId: string
+  ) {
+    const order = await prisma.order.findFirst({
+      where: { id: orderId, tenantId },
+      select: {
+        status: true,
+        sessionId: true,
+        type: true,
+        subtotal: true,
+        taxAmount: true,
+        serviceCharge: true,
+        discount: true,
+        customerName: true,
+        customerPhone: true,
+        customerAddress: true,
+        deliveryCharge: true
+      }
+    })
+
+    if (!order) {
+      throw new Error('Order not found')
+    }
+    assertOrderBelongsToOpenSession(order, sessionId)
+
+    const workflowConfig = await workflowService.getWorkflowConfig(tenantId)
+
+    assertOrderCanBeChanged(
+      order.status as OrderStatus,
+      workflowConfig.statuses,
+      workflowConfig.lockStatus,
+      `Cannot update order info once the order reaches ${workflowConfig.lockStatus}`,
+      'ORDER_LOCKED_FOR_METADATA_UPDATES'
+    )
+
+    const customerName = data.customerName !== undefined
+      ? normalizeOptionalTextValue(data.customerName)
+      : order.customerName ?? null
+    const customerPhone = data.customerPhone !== undefined
+      ? normalizeOptionalTextValue(data.customerPhone)
+      : order.customerPhone ?? null
+    const customerAddress = data.customerAddress !== undefined
+      ? normalizeOptionalTextValue(data.customerAddress)
+      : order.customerAddress ?? null
+    const deliveryCharge = resolveDeliveryChargePayload(order.type as OrderType, data, {
+      fallbackDeliveryCharge: order.deliveryCharge ?? 0
+    })
+
+    if (order.type === 'DELIVERY' && !customerPhone) {
+      throw new AppError(
+        'INVALID_ORDER_METADATA',
+        'Customer phone is required for delivery orders',
+        400
+      )
+    }
+
+    const pricing = calculateOrderPricing({
+      subtotal: order.subtotal,
+      taxAmount: order.taxAmount,
+      serviceCharge: order.serviceCharge,
+      deliveryCharge,
+      discount: order.discount ?? 0
+    })
+
+    const updatedOrder = await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        customerName,
+        customerPhone,
+        customerAddress,
+        deliveryCharge,
+        total: pricing.total
+      },
+      include: orderItemsInclude
+    })
+
+    return toOrder(updatedOrder)
+  },
+
   async processPayment(
     orderId: string,
     data: ProcessPaymentInput,
@@ -965,9 +1117,11 @@ export const orderService = {
       select: {
         tableId: true,
         sessionId: true,
+        type: true,
         subtotal: true,
         taxAmount: true,
-        serviceCharge: true
+        serviceCharge: true,
+        deliveryCharge: true
       }
     })
 
@@ -976,14 +1130,22 @@ export const orderService = {
     }
     assertOrderBelongsToOpenSession(order, sessionId)
 
-    const { discount, discountReason } = resolveDiscountPayload(
-      data,
-      order.subtotal + order.taxAmount + order.serviceCharge
-    )
+    const deliveryCharge = resolveDeliveryChargePayload(order.type as OrderType, data, {
+      fallbackDeliveryCharge: order.deliveryCharge ?? 0,
+      required: order.type === 'DELIVERY'
+    })
+    const pricingBeforeDiscount = calculateOrderPricing({
+      subtotal: order.subtotal,
+      taxAmount: order.taxAmount,
+      serviceCharge: order.serviceCharge,
+      deliveryCharge
+    })
+    const { discount, discountReason } = resolveDiscountPayload(data, pricingBeforeDiscount.preDiscountTotal)
     const pricing = calculateOrderPricing({
       subtotal: order.subtotal,
       taxAmount: order.taxAmount,
       serviceCharge: order.serviceCharge,
+      deliveryCharge,
       discount
     })
     const paidAmount = data.paidAmount === undefined
@@ -1031,6 +1193,7 @@ export const orderService = {
       const paidOrder = await tx.order.update({
         where: { id: orderId },
         data: {
+          deliveryCharge,
           discount,
           discountReason,
           total: pricing.total,

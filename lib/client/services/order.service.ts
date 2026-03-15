@@ -4,6 +4,7 @@ import type {
   CreateOrderWithPaymentRequest,
   UpdateOrderStatusRequest,
   UpdateOrderItemsRequest,
+  UpdateOrderMetadataRequest,
   ProcessPaymentRequest,
   OrderQuery
 } from '@/lib/shared/types/order.types'
@@ -70,6 +71,14 @@ export const orderService = {
    */
   updateItems: async (id: string, data: UpdateOrderItemsRequest): Promise<Order> => {
     const response = await apiClient.patch(API_ROUTES.ORDERS.UPDATE_ITEMS(id), data)
+    return response.data
+  },
+
+  /**
+   * Update order metadata
+   */
+  updateMetadata: async (id: string, data: UpdateOrderMetadataRequest): Promise<Order> => {
+    const response = await apiClient.patch(API_ROUTES.ORDERS.UPDATE_METADATA(id), data)
     return response.data
   },
 

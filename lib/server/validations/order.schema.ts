@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
-import { getDiscountValidationError, isCurrencyAmount } from '@/lib/shared/utils/order-pricing'
+import {
+  getDeliveryChargeValidationError,
+  getDiscountValidationError,
+  isCurrencyAmount
+} from '@/lib/shared/utils/order-pricing'
 
 const orderStatusSchema = z.enum(['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'])
 
@@ -42,6 +46,7 @@ function createCurrencyAmountSchema(message: string) {
 const paymentPayloadShape = {
   paymentMethod: z.enum(['CASH', 'CARD', 'BANK_TRANSFER', 'DIGITAL_WALLET']),
   paidAmount: createCurrencyAmountSchema('Paid amount cannot be negative').optional(),
+  deliveryCharge: createCurrencyAmountSchema('Delivery charge cannot be negative').optional(),
   discount: createCurrencyAmountSchema('Discount amount cannot be negative').optional(),
   discountReason: z.string().trim().max(255, 'Discount reason too long').optional()
 }
@@ -80,12 +85,13 @@ const baseOrderSchema = z.object({
   customerName: z.string().max(100, 'Customer name too long').optional(),
   customerPhone: z.string().max(20, 'Customer phone too long').optional(),
   customerAddress: z.string().trim().max(500, 'Customer address too long').optional(),
+  deliveryCharge: createCurrencyAmountSchema('Delivery charge cannot be negative').optional(),
   tableId: commonSchemas.id.optional(),
   items: z.array(createOrderItemSchema).min(1, 'At least one item is required')
 })
 
 function validateOrderTypeRequirements(
-  data: { type: string; tableId?: string; customerPhone?: string },
+  data: { type: string; tableId?: string; customerPhone?: string; deliveryCharge?: number },
   ctx: z.RefinementCtx
 ) {
   if (data.type === 'DINE_IN' && !data.tableId) {
@@ -103,6 +109,20 @@ function validateOrderTypeRequirements(
       path: ['customerPhone']
     })
   }
+
+  const deliveryChargeError = getDeliveryChargeValidationError({
+    orderType: data.type,
+    deliveryCharge: data.deliveryCharge,
+    required: false
+  })
+
+  if (deliveryChargeError) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: deliveryChargeError,
+      path: ['deliveryCharge']
+    })
+  }
 }
 
 export const createOrderSchema = baseOrderSchema.superRefine(validateOrderTypeRequirements)
@@ -112,7 +132,38 @@ export const createOrderWithPaymentSchema = baseOrderSchema
   .superRefine((data, ctx) => {
     validateOrderTypeRequirements(data, ctx)
     validateDiscountFields(data, ctx)
+
+    const deliveryChargeError = getDeliveryChargeValidationError({
+      orderType: data.type,
+      deliveryCharge: data.deliveryCharge,
+      required: true
+    })
+
+    if (deliveryChargeError) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: deliveryChargeError,
+        path: ['deliveryCharge']
+      })
+    }
   })
+
+export const updateOrderMetadataSchema = z.object({
+  customerName: z.string().trim().max(100, 'Customer name too long').optional(),
+  customerPhone: z.string().trim().max(20, 'Customer phone too long').optional(),
+  customerAddress: z.string().trim().max(500, 'Customer address too long').optional(),
+  deliveryCharge: createCurrencyAmountSchema('Delivery charge cannot be negative').optional()
+}).refine(
+  (data) => (
+    data.customerName !== undefined ||
+    data.customerPhone !== undefined ||
+    data.customerAddress !== undefined ||
+    data.deliveryCharge !== undefined
+  ),
+  {
+    message: 'At least one metadata field must be provided'
+  }
+)
 
 export const orderQuerySchema = z.object({
   sessionId: commonSchemas.id.optional(),
@@ -142,6 +193,7 @@ export type CreateOrderInput = z.infer<typeof createOrderSchema>
 export type CreateOrderWithPaymentInput = z.infer<typeof createOrderWithPaymentSchema>
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>
 export type UpdateOrderItemsInput = z.infer<typeof updateOrderItemsSchema>
+export type UpdateOrderMetadataInput = z.infer<typeof updateOrderMetadataSchema>
 export type ProcessPaymentInput = z.infer<typeof processPaymentSchema>
 export type OrderQueryInput = z.infer<typeof orderQuerySchema>
 export type OrderIdParam = z.infer<typeof orderIdParamSchema>

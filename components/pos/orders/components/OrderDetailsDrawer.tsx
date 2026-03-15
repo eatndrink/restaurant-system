@@ -8,6 +8,7 @@ import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon, PrinterIcon, C
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
+import { OrderMetadataEditor } from "./OrderMetadataEditor"
 import { OrderItemsManager } from "./OrderItemsManager"
 import { OrderSummary } from "./OrderSummary"
 import { OrderStatusGate } from "./OrderStatusGate"
@@ -22,6 +23,7 @@ import { KotTicket } from "@/components/pos/receipts/KotTicket"
 import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { toast } from "@/lib/client/toast"
+import { getDeliveryChargeValidationError } from "@/lib/shared/utils/order-pricing"
 
 interface OrderDetailsDrawerProps {
   isOpen: boolean
@@ -50,20 +52,41 @@ export function OrderDetailsDrawer({
     isLoading,
     error,
     isAddingItems,
+    isEditingMetadata,
+    metadataDraft,
     orderCreation,
     workflowStatuses,
     validNextStatuses,
     isLockedForChanges,
     updateStatusMutation,
     updateItemsMutation,
+    updateMetadataMutation,
     handleAddItems,
+    handleEditMetadata,
     handleCancelAddItems,
+    handleCancelEditMetadata,
     handleConfirmAddItems,
+    handleMetadataDraftChange,
+    handleConfirmEditMetadata,
     handleStatusChange,
     handleReset
   } = useOrderDetailsDrawer(orderId)
 
   const canModifyOrder = canUpdateOrders && !!order && !isLockedForChanges
+  const metadataPhoneError =
+    order?.type === "DELIVERY" && isEditingMetadata && !metadataDraft.customerPhone.trim()
+      ? "Customer phone is required for delivery orders"
+      : null
+  const rawMetadataDeliveryCharge = parseFloat(metadataDraft.deliveryCharge)
+  const metadataDeliveryChargeError =
+    order && isEditingMetadata
+      ? getDeliveryChargeValidationError({
+          orderType: order.type,
+          deliveryCharge: Number.isFinite(rawMetadataDeliveryCharge) ? rawMetadataDeliveryCharge : 0,
+          required: false
+        })
+      : null
+  const canSaveMetadata = !metadataPhoneError && !metadataDeliveryChargeError
 
   const handleOpenChangeInternal = (open: boolean) => {
     onOpenChange(open)
@@ -174,14 +197,14 @@ export function OrderDetailsDrawer({
               {error && (
                 <div className="flex items-center justify-center h-full">
                   <div className="text-center">
-                    <p className="text-danger font-semibold">Failed to load order</p>
-                    <p className="text-sm text-default-500 mt-2">Please try again</p>
+                    <p className="font-semibold text-danger">Failed to load order</p>
+                    <p className="mt-2 text-sm text-default-500">Please try again</p>
                   </div>
                 </div>
               )}
 
-              {order && !isAddingItems && (
-                <div className="px-6 py-6 space-y-6 max-w-6xl mx-auto">
+              {order && !isAddingItems && !isEditingMetadata && (
+                <div className="max-w-6xl px-6 py-6 mx-auto space-y-6">
                   {/* Status Tabs + Action Button */}
                   <div className="space-y-4">
                     <OrderStatusTabs
@@ -195,7 +218,6 @@ export function OrderDetailsDrawer({
                         {validNextStatuses.length === 1 ? (
                           <Button
                             color="primary"
-                            size="lg"
                             radius="lg"
                             endContent={<ArrowRightIcon size={20} weight="bold" />}
                             onPress={() => handleStatusChange(validNextStatuses[0])}
@@ -224,7 +246,7 @@ export function OrderDetailsDrawer({
                   </div>
 
                   {/* Responsive Grid for Info + Summary */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <OrderInfoCard order={order} />
                     <OrderSummary order={order} />
                   </div>
@@ -238,38 +260,61 @@ export function OrderDetailsDrawer({
               )}
 
               {order && canUpdateOrders && isAddingItems && (
-                <div className="h-full flex flex-col">
+                <div className="flex flex-col h-full">
                   <div className="flex-1 overflow-hidden">
                     <MenuSelectionStep orderCreation={orderCreation} hideFooter portalContainer={bodyRef.current} />
+                  </div>
+                </div>
+              )}
+
+              {order && canUpdateOrders && isEditingMetadata && (
+                <div className="flex flex-col h-full">
+                  <div className="flex-1 overflow-y-auto">
+                    <OrderMetadataEditor
+                      order={order}
+                      metadataDraft={metadataDraft}
+                      phoneError={metadataPhoneError}
+                      deliveryChargeError={metadataDeliveryChargeError}
+                      onFieldChange={handleMetadataDraftChange}
+                    />
                   </div>
                 </div>
               )}
               </div>
             </DrawerBody>
 
-            {order && !isAddingItems && (
+            {order && !isAddingItems && !isEditingMetadata && (
               <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-                <div className="flex items-center justify-between w-full max-w-6xl mx-auto gap-4">
+                <div className="flex items-center justify-between w-full max-w-6xl gap-4 mx-auto">
                   {/* Left: Modify + Print actions */}
                   <div className="flex items-center gap-2">
                     {canModifyOrder && (
                       <OrderStatusGate status={order.status} hideWhenFinalized>
-                        <Button
-                          variant="bordered"
-                          size="lg"
-                          radius="lg"
-                          startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                          onPress={handleAddItems}
-                        >
-                          Modify Order
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="bordered"
+                            radius="lg"
+                            startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                            onPress={handleEditMetadata}
+                          >
+                            Edit Order Info
+                          </Button>
+
+                          <Button
+                            variant="bordered"
+                            radius="lg"
+                            startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                            onPress={handleAddItems}
+                          >
+                            Modify Order
+                          </Button>
+                        </div>
                       </OrderStatusGate>
                     )}
 
                     {canReadOrders && (
                       <Button
                         variant="bordered"
-                        size="lg"
                         radius="lg"
                         startContent={<PrinterIcon size={20} />}
                         onPress={handlePrintBill}
@@ -285,7 +330,6 @@ export function OrderDetailsDrawer({
                       >
                         <Button
                           variant="bordered"
-                          size="lg"
                           radius="lg"
                           startContent={<CookingPotIcon size={20} />}
                           onPress={handlePrintKot}
@@ -305,7 +349,6 @@ export function OrderDetailsDrawer({
                     >
                       <Button
                         color="success"
-                        size="lg"
                         radius="lg"
                         startContent={<CreditCardIcon size={20} weight="bold" />}
                         onPress={() => handlePayBill(onClose)}
@@ -343,6 +386,32 @@ export function OrderDetailsDrawer({
                       Save Changes
                     </Button>
                   </div>
+                </div>
+              </DrawerFooter>
+            )}
+
+            {order && isEditingMetadata && (
+              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                <div className="flex items-center justify-end w-full max-w-3xl gap-3 mx-auto">
+                  <Button
+                    variant="flat"
+                    radius="lg"
+                    onPress={handleCancelEditMetadata}
+                    isDisabled={updateMetadataMutation.isPending}
+                  >
+                    Cancel
+                  </Button>
+
+                  <Button
+                    color="primary"
+                    radius="lg"
+                    startContent={<CheckIcon size={18} weight="bold" />}
+                    onPress={handleConfirmEditMetadata}
+                    isDisabled={!canSaveMetadata || updateMetadataMutation.isPending}
+                    isLoading={updateMetadataMutation.isPending}
+                  >
+                    Save Order Info
+                  </Button>
                 </div>
               </DrawerFooter>
             )}

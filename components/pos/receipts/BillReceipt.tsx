@@ -254,6 +254,12 @@ export function BillReceipt({ data }: BillReceiptProps) {
           <span>{data.serviceCharge.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
         </div>
       )}
+      {data.deliveryCharge > 0 && (
+        <div style={styles.row}>
+          <span>Delivery:</span>
+          <span>{data.deliveryCharge.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+        </div>
+      )}
       {data.discount > 0 && (
         <div style={styles.row}>
           <span>Discount:</span>
