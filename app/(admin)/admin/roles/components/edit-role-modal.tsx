@@ -178,7 +178,7 @@ export default function EditRoleModal({
         return (
             <div>
                 <p className="text-[11px] font-medium uppercase tracking-wide text-default-500">{title}</p>
-                <ul className="mt-1 list-disc pl-4 text-xs text-default-600 space-y-1">
+                <ul className="pl-4 mt-1 space-y-1 text-xs list-disc text-default-600">
                     {items.map(item => (
                         <li key={item}>{item}</li>
                     ))}
@@ -206,7 +206,7 @@ export default function EditRoleModal({
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <ModalHeader className="flex flex-col gap-1">
                         <h2 className="text-xl font-semibold">Edit Role</h2>
-                        <p className="text-sm text-default-500 font-normal">
+                        <p className="text-sm font-normal text-default-500">
                             Update role details and in-app permissions for {role?.name}
                         </p>
                     </ModalHeader>
@@ -214,12 +214,8 @@ export default function EditRoleModal({
                     <ModalBody>
                         <Tabs
                             aria-label="Role setup sections"
-                            variant="underlined"
-                            classNames={{
-                                base: 'w-full min-w-0',
-                                tabList: 'w-full justify-start',
-                                panel: 'overflow-hidden px-0 pt-4',
-                            }}
+                            variant="solid"
+                            radius="lg"
                         >
                             <Tab key="role-details" title="Role Details">
                                 <div className="grid min-h-0 grid-cols-1 gap-5 lg:grid-cols-[0.95fr_1.05fr]">
@@ -262,7 +258,7 @@ export default function EditRoleModal({
                                         />
                                     </div>
 
-                                    <div className="rounded-lg bg-default-50 p-4">
+                                    <div className="p-4 rounded-lg bg-default-50">
                                         <h4 className="text-sm font-medium">Selected Permissions</h4>
                                         <p className="mt-1 text-sm text-default-600">
                                             {watchedPermissionIds.length} permissions selected
@@ -279,7 +275,7 @@ export default function EditRoleModal({
                                                     const permissionLabel = permissionDescription?.label ?? `${toTitleCase(permission.action)} ${permission.resource}`
 
                                                     return (
-                                                        <div key={permission.id} className="rounded-lg border border-default-200 bg-content1 px-3 py-2">
+                                                        <div key={permission.id} className="px-3 py-2 border rounded-lg border-default-200 bg-content1">
                                                             <p className="text-xs font-semibold text-primary">
                                                                 {permission.resource}.{permission.action}
                                                             </p>
@@ -294,8 +290,8 @@ export default function EditRoleModal({
                             </Tab>
 
                             <Tab key="permission-configuration" title="Permission Configuration">
-                                <div className="min-h-0 min-w-0">
-                                    <div className="mb-2 flex items-center justify-between">
+                                <div className="min-w-0 min-h-0">
+                                    <div className="flex items-center justify-between mb-2">
                                         <h4 className="text-sm font-medium">
                                             Permissions {errors.permissionIds && (
                                                 <span className="text-danger">- {errors.permissionIds.message}</span>
@@ -315,10 +311,7 @@ export default function EditRoleModal({
                                             variant="solid"
                                             radius="lg"
                                             classNames={{
-                                                base: 'w-full min-w-0',
-                                                tabList: 'max-h-[56svh] min-w-[190px] overflow-y-auto overflow-x-hidden p-2',
                                                 tab: 'justify-start capitalize',
-                                                panel: 'w-full min-w-0 overflow-hidden pl-4',
                                             }}
                                         >
                                             {groupedPermissions.map(([resource, resourcePermissions]) => {
@@ -339,7 +332,7 @@ export default function EditRoleModal({
                                                         }
                                                     >
                                                         <div className="min-w-0 space-y-3">
-                                                            <div className="flex items-center justify-between rounded-lg border border-default-200 bg-default-50 px-3 py-2">
+                                                            <div className="flex items-center justify-between px-3 py-2 border rounded-lg border-default-200 bg-default-50">
                                                                 <p className="text-xs text-default-600">
                                                                     Configure <span className="font-semibold text-default-700">{resource}</span> permissions
                                                                 </p>
@@ -354,7 +347,7 @@ export default function EditRoleModal({
                                                                 </Button>
                                                             </div>
 
-                                                            <div className="max-h-[56svh] space-y-3 overflow-y-auto pr-1">
+                                                            <div className="max-h-[40svh] space-y-3 overflow-y-auto pr-1">
                                                                 {resourcePermissions.map((permission) => {
                                                                     const isSelected = watchedPermissionIds.includes(permission.id)
                                                                     const permissionDescription = getPermissionDescription(permission.resource, permission.action)
@@ -367,8 +360,8 @@ export default function EditRoleModal({
                                                                         >
                                                                             <div className="flex items-center justify-between gap-3">
                                                                                 <div className="min-w-0">
-                                                                                    <p className="break-words text-sm font-medium">{permissionLabel}</p>
-                                                                                    <p className="break-words text-xs font-medium uppercase tracking-wide text-default-500">
+                                                                                    <p className="text-sm font-medium break-words">{permissionLabel}</p>
+                                                                                    <p className="text-xs font-medium tracking-wide uppercase break-words text-default-500">
                                                                                         {permission.resource}.{permission.action}
                                                                                     </p>
                                                                                 </div>
@@ -391,7 +384,7 @@ export default function EditRoleModal({
                                                                             {permissionDescription?.details?.length ? (
                                                                                 <div>
                                                                                     <p className="text-[11px] font-medium uppercase tracking-wide text-default-500">Capabilities</p>
-                                                                                    <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-default-600">
+                                                                                    <ul className="pl-4 mt-1 space-y-1 text-xs list-disc text-default-600">
                                                                                         {permissionDescription.details.map((detail) => (
                                                                                             <li key={detail}>{detail}</li>
                                                                                         ))}

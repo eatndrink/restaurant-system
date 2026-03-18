@@ -192,11 +192,11 @@ export default function AddRoleModal({
                     <ModalBody>
                         <Tabs
                             aria-label="Role setup sections"
-                            variant="underlined"
+                            variant="solid"
+                            radius="lg"
                             classNames={{
                                 base: 'w-full min-w-0',
-                                tabList: 'w-full justify-start',
-                                panel: 'overflow-hidden px-0 pt-4',
+                                panel: 'px-0 pt-4',
                             }}
                         >
                             <Tab key="role-details" title="Role Details">
@@ -292,9 +292,9 @@ export default function AddRoleModal({
                                             radius="lg"
                                             classNames={{
                                                 base: 'w-full min-w-0',
-                                                tabList: 'max-h-[56svh] min-w-[190px] overflow-y-auto overflow-x-hidden p-2',
+                                                tabList: 'min-w-[190px] overflow-visible p-2',
                                                 tab: 'justify-start capitalize',
-                                                panel: 'w-full min-w-0 overflow-hidden pl-4',
+                                                panel: 'w-full min-w-0 pl-4',
                                             }}
                                         >
                                             {groupedPermissions.map(([resource, resourcePermissions]) => {
@@ -329,7 +329,7 @@ export default function AddRoleModal({
                                                                 </Button>
                                                             </div>
 
-                                                            <div className="max-h-[56svh] space-y-3 overflow-y-auto pr-1">
+                                                            <div className="max-h-[40svh] space-y-3 overflow-y-auto pr-1">
                                                                 {resourcePermissions.map((permission) => {
                                                                     const isSelected = watchedPermissionIds.includes(permission.id)
                                                                     const permissionDescription = getPermissionDescription(permission.resource, permission.action)
