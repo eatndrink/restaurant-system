@@ -8,12 +8,23 @@ export const REPORT_QUERY_KEYS = {
   all: ["reports"] as const,
   sales: (params: SalesReportParams) =>
     [...REPORT_QUERY_KEYS.all, "sales", params] as const,
+  products: (params: SalesReportParams) =>
+    [...REPORT_QUERY_KEYS.all, "products", params] as const,
 };
 
 export function useSalesReport(params: SalesReportParams, enabled = true) {
   return useQuery({
     queryKey: REPORT_QUERY_KEYS.sales(params),
     queryFn: () => reportService.getSalesReport(params),
+    enabled,
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useProductReport(params: SalesReportParams, enabled = true) {
+  return useQuery({
+    queryKey: REPORT_QUERY_KEYS.products(params),
+    queryFn: () => reportService.getProductReport(params),
     enabled,
     staleTime: 1000 * 60 * 5,
   });

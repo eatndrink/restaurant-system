@@ -65,12 +65,31 @@ export interface SalesReportResponse {
 
 // ── Product Performance report (Phase 2) ───────────────────────────
 
+export interface ProductKPIs {
+  totalItemsSold: number;
+  uniqueProductsSold: number;
+  avgItemsPerOrder: number;
+  topCategory: {
+    name: string;
+    revenue: number;
+  } | null;
+}
+
 export interface TopSellerItem {
   productName: string;
   variantName: string | null;
   quantity: number;
   revenue: number;
   rank: number;
+  marginPercent: number | null;
+  image: string | null;
+}
+
+export interface BottomSellerItem {
+  productName: string;
+  variantName: string | null;
+  quantity: number;
+  revenue: number;
 }
 
 export interface CategoryRevenue {
@@ -82,7 +101,9 @@ export interface CategoryRevenue {
 
 export interface ProductReportResponse {
   period: ReportDateRange;
+  kpis: ProductKPIs;
   topSellers: TopSellerItem[];
+  bottomSellers: BottomSellerItem[];
   categoryBreakdown: CategoryRevenue[];
 }
 
