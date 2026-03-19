@@ -126,6 +126,9 @@ export const API_ROUTES = {
     PRODUCTS: "/analytics/products",
     FINANCIAL: "/analytics/financial",
   },
+  REPORTS: {
+    DAILY: "/reports/daily",
+  },
 } as const;
 
 // Navigation Flow Constants

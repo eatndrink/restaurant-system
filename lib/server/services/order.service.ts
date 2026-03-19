@@ -14,7 +14,8 @@ import {
 } from '@/lib/server/validations/order.schema'
 import { prisma } from '@/lib/server/prisma'
 import { AppError } from '@/lib/server/errors/app-error'
-import { getStartOfBusinessDay, getBusinessDayRange, formatOrderNumber, getDateStrInTimezone } from '@/lib/server/utils/timezone'
+import { formatDisplayOrderNumber, formatInternalOrderNumber, getVisibleOrderNumber } from '@/lib/server/utils/order-number'
+import { getBusinessDayRange, getDateStrInTimezone } from '@/lib/server/utils/timezone'
 import { isOrderLockedForChanges } from '@/lib/shared/utils/workflow.utils'
 import {
   amountToCents,
@@ -60,7 +61,7 @@ function toOrder(prismaOrder: any): Order {
   return {
     id: prismaOrder.id,
     sessionId: prismaOrder.sessionId ?? null,
-    orderNumber: prismaOrder.orderNumber,
+    orderNumber: getVisibleOrderNumber(prismaOrder) ?? prismaOrder.orderNumber,
     type: prismaOrder.type,
     status: prismaOrder.status as OrderStatus,
     customerName: prismaOrder.customerName ?? undefined,
@@ -131,9 +132,8 @@ async function fetchOrderPrerequisites(
   deliveryCharge = 0
 ) {
   const variantIds = getUniqueVariantIds(items)
-  const todayStart = getStartOfBusinessDay(tenantSettings.timezone)
 
-  const [productVariants, orderCount, table] = await Promise.all([
+  const [productVariants, table] = await Promise.all([
     prisma.productVariant.findMany({
       where: { id: { in: variantIds }, product: { tenantId } },
       select: {
@@ -155,9 +155,6 @@ async function fetchOrderPrerequisites(
         }
       }
     }),
-    prisma.order.count({
-      where: { tenantId, createdAt: { gte: todayStart } }
-    }),
     tableId
       ? prisma.table.findFirst({ where: { id: tableId, tenantId }, select: { number: true } })
       : null
@@ -169,13 +166,10 @@ async function fetchOrderPrerequisites(
 
   assertIngredientStockAvailability(items, productVariants)
 
-  const orderNumber = formatOrderNumber(orderCount, tenantSettings.timezone)
-
   const totals = calculateTotalsFromVariants(items, productVariants, tenantSettings, deliveryCharge)
 
   return {
     productVariants,
-    orderNumber,
     tableNumber: table?.number,
     ...totals
   }
@@ -258,6 +252,49 @@ function assertOrderCanBeChanged(
 }
 
 type DbClient = Prisma.TransactionClient | typeof prisma
+
+async function allocateSessionOrderIdentifiers(
+  tx: Prisma.TransactionClient,
+  params: {
+    sessionId: string
+    tenantId: string
+    timezone: string
+    now: Date
+  }
+) {
+  const [updatedSession] = await tx.$queryRaw<Array<{ orderSequenceCounter: number }>>`
+    UPDATE "business_sessions" AS bs
+    SET
+      "orderSequenceCounter" = GREATEST(
+        bs."orderSequenceCounter",
+        COALESCE(
+          (
+            SELECT COUNT(*)::integer
+            FROM "orders" AS o
+            WHERE o."sessionId" = bs."id"
+          ),
+          0
+        )
+      ) + 1,
+      "updatedAt" = ${params.now}
+    WHERE bs."id" = ${params.sessionId}
+      AND bs."tenantId" = ${params.tenantId}
+      AND bs."status" = 'OPEN'::"BusinessSessionStatus"
+    RETURNING "orderSequenceCounter"
+  `
+
+  if (!updatedSession) {
+    throw new AppError('SESSION_NOT_OPEN', 'No current open session. Please open a session first.', 409)
+  }
+
+  const sessionSequence = updatedSession.orderSequenceCounter
+
+  return {
+    sessionSequence,
+    displayOrderNumber: formatDisplayOrderNumber(params.now, sessionSequence, params.timezone),
+    internalOrderNumber: formatInternalOrderNumber(params.sessionId, sessionSequence)
+  }
+}
 
 type ItemQuantityInput = {
   productVariantId: string
@@ -598,6 +635,7 @@ export const orderService = {
     if (search) {
       andClauses.push({
         OR: [
+          { displayOrderNumber: { contains: search, mode: 'insensitive' } },
           { orderNumber: { contains: search, mode: 'insensitive' } },
           { customerName: { contains: search, mode: 'insensitive' } },
           { customerAddress: { contains: search, mode: 'insensitive' } }
@@ -707,13 +745,23 @@ export const orderService = {
     sessionId: string
   ) {
     const deliveryCharge = resolveDeliveryChargePayload(data.type, data)
-    const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge, total } =
+    const { productVariants, tableNumber, subtotal, taxAmount, serviceCharge, total } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId, deliveryCharge)
 
     const order = await prisma.$transaction(async (tx) => {
+      const now = new Date()
+      const { internalOrderNumber, displayOrderNumber, sessionSequence } = await allocateSessionOrderIdentifiers(tx, {
+        sessionId,
+        tenantId,
+        timezone: tenantSettings.timezone,
+        now
+      })
+
       const newOrder = await tx.order.create({
         data: {
-          orderNumber,
+          orderNumber: internalOrderNumber,
+          displayOrderNumber,
+          sessionSequence,
           type: data.type,
           status: 'CONFIRMED',
           customerName: data.customerName,
@@ -724,6 +772,7 @@ export const orderService = {
           tenantId,
           sessionId,
           createdById: userId,
+          createdAt: now,
           subtotal,
           taxAmount,
           serviceCharge,
@@ -770,7 +819,7 @@ export const orderService = {
     const deliveryCharge = resolveDeliveryChargePayload(data.type, data, {
       required: data.type === 'DELIVERY'
     })
-    const { productVariants, orderNumber, tableNumber, subtotal, taxAmount, serviceCharge } =
+    const { productVariants, tableNumber, subtotal, taxAmount, serviceCharge } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId, deliveryCharge)
 
     const pricingBeforeDiscount = calculateOrderPricing({
@@ -802,9 +851,19 @@ export const orderService = {
     }
 
     const order = await prisma.$transaction(async (tx) => {
+      const now = new Date()
+      const { internalOrderNumber, displayOrderNumber, sessionSequence } = await allocateSessionOrderIdentifiers(tx, {
+        sessionId,
+        tenantId,
+        timezone: tenantSettings.timezone,
+        now
+      })
+
       const newOrder = await tx.order.create({
         data: {
-          orderNumber,
+          orderNumber: internalOrderNumber,
+          displayOrderNumber,
+          sessionSequence,
           type: data.type,
           customerName: data.customerName,
           customerPhone: data.customerPhone,
@@ -814,6 +873,7 @@ export const orderService = {
           tenantId,
           sessionId,
           createdById: userId,
+          createdAt: now,
           subtotal,
           taxAmount,
           serviceCharge,
@@ -825,7 +885,7 @@ export const orderService = {
           paymentStatus: 'PAID',
           paymentMethod: data.paymentMethod as any,
           paidAmount,
-          completedAt: new Date(),
+          completedAt: now,
           items: {
             create: data.items.map(item => {
               const pv = productVariants.find(v => v.id === item.productVariantId)!

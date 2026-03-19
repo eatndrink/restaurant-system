@@ -293,7 +293,9 @@ model Order {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  orderNumber String // "ORD-001", auto-generated
+  orderNumber        String // Internal unique reference
+  displayOrderNumber String? // Visible order number shown in the UI/receipts
+  sessionSequence    Int?
 
   // Table assignment
   tableId     String?
@@ -347,6 +349,7 @@ model Order {
   @@index([tenantId, createdAt])
   @@index([tenantId, sessionId, createdAt])
   @@index([tenantId, orderNumber])
+  @@index([tenantId, displayOrderNumber])
   @@map("orders")
 }
 
@@ -527,6 +530,7 @@ model BusinessSession {
 
   status      BusinessSessionStatus @default(OPEN)
   openingCash Float                 @default(0)
+  orderSequenceCounter Int          @default(0)
 
   openedAt   DateTime
   openedById String

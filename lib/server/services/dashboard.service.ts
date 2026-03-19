@@ -15,6 +15,7 @@ import { prisma } from '@/lib/server/prisma'
 import { businessSessionService } from '@/lib/server/services/business-session.service'
 import { cashBookService } from '@/lib/server/services/cash-book.service'
 import { workflowService } from '@/lib/server/services/workflow.service'
+import { getVisibleOrderNumber } from '@/lib/server/utils/order-number'
 import { getBusinessDayRange, getDateStrInTimezone } from '@/lib/server/utils/timezone'
 
 const INCLUDE_LEGACY_NULL_SESSION_DATA = true
@@ -264,6 +265,7 @@ export const dashboardService = {
             select: {
               id: true,
               orderNumber: true,
+              displayOrderNumber: true,
               customerName: true,
               tableNumber: true,
               type: true,
@@ -333,7 +335,7 @@ export const dashboardService = {
 
     const recentOrders = (recentOrderRows ?? []).map<DashboardRecentOrder>((order) => ({
       id: order.id,
-      orderNumber: order.orderNumber,
+      orderNumber: getVisibleOrderNumber(order) ?? order.orderNumber,
       customerName: order.customerName ?? null,
       tableNumber: order.tableNumber ?? null,
       type: order.type,

@@ -98,6 +98,8 @@ export default function AdminDashboard() {
         onSelectionChange={(key) => setActiveTab(key as string)}
         color="primary"
         variant="solid"
+        radius='lg'
+        size='sm'
       >
         <Tab
           key="sales"

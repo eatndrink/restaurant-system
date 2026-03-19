@@ -52,6 +52,8 @@ export interface DataTableProps<TData> {
   totalPages?: number
   // Custom top content (overrides built-in search/title)
   topContent?: React.ReactNode
+  // Custom end content rendered below the table (e.g. totals row)
+  endContent?: React.ReactNode
 }
 
 export function DataTable<TData extends Record<string, any>>({
@@ -79,6 +81,7 @@ export function DataTable<TData extends Record<string, any>>({
   currentPage = 1,
   totalPages = 1,
   topContent: customTopContent,
+  endContent,
 }: DataTableProps<TData>) {
   // State management
   const [filterValue, setFilterValue] = useState("")
@@ -380,6 +383,7 @@ export function DataTable<TData extends Record<string, any>>({
             )}
           </TableBody>
         </Table>
+        {endContent && <div className="px-4 pb-4">{endContent}</div>}
       </CardBody>
     </Card>
   )

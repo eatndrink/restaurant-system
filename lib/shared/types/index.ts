@@ -18,3 +18,4 @@ export * from "./dashboard.types";
 export * from "./workflow.types";
 export * from "./media.types";
 export * from "./analytics.types";
+export * from "./report.types";

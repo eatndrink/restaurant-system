@@ -1,6 +1,7 @@
 import type { Table, TableWithOrder, TableStatus, CreateTableRequest, UpdateTableRequest } from '@/lib/shared/types'
 
 import { prisma } from '@/lib/server/prisma'
+import { getVisibleOrderNumber } from '@/lib/server/utils/order-number'
 
 export const tableService = {
   getAll: async (tenantId: string): Promise<Table[]> => {
@@ -38,6 +39,7 @@ export const tableService = {
           select: {
             id: true,
             orderNumber: true,
+            displayOrderNumber: true,
             customerName: true,
             status: true,
             total: true,
@@ -62,7 +64,7 @@ export const tableService = {
       currentOrderId: table.currentOrderId,
       currentOrder: table.currentOrder ? {
         id: table.currentOrder.id,
-        orderNumber: table.currentOrder.orderNumber,
+        orderNumber: getVisibleOrderNumber(table.currentOrder) ?? table.currentOrder.orderNumber,
         customerName: table.currentOrder.customerName,
         itemCount: table.currentOrder.items.length,
         total: table.currentOrder.total,

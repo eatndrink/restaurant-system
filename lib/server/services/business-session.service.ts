@@ -10,6 +10,7 @@ import type { Prisma } from '@prisma/client'
 
 import { prisma } from '@/lib/server/prisma'
 import { AppError } from '@/lib/server/errors/app-error'
+import { getVisibleOrderNumber } from '@/lib/server/utils/order-number'
 import { getDateStrInTimezone, getBusinessDayRange } from '@/lib/server/utils/timezone'
 
 const sessionSelect = {
@@ -93,6 +94,7 @@ const unresolvedOrderClauses: Prisma.OrderWhereInput[] = [
 const closeGuardOrderSelect = {
   id: true,
   orderNumber: true,
+  displayOrderNumber: true,
   tableNumber: true,
   status: true,
   paymentStatus: true,
@@ -112,7 +114,7 @@ function toCloseOrderBlocker(
 ): SessionCloseOrderBlocker {
   return {
     id: order.id,
-    orderNumber: order.orderNumber,
+    orderNumber: getVisibleOrderNumber(order) ?? order.orderNumber,
     tableNumber: order.tableNumber ?? null,
     status: order.status,
     paymentStatus: order.paymentStatus,
@@ -161,6 +163,7 @@ async function buildSessionCloseGuard(
         currentOrder: {
           select: {
             orderNumber: true,
+            displayOrderNumber: true,
           },
         },
       },
@@ -183,7 +186,7 @@ async function buildSessionCloseGuard(
       number: table.number,
       status: table.status,
       currentOrderId: table.currentOrderId,
-      currentOrderNumber: table.currentOrder?.orderNumber ?? null,
+      currentOrderNumber: getVisibleOrderNumber(table.currentOrder) ?? null,
     })),
   }
 }

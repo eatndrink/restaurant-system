@@ -3,6 +3,7 @@ import type { InventoryLogsQueryInput, DailyReportQueryInput } from '@/lib/serve
 
 import { prisma } from '@/lib/server/prisma'
 import { AppError } from '@/lib/server/errors/app-error'
+import { getVisibleOrderNumber } from '@/lib/server/utils/order-number'
 import { getBusinessDateStr, getBusinessDayRange, getDateStrInTimezone } from '@/lib/server/utils/timezone'
 
 const INCLUDE_LEGACY_NULL_SESSION_DATA = true
@@ -32,7 +33,7 @@ function toInventoryLogItem(log: any): InventoryLogItem {
     newStock: log.newStock,
     sessionId: log.sessionId,
     orderId: log.orderId,
-    orderNumber: order?.orderNumber ?? null,
+    orderNumber: getVisibleOrderNumber(order),
     consumedBy,
     notes: log.notes,
     performedBy: {
@@ -248,6 +249,7 @@ export const inventoryLogService = {
         order: {
           select: {
             orderNumber: true,
+            displayOrderNumber: true,
             items: {
               select: {
                 productName: true,
