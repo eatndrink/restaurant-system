@@ -102,8 +102,9 @@ model UserProfile {
   // Implicit many-to-many with roles
   roles Role[]
 
-  // Orders created by this user
-  orders Order[]
+  // Orders created by or assigned to this user
+  ordersCreated        Order[] @relation("OrderCreatedBy")
+  responsibleForOrders Order[] @relation("OrderResponsibleUser")
 
   // Security: Blacklisted tokens for this user
   blacklistedTokens TokenBlacklist[]
@@ -304,7 +305,9 @@ model Order {
 
   // Staff assignment
   createdById String
-  createdBy   UserProfile @relation(fields: [createdById], references: [id])
+  createdBy   UserProfile @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  responsibleUserId String?
+  responsibleUser   UserProfile? @relation("OrderResponsibleUser", fields: [responsibleUserId], references: [id])
 
   sessionId String?
   session   BusinessSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
@@ -350,6 +353,7 @@ model Order {
   @@index([tenantId, sessionId, createdAt])
   @@index([tenantId, orderNumber])
   @@index([tenantId, displayOrderNumber])
+  @@index([tenantId, responsibleUserId])
   @@map("orders")
 }
 

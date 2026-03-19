@@ -36,8 +36,13 @@ export const changePinSchema = z.object({
   path: ['newPin']
 })
 
+export const assumeTenantSchema = z.object({
+  tenantId: z.string().min(1, 'Tenant ID is required')
+})
+
 // Type exports
 export type StaffLoginRequest = z.infer<typeof staffLoginSchema>
 export type AdminLoginRequest = z.infer<typeof adminLoginSchema>
 export type ChangePasswordRequest = z.infer<typeof changePasswordSchema>
 export type ChangePinRequest = z.infer<typeof changePinSchema>
+export type AssumeTenantRequest = z.infer<typeof assumeTenantSchema>

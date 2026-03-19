@@ -13,14 +13,20 @@ import { Chip } from "@heroui/chip"
 import { ArrowRight, Storefront, Package, Truck, MapPin, MapPinArea, CheckCircle } from "@phosphor-icons/react"
 import { useHotkeys } from "react-hotkeys-hook"
 
-import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
+import { ResponsibleStaffField } from "../../ResponsibleStaffField"
 
+import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
+import { usePermissions } from "@/lib/client/hooks/usePermissions"
 
 interface OrderInfoStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
+  portalContainer?: HTMLElement | null
 }
 
-export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
+export function OrderInfoStep({ orderCreation, portalContainer }: OrderInfoStepProps) {
+  const { hasPermission } = usePermissions()
+  const canAssignResponsibleStaff = hasPermission('orders.manage')
+
   const handleContinue = () => {
     orderCreation.nextStep()
   }
@@ -40,7 +46,7 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
         <div className="max-w-2xl mx-auto space-y-4">
           <div>
             <h3 className="text-lg font-bold mb-1">Order Information</h3>
-            <p className="text-sm text-default-500">Select order type and enter customer details</p>
+            <p className="text-sm text-default-500">Select order type, capture customer details, and confirm who owns the service</p>
           </div>
 
           {/* Order Type Selection */}
@@ -128,6 +134,21 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
               radius="lg"
             />
           </div>
+
+          {canAssignResponsibleStaff && (
+            <ResponsibleStaffField
+              value={orderCreation.responsibleUserId ? {
+                id: orderCreation.responsibleUserId,
+                name: orderCreation.responsibleUserName,
+                avatar: orderCreation.responsibleUserAvatar,
+                staffCode: orderCreation.responsibleUserStaffCode,
+              } : null}
+              onChange={orderCreation.setResponsibleStaff}
+              isEditable
+              helperText="Optional. Pick the waiter, cashier, or delivery staff who should own this order operationally."
+              portalContainer={portalContainer}
+            />
+          )}
 
           {/* Customer Number */}
           <div className="space-y-2">

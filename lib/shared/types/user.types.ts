@@ -29,6 +29,7 @@ export interface AuthUser {
   name: string
   email: string
   avatar: string | null
+  staffCode: string | null
   mustChangePassword: boolean
   tenantId: string | null
   tenant: {

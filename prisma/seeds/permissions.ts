@@ -25,6 +25,11 @@ export async function seedPermissions() {
     { resource: "orders", action: "read", description: "View orders" },
     { resource: "orders", action: "update", description: "Update orders" },
     { resource: "orders", action: "delete", description: "Cancel orders" },
+    {
+      resource: "orders",
+      action: "manage",
+      description: "Assign and reassign responsible staff on orders",
+    },
 
     // Table management
     { resource: "tables", action: "create", description: "Create tables" },

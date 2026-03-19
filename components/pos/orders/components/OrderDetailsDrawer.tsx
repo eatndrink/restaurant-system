@@ -9,6 +9,7 @@ import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon, PrinterIcon, C
 import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
 import { OrderMetadataEditor } from "./OrderMetadataEditor"
+import { OrderResponsibleStaffEditor } from "./OrderResponsibleStaffEditor"
 import { OrderItemsManager } from "./OrderItemsManager"
 import { OrderSummary } from "./OrderSummary"
 import { OrderStatusGate } from "./OrderStatusGate"
@@ -46,6 +47,7 @@ export function OrderDetailsDrawer({
   const currentTenant = useAuthStore(s => s.currentTenant)
   const canReadOrders = hasPermission('orders.read')
   const canUpdateOrders = hasPermission('orders.update')
+  const canManageResponsibleStaff = hasPermission('orders.manage')
 
   const {
     order,
@@ -53,26 +55,39 @@ export function OrderDetailsDrawer({
     error,
     isAddingItems,
     isEditingMetadata,
+    isEditingResponsibleStaff,
     metadataDraft,
+    responsibleStaffDraft,
     orderCreation,
     workflowStatuses,
     validNextStatuses,
     isLockedForChanges,
+    canEditResponsibleStaff,
     updateStatusMutation,
     updateItemsMutation,
     updateMetadataMutation,
+    updateResponsibleUserMutation,
     handleAddItems,
     handleEditMetadata,
+    handleEditResponsibleStaff,
     handleCancelAddItems,
     handleCancelEditMetadata,
+    handleCancelEditResponsibleStaff,
     handleConfirmAddItems,
     handleMetadataDraftChange,
     handleConfirmEditMetadata,
+    handleResponsibleStaffDraftChange,
+    handleConfirmEditResponsibleStaff,
     handleStatusChange,
     handleReset
   } = useOrderDetailsDrawer(orderId)
 
   const canModifyOrder = canUpdateOrders && !!order && !isLockedForChanges
+  const canReassignResponsibleStaff =
+    canUpdateOrders &&
+    canManageResponsibleStaff &&
+    !!order &&
+    canEditResponsibleStaff
   const metadataPhoneError =
     order?.type === "DELIVERY" && isEditingMetadata && !metadataDraft.customerPhone.trim()
       ? "Customer phone is required for delivery orders"
@@ -203,7 +218,7 @@ export function OrderDetailsDrawer({
                 </div>
               )}
 
-              {order && !isAddingItems && !isEditingMetadata && (
+              {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (
                 <div className="max-w-6xl px-6 py-6 mx-auto space-y-6">
                   {/* Status Tabs + Action Button */}
                   <div className="space-y-4">
@@ -280,10 +295,23 @@ export function OrderDetailsDrawer({
                   </div>
                 </div>
               )}
+
+              {order && canReassignResponsibleStaff && isEditingResponsibleStaff && (
+                <div className="flex flex-col h-full">
+                  <div className="flex-1 overflow-y-auto">
+                    <OrderResponsibleStaffEditor
+                      order={order}
+                      responsibleStaffDraft={responsibleStaffDraft}
+                      onChange={handleResponsibleStaffDraftChange}
+                      portalContainer={bodyRef.current}
+                    />
+                  </div>
+                </div>
+              )}
               </div>
             </DrawerBody>
 
-            {order && !isAddingItems && !isEditingMetadata && (
+            {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (
               <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
                 <div className="flex items-center justify-between w-full max-w-6xl gap-4 mx-auto">
                   {/* Left: Modify + Print actions */}
@@ -337,6 +365,17 @@ export function OrderDetailsDrawer({
                           Print KOT
                         </Button>
                       </OrderStatusGate>
+                    )}
+
+                    {canReassignResponsibleStaff && (
+                      <Button
+                        variant="bordered"
+                        radius="lg"
+                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                        onPress={handleEditResponsibleStaff}
+                      >
+                        Reassign Staff
+                      </Button>
                     )}
                   </div>
 
@@ -411,6 +450,32 @@ export function OrderDetailsDrawer({
                     isLoading={updateMetadataMutation.isPending}
                   >
                     Save Order Info
+                  </Button>
+                </div>
+              </DrawerFooter>
+            )}
+
+            {order && canReassignResponsibleStaff && isEditingResponsibleStaff && (
+              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                <div className="flex items-center justify-end w-full max-w-3xl gap-3 mx-auto">
+                  <Button
+                    variant="flat"
+                    radius="lg"
+                    onPress={handleCancelEditResponsibleStaff}
+                    isDisabled={updateResponsibleUserMutation.isPending}
+                  >
+                    Cancel
+                  </Button>
+
+                  <Button
+                    color="primary"
+                    radius="lg"
+                    startContent={<CheckIcon size={18} weight="bold" />}
+                    onPress={handleConfirmEditResponsibleStaff}
+                    isDisabled={!responsibleStaffDraft?.id || updateResponsibleUserMutation.isPending}
+                    isLoading={updateResponsibleUserMutation.isPending}
+                  >
+                    Save Responsible Staff
                   </Button>
                 </div>
               </DrawerFooter>

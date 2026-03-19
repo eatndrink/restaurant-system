@@ -8,6 +8,7 @@ import {
   UpdateOrderStatusInput,
   UpdateOrderItemsInput,
   UpdateOrderMetadataInput,
+  UpdateOrderResponsibleUserInput,
   ProcessPaymentInput,
   type OrderQueryInput,
   orderIdParamSchema
@@ -55,6 +56,7 @@ export const orderController = {
       const userId = context.userId
       const tenantId = context.tenantId
       const tenantSettings = context.tenantSettings
+      const canManageResponsibleStaff = context.isSuperAdmin || context.permissions.includes('orders.manage')
 
       if (!tenantId || !tenantSettings) {
         return NextResponse.json(
@@ -68,7 +70,8 @@ export const orderController = {
         userId,
         tenantId,
         tenantSettings,
-        context.openSession!.id
+        context.openSession!.id,
+        canManageResponsibleStaff
       )
 
       return NextResponse.json(
@@ -87,6 +90,7 @@ export const orderController = {
       const tenantId = context.tenantId
       const tenantSettings = context.tenantSettings
       const applyingDiscount = amountToCents(validatedData.discount ?? 0) > 0
+      const canManageResponsibleStaff = context.isSuperAdmin || context.permissions.includes('orders.manage')
 
       if (!tenantId || !tenantSettings) {
         return NextResponse.json(
@@ -111,7 +115,8 @@ export const orderController = {
         userId,
         tenantId,
         tenantSettings,
-        context.openSession!.id
+        context.openSession!.id,
+        canManageResponsibleStaff
       )
 
       return NextResponse.json(
@@ -149,6 +154,26 @@ export const orderController = {
     } catch (error: any) {
       console.error('Error getting order:', error)
       return handleControllerError(error, 'Failed to retrieve order', 500)
+    }
+  },
+
+  async getAssignableStaff(context: AuthContext) {
+    try {
+      const tenantId = context.tenantId
+
+      if (!tenantId) {
+        return NextResponse.json(
+          createApiError('Tenant context required'),
+          { status: 400 }
+        )
+      }
+
+      const staff = await orderService.getAssignableStaff(tenantId)
+
+      return NextResponse.json(createApiResponse(staff, 'Assignable staff retrieved successfully'))
+    } catch (error: any) {
+      console.error('Error getting assignable staff:', error)
+      return handleControllerError(error, 'Failed to retrieve assignable staff', 500)
     }
   },
 
@@ -239,6 +264,35 @@ export const orderController = {
     } catch (error: any) {
       console.error('Error updating order metadata:', error)
       return handleControllerError(error, 'Failed to update order info', 400)
+    }
+  },
+
+  async updateResponsibleUser(
+    orderId: string,
+    validatedData: UpdateOrderResponsibleUserInput,
+    context: AuthContext
+  ) {
+    try {
+      const tenantId = context.tenantId
+
+      if (!tenantId) {
+        return NextResponse.json(
+          createApiError('Tenant context required'),
+          { status: 400 }
+        )
+      }
+
+      const order = await orderService.updateResponsibleUser(
+        orderId,
+        validatedData,
+        tenantId,
+        context.openSession!.id
+      )
+
+      return NextResponse.json(createApiResponse(order, 'Responsible staff updated successfully'))
+    } catch (error: any) {
+      console.error('Error updating responsible staff:', error)
+      return handleControllerError(error, 'Failed to update responsible staff', 400)
     }
   },
 

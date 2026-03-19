@@ -1,5 +1,6 @@
 import type {
   AdminLoginRequest,
+  AssumeTenantRequest,
   ChangePasswordRequest,
   ChangePinRequest,
   StaffLoginRequest,
@@ -372,6 +373,124 @@ export const authController = {
     } catch {
       return NextResponse.json(
         createApiError('Logout failed'),
+        { status: 500 }
+      )
+    }
+  },
+
+  async assumeTenant(context: AuthContext, validatedData: AssumeTenantRequest) {
+    try {
+      if (!context.isSuperAdmin) {
+        return NextResponse.json(
+          createApiError('Only super admins can assume tenant context'),
+          { status: 403 }
+        )
+      }
+
+      const tenant = await tenantService.getTenantById(validatedData.tenantId)
+
+      if (!tenant || !tenant.isActive) {
+        return NextResponse.json(
+          createApiError('Tenant not found or inactive'),
+          { status: 404 }
+        )
+      }
+
+      const user = await authService.findUserById(context.userId)
+
+      if (!user || !user.isActive) {
+        return NextResponse.json(
+          createApiError('User not found'),
+          { status: 401 }
+        )
+      }
+
+      const tenantSettings = await tenantService.getTenantSettings(tenant.id)
+
+      const { accessToken, refreshToken, accessExpiresAt } = await authService.generateTokenPair({
+        id: user.id,
+        tenantId: tenant.id,
+        name: user.name,
+        tenant: {
+          id: tenant.id,
+          name: tenant.name,
+          slug: tenant.slug,
+          settings: tenantSettings ? {
+            taxRate: tenantSettings.taxRate,
+            serviceCharge: tenantSettings.serviceCharge,
+            timezone: tenantSettings.timezone,
+          } : null,
+        },
+        roles: user.roles,
+        mustChangePassword: user.mustChangePassword,
+      })
+
+      const userData = authService.toAuthUser({
+        ...user,
+        tenantId: tenant.id,
+        tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug },
+      })
+
+      const response = NextResponse.json(createApiResponse({
+        user: userData,
+        tenantSettings,
+        token: accessToken,
+        expiresAt: accessExpiresAt,
+      }))
+
+      setAuthCookies(response, accessToken, refreshToken)
+      return response
+    } catch (error: any) {
+      logger.error('Assume tenant error:', error)
+      return NextResponse.json(
+        createApiError('Failed to assume tenant context', { error: error.message }),
+        { status: 500 }
+      )
+    }
+  },
+
+  async revertTenant(context: AuthContext) {
+    try {
+      if (!context.isSuperAdmin) {
+        return NextResponse.json(
+          createApiError('Only super admins can revert tenant context'),
+          { status: 403 }
+        )
+      }
+
+      const user = await authService.findUserById(context.userId)
+
+      if (!user || !user.isActive) {
+        return NextResponse.json(
+          createApiError('User not found'),
+          { status: 401 }
+        )
+      }
+
+      const { accessToken, refreshToken, accessExpiresAt } = await authService.generateTokenPair({
+        id: user.id,
+        tenantId: null,
+        name: user.name,
+        tenant: null,
+        roles: user.roles,
+        mustChangePassword: user.mustChangePassword,
+      })
+
+      const userData = authService.toAuthUser(user)
+
+      const response = NextResponse.json(createApiResponse({
+        user: userData,
+        tenantSettings: null,
+        token: accessToken,
+        expiresAt: accessExpiresAt,
+      }))
+
+      setAuthCookies(response, accessToken, refreshToken)
+      return response
+    } catch (error: any) {
+      logger.error('Revert tenant error:', error)
+      return NextResponse.json(
+        createApiError('Failed to revert tenant context', { error: error.message }),
         { status: 500 }
       )
     }

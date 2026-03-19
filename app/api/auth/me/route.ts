@@ -15,16 +15,31 @@ export const GET = withAuth(async (_request: NextRequest, context) => {
     )
   }
 
-  // Fetch tenant settings if user has a tenant
+  // Determine effective tenant: assumed tenant (from JWT) takes priority over DB tenant
+  const effectiveTenantId = context.tenantId || user.tenant?.id
   let tenantSettings = null
-  if (user.tenant?.id) {
-    tenantSettings = await tenantService.getTenantSettings(user.tenant.id)
+  let effectiveUser = user
+
+  if (effectiveTenantId) {
+    tenantSettings = await tenantService.getTenantSettings(effectiveTenantId)
+
+    // Super admin with assumed tenant: override user's tenant info from JWT context
+    if (context.isSuperAdmin && context.tenantId && !user.tenant) {
+      const tenant = await tenantService.getTenantById(context.tenantId)
+      if (tenant) {
+        effectiveUser = {
+          ...user,
+          tenantId: tenant.id,
+          tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug, loginCode: tenant.loginCode },
+        }
+      }
+    }
   }
 
   return Response.json(
     createApiResponse(
       {
-        user,
+        user: effectiveUser,
         tenantSettings,
         mustChangePassword: user.mustChangePassword,
       },

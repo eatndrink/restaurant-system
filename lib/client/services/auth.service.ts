@@ -30,6 +30,16 @@ export const authService = {
     return response.data
   },
 
+  assumeTenant: async (tenantId: string): Promise<LoginResponse> => {
+    const response = await apiClient.post(API_ROUTES.AUTH.ASSUME_TENANT, { tenantId })
+    return response.data
+  },
+
+  revertTenant: async (): Promise<LoginResponse> => {
+    const response = await apiClient.post(API_ROUTES.AUTH.REVERT_TENANT)
+    return response.data
+  },
+
   getCurrentUser: async () => {
     const response = await apiClient.get('/auth/me')
     return response.data

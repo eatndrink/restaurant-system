@@ -139,6 +139,16 @@ export const PERMISSION_DESCRIPTIONS: Record<string, PermissionDescription> = {
       'Cancelled orders remain in history'
     ]
   },
+  'orders.manage': {
+    label: 'Manage Order Responsibility',
+    description: 'Assign and reassign responsible staff on orders',
+    details: [
+      'Choose who is operationally responsible for an order',
+      'Assign delivery or floor-service ownership separately from the creator',
+      'Reassign active orders when staff handoffs happen',
+      'Cannot reassign completed or cancelled orders'
+    ]
+  },
 
   // Table Management
   'tables.create': {

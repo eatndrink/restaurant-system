@@ -11,7 +11,9 @@ export const ROUTES = {
     ROLES: "/admin/roles",
     TENANTS: "/admin/tenants",
     REPORTS: "/admin/reports",
+    SETTINGS: "/admin/settings",
     PROFILE: "/admin/profile",
+    POS_SELECT: "/admin/pos",
   },
   POS: {
     DASHBOARD: "/dashboard",
@@ -41,6 +43,8 @@ export const API_ROUTES = {
     VERIFY: "/auth/verify",
     CHANGE_PIN: "/auth/change-pin",
     CHANGE_PASSWORD: "/auth/change-password",
+    ASSUME_TENANT: "/auth/assume-tenant",
+    REVERT_TENANT: "/auth/revert-tenant",
   },
   USERS: {
     BASE: "/users",
@@ -61,9 +65,11 @@ export const API_ROUTES = {
   ORDERS: {
     BASE: "/orders",
     BY_ID: (id: string) => `/orders/${id}`,
+    ASSIGNABLE_STAFF: "/orders/assignable-staff",
     UPDATE_STATUS: (id: string) => `/orders/${id}`,
     UPDATE_ITEMS: (id: string) => `/orders/${id}`,
     UPDATE_METADATA: (id: string) => `/orders/${id}`,
+    UPDATE_RESPONSIBLE_USER: (id: string) => `/orders/${id}/responsible-user`,
     PROCESS_PAYMENT: (id: string) => `/orders/${id}`,
     CANCEL: (id: string) => `/orders/${id}`,
     CREATE_WITH_PAYMENT: "/orders/create-with-payment",

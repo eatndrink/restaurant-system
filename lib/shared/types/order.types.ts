@@ -19,6 +19,20 @@ export interface OrderItem {
   checked?: boolean
 }
 
+export interface ResponsibleStaffSummary {
+  id: string
+  name: string
+  avatar: string | null
+  staffCode: string | null
+}
+
+export interface AssignableOrderStaff extends ResponsibleStaffSummary {
+  roles: Array<{
+    id: string
+    name: string
+  }>
+}
+
 export interface Order {
   id: string
   sessionId: string | null
@@ -42,6 +56,10 @@ export interface Order {
   paymentMethod?: PaymentMethod
   paidAmount?: number
   createdByName?: string
+  responsibleUserId?: string
+  responsibleUserName?: string
+  responsibleUserAvatar?: string | null
+  responsibleUserStaffCode?: string | null
   createdAt: string
   updatedAt: string
   completedAt?: string
@@ -63,6 +81,7 @@ export interface CreateOrderRequest {
   customerAddress?: string
   deliveryCharge?: number
   tableId?: string
+  responsibleUserId?: string
   items: CreateOrderItemInput[]
 }
 
@@ -73,6 +92,7 @@ export interface CreateOrderWithPaymentRequest {
   customerAddress?: string
   deliveryCharge?: number
   tableId?: string
+  responsibleUserId?: string
   items: CreateOrderItemInput[]
   paymentMethod: PaymentMethod
   paidAmount?: number
@@ -93,6 +113,10 @@ export interface UpdateOrderMetadataRequest {
   customerPhone?: string
   customerAddress?: string
   deliveryCharge?: number
+}
+
+export interface UpdateOrderResponsibleUserRequest {
+  responsibleUserId: string
 }
 
 export interface ProcessPaymentRequest {

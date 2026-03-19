@@ -1,9 +1,9 @@
 "use client"
 
 import type { Product, ProductVariant } from '@/lib/shared/types/product.types'
-import type { OrderItem } from '@/lib/shared/types/order.types'
+import type { OrderItem, ResponsibleStaffSummary } from '@/lib/shared/types/order.types'
 
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { OrderType, type DeliveryZone } from '@/lib/shared/types/order.types'
 import { toast } from '@/lib/client/toast'
@@ -31,14 +31,27 @@ export interface OrderCreationState {
   deliveryCharge: string
   tableId: string
   tableNumber: string
+  responsibleUserId: string
+  responsibleUserName: string
+  responsibleUserAvatar: string | null
+  responsibleUserStaffCode: string | null
   items: Map<string, CartItem>
 
   // Payment (optional step)
   includePayment: boolean
 }
 
-export function useOrderCreation(tenantSettings?: { taxRate: number; serviceCharge: number }) {
-  const [state, setState] = useState<OrderCreationState>({
+function buildResponsibleStaffState(defaultResponsibleStaff?: ResponsibleStaffSummary | null) {
+  return {
+    responsibleUserId: defaultResponsibleStaff?.id ?? '',
+    responsibleUserName: defaultResponsibleStaff?.name ?? '',
+    responsibleUserAvatar: defaultResponsibleStaff?.avatar ?? null,
+    responsibleUserStaffCode: defaultResponsibleStaff?.staffCode ?? null,
+  }
+}
+
+function buildInitialState(defaultResponsibleStaff?: ResponsibleStaffSummary | null): OrderCreationState {
+  return {
     currentStep: 1,
     completedSteps: new Set(),
     orderType: 'DINE_IN',
@@ -49,9 +62,40 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     deliveryCharge: '',
     tableId: '',
     tableNumber: '',
+    ...buildResponsibleStaffState(defaultResponsibleStaff),
     items: new Map(),
     includePayment: false,
-  })
+  }
+}
+
+export function useOrderCreation(
+  tenantSettings?: { taxRate: number; serviceCharge: number; defaultResponsibleStaff?: ResponsibleStaffSummary | null }
+) {
+  const defaultResponsibleStaff = tenantSettings?.defaultResponsibleStaff ?? null
+
+  const [state, setState] = useState<OrderCreationState>(() => buildInitialState(defaultResponsibleStaff))
+
+  useEffect(() => {
+    if (!defaultResponsibleStaff) {
+      return
+    }
+
+    setState((prev) => {
+      if (prev.responsibleUserId) {
+        return prev
+      }
+
+      return {
+        ...prev,
+        ...buildResponsibleStaffState(defaultResponsibleStaff)
+      }
+    })
+  }, [
+    defaultResponsibleStaff?.avatar,
+    defaultResponsibleStaff?.id,
+    defaultResponsibleStaff?.name,
+    defaultResponsibleStaff?.staffCode
+  ])
 
   // Determine total steps based on order type
   const totalSteps = useMemo(() => {
@@ -185,6 +229,13 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setState((prev) => ({ ...prev, tableId: id, tableNumber: number || '' }))
   }
 
+  const setResponsibleStaff = (staff: ResponsibleStaffSummary | null) => {
+    setState((prev) => ({
+      ...prev,
+      ...buildResponsibleStaffState(staff)
+    }))
+  }
+
   const addItem = (product: Product, variant: ProductVariant, quantity: number = 1) => {
     setState((prev) => {
       const newItems = new Map(prev.items)
@@ -271,20 +322,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
 
   const reset = () => {
     logger.info('useOrderCreation: reset() called')
-    setState({
-      currentStep: 1,
-      completedSteps: new Set(),
-      orderType: 'DINE_IN',
-      deliveryZone: 'IN_CITY',
-      customerName: '',
-      customerPhone: '',
-      customerAddress: '',
-      deliveryCharge: '',
-      tableId: '',
-      tableNumber: '',
-      items: new Map(),
-      includePayment: false,
-    })
+    setState(buildInitialState(defaultResponsibleStaff))
   }
 
   const initializeFromOrderItems = (orderItems: OrderItem[]) => {
@@ -355,6 +393,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     setCustomerAddress,
     setDeliveryCharge,
     setTable,
+    setResponsibleStaff,
     addItem,
     updateItemQuantity,
     removeItem,

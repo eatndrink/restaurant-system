@@ -87,6 +87,7 @@ const baseOrderSchema = z.object({
   customerAddress: z.string().trim().max(500, 'Customer address too long').optional(),
   deliveryCharge: createCurrencyAmountSchema('Delivery charge cannot be negative').optional(),
   tableId: commonSchemas.id.optional(),
+  responsibleUserId: commonSchemas.id.optional(),
   items: z.array(createOrderItemSchema).min(1, 'At least one item is required')
 })
 
@@ -165,6 +166,10 @@ export const updateOrderMetadataSchema = z.object({
   }
 )
 
+export const updateOrderResponsibleUserSchema = z.object({
+  responsibleUserId: commonSchemas.id
+})
+
 export const orderQuerySchema = z.object({
   sessionId: commonSchemas.id.optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD').optional(),
@@ -194,6 +199,7 @@ export type CreateOrderWithPaymentInput = z.infer<typeof createOrderWithPaymentS
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>
 export type UpdateOrderItemsInput = z.infer<typeof updateOrderItemsSchema>
 export type UpdateOrderMetadataInput = z.infer<typeof updateOrderMetadataSchema>
+export type UpdateOrderResponsibleUserInput = z.infer<typeof updateOrderResponsibleUserSchema>
 export type ProcessPaymentInput = z.infer<typeof processPaymentSchema>
 export type OrderQueryInput = z.infer<typeof orderQuerySchema>
 export type OrderIdParam = z.infer<typeof orderIdParamSchema>

@@ -68,6 +68,7 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
         customerAddress: deliveryAddress || undefined,
         deliveryCharge: orderCreation.deliveryChargeAmount || undefined,
         tableId: orderCreation.tableId || undefined,
+        responsibleUserId: orderCreation.responsibleUserId || undefined,
         items: Array.from(orderCreation.items.values()).map((item) => ({
           productVariantId: item.selectedVariant.id,
           quantity: item.quantity,
@@ -131,6 +132,16 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
                 <div>
                   <p className="text-xs text-default-500 mb-1">Customer Number</p>
                   <p className="font-semibold text-sm">{orderCreation.customerPhone}</p>
+                </div>
+              )}
+
+              {orderCreation.responsibleUserName && (
+                <div>
+                  <p className="text-xs text-default-500 mb-1">Responsible Staff</p>
+                  <p className="font-semibold text-sm">
+                    {orderCreation.responsibleUserName}
+                    {orderCreation.responsibleUserStaffCode ? ` (${orderCreation.responsibleUserStaffCode})` : ''}
+                  </p>
                 </div>
               )}
 

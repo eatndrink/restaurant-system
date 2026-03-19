@@ -374,6 +374,7 @@ export const authService = {
     name: string
     email: string
     avatar: string | null
+    staffCode: string | null
     tenantId: string | null
     mustChangePassword: boolean
     tenant: {
@@ -396,6 +397,7 @@ export const authService = {
       name: user.name,
       email: user.email,
       avatar: user.avatar,
+      staffCode: user.staffCode,
       mustChangePassword: user.mustChangePassword,
       tenantId: user.tenantId,
       tenant: user.tenant ? {

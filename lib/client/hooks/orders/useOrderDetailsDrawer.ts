@@ -1,4 +1,9 @@
-import type { CreateOrderItemInput, OrderStatus, UpdateOrderMetadataRequest } from "@/lib/shared/types"
+import type {
+  CreateOrderItemInput,
+  OrderStatus,
+  ResponsibleStaffSummary,
+  UpdateOrderMetadataRequest
+} from "@/lib/shared/types"
 
 import { useState, useMemo } from "react"
 
@@ -6,6 +11,7 @@ import { useOrderCreation } from "./useOrderCreation"
 
 import {
   useOrder,
+  useUpdateOrderResponsibleUser,
   useUpdateOrderItems,
   useUpdateOrderMetadata,
   useUpdateOrderStatus
@@ -17,25 +23,35 @@ import { logger } from "@/lib/shared/utils/logger"
 import { buildWorkflowRuntimeConfig, isOrderLockedForChanges } from "@/lib/shared/utils/workflow.utils"
 
 export function useOrderDetailsDrawer(orderId: string | null) {
-  const [editMode, setEditMode] = useState<"items" | "metadata" | null>(null)
+  const [editMode, setEditMode] = useState<"items" | "metadata" | "responsibleStaff" | null>(null)
   const [metadataDraft, setMetadataDraft] = useState({
     customerName: '',
     customerPhone: '',
     customerAddress: '',
     deliveryCharge: '',
   })
+  const [responsibleStaffDraft, setResponsibleStaffDraft] = useState<ResponsibleStaffSummary | null>(null)
 
   const { data: order, isLoading, error } = useOrder(orderId || "")
   const { data: workflowConfig } = useWorkflowConfig(Boolean(orderId))
-  const { tenantSettings } = useAuthStore()
+  const { tenantSettings, user } = useAuthStore()
 
   const updateItemsMutation = useUpdateOrderItems()
   const updateMetadataMutation = useUpdateOrderMetadata()
+  const updateResponsibleUserMutation = useUpdateOrderResponsibleUser()
   const updateStatusMutation = useUpdateOrderStatus()
 
   const orderCreation = useOrderCreation({
     taxRate: tenantSettings?.taxRate ?? 0.12,
-    serviceCharge: tenantSettings?.serviceCharge ?? 0.1
+    serviceCharge: tenantSettings?.serviceCharge ?? 0.1,
+    defaultResponsibleStaff: user
+      ? {
+          id: user.id,
+          name: user.name,
+          avatar: user.avatar,
+          staffCode: user.staffCode,
+        }
+      : null
   })
 
   const runtimeWorkflowConfig = useMemo(
@@ -59,6 +75,11 @@ export function useOrderDetailsDrawer(orderId: string | null) {
       runtimeWorkflowConfig.lockStatus
     )
   }, [order, runtimeWorkflowConfig])
+
+  const canEditResponsibleStaff = useMemo(() => {
+    if (!order) return false
+    return order.status !== 'COMPLETED' && order.status !== 'CANCELLED'
+  }, [order])
 
   const handleAddItems = () => {
     if (!order || isLockedForChanges) return
@@ -93,6 +114,23 @@ export function useOrderDetailsDrawer(orderId: string | null) {
       customerAddress: '',
       deliveryCharge: '',
     })
+  }
+
+  const handleEditResponsibleStaff = () => {
+    if (!order || !canEditResponsibleStaff) return
+
+    setResponsibleStaffDraft(order.responsibleUserId && order.responsibleUserName ? {
+      id: order.responsibleUserId,
+      name: order.responsibleUserName,
+      avatar: order.responsibleUserAvatar ?? null,
+      staffCode: order.responsibleUserStaffCode ?? null,
+    } : null)
+    setEditMode("responsibleStaff")
+  }
+
+  const handleCancelEditResponsibleStaff = () => {
+    setEditMode(null)
+    setResponsibleStaffDraft(null)
   }
 
   const handleConfirmAddItems = async () => {
@@ -146,6 +184,26 @@ export function useOrderDetailsDrawer(orderId: string | null) {
       handleCancelEditMetadata()
     } catch (error) {
       logger.error("Failed to update order metadata:", error)
+    }
+  }
+
+  const handleResponsibleStaffDraftChange = (staff: ResponsibleStaffSummary | null) => {
+    setResponsibleStaffDraft(staff)
+  }
+
+  const handleConfirmEditResponsibleStaff = async () => {
+    if (!order || !responsibleStaffDraft?.id) return
+
+    try {
+      await updateResponsibleUserMutation.mutateAsync({
+        id: order.id,
+        data: {
+          responsibleUserId: responsibleStaffDraft.id
+        }
+      })
+      handleCancelEditResponsibleStaff()
+    } catch (error) {
+      logger.error("Failed to update responsible staff:", error)
     }
   }
 
@@ -211,6 +269,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
       customerAddress: '',
       deliveryCharge: '',
     })
+    setResponsibleStaffDraft(null)
   }
 
   return {
@@ -219,21 +278,29 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     error,
     isAddingItems: editMode === "items",
     isEditingMetadata: editMode === "metadata",
+    isEditingResponsibleStaff: editMode === "responsibleStaff",
     metadataDraft,
+    responsibleStaffDraft,
     orderCreation,
     workflowStatuses,
     validNextStatuses,
     isLockedForChanges,
+    canEditResponsibleStaff,
     updateStatusMutation,
     updateItemsMutation,
     updateMetadataMutation,
+    updateResponsibleUserMutation,
     handleAddItems,
     handleEditMetadata,
+    handleEditResponsibleStaff,
     handleCancelAddItems,
     handleCancelEditMetadata,
+    handleCancelEditResponsibleStaff,
     handleConfirmAddItems,
     handleMetadataDraftChange,
     handleConfirmEditMetadata,
+    handleResponsibleStaffDraftChange,
+    handleConfirmEditResponsibleStaff,
     handleUpdateQuantity,
     handleRemoveItem,
     handleStatusChange,

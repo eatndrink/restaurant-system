@@ -127,6 +127,7 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
         customerAddress: deliveryAddress || undefined,
         deliveryCharge: orderCreation.orderType === 'DELIVERY' ? pricing.deliveryCharge : undefined,
         tableId: orderCreation.tableId || undefined,
+        responsibleUserId: orderCreation.responsibleUserId || undefined,
         items: Array.from(orderCreation.items.values()).map((item) => ({
           productVariantId: item.selectedVariant.id,
           quantity: item.quantity,

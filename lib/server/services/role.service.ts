@@ -5,6 +5,33 @@ import {
 } from '@/lib/server/validations/role.schema'
 import { prisma } from '@/lib/server/prisma'
 
+const BUILTIN_RUNTIME_PERMISSIONS = [
+  {
+    resource: 'orders',
+    action: 'manage',
+    description: 'Assign and reassign responsible staff on orders'
+  }
+] as const
+
+async function ensureBuiltinPermissions() {
+  await Promise.all(
+    BUILTIN_RUNTIME_PERMISSIONS.map((permission) => (
+      prisma.permission.upsert({
+        where: {
+          resource_action: {
+            resource: permission.resource,
+            action: permission.action,
+          }
+        },
+        update: {
+          description: permission.description,
+        },
+        create: permission,
+      })
+    ))
+  )
+}
+
 export const roleService = {
   /**
    * Get all roles with filtering and pagination
@@ -243,6 +270,8 @@ export const roleService = {
    * Get all available permissions
    */
   async getAllPermissions() {
+    await ensureBuiltinPermissions()
+
     return await prisma.permission.findMany({
       select: {
         id: true,

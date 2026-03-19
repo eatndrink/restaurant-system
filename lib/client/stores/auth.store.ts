@@ -20,6 +20,7 @@ interface AuthState {
   tenantSettings: TenantSettings | null
   isInitialized: boolean
   isValidating: boolean
+  isAssumedTenant: boolean
 
   // Actions
   initialize: () => Promise<void>
@@ -27,6 +28,8 @@ interface AuthState {
   clearAuth: () => void
   logout: () => Promise<void>
   validateAuth: () => Promise<boolean>
+  assumeTenant: (tenantId: string) => Promise<void>
+  revertTenant: () => Promise<void>
 
   // Helpers
   hasPermission: (resource: string, action: string) => boolean
@@ -44,6 +47,7 @@ export const useAuthStore = create<AuthState>()(
       tenantSettings: null,
       isInitialized: false,
       isValidating: false,
+      isAssumedTenant: false,
 
       // Actions
       initialize: async () => {
@@ -111,6 +115,7 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
           currentTenant: null,
           tenantSettings: null,
+          isAssumedTenant: false,
         })
       },
 
@@ -122,6 +127,28 @@ export const useAuthStore = create<AuthState>()(
         } finally {
           get().clearAuth()
         }
+      },
+
+      assumeTenant: async (tenantId: string) => {
+        const response = await authService.assumeTenant(tenantId)
+        set({
+          user: response.user,
+          tenantSettings: response.tenantSettings,
+          isAuthenticated: true,
+          currentTenant: response.user.tenant,
+          isAssumedTenant: true,
+        })
+      },
+
+      revertTenant: async () => {
+        const response = await authService.revertTenant()
+        set({
+          user: response.user,
+          tenantSettings: null,
+          isAuthenticated: true,
+          currentTenant: response.user.tenant,
+          isAssumedTenant: false,
+        })
       },
 
       // Helpers
@@ -157,7 +184,8 @@ export const useAuthStore = create<AuthState>()(
       name: 'auth-store',
       // Only persist minimal UI state, not authentication data
       partialize: (state) => ({
-        currentTenant: state.currentTenant, // Keep selected tenant for UX
+        currentTenant: state.currentTenant,
+        isAssumedTenant: state.isAssumedTenant,
       }),
     }
   )

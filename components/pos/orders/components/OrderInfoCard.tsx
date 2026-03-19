@@ -21,6 +21,31 @@ export function OrderInfoCard({ order }: OrderInfoCardProps) {
       <CardBody className="p-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-default-100">
+              <UserIcon size={20} weight="duotone" className="text-default-600" />
+            </div>
+            <div>
+              <p className="text-xs text-default-500">Created By</p>
+              <p className="text-sm font-semibold">{order.createdByName ?? "Staff"}</p>
+            </div>
+          </div>
+
+          {order.responsibleUserName && (
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-lg bg-primary/10">
+                <UserIcon size={20} weight="duotone" className="text-primary" />
+              </div>
+              <div>
+                <p className="text-xs text-default-500">Responsible Staff</p>
+                <p className="text-sm font-semibold">{order.responsibleUserName}</p>
+                {order.responsibleUserStaffCode && (
+                  <p className="text-xs text-default-500">{order.responsibleUserStaffCode}</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
               <ReceiptIcon size={20} weight="duotone" className="text-primary" />
             </div>

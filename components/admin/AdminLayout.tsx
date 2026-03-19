@@ -85,13 +85,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     },
     {
       name: 'Settings',
-      href: '/admin/settings',
+      href: ROUTES.ADMIN.SETTINGS,
       icon: Settings,
       permission: 'settings.read',
     },
     {
       name: 'POS System',
-      href: '/pos',
+      href: '/admin/pos',
       icon: UtensilsCrossed,
     },
   ]
@@ -205,9 +205,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 variant="light"
                 className="w-full justify-start text-sm"
                 as={Link}
-                href="/admin/profile"
+                href={ROUTES.ADMIN.SETTINGS}
               >
-                Profile Settings
+                Account Settings
               </Button>
               <Button
                 variant="light"
@@ -255,7 +255,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <PermissionGate permission="orders.create">
               <Button
                 as={Link}
-                href="/pos"
+                href="/admin/pos"
                 color="primary"
                 variant="flat"
                 size="sm"

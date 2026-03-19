@@ -1,4 +1,5 @@
 import type {
+  AssignableOrderStaff,
   Order,
   OrderQuery,
   CreateOrderRequest,
@@ -6,6 +7,7 @@ import type {
   UpdateOrderStatusRequest,
   UpdateOrderItemsRequest,
   UpdateOrderMetadataRequest,
+  UpdateOrderResponsibleUserRequest,
   ProcessPaymentRequest
 } from '@/lib/shared/types'
 
@@ -29,6 +31,7 @@ export const ORDER_QUERY_KEYS = {
   list: (filters?: OrderQuery) => [...ORDER_QUERY_KEYS.lists(), filters] as const,
   details: () => [...ORDER_QUERY_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...ORDER_QUERY_KEYS.details(), id] as const,
+  assignableStaff: () => [...ORDER_QUERY_KEYS.all, 'assignable-staff'] as const,
 }
 
 export function useOrders(filters?: OrderQuery, enabled = true) {
@@ -45,6 +48,15 @@ export function useOrder(id: string) {
     queryKey: ORDER_QUERY_KEYS.detail(id),
     queryFn: () => orderService.getById(id),
     enabled: !!id,
+  })
+}
+
+export function useAssignableOrderStaff(enabled = true) {
+  return useQuery<AssignableOrderStaff[]>({
+    queryKey: ORDER_QUERY_KEYS.assignableStaff(),
+    queryFn: () => orderService.getAssignableStaff(),
+    enabled,
+    staleTime: 1000 * 60 * 5,
   })
 }
 
@@ -141,6 +153,24 @@ export function useUpdateOrderMetadata() {
     },
     onError: (error: any) => {
       handleApiError(error, 'Failed to update order info')
+    },
+  })
+}
+
+export function useUpdateOrderResponsibleUser() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateOrderResponsibleUserRequest }) =>
+      orderService.updateResponsibleUser(id, data),
+    onSuccess: (updatedOrder) => {
+      queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
+      queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      toast.success('Responsible staff updated')
+    },
+    onError: (error: any) => {
+      handleApiError(error, 'Failed to update responsible staff')
     },
   })
 }

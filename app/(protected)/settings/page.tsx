@@ -1,24 +1,28 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@heroui/button"
 import { Card, CardBody } from "@heroui/card"
 import { InputOtp } from "@heroui/input-otp"
 import { Tab, Tabs } from "@heroui/tabs"
-import { GearIcon, LockIcon, ShieldIcon } from "@phosphor-icons/react"
+import { ArrowSquareOutIcon, GearIcon, KeyIcon, ShieldIcon } from "@phosphor-icons/react"
 
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { useChangePin } from "@/lib/client/queries"
 import { useAuthStore } from "@/lib/client/stores"
 import { toast } from "@/lib/client/toast"
 import { changePinFormSchema, type ChangePinFormData } from "@/lib/client/validations/auth.schema"
+import { ROUTES } from "@/lib/shared/constants/routes"
 
 export default function SettingsPage() {
-  const { user, currentTenant } = useAuthStore()
+  const router = useRouter()
+  const { user, currentTenant, isAssumedTenant, revertTenant } = useAuthStore()
   const changePinMutation = useChangePin()
   const roleName = user?.roles?.[0]?.name || "Employee"
   const outletName = currentTenant?.name || "Outlet staff account"
+  const isSuperAdmin = user?.roles?.some((role) => role.name === "Super Admin") ?? false
 
   const {
     control,
@@ -62,25 +66,114 @@ export default function SettingsPage() {
     values.confirmPin.length !== 6
   )
 
+  const handleOpenAdminSettings = async () => {
+    try {
+      if (isAssumedTenant) {
+        await revertTenant()
+      }
+      router.push(ROUTES.ADMIN.SETTINGS)
+    } catch {
+      toast.error("Navigation Failed", "Could not open admin settings right now.")
+    }
+  }
+
+  if (isSuperAdmin) {
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          icon={<GearIcon size={32} weight="duotone" className="text-foreground" />}
+          title="Account Settings"
+        />
+
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <Card radius="lg" shadow="sm">
+            <CardBody className="gap-6 p-6">
+              <div className="space-y-2">
+                <div className="inline-flex items-center rounded-full border border-warning/20 bg-warning/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-warning-700">
+                  Admin account
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">Password changes stay in the admin portal</h2>
+                  <p className="mt-1 text-sm text-default-500">
+                    You&apos;re operating POS in an assumed outlet context. To update your admin account password, return to the admin portal and use the dedicated account settings screen.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-default-200 bg-default-50/50 p-4 text-sm text-default-600 dark:bg-default-100/10">
+                POS staff use a 6-digit PIN here. Super admin credentials are managed separately so account security stays consistent across outlets.
+              </div>
+
+              <Button
+                color="primary"
+                radius="lg"
+                className="h-12 font-semibold"
+                startContent={<ArrowSquareOutIcon size={18} weight="bold" />}
+                onPress={handleOpenAdminSettings}
+              >
+                Open Admin Settings
+              </Button>
+            </CardBody>
+          </Card>
+
+          <Card radius="lg" shadow="sm">
+            <CardBody className="gap-5 p-6">
+              <div className="flex items-start gap-3">
+                <div className="rounded-2xl bg-success/10 p-3 text-success">
+                  <ShieldIcon size={22} weight="duotone" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold">Current session</h3>
+                  <p className="mt-1 text-sm text-default-500">
+                    This POS session is operating under your super admin access.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-default-200 p-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Admin</p>
+                  <p className="mt-1 font-medium">{user?.name || "Current user"}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Role</p>
+                  <p className="mt-1 font-medium">{roleName}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Outlet Context</p>
+                  <p className="mt-1 font-medium">{outletName}</p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-default-700 dark:text-default-500">
+                Staff PIN management remains available only for employee POS accounts.
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <PageHeader
-        icon={<GearIcon size={32} weight="duotone" className="text-foreground" />}
-        title="Settings"
+        icon={<KeyIcon size={32} weight="duotone" className="text-foreground" />}
+        title="PIN Settings"
       />
 
       <Tabs
         aria-label="Settings sections"
-        defaultSelectedKey="change-password"
+        defaultSelectedKey="change-pin"
         variant="underlined"
         color="primary"
       >
         <Tab
-          key="change-password"
+          key="change-pin"
           title={(
             <div className="flex items-center gap-2">
-              <LockIcon size={18} />
-              <span>Change Password</span>
+              <KeyIcon size={18} />
+              <span>Change PIN</span>
             </div>
           )}
         >

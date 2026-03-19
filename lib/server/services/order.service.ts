@@ -1,4 +1,11 @@
-import type { Order, OrderItem, OrderStatus, OrderType, TokenTenantSettings } from '@/lib/shared/types'
+import type {
+  AssignableOrderStaff,
+  Order,
+  OrderItem,
+  OrderStatus,
+  OrderType,
+  TokenTenantSettings
+} from '@/lib/shared/types'
 import type { Prisma } from '@prisma/client'
 
 import { workflowService } from './workflow.service'
@@ -9,6 +16,7 @@ import {
   UpdateOrderStatusInput,
   UpdateOrderItemsInput,
   UpdateOrderMetadataInput,
+  UpdateOrderResponsibleUserInput,
   ProcessPaymentInput,
   type OrderQueryInput
 } from '@/lib/server/validations/order.schema'
@@ -58,6 +66,8 @@ function toOrderItem(prismaItem: any): OrderItem {
 }
 
 function toOrder(prismaOrder: any): Order {
+  const responsibleUser = prismaOrder.responsibleUser
+
   return {
     id: prismaOrder.id,
     sessionId: prismaOrder.sessionId ?? null,
@@ -81,6 +91,10 @@ function toOrder(prismaOrder: any): Order {
     paymentMethod: prismaOrder.paymentMethod ?? undefined,
     paidAmount: prismaOrder.paidAmount ?? undefined,
     createdByName: prismaOrder.createdBy?.name ?? undefined,
+    responsibleUserId: responsibleUser?.id ?? undefined,
+    responsibleUserName: responsibleUser?.name ?? undefined,
+    responsibleUserAvatar: responsibleUser?.avatar ?? null,
+    responsibleUserStaffCode: responsibleUser?.staffCode ?? null,
     createdAt: prismaOrder.createdAt.toISOString(),
     updatedAt: prismaOrder.updatedAt.toISOString(),
     completedAt: prismaOrder.completedAt?.toISOString() ?? undefined,
@@ -186,6 +200,34 @@ const orderItemsInclude = {
     }
   }
 }
+
+const orderInclude = {
+  ...orderItemsInclude,
+  table: {
+    select: {
+      number: true,
+      name: true
+    }
+  },
+  createdBy: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      avatar: true,
+      staffCode: true
+    }
+  },
+  responsibleUser: {
+    select: {
+      id: true,
+      name: true,
+      avatar: true,
+      staffCode: true,
+      isActive: true
+    }
+  }
+} as const
 
 async function getSessionIdsForDateRange(
   tenantId: string,
@@ -354,6 +396,76 @@ type DeliveryChargeInput = {
 function normalizeOptionalTextValue(value?: string): string | null {
   const trimmedValue = value?.trim()
   return trimmedValue ? trimmedValue : null
+}
+
+async function getAssignableResponsibleUser(
+  db: DbClient,
+  responsibleUserId: string,
+  tenantId: string
+) {
+  const responsibleUser = await db.userProfile.findFirst({
+    where: {
+      id: responsibleUserId,
+      tenantId,
+      isActive: true
+    },
+    select: {
+      id: true
+    }
+  })
+
+  if (!responsibleUser) {
+    throw new AppError(
+      'INVALID_ORDER_RESPONSIBLE_USER',
+      'Selected responsible staff member is not active for this outlet.',
+      400
+    )
+  }
+
+  return responsibleUser
+}
+
+async function resolveResponsibleUserIdForCreate(
+  db: DbClient,
+  params: {
+    responsibleUserId?: string
+    actorUserId: string
+    tenantId: string
+    canManageResponsibleStaff: boolean
+  }
+) {
+  if (!params.responsibleUserId) {
+    return null
+  }
+
+  if (
+    params.responsibleUserId !== params.actorUserId &&
+    !params.canManageResponsibleStaff
+  ) {
+    throw new AppError(
+      'ORDER_RESPONSIBLE_USER_FORBIDDEN',
+      'Insufficient permissions to assign orders to other staff.',
+      403
+    )
+  }
+
+  const responsibleUser = await getAssignableResponsibleUser(
+    db,
+    params.responsibleUserId,
+    params.tenantId
+  )
+
+  return responsibleUser.id
+}
+
+function assertOrderResponsibilityCanBeChanged(orderStatus: OrderStatus) {
+  if (orderStatus === 'COMPLETED' || orderStatus === 'CANCELLED') {
+    throw new AppError(
+      'ORDER_LOCKED_FOR_RESPONSIBLE_USER_UPDATES',
+      'Cannot reassign responsible staff once the order is completed or cancelled.',
+      409
+    )
+  }
 }
 
 function resolveDeliveryChargePayload(
@@ -693,15 +805,7 @@ export const orderService = {
     const [orders, total] = await Promise.all([
       prisma.order.findMany({
         where: whereClause,
-        include: {
-          ...orderItemsInclude,
-          table: {
-            select: { number: true }
-          },
-          createdBy: {
-            select: { name: true }
-          }
-        },
+        include: orderInclude,
         skip: limit === -1 ? undefined : (page - 1) * limit,
         take: limit === -1 ? undefined : limit,
         orderBy: { createdAt: 'desc' }
@@ -723,18 +827,34 @@ export const orderService = {
   async getOrderById(id: string, tenantId: string): Promise<Order | null> {
     const order = await prisma.order.findFirst({
       where: { id, tenantId },
-      include: {
-        ...orderItemsInclude,
-        table: {
-          select: { number: true, name: true }
-        },
-        createdBy: {
-          select: { name: true, email: true }
-        }
-      }
+      include: orderInclude
     })
 
     return order ? toOrder(order) : null
+  },
+
+  async getAssignableStaff(tenantId: string): Promise<AssignableOrderStaff[]> {
+    return prisma.userProfile.findMany({
+      where: {
+        tenantId,
+        isActive: true
+      },
+      select: {
+        id: true,
+        name: true,
+        avatar: true,
+        staffCode: true,
+        roles: {
+          select: {
+            id: true,
+            name: true
+          }
+        }
+      },
+      orderBy: {
+        name: 'asc'
+      }
+    })
   },
 
   async createOrder(
@@ -742,7 +862,8 @@ export const orderService = {
     userId: string,
     tenantId: string,
     tenantSettings: TokenTenantSettings,
-    sessionId: string
+    sessionId: string,
+    canManageResponsibleStaff: boolean
   ) {
     const deliveryCharge = resolveDeliveryChargePayload(data.type, data)
     const { productVariants, tableNumber, subtotal, taxAmount, serviceCharge, total } =
@@ -755,6 +876,12 @@ export const orderService = {
         tenantId,
         timezone: tenantSettings.timezone,
         now
+      })
+      const responsibleUserId = await resolveResponsibleUserIdForCreate(tx, {
+        responsibleUserId: data.responsibleUserId,
+        actorUserId: userId,
+        tenantId,
+        canManageResponsibleStaff
       })
 
       const newOrder = await tx.order.create({
@@ -772,6 +899,7 @@ export const orderService = {
           tenantId,
           sessionId,
           createdById: userId,
+          responsibleUserId,
           createdAt: now,
           subtotal,
           taxAmount,
@@ -793,7 +921,7 @@ export const orderService = {
             })
           }
         },
-        include: orderItemsInclude
+        include: orderInclude
       })
 
       if (data.tableId && data.type === 'DINE_IN') {
@@ -814,7 +942,8 @@ export const orderService = {
     userId: string,
     tenantId: string,
     tenantSettings: TokenTenantSettings,
-    sessionId: string
+    sessionId: string,
+    canManageResponsibleStaff: boolean
   ) {
     const deliveryCharge = resolveDeliveryChargePayload(data.type, data, {
       required: data.type === 'DELIVERY'
@@ -858,6 +987,12 @@ export const orderService = {
         timezone: tenantSettings.timezone,
         now
       })
+      const responsibleUserId = await resolveResponsibleUserIdForCreate(tx, {
+        responsibleUserId: data.responsibleUserId,
+        actorUserId: userId,
+        tenantId,
+        canManageResponsibleStaff
+      })
 
       const newOrder = await tx.order.create({
         data: {
@@ -873,6 +1008,7 @@ export const orderService = {
           tenantId,
           sessionId,
           createdById: userId,
+          responsibleUserId,
           createdAt: now,
           subtotal,
           taxAmount,
@@ -901,7 +1037,7 @@ export const orderService = {
             })
           }
         },
-        include: orderItemsInclude
+        include: orderInclude
       })
 
       await consumeIngredientsForCompletedOrder(tx, {
@@ -970,7 +1106,7 @@ export const orderService = {
           status: data.status,
           ...(data.status === 'COMPLETED' && { completedAt: new Date() })
         },
-        include: orderItemsInclude
+        include: orderInclude
       })
     })
 
@@ -1077,7 +1213,7 @@ export const orderService = {
           })
         }
       },
-      include: orderItemsInclude
+      include: orderInclude
     })
 
     return toOrder(updatedOrder)
@@ -1159,7 +1295,40 @@ export const orderService = {
         deliveryCharge,
         total: pricing.total
       },
-      include: orderItemsInclude
+      include: orderInclude
+    })
+
+    return toOrder(updatedOrder)
+  },
+
+  async updateResponsibleUser(
+    orderId: string,
+    data: UpdateOrderResponsibleUserInput,
+    tenantId: string,
+    sessionId: string
+  ) {
+    const order = await prisma.order.findFirst({
+      where: { id: orderId, tenantId },
+      select: {
+        status: true,
+        sessionId: true
+      }
+    })
+
+    if (!order) {
+      throw new Error('Order not found')
+    }
+    assertOrderBelongsToOpenSession(order, sessionId)
+    assertOrderResponsibilityCanBeChanged(order.status as OrderStatus)
+
+    await getAssignableResponsibleUser(prisma, data.responsibleUserId, tenantId)
+
+    const updatedOrder = await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        responsibleUserId: data.responsibleUserId
+      },
+      include: orderInclude
     })
 
     return toOrder(updatedOrder)
@@ -1261,7 +1430,7 @@ export const orderService = {
           paymentMethod: data.paymentMethod,
           paidAmount
         },
-        include: orderItemsInclude
+        include: orderInclude
       })
 
       if (order.tableId) {
@@ -1308,7 +1477,7 @@ export const orderService = {
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: { status: 'CANCELLED' },
-      include: orderItemsInclude
+      include: orderInclude
     })
 
     if (order.tableId) {

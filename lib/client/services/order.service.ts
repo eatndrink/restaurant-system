@@ -1,10 +1,12 @@
 import type {
+  AssignableOrderStaff,
   Order,
   CreateOrderRequest,
   CreateOrderWithPaymentRequest,
   UpdateOrderStatusRequest,
   UpdateOrderItemsRequest,
   UpdateOrderMetadataRequest,
+  UpdateOrderResponsibleUserRequest,
   ProcessPaymentRequest,
   OrderQuery
 } from '@/lib/shared/types/order.types'
@@ -45,6 +47,11 @@ export const orderService = {
     return response.data
   },
 
+  getAssignableStaff: async (): Promise<AssignableOrderStaff[]> => {
+    const response = await apiClient.get(API_ROUTES.ORDERS.ASSIGNABLE_STAFF)
+    return response.data
+  },
+
   /**
    * Create new order
    */
@@ -79,6 +86,11 @@ export const orderService = {
    */
   updateMetadata: async (id: string, data: UpdateOrderMetadataRequest): Promise<Order> => {
     const response = await apiClient.patch(API_ROUTES.ORDERS.UPDATE_METADATA(id), data)
+    return response.data
+  },
+
+  updateResponsibleUser: async (id: string, data: UpdateOrderResponsibleUserRequest): Promise<Order> => {
+    const response = await apiClient.patch(API_ROUTES.ORDERS.UPDATE_RESPONSIBLE_USER(id), data)
     return response.data
   },
 

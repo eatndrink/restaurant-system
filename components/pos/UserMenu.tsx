@@ -3,14 +3,15 @@
 import { useRouter } from "next/navigation"
 import { Avatar } from "@heroui/avatar"
 import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, DropdownSection } from "@heroui/dropdown"
-import { GearIcon, SignOutIcon } from "@phosphor-icons/react"
+import { ArrowSquareOutIcon, KeyIcon, SignOutIcon } from "@phosphor-icons/react"
 
 import { useAuthStore } from "@/lib/client/stores"
+import { toast } from "@/lib/client/toast"
 import { ROUTES } from "@/lib/shared/constants/routes"
 
 export function UserMenu() {
   const router = useRouter()
-  const { user, logout } = useAuthStore()
+  const { user, logout, isSuperAdmin, isAssumedTenant, revertTenant } = useAuthStore()
 
   const handleLogout = async () => {
     await logout()
@@ -20,6 +21,25 @@ export function UserMenu() {
   const userName = user?.name || "User"
   const userRole = user?.roles?.[0]?.name || "Employee"
   const avatarFallback = userName.slice(0, 2).toUpperCase()
+  const isAdminUser = isSuperAdmin()
+  const settingsLabel = isAdminUser ? "Admin Settings" : "PIN Settings"
+  const settingsIcon = isAdminUser ? <ArrowSquareOutIcon size={18} /> : <KeyIcon size={18} />
+
+  const handleSettingsPress = async () => {
+    if (!isAdminUser) {
+      router.push(ROUTES.POS.SETTINGS)
+      return
+    }
+
+    try {
+      if (isAssumedTenant) {
+        await revertTenant()
+      }
+      router.push(ROUTES.ADMIN.SETTINGS)
+    } catch {
+      toast.error("Navigation Failed", "Could not return to the admin portal right now.")
+    }
+  }
 
   return (
     <Dropdown placement="bottom-end">
@@ -45,10 +65,10 @@ export function UserMenu() {
         <DropdownSection>
           <DropdownItem
             key="settings"
-            startContent={<GearIcon size={18} />}
-            onPress={() => router.push(ROUTES.POS.SETTINGS)}
+            startContent={settingsIcon}
+            onPress={handleSettingsPress}
           >
-            Settings
+            {settingsLabel}
           </DropdownItem>
           <DropdownItem
             key="logout"

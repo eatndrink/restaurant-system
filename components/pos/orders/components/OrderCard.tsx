@@ -63,6 +63,18 @@ export function OrderCard({ order }: OrderCardProps) {
                   Phone: <span className="text-sm font-medium text-foreground">{order.customerPhone}</span>
                 </p>
               )}
+              <div className="mt-1.5 space-y-0.5">
+                {order.createdByName && (
+                  <p className="text-xs text-default-500">
+                    Created by: <span className="font-medium text-foreground">{order.createdByName}</span>
+                  </p>
+                )}
+                {order.responsibleUserName && (
+                  <p className="text-xs text-default-500">
+                    Responsible: <span className="font-medium text-foreground">{order.responsibleUserName}</span>
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
