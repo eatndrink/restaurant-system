@@ -1,10 +1,5 @@
 'use client'
 
-import type { RangeValue } from '@react-types/shared'
-import type { DateValue } from '@internationalized/date'
-import type { ReportPeriod } from '@/lib/shared/types'
-
-import { useState, useEffect } from 'react'
 import { Tab, Tabs } from '@heroui/tabs'
 import { Select, SelectItem } from '@heroui/select'
 import {
@@ -14,73 +9,30 @@ import {
   StorefrontIcon,
 } from '@phosphor-icons/react'
 
-import { useAuthStore } from '@/lib/client/stores/auth.store'
-import { useTenants } from '@/lib/client/queries/tenant.query'
-import { useSalesReport, useProductReport, useFinancialReport } from '@/lib/client/queries/report.query'
-import { ReportDateFilter, getPresetRange } from '@/components/admin/reports/ReportDateFilter'
-import { SalesReport } from '@/components/admin/reports/SalesReport'
-import { ProductReport } from '@/components/admin/reports/ProductReport'
-import { FinancialReport } from '@/components/admin/reports/FinancialReport'
-
-function dateValueToString(dv: DateValue): string {
-  return dv.toString()
-}
+import { useReportsPage, useProductReport } from '@/lib/client/hooks/reports'
+import { ReportDateFilter } from '@/components/admin/reports/ReportDateFilter'
+import { SalesReport } from '@/components/admin/reports/sales'
+import { ProductReport } from '@/components/admin/reports/product'
+import { FinancialReport } from '@/components/admin/reports/financial'
 
 export default function ReportsPage() {
-  const { isSuperAdmin, currentTenant } = useAuthStore()
-  const isSuper = isSuperAdmin()
+  const {
+    isSuper,
+    selectedTenantId,
+    setSelectedTenantId,
+    tenantsQuery,
+    activeTab,
+    setActiveTab,
+    period,
+    setPeriod,
+    dateRange,
+    setDateRange,
+    salesQuery,
+    productQuery,
+    financialQuery,
+  } = useReportsPage()
 
-  // Tenant selector state (super admins only)
-  const [selectedTenantId, setSelectedTenantId] = useState<string>('')
-  const tenantsQuery = useTenants({ isActive: true, limit: 100 }, isSuper)
-
-  // Auto-select first tenant for super admin or use currentTenant
-  useEffect(() => {
-    if (isSuper && tenantsQuery.data?.tenants?.length && !selectedTenantId) {
-      setSelectedTenantId(tenantsQuery.data.tenants[0].id)
-    } else if (!isSuper && currentTenant?.id && !selectedTenantId) {
-      setSelectedTenantId(currentTenant.id)
-    }
-  }, [isSuper, tenantsQuery.data, currentTenant, selectedTenantId])
-
-  const [activeTab, setActiveTab] = useState('sales')
-  const [period, setPeriod] = useState<ReportPeriod>('this_month')
-  const [dateRange, setDateRange] = useState<RangeValue<DateValue>>(() => getPresetRange('this_month'))
-
-  const startDate = dateValueToString(dateRange.start)
-  const endDate = dateValueToString(dateRange.end)
-
-  const resolvedTenantId = isSuper ? selectedTenantId : undefined
-
-  const salesQuery = useSalesReport(
-    {
-      period,
-      startDate: period === 'custom' ? startDate : undefined,
-      endDate: period === 'custom' ? endDate : undefined,
-      ...(resolvedTenantId ? { tenantId: resolvedTenantId } : {}),
-    },
-    activeTab === 'sales' && (isSuper ? !!selectedTenantId : true)
-  )
-
-  const productQuery = useProductReport(
-    {
-      period,
-      startDate: period === 'custom' ? startDate : undefined,
-      endDate: period === 'custom' ? endDate : undefined,
-      ...(resolvedTenantId ? { tenantId: resolvedTenantId } : {}),
-    },
-    activeTab === 'products' && (isSuper ? !!selectedTenantId : true)
-  )
-
-  const financialQuery = useFinancialReport(
-    {
-      period,
-      startDate: period === 'custom' ? startDate : undefined,
-      endDate: period === 'custom' ? endDate : undefined,
-      ...(resolvedTenantId ? { tenantId: resolvedTenantId } : {}),
-    },
-    activeTab === 'financial' && (isSuper ? !!selectedTenantId : true)
-  )
+  const { rankMode, setRankMode } = useProductReport()
 
   return (
     <div className="space-y-3">
@@ -93,7 +45,6 @@ export default function ReportsPage() {
           </p>
         </div>
 
-        {/* Tenant selector for super admins */}
         {isSuper && (
           <Select
             aria-label="Select outlet"
@@ -118,7 +69,6 @@ export default function ReportsPage() {
         )}
       </div>
 
-      {/* Date Filter */}
       <ReportDateFilter
         period={period}
         dateRange={dateRange}
@@ -126,7 +76,6 @@ export default function ReportsPage() {
         onDateRangeChange={setDateRange}
       />
 
-      {/* Report Tabs */}
       <Tabs
         aria-label="Report sections"
         selectedKey={activeTab}
@@ -164,6 +113,8 @@ export default function ReportsPage() {
             <ProductReport
               data={productQuery.data}
               isLoading={productQuery.isLoading}
+              rankMode={rankMode}
+              onRankModeChange={setRankMode}
             />
           </div>
         </Tab>

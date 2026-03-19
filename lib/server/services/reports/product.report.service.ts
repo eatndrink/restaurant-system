@@ -1,0 +1,265 @@
+import type { TokenTenantSettings } from "@/lib/shared/types";
+import type {
+  ProductReportResponse,
+  ProductKPIs,
+  TopSellerItem,
+  BottomSellerItem,
+  CategoryRevenue,
+  ReportDateRange,
+} from "@/lib/shared/types/report.types";
+import type { ReportQueryInput } from "@/lib/server/validations/report.schema";
+
+import { resolveDateRange, resolveGranularity } from "./report.utils";
+
+import { prisma } from "@/lib/server/prisma";
+
+// ── Product report orchestrator ────────────────────────────────────
+
+export async function getProductReport(
+  tenantId: string,
+  query: ReportQueryInput,
+  tenantSettings?: TokenTenantSettings | null,
+): Promise<ProductReportResponse> {
+  const timezone = tenantSettings?.timezone || "Asia/Karachi";
+  const { start, end, periodLabel, startStr, endStr } = resolveDateRange(
+    query.period,
+    timezone,
+    query.startDate,
+    query.endDate,
+  );
+  const granularity = resolveGranularity(query.period, query.granularity);
+
+  const [topSellers, bottomSellers, categoryBreakdown, productKpiData] =
+    await Promise.all([
+      getTopSellers(tenantId, start, end, 10),
+      getBottomSellers(tenantId, start, end, 5),
+      getCategoryBreakdown(tenantId, start, end),
+      getProductKpiData(tenantId, start, end),
+    ]);
+
+  const topCategory =
+    categoryBreakdown.length > 0
+      ? {
+          name: categoryBreakdown[0].categoryName,
+          revenue: categoryBreakdown[0].revenue,
+        }
+      : null;
+
+  const kpis: ProductKPIs = {
+    totalItemsSold: productKpiData.totalItemsSold,
+    uniqueProductsSold: productKpiData.uniqueProductsSold,
+    avgItemsPerOrder:
+      productKpiData.totalOrders > 0
+        ? Math.round(
+            (productKpiData.totalItemsSold / productKpiData.totalOrders) * 100,
+          ) / 100
+        : 0,
+    topCategory,
+  };
+
+  const period: ReportDateRange = {
+    startDate: startStr,
+    endDate: endStr,
+    period: periodLabel,
+    granularity,
+  };
+
+  return {
+    period,
+    kpis,
+    topSellers,
+    bottomSellers,
+    categoryBreakdown,
+  };
+}
+
+// ── Query helpers ──────────────────────────────────────────────────
+
+interface ProductKpiDataResult {
+  totalItemsSold: number;
+  uniqueProductsSold: number;
+  totalOrders: number;
+}
+
+async function getProductKpiData(
+  tenantId: string,
+  start: Date,
+  end: Date,
+): Promise<ProductKpiDataResult> {
+  const rows = await prisma.$queryRawUnsafe<
+    Array<{
+      total_items: bigint;
+      unique_products: bigint;
+      total_orders: bigint;
+    }>
+  >(
+    `SELECT
+       COALESCE(SUM(oi.quantity), 0)::bigint as total_items,
+       COUNT(DISTINCT oi."productVariantId")::bigint as unique_products,
+       COUNT(DISTINCT o.id)::bigint as total_orders
+     FROM order_items oi
+     JOIN orders o ON o.id = oi."orderId"
+     WHERE o."tenantId" = $1
+       AND o."createdAt" >= $2
+       AND o."createdAt" <= $3
+       AND o.status != 'CANCELLED'`,
+    tenantId,
+    start,
+    end,
+  );
+
+  const row = rows[0];
+
+  return {
+    totalItemsSold: Number(row?.total_items ?? 0),
+    uniqueProductsSold: Number(row?.unique_products ?? 0),
+    totalOrders: Number(row?.total_orders ?? 0),
+  };
+}
+
+async function getTopSellers(
+  tenantId: string,
+  start: Date,
+  end: Date,
+  limit: number,
+): Promise<TopSellerItem[]> {
+  const rows = await prisma.$queryRawUnsafe<
+    Array<{
+      product_name: string;
+      variant_name: string | null;
+      quantity: bigint;
+      revenue: number;
+      cost_price: number | null;
+      avg_unit_price: number;
+      image: string | null;
+    }>
+  >(
+    `SELECT
+       oi."productName" as product_name,
+       oi."variantName" as variant_name,
+       SUM(oi.quantity)::bigint as quantity,
+       COALESCE(SUM(oi.total), 0)::float as revenue,
+       pv."costPrice"::float as cost_price,
+       AVG(oi."unitPrice")::float as avg_unit_price,
+       p.image
+     FROM order_items oi
+     JOIN orders o ON o.id = oi."orderId"
+     LEFT JOIN product_variants pv ON pv.id = oi."productVariantId"
+     LEFT JOIN products p ON p.id = pv."productId"
+     WHERE o."tenantId" = $1
+       AND o."createdAt" >= $2
+       AND o."createdAt" <= $3
+       AND o.status != 'CANCELLED'
+     GROUP BY oi."productName", oi."variantName", pv."costPrice", p.image
+     ORDER BY quantity DESC
+     LIMIT $4`,
+    tenantId,
+    start,
+    end,
+    limit,
+  );
+
+  return rows.map((row, index) => ({
+    productName: row.product_name,
+    variantName: row.variant_name,
+    quantity: Number(row.quantity),
+    revenue: Number(row.revenue),
+    rank: index + 1,
+    marginPercent:
+      row.cost_price != null && row.avg_unit_price > 0
+        ? Math.round(
+            ((row.avg_unit_price - row.cost_price) / row.avg_unit_price) *
+              10000,
+          ) / 100
+        : null,
+    image: row.image,
+  }));
+}
+
+async function getBottomSellers(
+  tenantId: string,
+  start: Date,
+  end: Date,
+  limit: number,
+): Promise<BottomSellerItem[]> {
+  const rows = await prisma.$queryRawUnsafe<
+    Array<{
+      product_name: string;
+      variant_name: string | null;
+      quantity: bigint;
+      revenue: number;
+    }>
+  >(
+    `SELECT
+       oi."productName" as product_name,
+       oi."variantName" as variant_name,
+       SUM(oi.quantity)::bigint as quantity,
+       COALESCE(SUM(oi.total), 0)::float as revenue
+     FROM order_items oi
+     JOIN orders o ON o.id = oi."orderId"
+     WHERE o."tenantId" = $1
+       AND o."createdAt" >= $2
+       AND o."createdAt" <= $3
+       AND o.status != 'CANCELLED'
+     GROUP BY oi."productName", oi."variantName"
+     HAVING SUM(oi.quantity) > 0
+     ORDER BY quantity ASC
+     LIMIT $4`,
+    tenantId,
+    start,
+    end,
+    limit,
+  );
+
+  return rows.map((row) => ({
+    productName: row.product_name,
+    variantName: row.variant_name,
+    quantity: Number(row.quantity),
+    revenue: Number(row.revenue),
+  }));
+}
+
+async function getCategoryBreakdown(
+  tenantId: string,
+  start: Date,
+  end: Date,
+): Promise<CategoryRevenue[]> {
+  const rows = await prisma.$queryRawUnsafe<
+    Array<{
+      category_name: string;
+      revenue: number;
+      order_count: bigint;
+    }>
+  >(
+    `SELECT
+       COALESCE(c.name, 'Uncategorized') as category_name,
+       COALESCE(SUM(oi.total), 0)::float as revenue,
+       COUNT(DISTINCT o.id)::bigint as order_count
+     FROM order_items oi
+     JOIN orders o ON o.id = oi."orderId"
+     LEFT JOIN product_variants pv ON pv.id = oi."productVariantId"
+     LEFT JOIN products p ON p.id = pv."productId"
+     LEFT JOIN categories c ON c.id = p."categoryId"
+     WHERE o."tenantId" = $1
+       AND o."createdAt" >= $2
+       AND o."createdAt" <= $3
+       AND o.status != 'CANCELLED'
+     GROUP BY c.name
+     ORDER BY revenue DESC`,
+    tenantId,
+    start,
+    end,
+  );
+
+  const totalRevenue = rows.reduce((sum, r) => sum + r.revenue, 0);
+
+  return rows.map((row) => ({
+    categoryName: row.category_name,
+    revenue: Number(row.revenue),
+    orderCount: Number(row.order_count),
+    percentage:
+      totalRevenue > 0
+        ? Math.round((row.revenue / totalRevenue) * 10000) / 100
+        : 0,
+  }));
+}

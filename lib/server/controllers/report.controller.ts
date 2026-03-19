@@ -9,7 +9,7 @@ import {
   createApiError,
   getErrorStatusCode,
 } from "@/lib/server/utils/api.utils";
-import { reportService } from "@/lib/server/services/report.service";
+import { reportService } from "@/lib/server/services/reports";
 import { tenantService } from "@/lib/server/services/tenant.service";
 
 function handleControllerError(
