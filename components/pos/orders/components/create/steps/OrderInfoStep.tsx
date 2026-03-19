@@ -1,13 +1,16 @@
 "use client"
 
 import type { OrderType } from "@/lib/shared/types/order.types"
+import type { DeliveryZone } from "@/lib/shared/types/order.types"
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
 
 import { Button } from "@heroui/button"
 import { Input, Textarea } from "@heroui/input"
 import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
-import { ArrowRight, Storefront, Package, Truck } from "@phosphor-icons/react"
+import { Tab, Tabs } from "@heroui/tabs"
+import { Chip } from "@heroui/chip"
+import { ArrowRight, Storefront, Package, Truck, MapPin, MapPinArea, CheckCircle } from "@phosphor-icons/react"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
@@ -147,6 +150,56 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
 
           {orderCreation.orderType === "DELIVERY" && (
             <>
+              {/* Delivery Zone Toggle */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">
+                  Delivery Zone <span className="text-danger">*</span>
+                </p>
+                <Tabs
+                  selectedKey={orderCreation.deliveryZone}
+                  onSelectionChange={(key) => orderCreation.setDeliveryZone(key as DeliveryZone)}
+                  variant="bordered"
+                  radius="lg"
+                  size="md"
+                  fullWidth
+                  classNames={{
+                    tabList: "bg-default-100/50",
+                    cursor: orderCreation.deliveryZone === "IN_CITY" ? "bg-success-50" : "bg-warning-50",
+                  }}
+                >
+                  <Tab
+                    key="IN_CITY"
+                    title={
+                      <div className="flex items-center gap-1.5">
+                        <MapPin size={16} weight="duotone" className={orderCreation.deliveryZone === "IN_CITY" ? "text-success" : ""} />
+                        <span className={orderCreation.deliveryZone === "IN_CITY" ? "text-success-700 font-semibold" : ""}>In-City</span>
+                      </div>
+                    }
+                  />
+                  <Tab
+                    key="OUT_OF_CITY"
+                    title={
+                      <div className="flex items-center gap-1.5">
+                        <MapPinArea size={16} weight="duotone" className={orderCreation.deliveryZone === "OUT_OF_CITY" ? "text-warning-600" : ""} />
+                        <span className={orderCreation.deliveryZone === "OUT_OF_CITY" ? "text-warning-700 font-semibold" : ""}>Out-of-City</span>
+                      </div>
+                    }
+                  />
+                </Tabs>
+
+                {orderCreation.deliveryZone === "IN_CITY" && (
+                  <Chip
+                    startContent={<CheckCircle size={14} weight="fill" />}
+                    variant="flat"
+                    color="success"
+                    size="sm"
+                    classNames={{ content: "font-medium" }}
+                  >
+                    Free Delivery
+                  </Chip>
+                )}
+              </div>
+
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-foreground">
                   Delivery Address <span className="text-default-400 font-normal">(Optional)</span>
@@ -162,17 +215,23 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
 
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-foreground">
-                  Delivery Charge <span className="text-default-400 font-normal">(Optional until payment)</span>
+                  Delivery Charge{" "}
+                  {orderCreation.deliveryZone === "IN_CITY" ? (
+                    <span className="text-success font-normal">(Free — In-City)</span>
+                  ) : (
+                    <span className="text-default-400 font-normal">(Optional — required at payment)</span>
+                  )}
                 </p>
                 <Input
                   type="number"
                   min={0}
                   step="0.01"
-                  placeholder="Enter delivery charge"
+                  placeholder={orderCreation.deliveryZone === "IN_CITY" ? "Free delivery" : "Enter delivery charge"}
                   value={orderCreation.deliveryCharge}
                   onValueChange={orderCreation.setDeliveryCharge}
                   radius="lg"
                   startContent={<span className="text-default-400">Rs</span>}
+                  isDisabled={orderCreation.deliveryZone === "IN_CITY"}
                 />
               </div>
             </>

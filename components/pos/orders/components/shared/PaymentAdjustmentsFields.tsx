@@ -1,6 +1,6 @@
 "use client"
 
-import type { OrderType } from "@/lib/shared/types/order.types"
+import type { OrderType, DeliveryZone } from "@/lib/shared/types/order.types"
 
 import { Input } from "@heroui/input"
 
@@ -8,6 +8,7 @@ import { PaymentDiscountFields } from "./PaymentDiscountFields"
 
 interface PaymentAdjustmentsFieldsProps {
   orderType: OrderType
+  deliveryZone?: DeliveryZone
   deliveryChargeAmount?: string
   deliveryChargeError?: string | null
   onDeliveryChargeChange?: (value: string) => void
@@ -22,6 +23,7 @@ interface PaymentAdjustmentsFieldsProps {
 
 export function PaymentAdjustmentsFields({
   orderType,
+  deliveryZone = "OUT_OF_CITY",
   deliveryChargeAmount = "",
   deliveryChargeError,
   onDeliveryChargeChange,
@@ -33,15 +35,17 @@ export function PaymentAdjustmentsFields({
   onDiscountAmountChange,
   onDiscountReasonChange
 }: PaymentAdjustmentsFieldsProps) {
+  const showDeliveryCharge = orderType === "DELIVERY" && deliveryZone === "OUT_OF_CITY" && onDeliveryChargeChange
+
   return (
     <div className="space-y-3">
-      {orderType === "DELIVERY" && onDeliveryChargeChange && (
+      {showDeliveryCharge && (
         <div className="rounded-2xl border border-default-200 bg-default-50/80 p-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-sm font-semibold text-foreground">Delivery Charge</p>
               <p className="text-xs text-default-400">
-                Required before payment for delivery orders.
+                Required before payment for out-of-city delivery orders.
               </p>
             </div>
             <div className="rounded-full bg-warning-100 px-3 py-1 text-xs font-medium text-warning-700">

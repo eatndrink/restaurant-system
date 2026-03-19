@@ -136,7 +136,7 @@ export const createOrderWithPaymentSchema = baseOrderSchema
     const deliveryChargeError = getDeliveryChargeValidationError({
       orderType: data.type,
       deliveryCharge: data.deliveryCharge,
-      required: true
+      required: false
     })
 
     if (deliveryChargeError) {

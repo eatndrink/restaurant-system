@@ -1,6 +1,7 @@
 "use client"
 
 import type { Order, PaymentMethod } from "@/lib/shared/types"
+import type { DeliveryZone } from "@/lib/shared/types/order.types"
 
 import { useEffect, useRef, useState, type Key } from "react"
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal"
@@ -11,7 +12,7 @@ import { Avatar } from "@heroui/avatar"
 import { Chip } from "@heroui/chip"
 import { Divider } from "@heroui/divider"
 import { Input } from "@heroui/input"
-import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon } from "@phosphor-icons/react"
+import { MoneyIcon, CreditCardIcon, CheckCircleIcon, XIcon, MapPin, MapPinArea } from "@phosphor-icons/react"
 import { Kbd } from "@heroui/kbd"
 
 import { PaymentAdjustmentsFields } from "./shared/PaymentAdjustmentsFields"
@@ -55,6 +56,9 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
   )
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
+  const [deliveryZone, setDeliveryZone] = useState<DeliveryZone>(
+    order.deliveryCharge > 0 ? "OUT_OF_CITY" : "IN_CITY"
+  )
 
   const processPaymentMutation = useProcessPayment()
 
@@ -73,13 +77,14 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
     discountReason,
     maxDiscount: pricing.preDiscountTotal
   })
+  const isOutOfCity = deliveryZone === "OUT_OF_CITY"
   const deliveryChargeValidationError = getDeliveryChargeValidationError({
     orderType: order.type,
     deliveryCharge,
-    required: order.type === "DELIVERY"
+    required: order.type === "DELIVERY" && isOutOfCity
   })
   const shouldShowDeliveryChargeError =
-    order.type === "DELIVERY" &&
+    order.type === "DELIVERY" && isOutOfCity &&
     (hasAttemptedSubmit || deliveryChargeAmount.trim().length > 0 || order.deliveryCharge > 0)
   const deliveryChargeError = shouldShowDeliveryChargeError ? deliveryChargeValidationError : null
   const cashCents = amountToCents(cash)
@@ -106,6 +111,13 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
         : new Set([...Array.from(prev), "adjustments"])
     ))
   }, [deliveryChargeError, discountError, hasAdjustmentValues])
+
+  const handleDeliveryZoneChange = (zone: DeliveryZone) => {
+    setDeliveryZone(zone)
+    if (zone === "IN_CITY") {
+      setDeliveryChargeAmount("")
+    }
+  }
 
   const fillExactAmount = () => {
     setCashAmount(pricing.total.toFixed(2))
@@ -447,9 +459,14 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                           <p className="text-xs text-default-500">Delivery charge and order discount stay here.</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          {order.type === "DELIVERY" && pricing.deliveryCharge === 0 && (
+                          {order.type === "DELIVERY" && isOutOfCity && pricing.deliveryCharge === 0 && (
                             <Chip size="sm" variant="flat" color="warning">
                               Delivery required
+                            </Chip>
+                          )}
+                          {order.type === "DELIVERY" && !isOutOfCity && (
+                            <Chip size="sm" variant="flat" color="success">
+                              Free Delivery
                             </Chip>
                           )}
                           {pricing.deliveryCharge > 0 && (
@@ -466,8 +483,45 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                       </div>
                     }
                   >
+                    {order.type === "DELIVERY" && (
+                      <div className="mb-3 space-y-2">
+                        <p className="text-xs font-semibold text-foreground">Delivery Zone</p>
+                        <Tabs
+                          selectedKey={deliveryZone}
+                          onSelectionChange={(key) => handleDeliveryZoneChange(key as DeliveryZone)}
+                          variant="bordered"
+                          radius="lg"
+                          size="sm"
+                          fullWidth
+                          classNames={{
+                            tabList: "bg-default-100/50",
+                            cursor: deliveryZone === "IN_CITY" ? "bg-success-50" : "bg-warning-50",
+                          }}
+                        >
+                          <Tab
+                            key="IN_CITY"
+                            title={
+                              <div className="flex items-center gap-1.5">
+                                <MapPin size={14} weight="duotone" className={deliveryZone === "IN_CITY" ? "text-success" : ""} />
+                                <span className={deliveryZone === "IN_CITY" ? "text-success-700 font-semibold" : ""}>In-City</span>
+                              </div>
+                            }
+                          />
+                          <Tab
+                            key="OUT_OF_CITY"
+                            title={
+                              <div className="flex items-center gap-1.5">
+                                <MapPinArea size={14} weight="duotone" className={deliveryZone === "OUT_OF_CITY" ? "text-warning-600" : ""} />
+                                <span className={deliveryZone === "OUT_OF_CITY" ? "text-warning-700 font-semibold" : ""}>Out-of-City</span>
+                              </div>
+                            }
+                          />
+                        </Tabs>
+                      </div>
+                    )}
                     <PaymentAdjustmentsFields
                       orderType={order.type}
+                      deliveryZone={deliveryZone}
                       deliveryChargeAmount={deliveryChargeAmount}
                       deliveryChargeError={deliveryChargeError}
                       onDeliveryChargeChange={setDeliveryChargeAmount}

@@ -6,7 +6,7 @@ import { Button } from "@heroui/button"
 import { Kbd } from "@heroui/kbd"
 import { Divider } from "@heroui/divider"
 import { Chip } from "@heroui/chip"
-import { ShoppingCart, CreditCard, Storefront, Package, Truck } from "@phosphor-icons/react"
+import { ShoppingCart, CreditCard, Storefront, Package, Truck, MapPinArea, CheckCircle } from "@phosphor-icons/react"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { OrderItemsList } from "../shared/OrderItemsList"
@@ -138,6 +138,31 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
                 <div className="md:col-span-2">
                   <p className="text-xs text-default-500 mb-1">Delivery Address</p>
                   <p className="font-semibold text-sm whitespace-pre-line">{deliveryAddress}</p>
+                </div>
+              )}
+
+              {orderCreation.orderType === 'DELIVERY' && (
+                <div>
+                  <p className="text-xs text-default-500 mb-1">Delivery Zone</p>
+                  {orderCreation.deliveryZone === 'IN_CITY' ? (
+                    <Chip
+                      startContent={<CheckCircle size={14} weight="fill" />}
+                      variant="flat"
+                      color="success"
+                      size="sm"
+                    >
+                      In-City — Free Delivery
+                    </Chip>
+                  ) : (
+                    <Chip
+                      startContent={<MapPinArea size={14} weight="duotone" />}
+                      variant="flat"
+                      color="warning"
+                      size="sm"
+                    >
+                      Out-of-City
+                    </Chip>
+                  )}
                 </div>
               )}
 

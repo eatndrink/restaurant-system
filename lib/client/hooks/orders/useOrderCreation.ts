@@ -5,7 +5,7 @@ import type { OrderItem } from '@/lib/shared/types/order.types'
 
 import { useState, useMemo } from 'react'
 
-import { OrderType } from '@/lib/shared/types/order.types'
+import { OrderType, type DeliveryZone } from '@/lib/shared/types/order.types'
 import { toast } from '@/lib/client/toast'
 import { logger } from '@/lib/shared/utils/logger'
 import { calculateOrderPricing } from '@/lib/shared/utils/order-pricing'
@@ -24,6 +24,7 @@ export interface OrderCreationState {
 
   // Order data
   orderType: OrderType
+  deliveryZone: DeliveryZone
   customerName: string
   customerPhone: string
   customerAddress: string
@@ -41,6 +42,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
     currentStep: 1,
     completedSteps: new Set(),
     orderType: 'DINE_IN',
+    deliveryZone: 'IN_CITY',
     customerName: '',
     customerPhone: '',
     customerAddress: '',
@@ -147,7 +149,20 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
 
   // Actions
   const setOrderType = (type: OrderType) => {
-    setState((prev) => ({ ...prev, orderType: type }))
+    setState((prev) => ({
+      ...prev,
+      orderType: type,
+      deliveryZone: 'IN_CITY',
+      deliveryCharge: '',
+    }))
+  }
+
+  const setDeliveryZone = (zone: DeliveryZone) => {
+    setState((prev) => ({
+      ...prev,
+      deliveryZone: zone,
+      deliveryCharge: zone === 'IN_CITY' ? '' : prev.deliveryCharge,
+    }))
   }
 
   const setCustomerName = (name: string) => {
@@ -260,6 +275,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
       currentStep: 1,
       completedSteps: new Set(),
       orderType: 'DINE_IN',
+      deliveryZone: 'IN_CITY',
       customerName: '',
       customerPhone: '',
       customerAddress: '',
@@ -333,6 +349,7 @@ export function useOrderCreation(tenantSettings?: { taxRate: number; serviceChar
 
     // Actions
     setOrderType,
+    setDeliveryZone,
     setCustomerName,
     setCustomerPhone,
     setCustomerAddress,

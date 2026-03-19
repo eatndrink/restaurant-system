@@ -46,7 +46,8 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
     ? orderCreation.customerAddress.trim()
     : ''
   const canApplyDiscount = hasPermission('orders.update')
-  const showAdjustments = orderCreation.orderType === 'DELIVERY' || canApplyDiscount
+  const isOutOfCity = orderCreation.deliveryZone === 'OUT_OF_CITY'
+  const showAdjustments = (orderCreation.orderType === 'DELIVERY' && isOutOfCity) || canApplyDiscount
 
   const createOrderWithPaymentMutation = useCreateOrderWithPayment()
 
@@ -69,10 +70,10 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
   const deliveryChargeValidationError = getDeliveryChargeValidationError({
     orderType: orderCreation.orderType,
     deliveryCharge: orderCreation.deliveryChargeAmount,
-    required: orderCreation.orderType === 'DELIVERY'
+    required: orderCreation.orderType === 'DELIVERY' && isOutOfCity
   })
   const shouldShowDeliveryChargeError =
-    orderCreation.orderType === 'DELIVERY' &&
+    orderCreation.orderType === 'DELIVERY' && isOutOfCity &&
     (hasAttemptedSubmit || orderCreation.deliveryCharge.trim().length > 0 || orderCreation.deliveryChargeAmount > 0)
   const deliveryChargeError = shouldShowDeliveryChargeError ? deliveryChargeValidationError : null
   const cashCents = amountToCents(cashAmount)
@@ -397,7 +398,7 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
                       <p className="text-xs text-default-500">Delivery charge and discount stay hidden until needed.</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {orderCreation.orderType === 'DELIVERY' && pricing.deliveryCharge === 0 && (
+                      {orderCreation.orderType === 'DELIVERY' && isOutOfCity && pricing.deliveryCharge === 0 && (
                         <Chip size="sm" variant="flat" color="warning">
                           Delivery required
                         </Chip>
@@ -418,9 +419,10 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
               >
                 <PaymentAdjustmentsFields
                   orderType={orderCreation.orderType}
+                  deliveryZone={orderCreation.deliveryZone}
                   deliveryChargeAmount={orderCreation.deliveryCharge}
                   deliveryChargeError={deliveryChargeError}
-                  onDeliveryChargeChange={orderCreation.orderType === 'DELIVERY' ? orderCreation.setDeliveryCharge : undefined}
+                  onDeliveryChargeChange={orderCreation.orderType === 'DELIVERY' && isOutOfCity ? orderCreation.setDeliveryCharge : undefined}
                   showDiscount={canApplyDiscount}
                   discountAmount={discountAmount}
                   discountReason={discountReason}

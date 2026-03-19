@@ -1,4 +1,5 @@
 export type OrderType = "DINE_IN" | "TAKEAWAY" | "DELIVERY"
+export type DeliveryZone = "IN_CITY" | "OUT_OF_CITY"
 export type OrderStatus = "CONFIRMED" | "PREPARING" | "READY" | "SERVED" | "COMPLETED" | "CANCELLED"
 export type OrderStatusFilter = OrderStatus | "all"
 export type OrderSortOption = "latest" | "oldest" | "type"
