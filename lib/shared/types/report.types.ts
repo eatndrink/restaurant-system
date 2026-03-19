@@ -109,11 +109,25 @@ export interface ProductReportResponse {
 
 // ── Financial Summary report (Phase 3) ─────────────────────────────
 
+export interface SparkDataPoint {
+  label: string;
+  value: number;
+}
+
 export interface PLSummary {
   totalIncome: number;
   totalExpenses: number;
   netProfitLoss: number;
   profitMargin: number;
+  dailyIncomeSpark: SparkDataPoint[];
+  dailyExpenseSpark: SparkDataPoint[];
+}
+
+export interface PLComparison {
+  incomeChange: number;
+  expenseChange: number;
+  netChange: number;
+  profitMarginChange: number;
 }
 
 export interface PLTrendPoint {
@@ -140,6 +154,7 @@ export interface DailyCashFlowEntry {
 export interface FinancialReportResponse {
   period: ReportDateRange;
   summary: PLSummary;
+  comparison: PLComparison;
   trend: PLTrendPoint[];
   expenseBreakdown: ExpenseCategoryBreakdown[];
   dailyCashFlow: DailyCashFlowEntry[];

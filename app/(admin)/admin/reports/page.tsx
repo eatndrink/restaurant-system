@@ -6,7 +6,6 @@ import type { ReportPeriod } from '@/lib/shared/types'
 
 import { useState, useEffect } from 'react'
 import { Tab, Tabs } from '@heroui/tabs'
-import { Card } from '@heroui/card'
 import { Select, SelectItem } from '@heroui/select'
 import {
   ChartBarIcon,
@@ -17,10 +16,11 @@ import {
 
 import { useAuthStore } from '@/lib/client/stores/auth.store'
 import { useTenants } from '@/lib/client/queries/tenant.query'
-import { useSalesReport, useProductReport } from '@/lib/client/queries/report.query'
+import { useSalesReport, useProductReport, useFinancialReport } from '@/lib/client/queries/report.query'
 import { ReportDateFilter, getPresetRange } from '@/components/admin/reports/ReportDateFilter'
 import { SalesReport } from '@/components/admin/reports/SalesReport'
 import { ProductReport } from '@/components/admin/reports/ProductReport'
+import { FinancialReport } from '@/components/admin/reports/FinancialReport'
 
 function dateValueToString(dv: DateValue): string {
   return dv.toString()
@@ -70,6 +70,16 @@ export default function ReportsPage() {
       ...(resolvedTenantId ? { tenantId: resolvedTenantId } : {}),
     },
     activeTab === 'products' && (isSuper ? !!selectedTenantId : true)
+  )
+
+  const financialQuery = useFinancialReport(
+    {
+      period,
+      startDate: period === 'custom' ? startDate : undefined,
+      endDate: period === 'custom' ? endDate : undefined,
+      ...(resolvedTenantId ? { tenantId: resolvedTenantId } : {}),
+    },
+    activeTab === 'financial' && (isSuper ? !!selectedTenantId : true)
   )
 
   return (
@@ -168,13 +178,11 @@ export default function ReportsPage() {
           }
         >
           <div className="pt-4">
-            <Card className="p-12 text-center border border-transparent dark:border-default-100">
-              <CurrencyDollarIcon size={48} weight="duotone" className="mx-auto mb-3 text-default-300" />
-              <p className="text-lg font-medium text-default-600">Financial Summary</p>
-              <p className="mt-1 text-sm text-default-400">
-                P&L summary, expense breakdown, and cash flow analysis — coming soon.
-              </p>
-            </Card>
+            <FinancialReport
+              data={financialQuery.data}
+              isLoading={financialQuery.isLoading}
+              period={period}
+            />
           </div>
         </Tab>
       </Tabs>

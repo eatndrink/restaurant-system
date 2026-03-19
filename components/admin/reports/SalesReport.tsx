@@ -24,11 +24,11 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
-    PieChart,
-    Pie,
-    Cell,
+    RadialBarChart,
+    RadialBar,
     BarChart,
     Bar,
+    Cell,
 } from 'recharts'
 
 import { ORDER_TYPE_LABELS } from '@/lib/shared/constants/order.constants'
@@ -84,17 +84,17 @@ function ChartTooltip({ active, payload, label, formatter }: {
     const fmt = formatter ?? formatCurrency
 
     return (
-        <div className="rounded-medium bg-background border-default-200 flex flex-col gap-1 border px-3 py-2 shadow-small">
-            {label && <span className="text-default-500 text-tiny font-medium">{label}</span>}
+        <div className="flex flex-col gap-1 px-3 py-2 border rounded-medium bg-background border-default-200 shadow-small">
+            {label && <span className="font-medium text-default-500 text-tiny">{label}</span>}
             {payload.map((entry, i) => (
                 <div key={i} className="flex items-center gap-2">
                     <span
-                        className="h-2 w-2 flex-none rounded-full"
+                        className="flex-none w-2 h-2 rounded-full"
                         style={{ backgroundColor: entry.color }}
                     />
-                    <div className="text-default-700 flex w-full items-center justify-between gap-x-2 text-xs">
+                    <div className="flex items-center justify-between w-full text-xs text-default-700 gap-x-2">
                         <span className="text-default-500">{entry.name}</span>
-                        <span className="text-default-700 font-mono font-medium">
+                        <span className="font-mono font-medium text-default-700">
                             {fmt(entry.value)}
                         </span>
                     </div>
@@ -112,14 +112,14 @@ function KpiCard({ title, value, icon }: {
     icon: React.ReactNode
 }) {
     return (
-        <Card className="dark:border-default-100 border border-transparent">
+        <Card className="border border-transparent dark:border-default-100">
             <div className="flex items-center gap-3 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-default-100">
+                <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-default-100">
                     {icon}
                 </div>
                 <div className="flex flex-col gap-y-1">
-                    <dt className="text-small text-default-500 font-medium">{title}</dt>
-                    <dd className="text-default-700 text-2xl font-semibold">{value}</dd>
+                    <dt className="font-medium text-small text-default-500">{title}</dt>
+                    <dd className="text-2xl font-semibold text-default-700">{value}</dd>
                 </div>
             </div>
         </Card>
@@ -135,7 +135,7 @@ function ChartCard({ title, children, className }: {
 }) {
     return (
         <Card className={`dark:border-default-100 border border-transparent p-4 ${className ?? ''}`}>
-            <h3 className="text-small text-default-500 mb-3 font-medium">{title}</h3>
+            <h3 className="mb-3 font-medium text-small text-default-500">{title}</h3>
             {children}
         </Card>
     )
@@ -160,11 +160,11 @@ export function SalesReport({ data, isLoading }: SalesReportProps) {
     if (!data || data.kpis.totalOrders === 0) {
         return (
             <div className="flex flex-col items-center justify-center gap-3 py-16">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-default-100">
+                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-default-100">
                     <ChartBarIcon size={32} className="text-default-400" weight="duotone" />
                 </div>
                 <div className="text-center">
-                    <p className="text-default-700 font-medium">No data available</p>
+                    <p className="font-medium text-default-700">No data available</p>
                     <p className="text-default-400 text-small">
                         There are no orders for the selected period.
                     </p>
@@ -275,51 +275,57 @@ export function SalesReport({ data, isLoading }: SalesReportProps) {
 
                 <ChartCard title="Orders by Type">
                     {ordersByType.length > 0 ? (
-                        <div className="flex h-full flex-col items-center gap-4">
+                        <div className="flex flex-col items-center h-full gap-4">
                             <ResponsiveContainer
                                 className="[&_.recharts-surface]:outline-hidden"
                                 width="100%"
-                                height={180}
+                                height={200}
                             >
-                                <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                                    <Tooltip
-                                        content={({ active, payload }) => (
-                                            <ChartTooltip
-                                                active={active}
-                                                payload={payload?.map((p) => ({
-                                                    name: ORDER_TYPE_LABELS[p.name as keyof typeof ORDER_TYPE_LABELS] ?? p.name,
-                                                    value: p.value as number,
-                                                    color: p.payload.fill,
-                                                }))}
-                                                formatter={(v) => `${v} orders`}
-                                            />
-                                        )}
-                                        cursor={false}
-                                    />
-                                    <Pie
-                                        data={ordersByType.map((item) => ({
+                                <RadialBarChart
+                                    innerRadius="20%"
+                                    outerRadius="90%"
+                                    data={(() => {
+                                        const total = ordersByType.reduce((s, i) => s + i.count, 0)
+                                        return ordersByType.map((item, index) => ({
                                             name: item.type,
-                                            value: item.count,
-                                        }))}
+                                            value: total > 0 ? Math.round((item.count / total) * 100) : 0,
+                                            count: item.count,
+                                            fill: ORDER_TYPE_COLORS[index % ORDER_TYPE_COLORS.length],
+                                        })).reverse()
+                                    })()}
+                                    startAngle={90}
+                                    endAngle={-270}
+                                    barSize={12}
+                                >
+                                    <RadialBar
+                                        background={{ fill: 'hsl(var(--heroui-default-100))' }}
                                         dataKey="value"
-                                        nameKey="name"
-                                        innerRadius="60%"
-                                        paddingAngle={3}
-                                        strokeWidth={0}
+                                        cornerRadius={6}
                                         animationDuration={1000}
                                         animationEasing="ease"
-                                    >
-                                        {ordersByType.map((_, index) => (
-                                            <Cell
-                                                key={`cell-${index}`}
-                                                fill={ORDER_TYPE_COLORS[index % ORDER_TYPE_COLORS.length]}
-                                            />
-                                        ))}
-                                    </Pie>
-                                </PieChart>
+                                    />
+                                    <Tooltip
+                                        content={({ active, payload }) => {
+                                            if (!active || !payload?.length) return null
+                                            const d = payload[0].payload
+                                            return (
+                                                <ChartTooltip
+                                                    active={active}
+                                                    payload={[{
+                                                        name: ORDER_TYPE_LABELS[d.name as keyof typeof ORDER_TYPE_LABELS] ?? d.name,
+                                                        value: d.count,
+                                                        color: d.fill,
+                                                    }]}
+                                                    formatter={(v) => `${v} orders`}
+                                                />
+                                            )
+                                        }}
+                                        cursor={false}
+                                    />
+                                </RadialBarChart>
                             </ResponsiveContainer>
 
-                            <div className="text-tiny text-default-500 flex w-full flex-col gap-3 px-2">
+                            <div className="flex flex-col w-full gap-3 px-2 text-tiny text-default-500">
                                 {ordersByType.map((item, index) => {
                                     const total = ordersByType.reduce((s, i) => s + i.count, 0)
                                     const pct = total > 0 ? Math.round((item.count / total) * 100) : 0
@@ -337,7 +343,7 @@ export function SalesReport({ data, isLoading }: SalesReportProps) {
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-default-700 font-mono font-medium">
+                                                <span className="font-mono font-medium text-default-700">
                                                     {item.count}
                                                 </span>
                                                 <Chip size="sm" variant="flat" radius="sm" classNames={{ content: 'text-[0.6rem] font-medium' }}>

@@ -110,4 +110,44 @@ export const reportController = {
       );
     }
   },
+
+  async getFinancialReport(
+    queryParams: ReportQueryInput,
+    context: AuthContext,
+  ) {
+    try {
+      const tenantId =
+        context.tenantId ||
+        (context.isSuperAdmin ? queryParams.tenantId : null);
+
+      if (!tenantId) {
+        return NextResponse.json(
+          createApiError(
+            "Tenant context required. Super admins must select an outlet.",
+          ),
+          { status: 400 },
+        );
+      }
+
+      const tenantSettings = context.tenantId
+        ? context.tenantSettings
+        : await tenantService.getTenantSettings(tenantId);
+
+      const result = await reportService.getFinancialReport(
+        tenantId,
+        queryParams,
+        tenantSettings,
+      );
+
+      return NextResponse.json(
+        createApiResponse(result, "Financial report retrieved successfully"),
+      );
+    } catch (error) {
+      return handleControllerError(
+        error,
+        "Failed to retrieve financial report",
+        500,
+      );
+    }
+  },
 };

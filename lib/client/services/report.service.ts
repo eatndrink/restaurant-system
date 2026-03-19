@@ -1,6 +1,7 @@
 import type {
   SalesReportResponse,
   ProductReportResponse,
+  FinancialReportResponse,
   ReportPeriod,
 } from "@/lib/shared/types";
 
@@ -44,6 +45,22 @@ export const reportService = {
 
     const response = await apiClient.get(
       `${API_ROUTES.REPORTS.PRODUCTS}?${searchParams.toString()}`,
+    );
+    return response.data;
+  },
+
+  async getFinancialReport(
+    params: SalesReportParams,
+  ): Promise<FinancialReportResponse> {
+    const searchParams = new URLSearchParams();
+    searchParams.set("period", params.period);
+    if (params.startDate) searchParams.set("startDate", params.startDate);
+    if (params.endDate) searchParams.set("endDate", params.endDate);
+    if (params.granularity) searchParams.set("granularity", params.granularity);
+    if (params.tenantId) searchParams.set("tenantId", params.tenantId);
+
+    const response = await apiClient.get(
+      `${API_ROUTES.REPORTS.FINANCIAL}?${searchParams.toString()}`,
     );
     return response.data;
   },

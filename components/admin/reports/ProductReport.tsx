@@ -25,8 +25,8 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
-    PieChart,
-    Pie,
+    RadialBarChart,
+    RadialBar,
     Cell,
 } from 'recharts'
 
@@ -374,50 +374,53 @@ export function ProductReport({ data, isLoading }: ProductReportProps) {
                     )}
                 </ChartCard>
 
-                {/* Category Donut */}
+                {/* Category Rings */}
                 <ChartCard title="Category Revenue">
                     {categoryBreakdown.length > 0 ? (
                         <div className="flex h-full flex-col items-center gap-4">
                             <ResponsiveContainer
                                 className="[&_.recharts-surface]:outline-hidden"
                                 width="100%"
-                                height={180}
+                                height={200}
                             >
-                                <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                                    <Tooltip
-                                        content={({ active, payload }) => (
-                                            <ChartTooltip
-                                                active={active}
-                                                payload={payload?.map((p) => ({
-                                                    name: String(p.name),
-                                                    value: p.value as number,
-                                                    color: p.payload.fill,
-                                                }))}
-                                            />
-                                        )}
-                                        cursor={false}
-                                    />
-                                    <Pie
-                                        data={categoryBreakdown.map((item) => ({
-                                            name: item.categoryName,
-                                            value: item.revenue,
-                                        }))}
+                                <RadialBarChart
+                                    innerRadius="20%"
+                                    outerRadius="90%"
+                                    data={categoryBreakdown.map((item, index) => ({
+                                        name: item.categoryName,
+                                        value: item.percentage,
+                                        revenue: item.revenue,
+                                        fill: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
+                                    })).reverse()}
+                                    startAngle={90}
+                                    endAngle={-270}
+                                    barSize={10}
+                                >
+                                    <RadialBar
+                                        background={{ fill: 'hsl(var(--heroui-default-100))' }}
                                         dataKey="value"
-                                        nameKey="name"
-                                        innerRadius="60%"
-                                        paddingAngle={3}
-                                        strokeWidth={0}
+                                        cornerRadius={5}
                                         animationDuration={1000}
                                         animationEasing="ease"
-                                    >
-                                        {categoryBreakdown.map((_, index) => (
-                                            <Cell
-                                                key={`cell-${index}`}
-                                                fill={CATEGORY_COLORS[index % CATEGORY_COLORS.length]}
-                                            />
-                                        ))}
-                                    </Pie>
-                                </PieChart>
+                                    />
+                                    <Tooltip
+                                        content={({ active, payload }) => {
+                                            if (!active || !payload?.length) return null
+                                            const d = payload[0].payload
+                                            return (
+                                                <ChartTooltip
+                                                    active={active}
+                                                    payload={[{
+                                                        name: d.name,
+                                                        value: d.revenue,
+                                                        color: d.fill,
+                                                    }]}
+                                                />
+                                            )
+                                        }}
+                                        cursor={false}
+                                    />
+                                </RadialBarChart>
                             </ResponsiveContainer>
 
                             <div className="text-tiny text-default-500 flex w-full flex-col gap-3 px-2">
