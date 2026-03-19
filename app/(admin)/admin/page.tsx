@@ -1,232 +1,158 @@
 'use client'
 
-import Link from 'next/link'
-import { Card, CardBody } from '@heroui/card'
-import { Button } from '@heroui/button'
+import { Tab, Tabs } from '@heroui/tabs'
+import { Select, SelectItem } from '@heroui/select'
 import {
-  UsersIcon as Users,
-  ShieldIcon as Shield,
-  BuildingsIcon as Building2,
-  ChartBarIcon as BarChart3,
-  ShoppingCartIcon as ShoppingCart,
-  GearIcon as Settings
+  ChartBarIcon,
+  ShoppingBagIcon,
+  CurrencyDollarIcon,
+  StorefrontIcon,
 } from '@phosphor-icons/react'
 
-import { ROUTES } from '@/lib/shared/constants/routes'
-import { PermissionGate } from '@/components/auth/PermissionGate'
 import { useAuthStore } from '@/lib/client/stores/auth.store'
+import { useAnalyticsPage, useProductAnalytics } from '@/lib/client/hooks/analytics'
+import { AnalyticsDateFilter } from '@/components/admin/analytics/AnalyticsDateFilter'
+import { SalesAnalytics } from '@/components/admin/analytics/sales'
+import { ProductAnalytics } from '@/components/admin/analytics/product'
+import { FinancialAnalytics } from '@/components/admin/analytics/financial'
 
 export default function AdminDashboard() {
   const { user, isSuperAdmin } = useAuthStore()
 
-  const dashboardCards = [
-    {
-      title: 'User Management',
-      description: 'Manage employees and their roles',
-      icon: Users,
-      href: ROUTES.ADMIN.USERS,
-      color: 'primary',
-      permission: 'users.read'
-    },
-    {
-      title: 'Role Management',
-      description: 'Configure roles and permissions',
-      icon: Shield,
-      href: ROUTES.ADMIN.ROLES,
-      color: 'secondary',
-      permission: 'roles.read'
-    },
-    {
-      title: 'Outlet Management',
-      description: 'Manage restaurant outlets',
-      icon: Building2,
-      href: '/admin/tenants',
-      color: 'success',
-      permission: 'outlets.manage',
-      superAdminOnly: true
-    },
-    {
-      title: 'Reports & Analytics',
-      description: 'View sales and performance reports',
-      icon: BarChart3,
-      href: '/admin/reports',
-      color: 'warning',
-      permission: 'reports.read'
-    },
-    {
-      title: 'POS System',
-      description: 'Access the point of sale interface',
-      icon: ShoppingCart,
-      href: '/pos',
-      color: 'danger',
-      permission: 'orders.create'
-    },
-    {
-      title: 'System Settings',
-      description: 'Configure system preferences',
-      icon: Settings,
-      href: '/admin/settings',
-      color: 'default',
-      permission: 'settings.read'
-    }
-  ]
+  const {
+    isSuper,
+    selectedTenantId,
+    setSelectedTenantId,
+    tenantsQuery,
+    activeTab,
+    setActiveTab,
+    period,
+    setPeriod,
+    dateRange,
+    setDateRange,
+    salesQuery,
+    productQuery,
+    financialQuery,
+  } = useAnalyticsPage()
+
+  const { rankMode, setRankMode } = useProductAnalytics()
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Welcome Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-2xl font-bold">
             Welcome back, {user?.name}!
           </h1>
-          <p className="text-default-500 mt-1">
+          <p className="mt-1 text-default-500">
             {isSuperAdmin() ?
-              'Super Administrator Dashboard - Full System Access' :
+              'Super Administrator Dashboard' :
               `${user?.roles?.[0]?.name || 'User'} Dashboard`
             }
           </p>
         </div>
 
-        {isSuperAdmin() && (
-          <div className="px-3 py-1 bg-warning-100 text-warning-800 rounded-full text-sm font-medium">
-            Super Admin
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {isSuperAdmin() && (
+            <div className="px-3 py-1 text-sm font-medium rounded-full bg-warning-100 text-warning-800">
+              Super Admin
+            </div>
+          )}
+
+          {isSuper && (
+            <Select
+              aria-label="Select outlet"
+              placeholder="Select outlet"
+              size="sm"
+              radius="lg"
+              variant="flat"
+              selectedKeys={selectedTenantId ? [selectedTenantId] : []}
+              onSelectionChange={(keys) => {
+                const key = Array.from(keys)[0] as string
+                if (key) setSelectedTenantId(key)
+              }}
+              isLoading={tenantsQuery.isLoading}
+              startContent={<StorefrontIcon size={16} weight="duotone" className="text-default-400" />}
+              className="w-56"
+              classNames={{ trigger: 'dark:border-default-100 border border-transparent' }}
+            >
+              {(tenantsQuery.data?.tenants ?? []).map((tenant) => (
+                <SelectItem key={tenant.id}>{tenant.name}</SelectItem>
+              ))}
+            </Select>
+          )}
+        </div>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardBody className="text-center">
-            <div className="text-2xl font-bold text-primary">
-              {user?.tenant ? '1' : 'All'}
-            </div>
-            <div className="text-sm text-default-500">
-              Active {user?.tenant ? 'Outlet' : 'Outlets'}
-            </div>
-          </CardBody>
-        </Card>
+      <AnalyticsDateFilter
+        period={period}
+        dateRange={dateRange}
+        onPeriodChange={setPeriod}
+        onDateRangeChange={setDateRange}
+      />
 
-        <Card>
-          <CardBody className="text-center">
-            <div className="text-2xl font-bold text-success">
-              {user?.roles?.length || 0}
+      <Tabs
+        aria-label="Analytics sections"
+        selectedKey={activeTab}
+        onSelectionChange={(key) => setActiveTab(key as string)}
+        color="primary"
+        variant="solid"
+      >
+        <Tab
+          key="sales"
+          title={
+            <div className="flex items-center gap-2">
+              <ChartBarIcon size={18} weight="duotone" />
+              <span>Sales & Revenue</span>
             </div>
-            <div className="text-sm text-default-500">
-              Assigned Roles
-            </div>
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardBody className="text-center">
-            <div className="text-2xl font-bold text-warning">
-              {user?.roles?.[0]?.permissions?.length || 0}
-            </div>
-            <div className="text-sm text-default-500">
-              Available Permissions
-            </div>
-          </CardBody>
-        </Card>
-      </div>
-
-      {/* Management Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {dashboardCards.map((card) => {
-          if (card.superAdminOnly && !isSuperAdmin()) {
-            return null
           }
-
-          return (
-            <PermissionGate key={card.title} permission={card.permission as any}>
-              <Card
-                isPressable
-                as={Link}
-                href={card.href}
-                className="hover:scale-105 transition-transform"
-              >
-                <CardBody className="flex flex-col items-center text-center p-6 space-y-4">
-                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center bg-${card.color}/10`}>
-                    <card.icon size={32} className={`text-${card.color}`} />
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-lg font-semibold">{card.title}</h3>
-                    <p className="text-sm text-default-500">{card.description}</p>
-                  </div>
-                  <Button
-                    color={card.color as any}
-                    variant="flat"
-                    size="sm"
-                    className="w-full"
-                  >
-                    Access
-                  </Button>
-                </CardBody>
-              </Card>
-            </PermissionGate>
-          )
-        })}
-      </div>
-
-      {/* Recent Activity / Quick Actions */}
-      <Card>
-        <CardBody className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <PermissionGate permission="users.create">
-              <Button
-                as={Link}
-                href={ROUTES.ADMIN.USERS}
-                variant="flat"
-                color="primary"
-                startContent={<Users size={20} />}
-                className="justify-start"
-              >
-                Manage Users
-              </Button>
-            </PermissionGate>
-
-            <PermissionGate permission="roles.create">
-              <Button
-                as={Link}
-                href={ROUTES.ADMIN.ROLES}
-                variant="flat"
-                color="secondary"
-                startContent={<Shield size={20} />}
-                className="justify-start"
-              >
-                Manage Roles
-              </Button>
-            </PermissionGate>
-
-            <PermissionGate permission="orders.create">
-              <Button
-                as={Link}
-                href={ROUTES.POS.DASHBOARD}
-                variant="flat"
-                color="success"
-                startContent={<ShoppingCart size={20} />}
-                className="justify-start"
-              >
-                Open POS
-              </Button>
-            </PermissionGate>
-
-            <PermissionGate permission="reports.read">
-              <Button
-                as={Link}
-                href={ROUTES.ADMIN.REPORTS}
-                variant="flat"
-                color="warning"
-                startContent={<BarChart3 size={20} />}
-                className="justify-start"
-              >
-                View Reports
-              </Button>
-            </PermissionGate>
+        >
+          <div className="pt-4">
+            <SalesAnalytics
+              data={salesQuery.data}
+              isLoading={salesQuery.isLoading}
+            />
           </div>
-        </CardBody>
-      </Card>
+        </Tab>
+
+        <Tab
+          key="products"
+          title={
+            <div className="flex items-center gap-2">
+              <ShoppingBagIcon size={18} weight="duotone" />
+              <span>Product Performance</span>
+            </div>
+          }
+        >
+          <div className="pt-4">
+            <ProductAnalytics
+              data={productQuery.data}
+              isLoading={productQuery.isLoading}
+              rankMode={rankMode}
+              onRankModeChange={setRankMode}
+            />
+          </div>
+        </Tab>
+
+        <Tab
+          key="financial"
+          title={
+            <div className="flex items-center gap-2">
+              <CurrencyDollarIcon size={18} weight="duotone" />
+              <span>Financial Summary</span>
+            </div>
+          }
+        >
+          <div className="pt-4">
+            <FinancialAnalytics
+              data={financialQuery.data}
+              isLoading={financialQuery.isLoading}
+              period={period}
+            />
+          </div>
+        </Tab>
+      </Tabs>
     </div>
   )
 }

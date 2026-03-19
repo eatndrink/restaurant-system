@@ -121,10 +121,10 @@ export const API_ROUTES = {
   CASH_BOOK: "/cash-book",
   DASHBOARD: "/dashboard",
   WORKFLOW: "/workflow",
-  REPORTS: {
-    SALES: "/reports/sales",
-    PRODUCTS: "/reports/products",
-    FINANCIAL: "/reports/financial",
+  ANALYTICS: {
+    SALES: "/analytics/sales",
+    PRODUCTS: "/analytics/products",
+    FINANCIAL: "/analytics/financial",
   },
 } as const;
 

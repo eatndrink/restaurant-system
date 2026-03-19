@@ -1,1 +1,0 @@
-export { ProductReport } from "./ProductReport";
