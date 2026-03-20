@@ -29,12 +29,18 @@ export async function getProductAnalytics(
   );
   const granularity = resolveGranularity(query.period, query.granularity);
 
+  const sessions = await prisma.businessSession.findMany({
+    where: { tenantId, openedAt: { gte: start, lte: end } },
+    select: { id: true },
+  });
+  const sessionIds = sessions.map((s) => s.id);
+
   const [topSellers, bottomSellers, categoryBreakdown, productKpiData] =
     await Promise.all([
-      getTopSellers(tenantId, start, end, 10),
-      getBottomSellers(tenantId, start, end, 5),
-      getCategoryBreakdown(tenantId, start, end),
-      getProductKpiData(tenantId, start, end),
+      getTopSellers(tenantId, sessionIds, start, end, 10),
+      getBottomSellers(tenantId, sessionIds, start, end, 5),
+      getCategoryBreakdown(tenantId, sessionIds, start, end),
+      getProductKpiData(tenantId, sessionIds, start, end),
     ]);
 
   const topCategory =
@@ -83,9 +89,15 @@ interface ProductKpiDataResult {
 
 async function getProductKpiData(
   tenantId: string,
+  sessionIds: string[],
   start: Date,
   end: Date,
 ): Promise<ProductKpiDataResult> {
+  const sessionFilter =
+    sessionIds.length > 0
+      ? `AND (o."sessionId" = ANY($4::text[]) OR (o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3))`
+      : `AND o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3`;
+
   const rows = await prisma.$queryRawUnsafe<
     Array<{
       total_items: bigint;
@@ -100,12 +112,12 @@ async function getProductKpiData(
      FROM order_items oi
      JOIN orders o ON o.id = oi."orderId"
      WHERE o."tenantId" = $1
-       AND o."createdAt" >= $2
-       AND o."createdAt" <= $3
-       AND o.status != 'CANCELLED'`,
+       AND o.status != 'CANCELLED'
+       ${sessionFilter}`,
     tenantId,
     start,
     end,
+    ...(sessionIds.length > 0 ? [sessionIds] : []),
   );
 
   const row = rows[0];
@@ -119,10 +131,16 @@ async function getProductKpiData(
 
 async function getTopSellers(
   tenantId: string,
+  sessionIds: string[],
   start: Date,
   end: Date,
   limit: number,
 ): Promise<TopSellerItem[]> {
+  const sessionFilter =
+    sessionIds.length > 0
+      ? `AND (o."sessionId" = ANY($5::text[]) OR (o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3))`
+      : `AND o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3`;
+
   const rows = await prisma.$queryRawUnsafe<
     Array<{
       product_name: string;
@@ -147,9 +165,8 @@ async function getTopSellers(
      LEFT JOIN product_variants pv ON pv.id = oi."productVariantId"
      LEFT JOIN products p ON p.id = pv."productId"
      WHERE o."tenantId" = $1
-       AND o."createdAt" >= $2
-       AND o."createdAt" <= $3
        AND o.status != 'CANCELLED'
+       ${sessionFilter}
      GROUP BY oi."productName", oi."variantName", pv."costPrice", p.image
      ORDER BY quantity DESC
      LIMIT $4`,
@@ -157,6 +174,7 @@ async function getTopSellers(
     start,
     end,
     limit,
+    ...(sessionIds.length > 0 ? [sessionIds] : []),
   );
 
   return rows.map((row, index) => ({
@@ -178,10 +196,16 @@ async function getTopSellers(
 
 async function getBottomSellers(
   tenantId: string,
+  sessionIds: string[],
   start: Date,
   end: Date,
   limit: number,
 ): Promise<BottomSellerItem[]> {
+  const sessionFilter =
+    sessionIds.length > 0
+      ? `AND (o."sessionId" = ANY($5::text[]) OR (o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3))`
+      : `AND o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3`;
+
   const rows = await prisma.$queryRawUnsafe<
     Array<{
       product_name: string;
@@ -198,9 +222,8 @@ async function getBottomSellers(
      FROM order_items oi
      JOIN orders o ON o.id = oi."orderId"
      WHERE o."tenantId" = $1
-       AND o."createdAt" >= $2
-       AND o."createdAt" <= $3
        AND o.status != 'CANCELLED'
+       ${sessionFilter}
      GROUP BY oi."productName", oi."variantName"
      HAVING SUM(oi.quantity) > 0
      ORDER BY quantity ASC
@@ -209,6 +232,7 @@ async function getBottomSellers(
     start,
     end,
     limit,
+    ...(sessionIds.length > 0 ? [sessionIds] : []),
   );
 
   return rows.map((row) => ({
@@ -221,9 +245,15 @@ async function getBottomSellers(
 
 async function getCategoryBreakdown(
   tenantId: string,
+  sessionIds: string[],
   start: Date,
   end: Date,
 ): Promise<CategoryRevenue[]> {
+  const sessionFilter =
+    sessionIds.length > 0
+      ? `AND (o."sessionId" = ANY($4::text[]) OR (o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3))`
+      : `AND o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3`;
+
   const rows = await prisma.$queryRawUnsafe<
     Array<{
       category_name: string;
@@ -241,14 +271,14 @@ async function getCategoryBreakdown(
      LEFT JOIN products p ON p.id = pv."productId"
      LEFT JOIN categories c ON c.id = p."categoryId"
      WHERE o."tenantId" = $1
-       AND o."createdAt" >= $2
-       AND o."createdAt" <= $3
        AND o.status != 'CANCELLED'
+       ${sessionFilter}
      GROUP BY c.name
      ORDER BY revenue DESC`,
     tenantId,
     start,
     end,
+    ...(sessionIds.length > 0 ? [sessionIds] : []),
   );
 
   const totalRevenue = rows.reduce((sum, r) => sum + r.revenue, 0);

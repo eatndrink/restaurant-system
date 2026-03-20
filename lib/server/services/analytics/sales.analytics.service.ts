@@ -36,19 +36,21 @@ export async function getSalesAnalytics(
   );
   const granularity = resolveGranularity(query.period, query.granularity);
 
-  const baseWhere = {
-    tenantId,
-    createdAt: { gte: start, lte: end },
-    status: { not: "CANCELLED" as const },
-  };
+  const sessions = await prisma.businessSession.findMany({
+    where: { tenantId, openedAt: { gte: start, lte: end } },
+    select: { id: true },
+  });
+  const sessionIds = sessions.map((s) => s.id);
+
+  const orderScope = buildOrderScope(tenantId, sessionIds, start, end);
 
   const [orderAggregates, ordersByType, paymentRows, revenueTrend, peakHours] =
     await Promise.all([
-      getOrderAggregates(baseWhere),
-      getOrdersByType(baseWhere),
-      getPaymentBreakdown(baseWhere),
-      getRevenueTrend(tenantId, start, end, granularity, timezone),
-      getPeakHours(tenantId, start, end, timezone),
+      getOrderAggregates(orderScope),
+      getOrdersByType(orderScope),
+      getPaymentBreakdown(orderScope),
+      getRevenueTrend(tenantId, sessionIds, start, end, granularity, timezone),
+      getPeakHours(tenantId, sessionIds, start, end, timezone),
     ]);
 
   const kpis = buildSalesKPIs(orderAggregates, paymentRows);
@@ -67,6 +69,29 @@ export async function getSalesAnalytics(
     ordersByType,
     paymentBreakdown: paymentRows,
     peakHours,
+  };
+}
+
+// ── Session-aware order scope builder ─────────────────────────────
+
+function buildOrderScope(
+  tenantId: string,
+  sessionIds: string[],
+  start: Date,
+  end: Date,
+) {
+  const scopeOr: Record<string, unknown>[] = [];
+  if (sessionIds.length > 0) {
+    scopeOr.push({ sessionId: { in: sessionIds } });
+  }
+  scopeOr.push({
+    sessionId: null,
+    createdAt: { gte: start, lte: end },
+  });
+  return {
+    tenantId,
+    status: { not: "CANCELLED" as const },
+    OR: scopeOr,
   };
 }
 
@@ -132,12 +157,18 @@ async function getPaymentBreakdown(
 
 async function getRevenueTrend(
   tenantId: string,
+  sessionIds: string[],
   start: Date,
   end: Date,
   granularity: AnalyticsGranularity,
   timezone: string,
 ): Promise<RevenueTrendPoint[]> {
   const dateTrunc = getDateTruncSql(granularity, timezone);
+
+  const sessionFilter =
+    sessionIds.length > 0
+      ? `AND ("sessionId" = ANY($4::text[]) OR ("sessionId" IS NULL AND "createdAt" >= $2 AND "createdAt" <= $3))`
+      : `AND "sessionId" IS NULL AND "createdAt" >= $2 AND "createdAt" <= $3`;
 
   const rows = await prisma.$queryRawUnsafe<
     Array<{ period: string; revenue: number; orders: bigint }>
@@ -148,14 +179,14 @@ async function getRevenueTrend(
        COUNT(*)::bigint as orders
      FROM orders
      WHERE "tenantId" = $1
-       AND "createdAt" >= $2
-       AND "createdAt" <= $3
        AND status != 'CANCELLED'
+       ${sessionFilter}
      GROUP BY period
      ORDER BY period ASC`,
     tenantId,
     start,
     end,
+    ...(sessionIds.length > 0 ? [sessionIds] : []),
   );
 
   return rows.map((row) => ({
@@ -170,10 +201,16 @@ async function getRevenueTrend(
 
 async function getPeakHours(
   tenantId: string,
+  sessionIds: string[],
   start: Date,
   end: Date,
   timezone: string,
 ): Promise<PeakHourData[]> {
+  const sessionFilter =
+    sessionIds.length > 0
+      ? `AND ("sessionId" = ANY($5::text[]) OR ("sessionId" IS NULL AND "createdAt" >= $2 AND "createdAt" <= $3))`
+      : `AND "sessionId" IS NULL AND "createdAt" >= $2 AND "createdAt" <= $3`;
+
   const rows = await prisma.$queryRawUnsafe<
     Array<{ hour: number; orders: bigint; revenue: number }>
   >(
@@ -183,15 +220,15 @@ async function getPeakHours(
        COALESCE(SUM(total), 0)::float as revenue
      FROM orders
      WHERE "tenantId" = $1
-       AND "createdAt" >= $2
-       AND "createdAt" <= $3
        AND status != 'CANCELLED'
+       ${sessionFilter}
      GROUP BY hour
      ORDER BY hour ASC`,
     tenantId,
     start,
     end,
     timezone,
+    ...(sessionIds.length > 0 ? [sessionIds] : []),
   );
 
   return rows.map((row) => ({

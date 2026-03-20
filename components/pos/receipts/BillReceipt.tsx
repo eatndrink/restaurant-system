@@ -105,11 +105,11 @@ const styles = {
     paddingRight: '6px',
   },
   itemMeta: {
-    width: '82px',
     color: '#000',
     fontWeight: 700,
     whiteSpace: 'nowrap' as const,
     textAlign: 'right' as const,
+    flexShrink: 0,
   },
   itemVariant: {
     fontSize: '11px',
@@ -213,7 +213,7 @@ export function BillReceipt({ data }: BillReceiptProps) {
       {/* Items Header */}
       <div style={styles.itemsHeader}>
         <span>Item</span>
-        <span>Qty&nbsp;&nbsp;&nbsp;Amt</span>
+        <span>Qty&nbsp;&nbsp;Amt</span>
       </div>
       <div style={styles.divider} />
 
@@ -223,7 +223,7 @@ export function BillReceipt({ data }: BillReceiptProps) {
           <div style={styles.itemRow}>
             <span style={styles.itemName}>{item.productName}</span>
             <span style={styles.itemMeta}>
-              {item.quantity}&nbsp;&nbsp;&nbsp;{item.total.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+              {item.quantity}&nbsp;&nbsp;{item.total.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
             </span>
           </div>
           {item.variantName && (
