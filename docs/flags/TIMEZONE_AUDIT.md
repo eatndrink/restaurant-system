@@ -1,291 +1,262 @@
-# Timezone Audit Report - RFC POS
+# Timezone Guide & Audit — RFC POS
 
-**Date:** 2026-02-28
-**Context:** Server deployed on Vercel (UTC), operations in Pakistan (UTC+5)
-**Verdict:** DEPLOYMENT BLOCKER - 4 critical issues, 3 high, 4 medium
-
----
-
-## TL;DR
-
-Every `new Date()` on Vercel runs in UTC. Pakistan is UTC+5. This means **5 hours every night** (midnight–5 AM PKT), the server thinks it's "yesterday". Order numbers get wrong dates, daily reports split at the wrong boundary, and inventory logs land in the wrong business day.
+**Last updated:** 2026-03-21
+**Context:** Next.js server on Railway (Virginia, US East), PostgreSQL on Railway, operations in Pakistan (UTC+5)
 
 ---
 
-## CRITICAL Issues
+## Part 1: Timezone Fundamentals for Developers
 
-### 1. Order Number Gets Wrong Date
+### What is UTC?
 
-**File:** `lib/server/services/order.service.ts` (lines ~100-126)
+UTC (Coordinated Universal Time) is the universal reference point for time. Every timezone is expressed as an offset from UTC:
+
+- **Pakistan (PKT):** UTC + 5 hours
+- **New York (EST/EDT):** UTC - 5 / UTC - 4 hours
+- **London (GMT/BST):** UTC + 0 / UTC + 1 hour
+
+When it's **12:00 PM UTC**, it's simultaneously **5:00 PM** in Pakistan. Same moment, different clock reading.
+
+### How JavaScript Handles Time
+
+`new Date()` always captures the current moment as a **UTC value internally**, regardless of where the server runs (Virginia, London, Pakistan — doesn't matter).
+
+```javascript
+const now = new Date()
+
+// Internally: milliseconds since Jan 1, 1970 UTC
+// When converted to ISO string:
+now.toISOString()  // "2026-03-21T12:00:00.000Z"
+//                                           ↑
+//                               "Z" = Zulu = UTC
+```
+
+**Key insight:** If a customer in Pakistan places an order at **5:00 PM PKT**:
+
+- JavaScript stores: `2026-03-21T12:00:00.000Z` (12:00 UTC)
+- It subtracts 5 hours because Pakistan is UTC **+5** (ahead of UTC)
+- UTC is always "behind" Pakistan time
+
+### PostgreSQL: Two Timestamp Types
+
+This is where most timezone bugs originate.
+
+#### `timestamp without time zone` (what RFC POS uses)
+
+```sql
+-- Stored: 2026-03-21 12:00:00
+-- No timezone label. Just a bare number.
+-- PostgreSQL has NO IDEA if this is noon UTC, noon Pakistan, or noon anywhere else.
+```
+
+It's like writing "5:00" on a sticky note without saying AM/PM or which city. Ambiguous.
+
+#### `timestamp with time zone` (timestamptz) — the industry standard
+
+```sql
+-- Stored: 2026-03-21 12:00:00+00
+-- PostgreSQL KNOWS this is UTC.
+-- Can intelligently convert to any timezone.
+```
+
+PostgreSQL's own documentation recommends `timestamptz` for most applications.
+
+#### Why `timestamp without time zone` still works for us
+
+Our system is consistent: JavaScript always sends UTC → PostgreSQL stores the literal UTC value → Prisma reads it back assuming UTC. The round-trip is correct. **The danger is only when you use `AT TIME ZONE` in SQL queries** (explained below).
+
+### The Golden Rule
+
+```
+STORE in UTC  →  FILTER using UTC ranges  →  DISPLAY in user's timezone
+```
+
+1. **Store UTC** — `new Date()` does this automatically
+2. **Filter with UTC ranges** — "March 18 in Pakistan" = "March 17 19:00 UTC to March 18 18:59 UTC"
+3. **Display in local time** — convert to user's timezone only at the last step (UI or SQL grouping)
+
+---
+
+## Part 2: The `AT TIME ZONE` Trap in PostgreSQL
+
+This is the most common timezone bug in PostgreSQL applications.
+
+### The operator behaves DIFFERENTLY based on input type
+
+#### On `timestamptz` — converts TO the target timezone (what you'd expect):
+
+```sql
+SELECT timestamptz '2026-03-21 12:00:00+00' AT TIME ZONE 'Asia/Karachi';
+-- Result: 2026-03-21 17:00:00 (5 PM — correct!)
+-- "I have a UTC moment. What does the clock read in Pakistan?" → 5 PM
+```
+
+#### On `timestamp without time zone` — assumes the value IS IN the target timezone (opposite!):
+
+```sql
+SELECT timestamp '2026-03-21 12:00:00' AT TIME ZONE 'Asia/Karachi';
+-- Result: 2026-03-21 07:00:00+00 (7 AM UTC — WRONG direction!)
+-- "You're telling me 12:00 is Pakistan time? Let me convert to UTC." → 12 - 5 = 7 AM
+```
+
+### Why this is confusing
+
+The same SQL keyword does **opposite things** depending on the input type. With `timestamp without time zone`, `AT TIME ZONE 'Asia/Karachi'` doesn't convert TO Pakistan time — it converts FROM Pakistan time (to UTC).
+
+### The fix: Double `AT TIME ZONE`
+
+```sql
+-- Step 1: Label the bare timestamp as UTC (produces timestamptz)
+"createdAt" AT TIME ZONE 'UTC'
+-- Result: 2026-03-21 12:00:00+00 (now PostgreSQL knows it's UTC)
+
+-- Step 2: Convert the labeled timestamp to Pakistan time
+("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Karachi'
+-- Result: 2026-03-21 17:00:00 (5 PM — correct!)
+```
+
+The first `AT TIME ZONE 'UTC'` says: "this bare value is in UTC" (returns `timestamptz`).
+The second `AT TIME ZONE 'Asia/Karachi'` says: "convert that to Pakistan time" (returns `timestamp`).
+
+---
+
+## Part 3: How RFC POS Handles Timezones
+
+### Architecture
+
+```
+TenantSettings.timezone (DB)
+        ↓
+  JWT Token (embedded in token payload)
+        ↓
+  AuthContext (available in every request)
+        ↓
+  Controllers → Services (passed as parameter)
+        ↓
+  timezone.ts utilities (convert dates using tenant timezone)
+```
+
+**Source of truth:** `TenantSettings.timezone` (default: `'Asia/Karachi'`)
+
+### What we do correctly
+
+#### 1. Date range filtering — `getBusinessDayRange()`
+
+When the client says "show me March 18 data", the server converts to UTC boundaries:
 
 ```typescript
-const today = new Date()
-today.setHours(0, 0, 0, 0)  // Midnight UTC, not midnight PKT
-
-const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '')
-const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(3, '0')}`
+getBusinessDayRange("2026-03-18", "Asia/Karachi")
+// Returns:
+// start: 2026-03-17T19:00:00.000Z  (March 18 00:00 PKT in UTC)
+// end:   2026-03-18T18:59:59.999Z  (March 18 23:59 PKT in UTC)
 ```
 
-**Problem:** Order created at 11:30 PM PKT (Feb 28) → server sees 6:30 PM UTC (Feb 28) → OK.
-But order at 1:00 AM PKT (Mar 1) → server sees 8:00 PM UTC (Feb 28) → order number says `ORD-20260228-XXX` instead of `ORD-20260301-XXX`.
+All services use this for filtering: orders, sessions, expenses, inventory, analytics.
 
-The daily order count also resets at midnight UTC (5 AM PKT) instead of midnight PKT, so numbering restarts at the wrong time.
+#### 2. Order number generation — `formatOrderNumber()`
+
+Uses `getDateStrInTimezone()` to get the correct business date in tenant timezone before generating the order number.
+
+#### 3. Business date calculation
+
+When closing a session, `getDateStrInTimezone(session.openedAt, timezone)` correctly determines which business day the session belongs to.
+
+#### 4. Client sends date strings, not timestamps
+
+Date pickers send `"2026-03-18"` (YYYY-MM-DD strings), not UTC timestamps. The server handles timezone conversion. This avoids client-side timezone confusion.
+
+### The timezone utility — `lib/server/utils/timezone.ts`
+
+| Function | Purpose |
+|----------|---------|
+| `getBusinessDateStr(timezone)` | Get today's business date as YYYY-MM-DD in tenant timezone |
+| `getDateStrInTimezone(date, timezone)` | Convert any UTC Date to YYYY-MM-DD in given timezone |
+| `getStartOfBusinessDay(timezone)` | Get start of today's business day as UTC Date |
+| `getBusinessDayRange(dateStr, timezone)` | Convert YYYY-MM-DD to UTC start/end Date objects |
+| `formatOrderNumber(count, timezone)` | Generate order number with timezone-correct date |
 
 ---
 
-### 2. Inventory Daily Reports Split at Wrong Boundary
+## Part 4: Bug Found & Fixed (March 2026)
 
-**File:** `lib/server/services/inventory-log.service.ts` (lines ~26-31, 70, 146)
+### The bug
 
-```typescript
-// "Today" is UTC date
-return new Date().toISOString().split('T')[0]
+Two raw SQL queries used single `AT TIME ZONE` on `timestamp without time zone` columns, causing hours/dates to shift in the **wrong direction**.
 
-// Day boundaries are hardcoded UTC
-const start = new Date(`${dateStr}T00:00:00.000Z`)
-const end = new Date(`${dateStr}T23:59:59.999Z`)
+### Affected features
+
+1. **Peak Hours chart** — `EXTRACT(HOUR FROM "createdAt" AT TIME ZONE $4)` in `sales.analytics.service.ts`
+2. **Revenue Trend grouping** — `("createdAt" AT TIME ZONE '${timezone}')` in `analytics.utils.ts`
+
+### How it manifested
+
+Orders placed at **5 PM PKT** showed up in the **7 AM** bucket in the Peak Hours chart. The 10-hour shift (not 5) happened because:
+
+1. `createdAt` stored: `12:00 UTC` (which is 5 PM PKT)
+2. `AT TIME ZONE 'Asia/Karachi'` on bare timestamp: PostgreSQL assumes `12:00` IS Pakistan time, converts to UTC → `07:00`
+3. `EXTRACT(HOUR)` returns `7` instead of `17`
+
+### The fix
+
+```sql
+-- Before (wrong — single AT TIME ZONE on timestamp without time zone):
+EXTRACT(HOUR FROM "createdAt" AT TIME ZONE 'Asia/Karachi')
+
+-- After (correct — double AT TIME ZONE):
+EXTRACT(HOUR FROM ("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Karachi')
 ```
 
-**Problem:** A stock adjustment at 2 AM PKT (9 PM UTC previous day) lands in **yesterday's** daily report. Opening/closing stock calculations are wrong. Stock audits won't reconcile.
+Same fix applied to `getDateTruncSql()` for revenue trend grouping.
+
+### Files changed
+
+| File | Line | Change |
+|------|------|--------|
+| `lib/server/services/analytics/sales.analytics.service.ts` | 218 | Peak hours: added `AT TIME ZONE 'UTC'` before `AT TIME ZONE $4` |
+| `lib/server/services/analytics/analytics.utils.ts` | 106 | Date truncation: added `AT TIME ZONE 'UTC'` before `AT TIME ZONE '${timezone}'` |
 
 ---
 
-### 3. "Today's Orders" Query Returns Wrong Orders
+## Part 5: Checklist for Future Development
 
-**File:** `lib/server/services/order.service.ts` (lines ~114, 169-170)
+### When writing raw SQL with timestamps
 
-```typescript
-// Server-side: "today" starts at midnight UTC = 5 AM PKT
-prisma.order.count({
-  where: { tenantId, createdAt: { gte: today } }
-})
-```
+- **Never** use single `AT TIME ZONE` on `timestamp without time zone` columns
+- **Always** use the double pattern: `("col" AT TIME ZONE 'UTC') AT TIME ZONE '${tz}'`
+- Or use `getDateTruncSql()` from `analytics.utils.ts` which handles this correctly
 
-**File:** `lib/client/queries/order.query.ts` (lines ~33-41)
+### When filtering by date range
 
-```typescript
-// Client-side: "today" starts at midnight PKT = 7 PM UTC previous day
-const today = new Date()
-today.setHours(0, 0, 0, 0)
-startDate: filters?.startDate || today.toISOString()  // "2026-02-27T19:00:00.000Z"
-```
+- **Always** use `getBusinessDayRange(dateStr, timezone)` from `timezone.ts`
+- **Never** construct UTC boundaries manually (e.g., `new Date('2026-03-18T00:00:00Z')`)
 
-**Problem:** Client sends PKT-based range, server has UTC timestamps. Orders from midnight–5 AM PKT are fetched inconsistently depending on which code path runs.
+### When displaying dates on the frontend
 
----
+- **Prefer** specifying `timeZone` in `Intl.DateTimeFormat` options using the tenant timezone
+- **Currently** the app relies on the browser's local timezone (works because users are in Pakistan, but fragile)
 
-### 4. History Page Date Range Off by 5 Hours
+### When adding new DateTime fields to Prisma schema
 
-**File:** `lib/client/hooks/history/useHistoryPage.ts` (lines ~12-21)
+- Prisma's default `DateTime` maps to `timestamp without time zone` in PostgreSQL
+- This is fine as long as you follow the patterns above
+- For date-only fields (business dates), use `@db.Date`
 
-```typescript
-function dateValueToISO(date: DateValue, endOfDay = false): string {
-  const d = new Date(date.year, date.month - 1, date.day)
-  if (endOfDay) d.setHours(23, 59, 59, 999)  // 11:59 PM PKT
-  else d.setHours(0, 0, 0, 0)                 // Midnight PKT
-  return d.toISOString()  // Converts to UTC, losing 5 hours
-}
-```
+### If migrating to `timestamptz` in the future
 
-**Problem:** User selects "Feb 28" → range becomes `Feb 27 19:00 UTC` to `Feb 28 18:59 UTC`. Orders from 7–11:59 PM PKT on Feb 28 are **missing** from the results (they're past midnight UTC = Mar 1 in UTC).
+- Add `@db.Timestamptz` annotation to DateTime fields in Prisma schema
+- Single `AT TIME ZONE` would then work correctly (no double pattern needed)
+- All `getBusinessDayRange()` usage would remain correct (no changes needed)
+- This is the ideal long-term approach but requires a migration
 
 ---
 
-## HIGH Issues
+## Quick Reference
 
-### 5. Order `completedAt` Timestamp
-
-**File:** `lib/server/services/order.service.ts` (lines ~305, 358, 459)
-
-```typescript
-completedAt: new Date()  // UTC time
-```
-
-Order completed at 11:30 PM PKT → stored as 6:30 PM UTC → same day, but daily revenue aggregation by date will be wrong for late-night orders.
-
----
-
-### 6. Stock Logs "Today" Tab
-
-**File:** `lib/client/hooks/inventory/useStockLogsTab.ts` (lines ~8-9)
-
-```typescript
-function getTodayDate(): string {
-  return new Date().toISOString().split('T')[0]  // Browser converts to UTC first
-}
-```
-
-After midnight PKT but before 5 AM, the stock logs tab shows **yesterday's** logs.
-
----
-
-### 7. `businessDate` Field Population
-
-**File:** `prisma/schema.prisma` (line ~467)
-
-```prisma
-businessDate  DateTime   @db.Date
-```
-
-When populated with `new Date()` on the server, a 1 AM PKT stock event gets business date of the **previous day** (8 PM UTC → previous calendar day in some edge cases with date-only fields).
-
----
-
-## MEDIUM Issues
-
-### 8. PIN Expiration Timing
-
-**File:** `lib/server/services/auth.service.ts` (lines ~64-65)
-
-```typescript
-pinExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
-```
-
-Not technically broken (24h is 24h regardless of timezone), but `lastLoginAt` shows UTC time, which could confuse admin reports about user activity hours.
-
----
-
-### 9. Date Display in UI Components
-
-**Files:**
-- `components/pos/history/components/columns.tsx`
-- `components/pos/history/components/OrderBillDrawer.tsx`
-- `components/pos/inventory/components/StockLogsColumns.tsx`
-
-```typescript
-new Date(order.createdAt).toLocaleString('en-US', { ... })
-```
-
-Displays correctly in user's browser timezone (PKT), but the underlying data is associated with the wrong business day in the database.
-
----
-
-### 10. Token Blacklist Cleanup
-
-**File:** `lib/server/services/token-blacklist.service.ts`
-
-Date comparisons for expired token cleanup use `new Date()` (UTC). Minor issue — only affects cleanup timing, not correctness.
-
----
-
-### 11. Unused `timezone` Field in Tenant Settings
-
-**File:** `lib/shared/types/tenant.types.ts` (line ~18)
-
-```typescript
-timezone: string  // Exists in type but never used anywhere
-```
-
-The infrastructure for per-tenant timezone is partially there but not implemented.
-
----
-
-## Root Cause Summary
-
-| Location | What Happens | Timezone Used |
-|----------|-------------|---------------|
-| `new Date()` on Vercel | Server timestamp | UTC |
-| `new Date()` in browser | Client timestamp | PKT (UTC+5) |
-| `@default(now())` in Prisma | Database timestamp | UTC (Vercel Postgres) |
-| `.toISOString()` | Always converts to | UTC |
-| `.toLocaleString()` | Displays in | Browser timezone |
-
-The 5-hour gap between UTC and PKT means every date boundary operation is wrong from midnight to 5 AM PKT.
-
----
-
-## Recommended Fix: Centralized Timezone Utility
-
-### Step 1: Create server-side date utility
-
-```typescript
-// lib/server/utils/timezone.ts
-const PAKISTAN_TZ = 'Asia/Karachi'
-
-/** Get "now" in Pakistan timezone as a Date */
-export function nowPKT(): Date {
-  return new Date(new Date().toLocaleString('en-US', { timeZone: PAKISTAN_TZ }))
-}
-
-/** Get start of today in Pakistan timezone */
-export function startOfTodayPKT(): Date {
-  const now = nowPKT()
-  now.setHours(0, 0, 0, 0)
-  return now
-}
-
-/** Get today's date string (YYYY-MM-DD) in Pakistan timezone */
-export function todayDateStrPKT(): string {
-  return new Date().toLocaleDateString('en-CA', { timeZone: PAKISTAN_TZ })
-  // 'en-CA' gives YYYY-MM-DD format
-}
-
-/** Get start/end of a business day in UTC (for Prisma queries) */
-export function businessDayRangeUTC(dateStr: string): { start: Date; end: Date } {
-  // dateStr is a Pakistan business date like "2026-02-28"
-  // Convert midnight PKT → UTC by subtracting 5 hours
-  const start = new Date(`${dateStr}T00:00:00+05:00`)
-  const end = new Date(`${dateStr}T23:59:59.999+05:00`)
-  return { start, end }
-}
-```
-
-### Step 2: Replace all `new Date()` date-boundary logic
-
-- Order number generation → use `todayDateStrPKT()`
-- Daily inventory grouping → use `businessDayRangeUTC()`
-- "Today's orders" → use `startOfTodayPKT()` converted to UTC
-- `completedAt` → `new Date()` is fine (it's a point in time), but aggregation queries need timezone-aware ranges
-
-### Step 3: Fix client-side date range conversion
-
-```typescript
-// When sending date ranges to API, include timezone offset
-function dateValueToISO(date: DateValue, endOfDay = false): string {
-  const pad = (n: number) => n.toString().padStart(2, '0')
-  const dateStr = `${date.year}-${pad(date.month)}-${pad(date.day)}`
-  return endOfDay
-    ? `${dateStr}T23:59:59.999+05:00`
-    : `${dateStr}T00:00:00.000+05:00`
-}
-```
-
-### Step 4: Future-proof with tenant timezone
-
-Use the existing `timezone` field from tenant settings instead of hardcoding `Asia/Karachi`, so the system is ready for multi-timezone if ever needed.
-
----
-
-## Files Requiring Changes
-
-### Critical (fix before production):
-| File | Changes Needed |
-|------|---------------|
-| `lib/server/services/order.service.ts` | Order number date, today query, date range filters, completedAt aggregation |
-| `lib/server/services/inventory-log.service.ts` | Business day calculation, date range boundaries |
-| `lib/client/queries/order.query.ts` | Default date range with timezone offset |
-| `lib/client/hooks/history/useHistoryPage.ts` | Date picker → ISO conversion with offset |
-
-### High (fix soon after):
-| File | Changes Needed |
-|------|---------------|
-| `lib/client/hooks/inventory/useStockLogsTab.ts` | "Today" date calculation |
-| `lib/server/utils/timezone.ts` | **New file** — centralized timezone utilities |
-
-### Medium (fix when convenient):
-| File | Changes Needed |
-|------|---------------|
-| `lib/server/services/auth.service.ts` | `lastLoginAt` display consideration |
-| Display components | Already correct (browser timezone), but data integrity depends on above fixes |
-
----
-
-## Testing Checklist After Fix
-
-- [ ] Create order at 11:55 PM PKT → order number has today's date
-- [ ] Create order at 12:05 AM PKT → order number has new day's date
-- [ ] Query "today's orders" at 12:30 AM PKT → shows only today's orders
-- [ ] Select date range "Feb 28" in history → includes orders up to 11:59 PM PKT
-- [ ] Stock log at 2 AM PKT → appears in correct business day
-- [ ] Daily inventory close at 11 PM PKT → uses correct business date
-- [ ] Deploy to Vercel with TZ=UTC → all above still pass
+| Scenario | What to use |
+|----------|-------------|
+| "What business date is it now?" | `getBusinessDateStr(timezone)` |
+| "Give me orders from March 18" | `getBusinessDayRange("2026-03-18", timezone)` → use `start`/`end` in WHERE |
+| "Group orders by hour in local time" (raw SQL) | `("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE '${tz}'` |
+| "Group orders by day in local time" (raw SQL) | `getDateTruncSql(granularity, timezone)` |
+| "Generate order number with correct date" | `formatOrderNumber(count, timezone)` |
+| "Display timestamp to user" | `Intl.DateTimeFormat('en-US', { timeZone: tz }).format(date)` |

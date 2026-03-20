@@ -103,7 +103,7 @@ export function getDateTruncSql(
   granularity: AnalyticsGranularity,
   timezone: string,
 ): string {
-  const col = `("createdAt" AT TIME ZONE '${timezone}')`;
+  const col = `(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE '${timezone}')`;
   switch (granularity) {
     case "daily":
       return `DATE(${col})`;

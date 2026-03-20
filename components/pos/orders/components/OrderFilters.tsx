@@ -144,10 +144,9 @@ export function OrderFilters({
               value: "text-sm"
             }}
           >
-            <SelectItem key="all">All Staff</SelectItem>
-            {staffOptions.map((name) => (
+            {["all", ...staffOptions].map((name) => (
               <SelectItem key={name}>
-                {name}
+                {name === "all" ? "All Staff" : name}
               </SelectItem>
             ))}
           </Select>

@@ -215,7 +215,7 @@ async function getPeakHours(
     Array<{ hour: number; orders: bigint; revenue: number }>
   >(
     `SELECT
-       EXTRACT(HOUR FROM "createdAt" AT TIME ZONE $4)::int as hour,
+       EXTRACT(HOUR FROM ("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE $4)::int as hour,
        COUNT(*)::bigint as orders,
        COALESCE(SUM(total), 0)::float as revenue
      FROM orders
