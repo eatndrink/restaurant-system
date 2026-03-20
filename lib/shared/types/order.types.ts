@@ -98,6 +98,7 @@ export interface CreateOrderWithPaymentRequest {
   paidAmount?: number
   discount?: number
   discountReason?: string
+  prepay?: boolean
 }
 
 export interface UpdateOrderStatusRequest {
@@ -125,6 +126,7 @@ export interface ProcessPaymentRequest {
   deliveryCharge?: number
   discount?: number
   discountReason?: string
+  prepay?: boolean
 }
 
 export interface OrderQuery {
@@ -138,4 +140,8 @@ export interface OrderQuery {
   endDate?: string
   page?: number
   limit?: number
+}
+
+export function isPrepaidOrder(order: Pick<Order, 'paymentStatus' | 'status'>): boolean {
+  return order.paymentStatus === 'PAID' && order.status !== 'COMPLETED' && order.status !== 'CANCELLED'
 }

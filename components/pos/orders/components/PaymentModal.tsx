@@ -59,6 +59,8 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
   const [deliveryZone, setDeliveryZone] = useState<DeliveryZone>(
     order.deliveryCharge > 0 ? "OUT_OF_CITY" : "IN_CITY"
   )
+  const [isPrepay, setIsPrepay] = useState(false)
+  const canShowPrepayToggle = order.status !== "COMPLETED" && order.status !== "CANCELLED"
 
   const processPaymentMutation = useProcessPayment()
 
@@ -176,7 +178,8 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
         : pricing.total,
       deliveryCharge: order.type === "DELIVERY" ? pricing.deliveryCharge : undefined,
       discount: pricing.discount,
-      discountReason: discountReason.trim() || undefined
+      discountReason: discountReason.trim() || undefined,
+      prepay: isPrepay
     }
 
     try {
@@ -230,6 +233,32 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
 
             <ModalBody className="px-0 py-0">
               <div className="mx-auto flex w-full max-w-[54rem] flex-col gap-3 px-4 py-4">
+                {canShowPrepayToggle && (
+                  <div className="flex items-center justify-between rounded-xl border border-default-200 bg-default-50 px-4 py-2.5">
+                    <div>
+                      <p className="text-sm font-semibold">Payment Mode</p>
+                      <p className="text-xs text-default-500">
+                        {isPrepay
+                          ? "Collect payment now — order stays active for kitchen processing"
+                          : "Collect payment and complete the order"
+                        }
+                      </p>
+                    </div>
+                    <Tabs
+                      size="sm"
+                      selectedKey={isPrepay ? "prepay" : "complete"}
+                      onSelectionChange={(key) => setIsPrepay(key === "prepay")}
+                      variant="bordered"
+                      radius="lg"
+                      classNames={{
+                        tabList: "bg-default-100"
+                      }}
+                    >
+                      <Tab key="complete" title="Pay & Complete" />
+                      <Tab key="prepay" title="Prepay" />
+                    </Tabs>
+                  </div>
+                )}
                 <div className="p-4 border shadow-sm rounded-3xl border-default-200 bg-gradient-to-br from-primary-50 via-content1 to-success-50">
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                     <div>
@@ -661,7 +690,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                   Cancel
                 </Button>
                 <Button
-                  color="primary"
+                  color={isPrepay ? "success" : "primary"}
                   radius="lg"
                   size="md"
                   startContent={<CheckCircleIcon size={20} weight="bold" />}
@@ -670,7 +699,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
                   isLoading={processPaymentMutation.isPending}
                   className="font-semibold min-w-40"
                 >
-                  Confirm Payment
+                  {isPrepay ? "Confirm Prepayment" : "Confirm Payment"}
                 </Button>
               </div>
             </ModalFooter>

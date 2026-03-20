@@ -15,6 +15,7 @@ import { PaymentModal } from "./PaymentModal"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
+import { isPrepaidOrder } from "@/lib/shared/types/order.types"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
 
 interface OrderCardProps {
@@ -99,6 +100,16 @@ export function OrderCard({ order }: OrderCardProps) {
               >
                 {ORDER_STATUS_LABELS[order.status]}
               </Chip>
+              {isPrepaidOrder(order) && (
+                <Chip
+                  color="success"
+                  variant="flat"
+                  size="sm"
+                  radius="sm"
+                >
+                  Prepaid ✓
+                </Chip>
+              )}
             </div>
             <div className="flex items-center gap-1 text-warning-600 dark:text-warning-500">
               <span className="text-sm font-medium">{order.items.length} Items</span>

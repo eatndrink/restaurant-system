@@ -39,6 +39,7 @@ export interface OrderCreationState {
 
   // Payment (optional step)
   includePayment: boolean
+  isPrepay: boolean
 }
 
 function buildResponsibleStaffState(defaultResponsibleStaff?: ResponsibleStaffSummary | null) {
@@ -65,6 +66,7 @@ function buildInitialState(defaultResponsibleStaff?: ResponsibleStaffSummary | n
     ...buildResponsibleStaffState(defaultResponsibleStaff),
     items: new Map(),
     includePayment: false,
+    isPrepay: false,
   }
 }
 
@@ -320,6 +322,10 @@ export function useOrderCreation(
     setState((prev) => ({ ...prev, includePayment: include }))
   }
 
+  const setIsPrepay = (prepay: boolean) => {
+    setState((prev) => ({ ...prev, isPrepay: prepay }))
+  }
+
   const reset = () => {
     logger.info('useOrderCreation: reset() called')
     setState(buildInitialState(defaultResponsibleStaff))
@@ -402,6 +408,7 @@ export function useOrderCreation(
     previousStep,
     goToStep,
     setIncludePayment,
+    setIsPrepay,
     reset,
     initializeFromOrderItems,
   }

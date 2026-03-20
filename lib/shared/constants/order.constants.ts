@@ -63,3 +63,8 @@ export const ORDER_STATUS_NEXT_ACTIONS: Record<OrderStatus, Partial<Record<Order
   COMPLETED: {},
   CANCELLED: {}
 }
+
+export const PREPAID_BADGE = {
+  label: "Prepaid",
+  color: "success" as const
+}

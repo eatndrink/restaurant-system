@@ -83,12 +83,16 @@ export function useCreateOrderWithPayment() {
 
   return useMutation({
     mutationFn: (data: CreateOrderWithPaymentRequest) => orderService.createWithPayment(data),
-    onSuccess: async (newOrder) => {
+    onSuccess: async (newOrder, variables) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       await refreshTableAvailability(queryClient)
       queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-      toast.success(`Order ${newOrder.orderNumber} created and paid`)
+      toast.success(
+        variables.prepay
+          ? `Order ${newOrder.orderNumber} created and prepaid`
+          : `Order ${newOrder.orderNumber} created and paid`
+      )
     },
     onError: (error: any) => {
       handleApiError(error, 'Failed to create order')
@@ -181,13 +185,17 @@ export function useProcessPayment() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: ProcessPaymentRequest }) =>
       orderService.processPayment(id, data),
-    onSuccess: (updatedOrder) => {
+    onSuccess: (updatedOrder, variables) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
       queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-      toast.success('Payment processed successfully')
+      toast.success(
+        variables.data.prepay
+          ? 'Prepayment recorded successfully'
+          : 'Payment processed successfully'
+      )
     },
     onError: (error: any) => {
       handleApiError(error, 'Failed to process payment')
@@ -206,7 +214,13 @@ export function useCancelOrder() {
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(cancelledOrder.id), cancelledOrder)
       queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-      toast.success('Order cancelled')
+
+      const hadPayment = cancelledOrder.paidAmount != null && cancelledOrder.paidAmount > 0
+      if (hadPayment) {
+        toast.success('Order cancelled — prepayment voided, refund may be required')
+      } else {
+        toast.success('Order cancelled')
+      }
     },
     onError: (error: any) => {
       handleApiError(error, 'Failed to cancel order')

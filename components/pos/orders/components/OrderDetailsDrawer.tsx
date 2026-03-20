@@ -393,7 +393,10 @@ export function OrderDetailsDrawer({
                         onPress={() => handlePayBill(onClose)}
                         className="font-semibold"
                       >
-                        Pay Bills
+                        {order.paidAmount != null && order.paidAmount > 0
+                          ? "Re-settle Payment"
+                          : "Pay Bills"
+                        }
                       </Button>
                     </OrderStatusGate>
                   )}

@@ -7,6 +7,7 @@ import { Chip } from "@heroui/chip"
 import { UserIcon, TableIcon, ClockIcon, ReceiptIcon, MapPin } from "@phosphor-icons/react"
 
 import { ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
+import { isPrepaidOrder } from "@/lib/shared/types/order.types"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
 
 interface OrderInfoCardProps {
@@ -106,12 +107,22 @@ export function OrderInfoCard({ order }: OrderInfoCardProps) {
           <Chip size="sm" variant="flat" color="primary">
             {order.items.length} {order.items.length === 1 ? "Item" : "Items"}
           </Chip>
-          {order.paymentStatus === "PAID" && (
+          {isPrepaidOrder(order) && (
+            <Chip size="sm" variant="flat" color="success">
+              Prepaid ✓
+            </Chip>
+          )}
+          {order.paymentStatus === "PAID" && !isPrepaidOrder(order) && (
             <Chip size="sm" variant="flat" color="success">
               Paid
             </Chip>
           )}
-          {order.paymentStatus === "PENDING" && (
+          {order.paymentStatus === "PENDING" && order.paidAmount != null && order.paidAmount > 0 && (
+            <Chip size="sm" variant="flat" color="danger">
+              Payment Adjustment Needed
+            </Chip>
+          )}
+          {order.paymentStatus === "PENDING" && (order.paidAmount == null || order.paidAmount === 0) && (
             <Chip size="sm" variant="flat" color="warning">
               Payment Pending
             </Chip>

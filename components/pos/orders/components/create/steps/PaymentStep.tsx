@@ -137,6 +137,7 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
         paidAmount: paymentMethod === 'CASH'
           ? (cashReceived === '' && pricing.totalCents === 0 ? 0 : cashAmount)
           : undefined,
+        prepay: orderCreation.isPrepay,
         ...(canApplyDiscount
           ? {
               discount: pricing.discount,
@@ -566,19 +567,26 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
       </div>
 
       <div className="border-t border-default-200 bg-content1/95 px-5 py-3 backdrop-blur supports-[backdrop-filter]:bg-content1/80">
-        <div className="mx-auto flex w-full max-w-[54rem] justify-end">
-          <Button
-            color="primary"
-            size="md"
-            radius="lg"
-            startContent={<CheckCircle size={20} weight="bold" />}
-            onPress={handleConfirmPayment}
-            isDisabled={!canPay || isProcessing}
-            isLoading={isProcessing}
-            className="min-w-44 font-semibold"
-          >
-            Confirm Payment <Kbd className="ml-1">↵</Kbd>
-          </Button>
+        <div className="mx-auto flex w-full max-w-[54rem] flex-col gap-2">
+          {orderCreation.isPrepay && (
+            <p className="text-xs text-success-600">
+              Order will continue through kitchen workflow after payment is collected.
+            </p>
+          )}
+          <div className="flex justify-end">
+            <Button
+              color={orderCreation.isPrepay ? "success" : "primary"}
+              size="md"
+              radius="lg"
+              startContent={<CheckCircle size={20} weight="bold" />}
+              onPress={handleConfirmPayment}
+              isDisabled={!canPay || isProcessing}
+              isLoading={isProcessing}
+              className="min-w-44 font-semibold"
+            >
+              {orderCreation.isPrepay ? 'Confirm Prepayment' : 'Confirm Payment'} <Kbd className="ml-1">↵</Kbd>
+            </Button>
+          </div>
         </div>
       </div>
     </div>

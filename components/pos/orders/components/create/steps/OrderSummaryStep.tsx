@@ -6,7 +6,7 @@ import { Button } from "@heroui/button"
 import { Kbd } from "@heroui/kbd"
 import { Divider } from "@heroui/divider"
 import { Chip } from "@heroui/chip"
-import { ShoppingCart, CreditCard, Storefront, Package, Truck, MapPinArea, CheckCircle } from "@phosphor-icons/react"
+import { ShoppingCart, CreditCard, Storefront, Package, Truck, MapPinArea, CheckCircle, Money } from "@phosphor-icons/react"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { OrderItemsList } from "../shared/OrderItemsList"
@@ -31,6 +31,11 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
   }, [createOrderMutation.isPending])
 
   useHotkeys('p', () => handleCreateAndPay(), {
+    enableOnFormTags: false,
+    enabled: !createOrderMutation.isPending,
+  }, [createOrderMutation.isPending])
+
+  useHotkeys('r', () => handleCreateAndPrepay(), {
     enableOnFormTags: false,
     enabled: !createOrderMutation.isPending,
   }, [createOrderMutation.isPending])
@@ -89,6 +94,13 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
   }
 
   const handleCreateAndPay = () => {
+    orderCreation.setIsPrepay(false)
+    orderCreation.setIncludePayment(true)
+    orderCreation.nextStep()
+  }
+
+  const handleCreateAndPrepay = () => {
+    orderCreation.setIsPrepay(true)
     orderCreation.setIncludePayment(true)
     orderCreation.nextStep()
   }
@@ -227,6 +239,19 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
               className="font-semibold"
             >
               Create Order <Kbd className="ml-1">↵</Kbd>
+            </Button>
+
+            <Button
+              color="success"
+              variant="flat"
+              size="md"
+              radius="lg"
+              startContent={<Money size={18} weight="bold" />}
+              onPress={handleCreateAndPrepay}
+              isDisabled={createOrderMutation.isPending}
+              className="font-semibold"
+            >
+              Create & Prepay <Kbd className="ml-1">R</Kbd>
             </Button>
 
             <Button

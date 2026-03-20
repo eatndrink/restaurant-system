@@ -994,6 +994,8 @@ export const orderService = {
         canManageResponsibleStaff
       })
 
+      const isPrepay = data.prepay === true
+
       const newOrder = await tx.order.create({
         data: {
           orderNumber: internalOrderNumber,
@@ -1017,11 +1019,11 @@ export const orderService = {
           discount,
           discountReason,
           total: pricing.total,
-          status: 'COMPLETED',
+          status: isPrepay ? 'CONFIRMED' : 'COMPLETED',
           paymentStatus: 'PAID',
           paymentMethod: data.paymentMethod as any,
           paidAmount,
-          completedAt: now,
+          completedAt: isPrepay ? undefined : now,
           items: {
             create: data.items.map(item => {
               const pv = productVariants.find(v => v.id === item.productVariantId)!
@@ -1040,16 +1042,25 @@ export const orderService = {
         include: orderInclude
       })
 
-      await consumeIngredientsForCompletedOrder(tx, {
-        orderId: newOrder.id,
-        tenantId,
-        userId,
-        sessionId,
-        items: data.items.map(item => ({
-          productVariantId: item.productVariantId,
-          quantity: item.quantity
-        }))
-      })
+      if (!isPrepay) {
+        await consumeIngredientsForCompletedOrder(tx, {
+          orderId: newOrder.id,
+          tenantId,
+          userId,
+          sessionId,
+          items: data.items.map(item => ({
+            productVariantId: item.productVariantId,
+            quantity: item.quantity
+          }))
+        })
+      }
+
+      if (isPrepay && data.tableId && data.type === 'DINE_IN') {
+        await tx.table.update({
+          where: { id: data.tableId },
+          data: { status: 'OCCUPIED', currentOrderId: newOrder.id }
+        })
+      }
 
       return newOrder
     })
@@ -1127,7 +1138,9 @@ export const orderService = {
         sessionId: true,
         type: true,
         deliveryCharge: true,
-        discount: true
+        discount: true,
+        paymentStatus: true,
+        total: true
       }
     })
 
@@ -1191,6 +1204,10 @@ export const orderService = {
 
     await prisma.orderItem.deleteMany({ where: { orderId } })
 
+    const wasPrepaid = order.paymentStatus === 'PAID' && order.status !== 'COMPLETED'
+    const totalChanged = amountToCents(pricing.total) !== amountToCents(order.total)
+    const revertPayment = wasPrepaid && totalChanged
+
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
@@ -1198,6 +1215,7 @@ export const orderService = {
         taxAmount,
         serviceCharge,
         total: pricing.total,
+        ...(revertPayment && { paymentStatus: 'PENDING' }),
         items: {
           create: data.items.map(item => {
             const pv = productVariants.find(v => v.id === item.productVariantId)!
@@ -1391,32 +1409,36 @@ export const orderService = {
       }
     }
 
+    const isPrepay = data.prepay === true
+
     const updatedOrder = await prisma.$transaction(async (tx) => {
-      const transitionedToCompleted = await tx.order.updateMany({
-        where: {
-          id: orderId,
-          tenantId,
-          status: { not: 'COMPLETED' }
-        },
-        data: {
-          status: 'COMPLETED',
-          completedAt: new Date()
+      if (!isPrepay) {
+        const transitionedToCompleted = await tx.order.updateMany({
+          where: {
+            id: orderId,
+            tenantId,
+            status: { not: 'COMPLETED' }
+          },
+          data: {
+            status: 'COMPLETED',
+            completedAt: new Date()
+          }
+        })
+
+        if (transitionedToCompleted.count > 0) {
+          const orderItems = await tx.orderItem.findMany({
+            where: { orderId },
+            select: { productVariantId: true, quantity: true }
+          })
+
+          await consumeIngredientsForCompletedOrder(tx, {
+            orderId,
+            tenantId,
+            userId,
+            sessionId,
+            items: orderItems
+          })
         }
-      })
-
-      if (transitionedToCompleted.count > 0) {
-        const orderItems = await tx.orderItem.findMany({
-          where: { orderId },
-          select: { productVariantId: true, quantity: true }
-        })
-
-        await consumeIngredientsForCompletedOrder(tx, {
-          orderId,
-          tenantId,
-          userId,
-          sessionId,
-          items: orderItems
-        })
       }
 
       const paidOrder = await tx.order.update({
@@ -1433,7 +1455,7 @@ export const orderService = {
         include: orderInclude
       })
 
-      if (order.tableId) {
+      if (!isPrepay && order.tableId) {
         await tx.table.update({
           where: { id: order.tableId },
           data: {
@@ -1452,7 +1474,7 @@ export const orderService = {
   async cancelOrder(orderId: string, tenantId: string, sessionId: string) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { status: true, tableId: true, sessionId: true }
+      select: { status: true, tableId: true, sessionId: true, paymentStatus: true, paidAmount: true }
     })
 
     if (!order) {
@@ -1474,9 +1496,14 @@ export const orderService = {
       'ORDER_LOCKED_FOR_CANCELLATION'
     )
 
+    const wasPrepaid = order.paymentStatus === 'PAID' && order.paidAmount != null && order.paidAmount > 0
+
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
-      data: { status: 'CANCELLED' },
+      data: {
+        status: 'CANCELLED',
+        ...(wasPrepaid && { paymentStatus: 'PENDING' }),
+      },
       include: orderInclude
     })
 

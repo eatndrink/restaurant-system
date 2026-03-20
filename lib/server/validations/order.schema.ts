@@ -76,7 +76,10 @@ function validateDiscountFields(
   })
 }
 
-export const processPaymentSchema = z.object(paymentPayloadShape).superRefine(validateDiscountFields)
+export const processPaymentSchema = z.object({
+  ...paymentPayloadShape,
+  prepay: z.boolean().optional().default(false)
+}).superRefine(validateDiscountFields)
 
 const baseOrderSchema = z.object({
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY'], {
@@ -129,7 +132,10 @@ function validateOrderTypeRequirements(
 export const createOrderSchema = baseOrderSchema.superRefine(validateOrderTypeRequirements)
 
 export const createOrderWithPaymentSchema = baseOrderSchema
-  .extend(paymentPayloadShape)
+  .extend({
+    ...paymentPayloadShape,
+    prepay: z.boolean().optional().default(false)
+  })
   .superRefine((data, ctx) => {
     validateOrderTypeRequirements(data, ctx)
     validateDiscountFields(data, ctx)
