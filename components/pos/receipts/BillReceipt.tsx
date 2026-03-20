@@ -90,9 +90,8 @@ const styles = {
   },
   itemRow: {
     display: 'flex',
-    justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: '6px',
+    gap: '4px',
     fontSize: '12px',
     lineHeight: '1.25',
     fontWeight: 700,
@@ -102,12 +101,18 @@ const styles = {
     color: '#000',
     fontSize: '11px',
     lineHeight: '1.2',
-    paddingRight: '6px',
   },
-  itemMeta: {
+  itemQty: {
+    width: '24px',
     color: '#000',
     fontWeight: 700,
-    whiteSpace: 'nowrap' as const,
+    textAlign: 'right' as const,
+    flexShrink: 0,
+  },
+  itemAmt: {
+    width: '50px',
+    color: '#000',
+    fontWeight: 700,
     textAlign: 'right' as const,
     flexShrink: 0,
   },
@@ -142,11 +147,23 @@ const styles = {
   },
   itemsHeader: {
     display: 'flex',
-    justifyContent: 'space-between',
-    gap: '6px',
+    gap: '4px',
     fontSize: '11px',
     fontWeight: 700,
     color: '#000',
+  },
+  itemsHeaderName: {
+    flex: 1,
+  },
+  itemsHeaderQty: {
+    width: '24px',
+    textAlign: 'right' as const,
+    flexShrink: 0,
+  },
+  itemsHeaderAmt: {
+    width: '50px',
+    textAlign: 'right' as const,
+    flexShrink: 0,
   },
 }
 
@@ -212,8 +229,9 @@ export function BillReceipt({ data }: BillReceiptProps) {
 
       {/* Items Header */}
       <div style={styles.itemsHeader}>
-        <span>Item</span>
-        <span>Qty&nbsp;&nbsp;Amt</span>
+        <span style={styles.itemsHeaderName}>Item</span>
+        <span style={styles.itemsHeaderQty}>Qty</span>
+        <span style={styles.itemsHeaderAmt}>Amt</span>
       </div>
       <div style={styles.divider} />
 
@@ -221,14 +239,13 @@ export function BillReceipt({ data }: BillReceiptProps) {
       {data.items.map((item, i) => (
         <div key={i}>
           <div style={styles.itemRow}>
-            <span style={styles.itemName}>{item.productName}</span>
-            <span style={styles.itemMeta}>
-              {item.quantity}&nbsp;&nbsp;{item.total.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+            <span style={styles.itemName}>{item.productName} {item?.variantName}</span>
+            <span style={styles.itemQty}>{item.quantity}</span>
+            <span style={styles.itemAmt}>
+              {item.total.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
             </span>
           </div>
-          {item.variantName && (
-            <div style={styles.itemVariant}>{item.variantName}</div>
-          )}
+
           {item.notes && (
             <div style={styles.itemNotes}>&gt;&gt; {item.notes}</div>
           )}
