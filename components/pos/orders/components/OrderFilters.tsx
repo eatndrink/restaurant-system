@@ -1,16 +1,21 @@
 "use client"
 
-import type { OrderStatus, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
+import type { OrderStatus, OrderType, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
 
 import { useMemo } from "react"
 import { Chip } from "@heroui/chip"
 import { Select, SelectItem } from "@heroui/select"
 
-import { ORDER_STATUS_LABELS } from "@/lib/shared/constants/order.constants"
+import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
 
 interface OrderFiltersProps {
   selectedStatus: OrderStatusFilter
   onStatusChange: (status: OrderStatusFilter) => void
+  selectedType: OrderType | "all"
+  onTypeChange: (type: OrderType | "all") => void
+  selectedStaff: string
+  onStaffChange: (staff: string) => void
+  staffOptions: string[]
   sortBy: OrderSortOption
   onSortChange: (sort: OrderSortOption) => void
   statusCounts: Record<string, number>
@@ -21,6 +26,13 @@ const SORT_OPTIONS = [
   { key: "latest" as const, label: "Latest Order" },
   { key: "oldest" as const, label: "Oldest Order" },
   { key: "type" as const, label: "Order Type" }
+]
+
+const TYPE_OPTIONS: Array<{ key: OrderType | "all"; label: string }> = [
+  { key: "all", label: "All Types" },
+  { key: "DINE_IN", label: ORDER_TYPE_LABELS.DINE_IN },
+  { key: "TAKEAWAY", label: ORDER_TYPE_LABELS.TAKEAWAY },
+  { key: "DELIVERY", label: ORDER_TYPE_LABELS.DELIVERY },
 ]
 
 const DEFAULT_WORKFLOW_STATUSES: OrderStatus[] = [
@@ -35,6 +47,11 @@ const DEFAULT_WORKFLOW_STATUSES: OrderStatus[] = [
 export function OrderFilters({
   selectedStatus,
   onStatusChange,
+  selectedType,
+  onTypeChange,
+  selectedStaff,
+  onStaffChange,
+  staffOptions,
   sortBy,
   onSortChange,
   statusCounts,
@@ -88,27 +105,76 @@ export function OrderFilters({
         })}
       </div>
 
-      <Select
-        label="Sort by"
-        selectedKeys={[sortBy]}
-        onSelectionChange={(keys) => {
-          const selected = Array.from(keys)[0] as OrderSortOption
-          if (selected) onSortChange(selected)
-        }}
-        radius="lg"
-        size="sm"
-        className="w-full sm:w-56 xl:w-48"
-        classNames={{
-          label: "text-sm",
-          value: "text-sm"
-        }}
-      >
-        {SORT_OPTIONS.map((option) => (
-          <SelectItem key={option.key}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </Select>
+      <div className="flex items-center gap-2 flex-wrap">
+        <Select
+          label="Type"
+          selectedKeys={[selectedType]}
+          onSelectionChange={(keys) => {
+            const selected = Array.from(keys)[0] as OrderType | "all"
+            if (selected) onTypeChange(selected)
+          }}
+          radius="lg"
+          size="sm"
+          className="w-36"
+          classNames={{
+            label: "text-sm",
+            value: "text-sm"
+          }}
+        >
+          {TYPE_OPTIONS.map((option) => (
+            <SelectItem key={option.key}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </Select>
+
+        {staffOptions.length > 0 && (
+          <Select
+            label="Staff"
+            selectedKeys={[selectedStaff]}
+            onSelectionChange={(keys) => {
+              const selected = Array.from(keys)[0] as string
+              if (selected) onStaffChange(selected)
+            }}
+            radius="lg"
+            size="sm"
+            className="w-44"
+            classNames={{
+              label: "text-sm",
+              value: "text-sm"
+            }}
+          >
+            <SelectItem key="all">All Staff</SelectItem>
+            {staffOptions.map((name) => (
+              <SelectItem key={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </Select>
+        )}
+
+        <Select
+          label="Sort by"
+          selectedKeys={[sortBy]}
+          onSelectionChange={(keys) => {
+            const selected = Array.from(keys)[0] as OrderSortOption
+            if (selected) onSortChange(selected)
+          }}
+          radius="lg"
+          size="sm"
+          className="w-40"
+          classNames={{
+            label: "text-sm",
+            value: "text-sm"
+          }}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <SelectItem key={option.key}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </Select>
+      </div>
     </div>
   )
 }

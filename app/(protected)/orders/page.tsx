@@ -81,11 +81,16 @@ function OrdersPageContent() {
 
   const {
     selectedStatus,
+    selectedType,
+    selectedStaff,
     sortBy,
     searchQuery,
     sortedOrders,
     statusCounts,
+    staffOptions,
     setSelectedStatus,
+    setSelectedType,
+    setSelectedStaff,
     setSortBy,
     setSearchQuery,
   } = useOrdersPage({
@@ -98,7 +103,7 @@ function OrdersPageContent() {
       <PageHeader
         icon={<ReceiptIcon size={32} weight="duotone" className="text-foreground" />}
         title="Orders"
-        searchPlaceholder="Search Order ID or Customer Name"
+        searchPlaceholder="Search by order, customer, phone, staff..."
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         actionLabel={currentSession && canCreateOrder ? "Create New Order" : undefined}
@@ -116,6 +121,11 @@ function OrdersPageContent() {
       <OrderFilters
         selectedStatus={selectedStatus}
         onStatusChange={setSelectedStatus}
+        selectedType={selectedType}
+        onTypeChange={setSelectedType}
+        selectedStaff={selectedStaff}
+        onStaffChange={setSelectedStaff}
+        staffOptions={staffOptions}
         sortBy={sortBy}
         onSortChange={setSortBy}
         statusCounts={statusCounts}
