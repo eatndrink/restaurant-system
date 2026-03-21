@@ -71,7 +71,7 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
   const renderStep = (onClose: () => void) => {
     switch (currentLogicalStep) {
       case 'ORDER_INFO':
-        return <OrderInfoStep orderCreation={orderCreation} portalContainer={bodyRef.current} />
+        return <OrderInfoStep orderCreation={orderCreation} />
       case 'TABLE_SELECTION':
         return <TableSelectionStep orderCreation={orderCreation} />
       case 'MENU_SELECTION':

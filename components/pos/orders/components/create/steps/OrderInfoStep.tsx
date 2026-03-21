@@ -20,10 +20,9 @@ import { usePermissions } from "@/lib/client/hooks/usePermissions"
 
 interface OrderInfoStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
-  portalContainer?: HTMLElement | null
 }
 
-export function OrderInfoStep({ orderCreation, portalContainer }: OrderInfoStepProps) {
+export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
   const { hasPermission } = usePermissions()
   const canAssignResponsibleStaff = hasPermission('orders.manage')
 
@@ -146,7 +145,6 @@ export function OrderInfoStep({ orderCreation, portalContainer }: OrderInfoStepP
               onChange={orderCreation.setResponsibleStaff}
               isEditable
               helperText="Optional. Pick the waiter, cashier, or delivery staff who should own this order operationally."
-              portalContainer={portalContainer}
             />
           )}
 

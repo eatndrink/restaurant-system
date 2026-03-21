@@ -2,9 +2,9 @@
 
 import type { ResponsibleStaffSummary } from "@/lib/shared/types/order.types"
 
-import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete"
 import { Avatar } from "@heroui/avatar"
 import { Chip } from "@heroui/chip"
+import { Spinner } from "@heroui/spinner"
 
 import { useAssignableOrderStaff } from "@/lib/client/queries/order.query"
 
@@ -14,8 +14,6 @@ interface ResponsibleStaffFieldProps {
   isEditable: boolean
   label?: string
   helperText?: string
-  placeholder?: string
-  portalContainer?: HTMLElement | null
 }
 
 export function ResponsibleStaffField({
@@ -24,8 +22,6 @@ export function ResponsibleStaffField({
   isEditable,
   label = "Responsible Staff",
   helperText,
-  placeholder = "Search active staff...",
-  portalContainer
 }: ResponsibleStaffFieldProps) {
   const { data: assignableStaff = [], isLoading } = useAssignableOrderStaff(isEditable)
 
@@ -37,12 +33,25 @@ export function ResponsibleStaffField({
     return null
   }
 
+  const handleChipClick = (staff: typeof assignableStaff[number]) => {
+    if (value?.id === staff.id) {
+      onChange?.(null)
+    } else {
+      onChange?.({
+        id: staff.id,
+        name: staff.name,
+        avatar: staff.avatar,
+        staffCode: staff.staffCode,
+      })
+    }
+  }
+
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold text-foreground">{label}</p>
 
       {!isLoading && value && !currentStaffInOptions && (
-        <div className="rounded-2xl border border-warning-200 bg-warning-50 p-3">
+        <div className="p-3 border rounded-2xl border-warning-200 bg-warning-50">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-warning-700">
@@ -61,58 +70,41 @@ export function ResponsibleStaffField({
         </div>
       )}
 
-      <Autocomplete
-        placeholder={placeholder}
-        selectedKey={currentStaffInOptions ? value?.id ?? null : null}
-        onSelectionChange={(key) => {
-          const selectedStaff = assignableStaff.find((staff) => staff.id === key)
-          onChange?.(selectedStaff ? {
-            id: selectedStaff.id,
-            name: selectedStaff.name,
-            avatar: selectedStaff.avatar,
-            staffCode: selectedStaff.staffCode
-          } : null)
-        }}
-        isLoading={isLoading}
-        isDisabled={isLoading || assignableStaff.length === 0}
-        radius="lg"
-        classNames={{
-          base: "w-full"
-        }}
-        {...(portalContainer && { popoverProps: { portalContainer } })}
-      >
-        {assignableStaff.map((staff) => (
-          <AutocompleteItem
-            key={staff.id}
-            textValue={[
-              staff.name,
-              staff.staffCode ?? '',
-              staff.roles.map((role) => role.name).join(' ')
-            ].join(' ')}
-          >
-            <div className="flex items-center gap-3">
-              <Avatar
-                name={staff.name}
-                src={staff.avatar ?? undefined}
-                size="sm"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">{staff.name}</span>
-                  {staff.staffCode && (
-                    <span className="text-xs text-default-400">{staff.staffCode}</span>
-                  )}
-                </div>
-                {staff.roles.length > 0 && (
-                  <p className="truncate text-xs text-default-500">
-                    {staff.roles.map((role) => role.name).join(', ')}
-                  </p>
-                )}
-              </div>
-            </div>
-          </AutocompleteItem>
-        ))}
-      </Autocomplete>
+      {isLoading ? (
+        <div className="flex items-center gap-2 py-2">
+          <Spinner size="sm" variant="wave" />
+          <span className="text-xs text-default-400">Loading staff...</span>
+        </div>
+      ) : assignableStaff.length === 0 ? (
+        <p className="py-1 text-xs text-default-400">No active staff available</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {assignableStaff.map((staff) => {
+            const isSelected = value?.id === staff.id
+            return (
+              <Chip
+                key={staff.id}
+                variant={isSelected ? "solid" : "flat"}
+                color={isSelected ? "primary" : "default"}
+                size="md"
+                className="cursor-pointer"
+                avatar={
+                  <Avatar
+                    name={staff.name.charAt(0)}
+                    src={staff.avatar ?? undefined}
+                    size="sm"
+                    classNames={isSelected ? { name: "text-white" } : undefined}
+                  />
+                }
+                onClose={undefined}
+                onClick={() => handleChipClick(staff)}
+              >
+                {staff.name}
+              </Chip>
+            )
+          })}
+        </div>
+      )}
 
       <p className="text-xs text-default-500">
         {helperText ?? "Optional. Choose who is operationally responsible for service, handoff, and payment follow-up."}

@@ -10,14 +10,12 @@ interface OrderResponsibleStaffEditorProps {
   order: Order
   responsibleStaffDraft: ResponsibleStaffSummary | null
   onChange: (staff: ResponsibleStaffSummary | null) => void
-  portalContainer?: HTMLElement | null
 }
 
 export function OrderResponsibleStaffEditor({
   order,
   responsibleStaffDraft,
   onChange,
-  portalContainer
 }: OrderResponsibleStaffEditorProps) {
   return (
     <div className="max-w-3xl px-6 py-6 mx-auto space-y-6">
@@ -51,7 +49,6 @@ export function OrderResponsibleStaffEditor({
         onChange={onChange}
         isEditable
         helperText="Only active staff from this outlet are available for reassignment."
-        portalContainer={portalContainer}
       />
     </div>
   )

@@ -303,7 +303,6 @@ export function OrderDetailsDrawer({
                       order={order}
                       responsibleStaffDraft={responsibleStaffDraft}
                       onChange={handleResponsibleStaffDraftChange}
-                      portalContainer={bodyRef.current}
                     />
                   </div>
                 </div>
