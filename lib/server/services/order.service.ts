@@ -945,9 +945,7 @@ export const orderService = {
     sessionId: string,
     canManageResponsibleStaff: boolean
   ) {
-    const deliveryCharge = resolveDeliveryChargePayload(data.type, data, {
-      required: data.type === 'DELIVERY'
-    })
+    const deliveryCharge = resolveDeliveryChargePayload(data.type, data)
     const { productVariants, tableNumber, subtotal, taxAmount, serviceCharge } =
       await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId, deliveryCharge)
 
@@ -1378,8 +1376,7 @@ export const orderService = {
     assertOrderBelongsToOpenSession(order, sessionId)
 
     const deliveryCharge = resolveDeliveryChargePayload(order.type as OrderType, data, {
-      fallbackDeliveryCharge: order.deliveryCharge ?? 0,
-      required: order.type === 'DELIVERY'
+      fallbackDeliveryCharge: order.deliveryCharge ?? 0
     })
     const pricingBeforeDiscount = calculateOrderPricing({
       subtotal: order.subtotal,
