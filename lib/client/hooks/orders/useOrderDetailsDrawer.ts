@@ -50,6 +50,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
           name: user.name,
           avatar: user.avatar,
           staffCode: user.staffCode,
+          hotkey: null,
         }
       : null
   })
@@ -124,6 +125,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
       name: order.responsibleUserName,
       avatar: order.responsibleUserAvatar ?? null,
       staffCode: order.responsibleUserStaffCode ?? null,
+      hotkey: null,
     } : null)
     setEditMode("responsibleStaff")
   }

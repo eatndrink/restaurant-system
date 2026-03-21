@@ -82,14 +82,17 @@ function OrdersPageContent() {
   const {
     selectedStatus,
     selectedType,
+    selectedPaymentStatus,
     selectedStaff,
     sortBy,
     searchQuery,
     sortedOrders,
     statusCounts,
+    paymentStatusCounts,
     staffOptions,
     setSelectedStatus,
     setSelectedType,
+    setSelectedPaymentStatus,
     setSelectedStaff,
     setSortBy,
     setSearchQuery,
@@ -121,6 +124,8 @@ function OrdersPageContent() {
       <OrderFilters
         selectedStatus={selectedStatus}
         onStatusChange={setSelectedStatus}
+        selectedPaymentStatus={selectedPaymentStatus}
+        onPaymentStatusChange={setSelectedPaymentStatus}
         selectedType={selectedType}
         onTypeChange={setSelectedType}
         selectedStaff={selectedStaff}
@@ -129,6 +134,7 @@ function OrdersPageContent() {
         sortBy={sortBy}
         onSortChange={setSortBy}
         statusCounts={statusCounts}
+        paymentStatusCounts={paymentStatusCounts}
         workflowStatuses={workflowStatuses}
       />
 

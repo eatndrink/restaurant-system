@@ -844,6 +844,7 @@ export const orderService = {
         name: true,
         avatar: true,
         staffCode: true,
+        hotkey: true,
         roles: {
           select: {
             id: true,

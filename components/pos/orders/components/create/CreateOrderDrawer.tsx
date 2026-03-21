@@ -1,5 +1,7 @@
 "use client"
 
+import type { Order } from "@/lib/shared/types"
+
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
 import { Breadcrumbs, BreadcrumbItem } from "@heroui/breadcrumbs"
 import { useRef, useMemo } from "react"
@@ -11,6 +13,9 @@ import { MenuSelectionStep } from "./steps/MenuSelectionStep"
 import { OrderSummaryStep } from "./steps/OrderSummaryStep"
 import { PaymentStep } from "./steps/PaymentStep"
 
+import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
+import { KotTicket } from "@/components/pos/receipts/KotTicket"
+import { buildKotData } from "@/lib/client/utils/receipt.builder"
 import { useOrderCreation } from "@/lib/client/hooks/orders"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { ALL_ORDER_STEPS } from "@/lib/shared/constants"
@@ -29,6 +34,7 @@ export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerPro
 function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boolean) => void }) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const { tenantSettings } = useAuthStore()
+  const { printContent } = usePrintFrame()
 
   useHotkeys('escape', () => onOpenChange(false))
 
@@ -69,6 +75,11 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
   }
 
   const renderStep = (onClose: () => void) => {
+    const handleOrderCreated = (order: Order) => {
+      printContent(<KotTicket data={buildKotData(order)} />)
+      onClose()
+    }
+
     switch (currentLogicalStep) {
       case 'ORDER_INFO':
         return <OrderInfoStep orderCreation={orderCreation} />
@@ -77,9 +88,9 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
       case 'MENU_SELECTION':
         return <MenuSelectionStep orderCreation={orderCreation} portalContainer={bodyRef.current} />
       case 'SUMMARY':
-        return <OrderSummaryStep orderCreation={orderCreation} onClose={onClose} />
+        return <OrderSummaryStep orderCreation={orderCreation} onOrderCreated={handleOrderCreated} />
       case 'PAYMENT':
-        return <PaymentStep orderCreation={orderCreation} onClose={onClose} />
+        return <PaymentStep orderCreation={orderCreation} onOrderCreated={handleOrderCreated} />
       default:
         return null
     }

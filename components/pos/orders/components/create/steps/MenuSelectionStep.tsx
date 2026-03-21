@@ -62,16 +62,45 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
   }, [allProducts, selectedCategory])
 
   const filteredProducts = useMemo(() => {
-    if (!products) return []
-    if (!searchQuery.trim()) return products
+    const query = searchQuery.trim().toLowerCase()
 
-    const query = searchQuery.toLowerCase()
-    return products.filter(
-      (product) =>
+    if (!query) return products
+
+    // When searching, search across ALL products (ignore category filter)
+    const source = allProducts
+    const skuMatches: Product[] = []
+    const nameMatches: Product[] = []
+
+    for (const product of source) {
+      const hasSkuMatch = product.variants.some(
+        (v) => v.sku && v.sku.toLowerCase().includes(query)
+      )
+      if (hasSkuMatch) {
+        skuMatches.push(product)
+      } else if (
         product.name.toLowerCase().includes(query) ||
         product.description?.toLowerCase().includes(query)
-    )
-  }, [products, searchQuery])
+      ) {
+        nameMatches.push(product)
+      }
+    }
+
+    return [...skuMatches, ...nameMatches]
+  }, [products, allProducts, searchQuery])
+
+  const exactSkuMatch = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    if (!query) return null
+
+    for (const product of allProducts) {
+      for (const variant of product.variants) {
+        if (variant.isAvailable && variant.sku && variant.sku.toLowerCase() === query) {
+          return { product, variant }
+        }
+      }
+    }
+    return null
+  }, [allProducts, searchQuery])
 
   const handleAddProduct = useCallback((productId: string) => {
     const product = allProducts?.find((p) => p.id === productId)
@@ -141,9 +170,16 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
               {/* Search */}
               <Input
                 ref={searchInputRef}
-                placeholder="Search items..."
+                placeholder="Search by name or SKU..."
                 value={searchQuery}
                 onValueChange={setSearchQuery}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && exactSkuMatch) {
+                    e.preventDefault()
+                    orderCreation.addItem(exactSkuMatch.product, exactSkuMatch.variant)
+                    setSearchQuery("")
+                  }
+                }}
                 startContent={<MagnifyingGlass size={18} className="text-default-400" />}
                 endContent={<Kbd>/</Kbd>}
                 radius="lg"

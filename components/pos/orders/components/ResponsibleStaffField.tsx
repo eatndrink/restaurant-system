@@ -2,11 +2,14 @@
 
 import type { ResponsibleStaffSummary } from "@/lib/shared/types/order.types"
 
+import { useCallback } from "react"
 import { Avatar } from "@heroui/avatar"
 import { Chip } from "@heroui/chip"
+import { Kbd } from "@heroui/kbd"
 import { Spinner } from "@heroui/spinner"
 
 import { useAssignableOrderStaff } from "@/lib/client/queries/order.query"
+import { useDynamicHotkeys } from "@/lib/client/hooks/hotkeys"
 
 interface ResponsibleStaffFieldProps {
   value: ResponsibleStaffSummary | null
@@ -29,11 +32,10 @@ export function ResponsibleStaffField({
     ? assignableStaff.some((staff) => staff.id === value.id)
     : false
 
-  if (!isEditable) {
-    return null
-  }
+  const handleSelectById = useCallback((id: string) => {
+    const staff = assignableStaff.find((s) => s.id === id)
+    if (!staff) return
 
-  const handleChipClick = (staff: typeof assignableStaff[number]) => {
     if (value?.id === staff.id) {
       onChange?.(null)
     } else {
@@ -42,8 +44,19 @@ export function ResponsibleStaffField({
         name: staff.name,
         avatar: staff.avatar,
         staffCode: staff.staffCode,
+        hotkey: staff.hotkey,
       })
     }
+  }, [assignableStaff, value, onChange])
+
+  useDynamicHotkeys({
+    items: assignableStaff,
+    onSelect: handleSelectById,
+    enabled: isEditable,
+  })
+
+  if (!isEditable) {
+    return null
   }
 
   return (
@@ -96,8 +109,9 @@ export function ResponsibleStaffField({
                     classNames={isSelected ? { name: "text-white" } : undefined}
                   />
                 }
+                endContent={staff.hotkey ? <Kbd className="ml-1">{staff.hotkey.toUpperCase()}</Kbd> : undefined}
                 onClose={undefined}
-                onClick={() => handleChipClick(staff)}
+                onClick={() => handleSelectById(staff.id)}
               >
                 {staff.name}
               </Chip>

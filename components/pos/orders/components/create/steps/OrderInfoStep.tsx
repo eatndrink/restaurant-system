@@ -141,6 +141,7 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
                 name: orderCreation.responsibleUserName,
                 avatar: orderCreation.responsibleUserAvatar,
                 staffCode: orderCreation.responsibleUserStaffCode,
+                hotkey: null,
               } : null}
               onChange={orderCreation.setResponsibleStaff}
               isEditable

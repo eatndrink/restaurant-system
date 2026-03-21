@@ -20,6 +20,7 @@ export const createUserSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100, 'Name too long'),
   email: commonSchemas.email,
   staffCode: commonSchemas.staffCode.optional(),
+  hotkey: z.string().max(1).regex(/^[a-zA-Z0-9]$/).optional().nullable(),
   pin: commonSchemas.pin.optional(),
   tenantId: commonSchemas.id.optional(),
   avatarUploadId: commonSchemas.id.optional(),

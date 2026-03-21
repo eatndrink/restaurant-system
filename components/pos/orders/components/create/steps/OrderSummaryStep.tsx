@@ -1,6 +1,7 @@
 "use client"
 
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
+import type { Order } from "@/lib/shared/types"
 
 import { Button } from "@heroui/button"
 import { Kbd } from "@heroui/kbd"
@@ -16,10 +17,10 @@ import { logger } from "@/lib/shared/utils/logger"
 
 interface OrderSummaryStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
-  onClose: () => void
+  onOrderCreated: (order: Order) => void
 }
 
-export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepProps) {
+export function OrderSummaryStep({ orderCreation, onOrderCreated }: OrderSummaryStepProps) {
   const createOrderMutation = useCreateOrder()
   const deliveryAddress = orderCreation.orderType === 'DELIVERY'
     ? orderCreation.customerAddress.trim()
@@ -81,10 +82,10 @@ export function OrderSummaryStep({ orderCreation, onClose }: OrderSummaryStepPro
         })),
       }
 
-      await createOrderMutation.mutateAsync(orderData)
-      logger.info('2. Mutation succeeded, calling onClose...')
-      onClose()
-      logger.info('3. onClose called')
+      const order = await createOrderMutation.mutateAsync(orderData)
+      logger.info('2. Mutation succeeded, calling onOrderCreated...')
+      onOrderCreated(order)
+      logger.info('3. onOrderCreated called')
       logger.groupEnd()
     } catch {
       logger.error('Mutation failed')

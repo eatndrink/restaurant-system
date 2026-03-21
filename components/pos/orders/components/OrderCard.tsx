@@ -1,22 +1,34 @@
 "use client"
 
-import type { Order } from "@/lib/shared/types"
+import type { Order, OrderStatus } from "@/lib/shared/types"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Card, CardHeader, CardBody, CardFooter } from "@heroui/card"
 import { Avatar } from "@heroui/avatar"
 import { Chip } from "@heroui/chip"
 import { Button } from "@heroui/button"
 import { Checkbox } from "@heroui/checkbox"
 import { CircularProgress } from "@heroui/progress"
+import { Tooltip } from "@heroui/tooltip"
+import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { OrderDetailsDrawer } from "./OrderDetailsDrawer"
 import { PaymentModal } from "./PaymentModal"
+import { OrderStatusGate } from "./OrderStatusGate"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
-import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_TYPE_LABELS } from "@/lib/shared/constants/order.constants"
+import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_TYPE_LABELS, ORDER_STATUS_NEXT_ACTIONS, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_COLORS } from "@/lib/shared/constants/order.constants"
 import { isPrepaidOrder } from "@/lib/shared/types/order.types"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
+import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
+import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
+import { KotTicket } from "@/components/pos/receipts/KotTicket"
+import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
+import { useUpdateOrderStatus } from "@/lib/client/queries/order.query"
+import { buildWorkflowRuntimeConfig } from "@/lib/shared/utils/workflow.utils"
+import { DEFAULT_ORDER_LOCK_STATUS, WORKFLOW_TEMPLATES } from "@/lib/shared/constants/workflow-data.constants"
 
 interface OrderCardProps {
   order: Order
@@ -26,11 +38,45 @@ export function OrderCard({ order }: OrderCardProps) {
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const { hasPermission } = usePermissions()
+  const { printContent } = usePrintFrame()
+  const tenantSettings = useAuthStore(s => s.tenantSettings)
+  const currentTenant = useAuthStore(s => s.currentTenant)
+  const { data: workflowConfig } = useWorkflowConfig(true)
+  const updateStatusMutation = useUpdateOrderStatus()
 
   const orderDate = formatOrderDate(order.createdAt)
   const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
 
-  const showPayButton = hasPermission('orders.update') && order.paymentStatus !== "PAID"
+  const canReadOrders = hasPermission('orders.read')
+  const canUpdateOrders = hasPermission('orders.update')
+
+  const runtimeWorkflowConfig = useMemo(
+    () => workflowConfig ?? buildWorkflowRuntimeConfig(WORKFLOW_TEMPLATES.STANDARD, DEFAULT_ORDER_LOCK_STATUS),
+    [workflowConfig]
+  )
+
+  const validNextStatuses = useMemo(
+    () => runtimeWorkflowConfig.transitions[order.status] ?? [],
+    [order.status, runtimeWorkflowConfig]
+  )
+
+  const handlePrintBill = () => {
+    if (!tenantSettings || !currentTenant) return
+    const receiptData = buildBillReceiptData(order, tenantSettings, currentTenant.name)
+    printContent(<BillReceipt data={receiptData} />)
+  }
+
+  const handlePrintKot = () => {
+    const kotData = buildKotData(order)
+    printContent(<KotTicket data={kotData} />)
+  }
+
+  const handleAdvanceStatus = async (nextStatus: OrderStatus) => {
+    await updateStatusMutation.mutateAsync({
+      id: order.id,
+      data: { status: nextStatus }
+    })
+  }
 
   return (
     <>
@@ -110,6 +156,16 @@ export function OrderCard({ order }: OrderCardProps) {
                   Prepaid ✓
                 </Chip>
               )}
+              {!isPrepaidOrder(order) && order.paymentStatus !== "PAID" && (
+                <Chip
+                  color={PAYMENT_STATUS_COLORS[order.paymentStatus]}
+                  variant="flat"
+                  size="sm"
+                  radius="sm"
+                >
+                  {PAYMENT_STATUS_LABELS[order.paymentStatus]}
+                </Chip>
+              )}
             </div>
             <div className="flex items-center gap-1 text-warning-600 dark:text-warning-500">
               <span className="text-sm font-medium">{order.items.length} Items</span>
@@ -144,25 +200,96 @@ export function OrderCard({ order }: OrderCardProps) {
           </div>
         </CardBody>
 
-        <CardFooter className="px-4 pb-4 pt-0 gap-2">
-          <Button
-            variant="bordered"
-            radius="lg"
-            className="flex-1"
-            onPress={() => setDetailsDrawerOpen(true)}
-          >
-            See Details
-          </Button>
-          {showPayButton && (
-            <Button
-              color="primary"
-              radius="lg"
-              className="flex-1"
-              onPress={() => setPaymentModalOpen(true)}
-            >
-              Pay Bills
-            </Button>
-          )}
+        <CardFooter className="px-4 pb-4 pt-0">
+          <div className="flex items-center justify-between w-full">
+            {/* Left: informational actions */}
+            <div className="flex items-center gap-1">
+              <Tooltip content="See Details">
+                <Button
+                  isIconOnly
+                  variant="light"
+                  radius="lg"
+                  size="sm"
+                  onPress={() => setDetailsDrawerOpen(true)}
+                >
+                  <EyeIcon size={18} />
+                </Button>
+              </Tooltip>
+
+              {canReadOrders && (
+                <Tooltip content="Print Bill">
+                  <Button
+                    isIconOnly
+                    variant="light"
+                    radius="lg"
+                    size="sm"
+                    onPress={handlePrintBill}
+                  >
+                    <PrinterIcon size={18} />
+                  </Button>
+                </Tooltip>
+              )}
+
+              {canUpdateOrders && (
+                <OrderStatusGate
+                  status={order.status}
+                  allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
+                >
+                  <Tooltip content="Print KOT">
+                    <Button
+                      isIconOnly
+                      variant="light"
+                      radius="lg"
+                      size="sm"
+                      onPress={handlePrintKot}
+                    >
+                      <CookingPotIcon size={18} />
+                    </Button>
+                  </Tooltip>
+                </OrderStatusGate>
+              )}
+            </div>
+
+            {/* Right: primary actions */}
+            <div className="flex items-center gap-1">
+              {canUpdateOrders && validNextStatuses.length === 1 && (
+                <Tooltip content={ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}>
+                  <Button
+                    isIconOnly
+                    variant="flat"
+                    color="primary"
+                    radius="lg"
+                    size="sm"
+                    onPress={() => handleAdvanceStatus(validNextStatuses[0] as OrderStatus)}
+                    isLoading={updateStatusMutation.isPending}
+                  >
+                    <ArrowRightIcon size={18} weight="bold" />
+                  </Button>
+                </Tooltip>
+              )}
+
+              {canUpdateOrders && (
+                <OrderStatusGate
+                  status={order.status}
+                  paymentStatus={order.paymentStatus}
+                  onlyWhenUnpaid
+                >
+                  <Tooltip content="Pay Bills">
+                    <Button
+                      isIconOnly
+                      variant="flat"
+                      color="success"
+                      radius="lg"
+                      size="sm"
+                      onPress={() => setPaymentModalOpen(true)}
+                    >
+                      <CreditCardIcon size={18} weight="bold" />
+                    </Button>
+                  </Tooltip>
+                </OrderStatusGate>
+              )}
+            </div>
+          </div>
         </CardFooter>
       </Card>
 
@@ -170,10 +297,6 @@ export function OrderCard({ order }: OrderCardProps) {
         isOpen={detailsDrawerOpen}
         orderId={order.id}
         onOpenChange={setDetailsDrawerOpen}
-        onOpenPayment={(_orderId) => {
-          setDetailsDrawerOpen(false)
-          setPaymentModalOpen(true)
-        }}
       />
 
       <PaymentModal

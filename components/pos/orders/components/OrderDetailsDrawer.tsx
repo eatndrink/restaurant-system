@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@heroui/drawer"
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
-import { XIcon, ArrowRightIcon, CreditCardIcon, PencilSimpleIcon, PrinterIcon, CookingPotIcon, CopyIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr"
+import { XIcon, ArrowRightIcon, PencilSimpleIcon, CopyIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
@@ -18,11 +18,6 @@ import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useOrderDetailsDrawer } from "@/lib/client/hooks/orders"
 import { ORDER_STATUS_NEXT_ACTIONS } from "@/lib/shared/constants/order.constants"
-import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
-import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
-import { KotTicket } from "@/components/pos/receipts/KotTicket"
-import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
-import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { toast } from "@/lib/client/toast"
 import { getDeliveryChargeValidationError } from "@/lib/shared/utils/order-pricing"
 
@@ -30,22 +25,16 @@ interface OrderDetailsDrawerProps {
   isOpen: boolean
   orderId: string | null
   onOpenChange: (isOpen: boolean) => void
-  onOpenPayment?: (orderId: string) => void
 }
 
 export function OrderDetailsDrawer({
   isOpen,
   orderId,
   onOpenChange,
-  onOpenPayment
 }: OrderDetailsDrawerProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const [isPhoneCopied, setIsPhoneCopied] = useState(false)
   const { hasPermission } = usePermissions()
-  const { printContent } = usePrintFrame()
-  const tenantSettings = useAuthStore(s => s.tenantSettings)
-  const currentTenant = useAuthStore(s => s.currentTenant)
-  const canReadOrders = hasPermission('orders.read')
   const canUpdateOrders = hasPermission('orders.update')
   const canManageResponsibleStaff = hasPermission('orders.manage')
 
@@ -109,25 +98,6 @@ export function OrderDetailsDrawer({
       setIsPhoneCopied(false)
       handleReset()
     }
-  }
-
-  const handlePayBill = (closeDrawer: () => void) => {
-    if (order && onOpenPayment) {
-      closeDrawer()
-      onOpenPayment(order.id)
-    }
-  }
-
-  const handlePrintBill = () => {
-    if (!order || !tenantSettings || !currentTenant) return
-    const receiptData = buildBillReceiptData(order, tenantSettings, currentTenant.name)
-    printContent(<BillReceipt data={receiptData} />)
-  }
-
-  const handlePrintKot = () => {
-    if (!order) return
-    const kotData = buildKotData(order)
-    printContent(<KotTicket data={kotData} />)
   }
 
   const handleCopyPhone = async (phoneNumber: string) => {
@@ -310,94 +280,40 @@ export function OrderDetailsDrawer({
               </div>
             </DrawerBody>
 
-            {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (
+            {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (canModifyOrder || canReassignResponsibleStaff) && (
               <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-                <div className="flex items-center justify-between w-full max-w-6xl gap-4 mx-auto">
-                  {/* Left: Modify + Print actions */}
-                  <div className="flex items-center gap-2">
-                    {canModifyOrder && (
-                      <OrderStatusGate status={order.status} hideWhenFinalized>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="bordered"
-                            radius="lg"
-                            startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                            onPress={handleEditMetadata}
-                          >
-                            Edit Order Info
-                          </Button>
-
-                          <Button
-                            variant="bordered"
-                            radius="lg"
-                            startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                            onPress={handleAddItems}
-                          >
-                            Modify Order
-                          </Button>
-                        </div>
-                      </OrderStatusGate>
-                    )}
-
-                    {canReadOrders && (
-                      <Button
-                        variant="bordered"
-                        radius="lg"
-                        startContent={<PrinterIcon size={20} />}
-                        onPress={handlePrintBill}
-                      >
-                        Print Bill
-                      </Button>
-                    )}
-
-                    {canUpdateOrders && (
-                      <OrderStatusGate
-                        status={order.status}
-                        allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
-                      >
-                        <Button
-                          variant="bordered"
-                          radius="lg"
-                          startContent={<CookingPotIcon size={20} />}
-                          onPress={handlePrintKot}
-                        >
-                          Print KOT
-                        </Button>
-                      </OrderStatusGate>
-                    )}
-
-                    {canReassignResponsibleStaff && (
+                <div className="flex items-center w-full max-w-6xl gap-2 mx-auto">
+                  {canModifyOrder && (
+                    <OrderStatusGate status={order.status} hideWhenFinalized>
                       <Button
                         variant="bordered"
                         radius="lg"
                         startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                        onPress={handleEditResponsibleStaff}
+                        onPress={handleEditMetadata}
                       >
-                        Reassign Staff
+                        Edit Order Info
                       </Button>
-                    )}
-                  </div>
 
-                  {/* Right: Payment */}
-                  {canUpdateOrders && (
-                    <OrderStatusGate
-                      status={order.status}
-                      paymentStatus={order.paymentStatus}
-                      onlyWhenUnpaid
-                    >
                       <Button
-                        color="success"
+                        variant="bordered"
                         radius="lg"
-                        startContent={<CreditCardIcon size={20} weight="bold" />}
-                        onPress={() => handlePayBill(onClose)}
-                        className="font-semibold"
+                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                        onPress={handleAddItems}
                       >
-                        {order.paidAmount != null && order.paidAmount > 0
-                          ? "Re-settle Payment"
-                          : "Pay Bills"
-                        }
+                        Modify Order
                       </Button>
                     </OrderStatusGate>
+                  )}
+
+                  {canReassignResponsibleStaff && (
+                    <Button
+                      variant="bordered"
+                      radius="lg"
+                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                      onPress={handleEditResponsibleStaff}
+                    >
+                      Reassign Staff
+                    </Button>
                   )}
                 </div>
               </DrawerFooter>

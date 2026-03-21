@@ -75,6 +75,7 @@ export default function AddUserModal({
       name: '',
       email: '',
       staffCode: '',
+      hotkey: '',
       pin: '',
       roleId: '',
       tenantId: canManageOutlets ? '' : currentTenant?.id || '',
@@ -117,6 +118,7 @@ export default function AddUserModal({
         name: data.name,
         email: data.email,
         staffCode: normalizeAuthCode(data.staffCode),
+        hotkey: data.hotkey || null,
         pin: data.pin,
         roleIds: [data.roleId], // Convert single roleId to array for API compatibility
         tenantId: data.tenantId, // Add tenant ID
@@ -214,6 +216,23 @@ export default function AddUserModal({
                     errorMessage={errors.staffCode?.message}
                     variant="flat"
                     description="Used by staff on the public outlet login screen."
+                  />
+                )}
+              />
+
+              <Controller
+                name="hotkey"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Hotkey"
+                    placeholder="e.g. A"
+                    maxLength={1}
+                    isInvalid={!!errors.hotkey}
+                    errorMessage={errors.hotkey?.message}
+                    variant="flat"
+                    description="Single key shortcut for quick staff selection during order creation."
                   />
                 )}
               />

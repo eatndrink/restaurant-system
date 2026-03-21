@@ -85,6 +85,7 @@ model UserProfile {
   name                String
   avatar              String?
   staffCode           String?
+  hotkey              String?
   pin                 String? // Hashed PIN for POS login
   passwordHash        String?
   isActive            Boolean   @default(true)

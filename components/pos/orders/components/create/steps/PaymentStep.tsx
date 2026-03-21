@@ -1,7 +1,7 @@
 "use client"
 
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
-import type { PaymentMethod } from "@/lib/shared/types/order.types"
+import type { Order, PaymentMethod } from "@/lib/shared/types/order.types"
 
 import { useEffect, useState, type Key } from "react"
 import { Button } from "@heroui/button"
@@ -27,14 +27,14 @@ import {
 
 interface PaymentStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
-  onClose: () => void
+  onOrderCreated: (order: Order) => void
 }
 
 const QUICK_AMOUNTS = [20, 50, 100, 200, 500, 1000]
 
 type AccordionSelection = Set<Key> | "all"
 
-export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
+export function PaymentStep({ orderCreation, onOrderCreated }: PaymentStepProps) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH')
   const [cashReceived, setCashReceived] = useState('')
   const [discountAmount, setDiscountAmount] = useState('')
@@ -146,8 +146,8 @@ export function PaymentStep({ orderCreation, onClose }: PaymentStepProps) {
           : {})
       }
 
-      await createOrderWithPaymentMutation.mutateAsync(orderData)
-      onClose()
+      const order = await createOrderWithPaymentMutation.mutateAsync(orderData)
+      onOrderCreated(order)
     } catch {
       // Error handled by mutation
     }

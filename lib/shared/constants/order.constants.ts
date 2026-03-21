@@ -1,4 +1,4 @@
-import type { OrderStatus, OrderType } from "../types/order.types"
+import type { OrderStatus, OrderType, PaymentStatus } from "../types/order.types"
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   CONFIRMED: "Confirmed",
@@ -62,6 +62,20 @@ export const ORDER_STATUS_NEXT_ACTIONS: Record<OrderStatus, Partial<Record<Order
   },
   COMPLETED: {},
   CANCELLED: {}
+}
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  PENDING: "Unpaid",
+  PARTIAL: "Partial",
+  PAID: "Paid",
+  REFUNDED: "Refunded"
+}
+
+export const PAYMENT_STATUS_COLORS: Record<PaymentStatus, "warning" | "secondary" | "success" | "danger"> = {
+  PENDING: "warning",
+  PARTIAL: "secondary",
+  PAID: "success",
+  REFUNDED: "danger"
 }
 
 export const PREPAID_BADGE = {

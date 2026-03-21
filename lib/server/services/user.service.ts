@@ -15,6 +15,7 @@ const userListSelect = {
   email: true,
   avatar: true,
   staffCode: true,
+  hotkey: true,
   isActive: true,
   mustChangePassword: true,
   lockedUntil: true,
@@ -144,6 +145,7 @@ export const userService = {
             name: data.name,
             email: data.email,
             staffCode: normalizedStaffCode,
+            hotkey: data.hotkey ?? null,
             pin: hashedPin,
             tenantId: data.tenantId ?? null,
             roles: {
@@ -202,6 +204,10 @@ export const userService = {
       updateData.staffCode = data.tenantId ? normalizeStaffCode(data.staffCode) : null
     } else if (data.staffCode !== undefined) {
       updateData.staffCode = normalizeStaffCode(data.staffCode)
+    }
+
+    if (data.hotkey !== undefined) {
+      updateData.hotkey = data.hotkey || null
     }
 
     if (hashedPin) {

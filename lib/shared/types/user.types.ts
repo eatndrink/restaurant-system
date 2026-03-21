@@ -4,6 +4,7 @@ export interface User {
   email: string
   avatar: string | null
   staffCode: string | null
+  hotkey: string | null
   pin: string | null
   mustChangePassword: boolean
   isActive: boolean
@@ -64,6 +65,7 @@ export interface CreateUserRequest {
   name: string
   email: string
   staffCode?: string
+  hotkey?: string | null
   pin?: string
   tenantId?: string
   avatarUploadId?: string

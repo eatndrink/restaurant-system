@@ -1,4 +1,4 @@
-import type { Order, OrderType, OrderStatusFilter, OrderSortOption } from "@/lib/shared/types"
+import type { Order, OrderType, OrderStatusFilter, OrderSortOption, PaymentStatusFilter } from "@/lib/shared/types"
 
 import { useEffect, useMemo, useState } from "react"
 
@@ -9,6 +9,7 @@ interface UseOrdersPageOptions {
 
 export function useOrdersPage({ orders, availableStatuses }: UseOrdersPageOptions) {
   const [selectedStatus, setSelectedStatus] = useState<OrderStatusFilter>("all")
+  const [selectedPaymentStatus, setSelectedPaymentStatus] = useState<PaymentStatusFilter>("all")
   const [selectedType, setSelectedType] = useState<OrderType | "all">("all")
   const [selectedStaff, setSelectedStaff] = useState<string>("all")
   const [sortBy, setSortBy] = useState<OrderSortOption>("latest")
@@ -46,6 +47,10 @@ export function useOrdersPage({ orders, availableStatuses }: UseOrdersPageOption
         return false
       }
 
+      if (selectedPaymentStatus !== "all" && order.paymentStatus !== selectedPaymentStatus) {
+        return false
+      }
+
       if (selectedStaff !== "all") {
         if (order.createdByName !== selectedStaff && order.responsibleUserName !== selectedStaff) {
           return false
@@ -66,7 +71,7 @@ export function useOrdersPage({ orders, availableStatuses }: UseOrdersPageOption
 
       return true
     })
-  }, [orders, selectedStatus, selectedType, selectedStaff, searchQuery])
+  }, [orders, selectedStatus, selectedType, selectedPaymentStatus, selectedStaff, searchQuery])
 
   const sortedOrders = useMemo(() => {
     const sorted = [...filteredOrders]
@@ -98,17 +103,34 @@ export function useOrdersPage({ orders, availableStatuses }: UseOrdersPageOption
     return counts
   }, [orders])
 
+  const paymentStatusCounts = useMemo(() => {
+    if (!orders) return { all: 0 }
+
+    const counts: Record<string, number> = {
+      all: orders.length
+    }
+
+    orders.forEach((order) => {
+      counts[order.paymentStatus] = (counts[order.paymentStatus] || 0) + 1
+    })
+
+    return counts
+  }, [orders])
+
   return {
     selectedStatus,
     selectedType,
+    selectedPaymentStatus,
     selectedStaff,
     sortBy,
     searchQuery,
     sortedOrders,
     statusCounts,
+    paymentStatusCounts,
     staffOptions,
     setSelectedStatus,
     setSelectedType,
+    setSelectedPaymentStatus,
     setSelectedStaff,
     setSortBy,
     setSearchQuery,

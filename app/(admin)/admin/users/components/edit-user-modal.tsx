@@ -88,6 +88,7 @@ export default function EditUserModal({
       name: '',
       email: '',
       staffCode: '',
+      hotkey: '',
       pin: '',
       roleId: '',
       tenantId: '',
@@ -102,6 +103,7 @@ export default function EditUserModal({
         name: user.name,
         email: user.email,
         staffCode: user.staffCode || '',
+        hotkey: user.hotkey || '',
         pin: '',
         roleId: user.roles?.[0]?.id || '',
         tenantId: user.tenantId || '',
@@ -121,6 +123,7 @@ export default function EditUserModal({
         name: data.name,
         email: data.email,
         staffCode: normalizeAuthCode(data.staffCode),
+        hotkey: data.hotkey || null,
         roleIds: [data.roleId],
         tenantId: data.tenantId,
         isActive: data.isActive,
@@ -232,6 +235,23 @@ export default function EditUserModal({
                     errorMessage={errors.staffCode?.message}
                     variant="flat"
                     description="Used by staff on the public outlet login screen."
+                  />
+                )}
+              />
+
+              <Controller
+                name="hotkey"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    label="Hotkey"
+                    placeholder="e.g. A"
+                    maxLength={1}
+                    isInvalid={Boolean(errors.hotkey)}
+                    errorMessage={errors.hotkey?.message}
+                    variant="flat"
+                    description="Single key shortcut for quick staff selection during order creation."
                   />
                 )}
               />
