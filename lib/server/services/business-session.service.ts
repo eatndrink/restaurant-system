@@ -129,9 +129,10 @@ async function buildSessionCloseGuard(
   db: DbClient,
   tenantId: string,
   sessionId: string,
+  openingCash: number,
   timezone: string
 ): Promise<SessionCloseGuard> {
-  const [currentSessionOrders, blockingTables] = await Promise.all([
+  const [currentSessionOrders, blockingTables, cashOrders, cashExpenses] = await Promise.all([
     db.order.findMany({
       where: {
         tenantId,
@@ -171,9 +172,28 @@ async function buildSessionCloseGuard(
         number: 'asc',
       },
     }),
+    db.order.aggregate({
+      where: {
+        tenantId,
+        sessionId,
+        paymentStatus: 'PAID',
+        paymentMethod: 'CASH',
+      },
+      _sum: { total: true },
+    }),
+    db.expense.aggregate({
+      where: {
+        tenantId,
+        sessionId,
+        paymentMethod: 'CASH',
+      },
+      _sum: { amount: true },
+    }),
   ])
 
   const blockingOrders = currentSessionOrders.map((order) => toCloseOrderBlocker(order, timezone))
+  const cashIn = cashOrders._sum.total ?? 0
+  const cashOut = cashExpenses._sum.amount ?? 0
 
   return {
     canClose: blockingOrders.length === 0 && blockingTables.length === 0,
@@ -188,6 +208,12 @@ async function buildSessionCloseGuard(
       currentOrderId: table.currentOrderId,
       currentOrderNumber: getVisibleOrderNumber(table.currentOrder) ?? null,
     })),
+    cashSummary: {
+      openingCash,
+      cashIn,
+      cashOut,
+      cashInHand: openingCash + cashIn - cashOut,
+    },
   }
 }
 
@@ -213,7 +239,7 @@ export const businessSessionService = {
   async getClosePreview(tenantId: string, timezone: string): Promise<SessionCloseGuard> {
     const openSession = await prisma.businessSession.findFirst({
       where: { tenantId, status: 'OPEN' },
-      select: { id: true },
+      select: { id: true, openingCash: true },
       orderBy: { openedAt: 'desc' },
     })
 
@@ -221,7 +247,7 @@ export const businessSessionService = {
       throw new AppError('NO_OPEN_SESSION_TO_CLOSE', 'There is no open session to close.', 409)
     }
 
-    return buildSessionCloseGuard(prisma, tenantId, openSession.id, timezone)
+    return buildSessionCloseGuard(prisma, tenantId, openSession.id, openSession.openingCash ?? 0, timezone)
   },
 
   async listSessions(
@@ -312,7 +338,7 @@ export const businessSessionService = {
         throw new AppError('NO_OPEN_SESSION_TO_CLOSE', 'There is no open session to close.', 409)
       }
 
-      const closeGuard = await buildSessionCloseGuard(tx, tenantId, openSession.id, timezone)
+      const closeGuard = await buildSessionCloseGuard(tx, tenantId, openSession.id, 0, timezone)
 
       if (!closeGuard.canClose) {
         throw new AppError(

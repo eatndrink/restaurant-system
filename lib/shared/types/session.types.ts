@@ -104,4 +104,10 @@ export interface SessionCloseGuard {
   occupiedTableCount: number
   blockingOrders: SessionCloseOrderBlocker[]
   blockingTables: SessionCloseTableBlocker[]
+  cashSummary: {
+    openingCash: number
+    cashIn: number
+    cashOut: number
+    cashInHand: number
+  }
 }

@@ -3,7 +3,6 @@
 import type { BusinessSessionSummary } from "@/lib/shared/types"
 
 import Link from "next/link"
-import { useMemo } from "react"
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal"
 import { Button } from "@heroui/button"
 import { Divider } from "@heroui/divider"
@@ -11,7 +10,6 @@ import { Spinner } from "@heroui/spinner"
 import { Alert } from "@heroui/alert"
 import { Chip } from "@heroui/chip"
 
-import { useCashBook } from "@/lib/client/queries/expense.query"
 import { useSessionClosePreview } from "@/lib/client/queries/session.query"
 import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from "@/lib/shared/constants/order.constants"
 import { ROUTES } from "@/lib/shared/constants/routes"
@@ -24,15 +22,6 @@ interface CloseSessionModalProps {
   onConfirm: () => Promise<void>
 }
 
-function getLocalDateStr() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Karachi',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date())
-}
-
 export function CloseSessionModal({
   isOpen,
   onOpenChange,
@@ -40,32 +29,12 @@ export function CloseSessionModal({
   isSubmitting,
   onConfirm,
 }: CloseSessionModalProps) {
-  const closeSnapshotEnabled = isOpen && Boolean(currentSession)
   const closePreviewEnabled = isOpen && Boolean(currentSession)
-  const { data: closeSnapshot, isLoading: isCloseSnapshotLoading, isError: isCloseSnapshotError } = useCashBook(
-    getLocalDateStr(),
-    currentSession?.id,
-    closeSnapshotEnabled
-  )
   const {
     data: closePreview,
     isLoading: isClosePreviewLoading,
     isError: isClosePreviewError,
   } = useSessionClosePreview(closePreviewEnabled)
-
-  const closeSnapshotValues = useMemo(() => {
-    const openingCash = currentSession?.openingCash ?? closeSnapshot?.summary.openingCash ?? 0
-    const cashIn = closeSnapshot?.summary.cashIn ?? 0
-    const cashOut = closeSnapshot?.summary.cashOut ?? 0
-    const cashInHand = closeSnapshot?.summary.cashInHand ?? 0
-
-    return {
-      openingCash,
-      cashIn,
-      cashOut,
-      cashInHand,
-    }
-  }, [currentSession?.openingCash, closeSnapshot?.summary.cashIn, closeSnapshot?.summary.cashInHand, closeSnapshot?.summary.cashOut, closeSnapshot?.summary.openingCash])
 
   const formatCurrency = (amount: number) => `₨ ${amount.toLocaleString('en-PK')}`
   const canCloseSession = Boolean(closePreview?.canClose)
@@ -208,14 +177,7 @@ export function CloseSessionModal({
               ) : null}
 
               <Divider />
-              {isCloseSnapshotLoading ? (
-                <div className="flex items-center gap-2 py-2">
-                  <Spinner size="sm" variant="wave" />
-                  <span className="text-sm text-default-500">Loading snapshot...</span>
-                </div>
-              ) : isCloseSnapshotError ? (
-                <p className="text-sm text-danger">Unable to load session snapshot right now.</p>
-              ) : (
+              {closePreview && (
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-default-500">Opened At</span>
@@ -227,20 +189,20 @@ export function CloseSessionModal({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-default-500">Opening Cash</span>
-                    <span className="font-semibold">{formatCurrency(closeSnapshotValues.openingCash)}</span>
+                    <span className="font-semibold">{formatCurrency(closePreview.cashSummary.openingCash)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-default-500">Cash Sales</span>
-                    <span className="font-semibold text-success">{formatCurrency(closeSnapshotValues.cashIn)}</span>
+                    <span className="font-semibold text-success">{formatCurrency(closePreview.cashSummary.cashIn)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-default-500">Cash Expenses</span>
-                    <span className="font-semibold text-danger">{formatCurrency(closeSnapshotValues.cashOut)}</span>
+                    <span className="font-semibold text-danger">{formatCurrency(closePreview.cashSummary.cashOut)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-default-500">Current Cash In Hand</span>
-                    <span className={`font-semibold ${closeSnapshotValues.cashInHand >= 0 ? 'text-primary' : 'text-danger'}`}>
-                      {formatCurrency(closeSnapshotValues.cashInHand)}
+                    <span className={`font-semibold ${closePreview.cashSummary.cashInHand >= 0 ? 'text-primary' : 'text-danger'}`}>
+                      {formatCurrency(closePreview.cashSummary.cashInHand)}
                     </span>
                   </div>
                 </div>
