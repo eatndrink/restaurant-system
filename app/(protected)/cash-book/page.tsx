@@ -24,7 +24,7 @@ import { AmountVisibilityToggle } from "@/components/pos/ui/AmountVisibilityTogg
 import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_COLORS } from "@/lib/shared/constants/expense.constants"
 import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
-import { EXPENSE_PERMISSIONS } from "@/lib/shared/utils/permissions"
+import { CASHBOOK_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
 function getLocalDateStr(timezone = 'Asia/Karachi') {
     return new Intl.DateTimeFormat('en-CA', {
@@ -58,11 +58,11 @@ function getDateStrInTimezone(date: Date, timezone = 'Asia/Karachi') {
 export default function CashBookPage() {
     return (
         <PermissionGate
-            permission={EXPENSE_PERMISSIONS.READ}
+            permission={CASHBOOK_PERMISSIONS.READ}
             fallback={
                 <PermissionDeniedState
                     title="Cash book unavailable"
-                    description="You need expense read access to view cash-book summaries."
+                    description="You need cash book read access to view daily cash-book summaries."
                 />
             }
         >

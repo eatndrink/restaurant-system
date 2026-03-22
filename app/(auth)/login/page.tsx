@@ -12,15 +12,18 @@ import { Input } from '@heroui/input'
 import { InputOtp } from '@heroui/input-otp'
 
 import { ROUTES } from '@/lib/shared/constants/routes'
+import { POS_TABS, canAccessPOSTab } from '@/lib/shared/constants/navigation'
 import { toast } from '@/lib/client/toast'
 import { useStaffLogin } from '@/lib/client/queries'
 import { useAuthStore, useStaffLoginPreferencesStore } from '@/lib/client/stores'
+import { usePermissions } from '@/lib/client/hooks/usePermissions'
 import { staffLoginFormSchema, type StaffLoginFormData } from '@/lib/client/validations/auth.schema'
 import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 
 export default function LoginPage() {
   const router = useRouter()
   const { user } = useAuthStore()
+  const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions()
   const staffLoginMutation = useStaffLogin()
   const rememberedOutletCode = useStaffLoginPreferencesStore((state) => state.rememberedOutletCode)
   const hasRememberedOutlet = useStaffLoginPreferencesStore((state) => state.hasRememberedOutlet)
@@ -84,8 +87,11 @@ export default function LoginPage() {
       return
     }
 
-    router.replace(ROUTES.POS.DASHBOARD)
-  }, [router, user])
+    const firstAccessibleTab = POS_TABS.find(tab =>
+      canAccessPOSTab(tab, { hasPermission, hasAnyPermission, hasAllPermissions })
+    )
+    router.replace(firstAccessibleTab?.href ?? ROUTES.POS.ORDERS)
+  }, [router, user, hasPermission, hasAnyPermission, hasAllPermissions])
 
   const values = watch()
 
@@ -107,7 +113,6 @@ export default function LoginPage() {
       }
 
       toast.success('Welcome back!', `Signed in as ${response.user.name}`)
-      router.push(ROUTES.POS.DASHBOARD)
     } catch (error: any) {
       const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Login failed. Please try again.'
       toast.error('Login Failed', errorMessage)
