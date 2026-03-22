@@ -90,7 +90,7 @@ export async function seedPermissions() {
     {
       resource: "expenses",
       action: "read",
-      description: "View expenses and cash book",
+      description: "View expenses",
     },
     { resource: "expenses", action: "update", description: "Edit expenses" },
     { resource: "expenses", action: "delete", description: "Delete expenses" },
@@ -100,6 +100,32 @@ export async function seedPermissions() {
       resource: "outlets",
       action: "manage",
       description: "Create, update, disable outlets and manage outlet settings",
+    },
+
+    // Dashboard
+    {
+      resource: "dashboard",
+      action: "read",
+      description: "View dashboard overview",
+    },
+
+    // Session management
+    {
+      resource: "sessions",
+      action: "read",
+      description: "View session list and current session status",
+    },
+    {
+      resource: "sessions",
+      action: "manage",
+      description: "Open and close business sessions",
+    },
+
+    // Cash book
+    {
+      resource: "cashbook",
+      action: "read",
+      description: "View daily cash book financial summary",
     },
   ];
 

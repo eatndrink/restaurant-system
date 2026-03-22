@@ -5,7 +5,7 @@ import { cashBookQuerySchema } from '@/lib/server/validations/expense.schema'
 import { expenseController } from '@/lib/server/controllers/expense.controller'
 import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
-export const GET = withPermission('expenses.read', async (request: NextRequest, context) => {
+export const GET = withPermission('cashbook.read', async (request: NextRequest, context) => {
   try {
     const queryParams = parseQueryParams(request)
     const validation = validateRequest(cashBookQuerySchema, queryParams)

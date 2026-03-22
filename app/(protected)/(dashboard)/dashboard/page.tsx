@@ -103,7 +103,7 @@ export default function DashboardPage() {
 
   const canViewOrders = hasPermission('orders.read')
   const canViewTables = hasPermission('tables.read')
-  const canViewCashBook = hasPermission('expenses.read')
+  const canViewCashBook = hasPermission('cashbook.read')
   const canViewInventory = hasPermission('ingredients.read')
   const formatSensitiveCurrency = useCallback((amount: number) => (
     isAmountVisible ? formatCurrency(amount) : '₨ ••••••'

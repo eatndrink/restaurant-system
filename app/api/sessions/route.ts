@@ -6,7 +6,7 @@ import { listSessionsQuerySchema } from '@/lib/server/validations/session.schema
 import { createApiError, parseQueryParams, validateRequest } from '@/lib/server/utils/api.utils'
 
 export const GET = withPermission(
-  ['ingredients.read', 'orders.read', 'expenses.read'],
+  'sessions.read',
   async (request: NextRequest, context) => {
     try {
       const queryParams = parseQueryParams(request)

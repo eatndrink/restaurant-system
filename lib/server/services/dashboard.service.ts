@@ -226,7 +226,7 @@ export const dashboardService = {
     const canViewOrders = hasPermission(permissions, isSuperAdmin, 'orders.read')
     const canViewTables = hasPermission(permissions, isSuperAdmin, 'tables.read')
     const canViewInventory = hasPermission(permissions, isSuperAdmin, 'ingredients.read')
-    const canViewCashBook = hasPermission(permissions, isSuperAdmin, 'expenses.read')
+    const canViewCashBook = hasPermission(permissions, isSuperAdmin, 'cashbook.read')
 
     const session = await businessSessionService.getCurrentOpenSession(tenantId)
     const businessDate = session

@@ -257,12 +257,12 @@ export const PERMISSION_DESCRIPTIONS: Record<string, PermissionDescription> = {
   },
   'ingredients.update': {
     label: 'Update Ingredients and Stock',
-    description: 'Modify ingredient details/stock and control business session open-close actions',
+    description: 'Modify ingredient details and stock levels',
     details: [
       'Update stock quantities manually',
       'Record stock intake and waste',
       'Adjust low stock thresholds',
-      'Open and close business sessions from POS header'
+      'Restock ingredients from suppliers'
     ]
   },
   'ingredients.delete': {
@@ -332,13 +332,13 @@ export const PERMISSION_DESCRIPTIONS: Record<string, PermissionDescription> = {
     ]
   },
   'expenses.read': {
-    label: 'View Expenses and Cash Book',
-    description: 'View expense records, cash flow, and session-level cash context',
+    label: 'View Expenses',
+    description: 'View expense records and categories',
     details: [
       'Access expense history',
       'View categorized spending',
-      'Track cash book entries',
-      'Filter by date, category, amount, and session windows'
+      'Filter by date, category, and amount',
+      'View expense categories'
     ]
   },
   'expenses.update': {
@@ -373,6 +373,52 @@ export const PERMISSION_DESCRIPTIONS: Record<string, PermissionDescription> = {
       'Enable or disable outlets',
       'Manage outlet staff assignments'
     ]
+  },
+
+  // Dashboard
+  'dashboard.read': {
+    label: 'View Dashboard',
+    description: 'View dashboard overview with revenue, orders, and stock alerts',
+    details: [
+      'Access the dashboard overview page',
+      'View order counts and table occupancy',
+      'See stock alerts and low inventory warnings',
+      'View financial summaries (with cashbook.read)'
+    ]
+  },
+
+  // Session Management
+  'sessions.read': {
+    label: 'View Sessions',
+    description: 'View session list and current session status',
+    details: [
+      'See session status chip in POS header',
+      'View session history and details',
+      'Check when session was opened',
+      'View session list with date filters'
+    ]
+  },
+  'sessions.manage': {
+    label: 'Manage Sessions',
+    description: 'Open and close business sessions',
+    details: [
+      'Open a new business session with opening cash',
+      'Close the current business session',
+      'Preview session close summary',
+      'Trigger end-of-day stock snapshots'
+    ]
+  },
+
+  // Cash Book
+  'cashbook.read': {
+    label: 'View Cash Book',
+    description: 'View daily cash book financial summary',
+    details: [
+      'Access the daily cash book page',
+      'View revenue and cash-in-hand totals',
+      'See opening cash and closing balances',
+      'View financial cards on dashboard'
+    ]
   }
 };
 
@@ -386,7 +432,10 @@ const PERMISSION_RESOURCES: PermissionResource[] = [
   'reports',
   'settings',
   'outlets',
-  'expenses'
+  'expenses',
+  'dashboard',
+  'sessions',
+  'cashbook'
 ];
 
 const PERMISSION_ACTIONS: PermissionAction[] = ['create', 'read', 'update', 'delete', 'export', 'manage'];
@@ -447,12 +496,30 @@ const RESOURCE_USAGE_BASE: Record<PermissionResource, { ui: string[]; api: strin
   expenses: {
     ui: ['Cash Book pages, expense entry dialogs, and session cash summaries'],
     api: [
-      'GET /api/cash-book',
       'GET/POST /api/expenses',
       'GET/PATCH/DELETE /api/expenses/[id]',
       'GET/POST /api/expense-categories',
       'PATCH/DELETE /api/expense-categories/[id]'
     ]
+  },
+  dashboard: {
+    ui: ['POS > Dashboard overview with metrics, charts, and alerts'],
+    api: ['GET /api/dashboard']
+  },
+  sessions: {
+    ui: ['POS header session status chip and open/close controls'],
+    api: [
+      'GET /api/sessions',
+      'GET /api/sessions/current',
+      'POST /api/sessions/open',
+      'POST /api/sessions/close',
+      'GET /api/sessions/close-preview',
+      'POST /api/ingredients/close-day'
+    ]
+  },
+  cashbook: {
+    ui: ['Cash Book > Daily Cash Book financial summary page'],
+    api: ['GET /api/cash-book']
   }
 };
 
@@ -468,39 +535,26 @@ const ACTION_USAGE_HINTS: Record<PermissionAction, string> = {
 const PERMISSION_USAGE_OVERRIDES: Partial<Record<PermissionString, PermissionUsageContext>> = {
   'ingredients.read': {
     ui: [
-      'Inventory > Ingredients list, stock logs, and daily stock reports',
-      'POS header session status visibility'
+      'Inventory > Ingredients list, stock logs, and daily stock reports'
     ],
     api: [
       'GET /api/ingredients',
       'GET /api/ingredients/[id]',
       'GET /api/ingredients/logs',
-      'GET /api/ingredients/daily-report',
-      'GET /api/sessions',
-      'GET /api/sessions/current'
-    ],
-    conditions: [
-      'Also part of the fallback permission set that allows viewing current business session status.'
+      'GET /api/ingredients/daily-report'
     ]
   },
   'ingredients.update': {
     ui: [
-      'POS header controls for Open Session and Close Session',
-      'Inventory stock adjustment/restock actions',
-      'Inventory end-of-day close-day actions'
+      'Inventory stock adjustment/restock actions'
     ],
     api: [
-      'POST /api/sessions/open',
-      'POST /api/sessions/close',
-      'GET /api/sessions/close-preview',
       'PATCH /api/ingredients/[id]',
       'POST /api/ingredients/[id]/adjust',
       'POST /api/ingredients/[id]/restock',
-      'POST /api/ingredients/batch-restock',
-      'POST /api/ingredients/close-day'
+      'POST /api/ingredients/batch-restock'
     ],
     conditions: [
-      'This permission controls session open/close actions in addition to ingredient stock updates.',
       'Several stock update endpoints also require an active session before changes are allowed.'
     ]
   },
@@ -531,17 +585,11 @@ const PERMISSION_USAGE_OVERRIDES: Partial<Record<PermissionString, PermissionUsa
     ]
   },
   'expenses.read': {
-    ui: ['Cash Book overview, expense list, and session financial summaries'],
+    ui: ['Cash Book > Expense list and expense category management'],
     api: [
-      'GET /api/cash-book',
       'GET /api/expenses',
       'GET /api/expenses/[id]',
-      'GET /api/expense-categories',
-      'GET /api/sessions/current',
-      'GET /api/sessions'
-    ],
-    conditions: [
-      'Also grants visibility into session cash context through session endpoints.'
+      'GET /api/expense-categories'
     ]
   }
 };

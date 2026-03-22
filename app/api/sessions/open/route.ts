@@ -6,7 +6,7 @@ import { sessionController } from '@/lib/server/controllers/session.controller'
 import { createApiError, validateRequest } from '@/lib/server/utils/api.utils'
 import { openSessionBodySchema } from '@/lib/server/validations/session.schema'
 
-export const POST = withPermission('ingredients.update', async (request: NextRequest, context) => {
+export const POST = withPermission('sessions.manage', async (request: NextRequest, context) => {
   const body = await request.json().catch(() => ({}))
   const validation = validateRequest(openSessionBodySchema, body)
 

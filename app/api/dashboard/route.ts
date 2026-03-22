@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { dashboardService } from '@/lib/server/services/dashboard.service'
-import { withAuth } from '@/lib/server/middleware/auth.middleware'
+import { withPermission } from '@/lib/server/middleware/auth.middleware'
 import { createApiError, createApiResponse, getErrorStatusCode } from '@/lib/server/utils/api.utils'
 
-export const GET = withAuth(async (_request: NextRequest, context) => {
+export const GET = withPermission('dashboard.read', async (_request: NextRequest, context) => {
   try {
     if (!context.tenantId) {
       return NextResponse.json(createApiError('Tenant context required'), { status: 400 })

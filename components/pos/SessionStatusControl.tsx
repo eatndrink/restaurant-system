@@ -11,9 +11,9 @@ import { CloseSessionModal } from "@/components/pos/session/CloseSessionModal"
 import { OpenSessionModal } from "@/components/pos/session/OpenSessionModal"
 
 export function SessionStatusControl() {
-  const { hasPermission, hasAnyPermission } = usePermissions()
-  const canControlSession = hasPermission("ingredients.update")
-  const canViewSession = hasAnyPermission(["ingredients.read", "orders.read", "expenses.read"])
+  const { hasPermission } = usePermissions()
+  const canControlSession = hasPermission("sessions.manage")
+  const canViewSession = hasPermission("sessions.read")
 
   const {
     data: currentSession,

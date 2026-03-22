@@ -4,7 +4,7 @@ import { withPermission } from '@/lib/server/middleware/auth.middleware'
 import { sessionController } from '@/lib/server/controllers/session.controller'
 import { createApiError } from '@/lib/server/utils/api.utils'
 
-export const POST = withPermission('ingredients.update', async (request: NextRequest, context) => {
+export const POST = withPermission('sessions.manage', async (request: NextRequest, context) => {
   try {
     await request.json().catch(() => undefined)
   } catch {

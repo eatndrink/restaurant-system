@@ -51,6 +51,7 @@ export const POS_TABS: POSTab[] = [
     label: 'Dashboard',
     href: ROUTES.POS.DASHBOARD,
     icon: HouseIcon,
+    permission: 'dashboard.read',
   },
   {
     key: 'orders',
@@ -85,7 +86,7 @@ export const POS_TABS: POSTab[] = [
     label: 'Cash Book',
     href: ROUTES.POS.CASH_BOOK,
     icon: BookOpenIcon,
-    permission: 'expenses.read',
+    permissions: ['expenses.read', 'cashbook.read'],
   },
 ]
 
@@ -133,7 +134,7 @@ export const CASH_BOOK_TABS: POSTab[] = [
     label: 'Daily Cash Book',
     href: ROUTES.POS.CASH_BOOK,
     icon: BookOpenIcon,
-    permission: 'expenses.read',
+    permission: 'cashbook.read',
   },
   {
     key: 'expenses',

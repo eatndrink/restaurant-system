@@ -30,8 +30,10 @@ export async function seedRoles() {
       isSystem: true,
       permissions: permissions.filter(
         (p) =>
-          ["orders", "products", "tables"].includes(p.resource) &&
-          ["read", "create", "update"].includes(p.action),
+          (["orders", "products", "tables"].includes(p.resource) &&
+            ["read", "create", "update"].includes(p.action)) ||
+          (p.resource === "dashboard" && p.action === "read") ||
+          (p.resource === "sessions" && p.action === "read"),
       ),
     },
     {
@@ -40,8 +42,9 @@ export async function seedRoles() {
       isSystem: true,
       permissions: permissions.filter(
         (p) =>
-          ["orders", "tables"].includes(p.resource) &&
-          ["read", "create", "update"].includes(p.action),
+          (["orders", "tables"].includes(p.resource) &&
+            ["read", "create", "update"].includes(p.action)) ||
+          (p.resource === "sessions" && p.action === "read"),
       ),
     },
   ];
