@@ -278,15 +278,65 @@ export const authController = {
         )
       }
 
-      const user = await authService.verifyRefreshToken(refreshToken)
+      const result = await authService.verifyRefreshToken(refreshToken)
 
-      if (!user) {
+      if (!result) {
         return NextResponse.json(
           createApiError('Invalid refresh token'),
           { status: 401 }
         )
       }
 
+      const { user, tokenTenantId } = result
+
+      // Detect assumed tenant: token has a tenantId but the DB user doesn't (super admin assuming a tenant)
+      const isAssumedTenant = tokenTenantId !== null && user.tenantId === null
+
+      if (isAssumedTenant) {
+        const tenant = await tenantService.getTenantById(tokenTenantId)
+
+        if (tenant && tenant.isActive) {
+          const tenantSettings = await tenantService.getTenantSettings(tenant.id)
+
+          const { accessToken, refreshToken: newRefreshToken, accessExpiresAt } = await authService.generateTokenPair({
+            id: user.id,
+            tenantId: tenant.id,
+            name: user.name,
+            tenant: {
+              id: tenant.id,
+              name: tenant.name,
+              slug: tenant.slug,
+              settings: tenantSettings ? {
+                taxRate: tenantSettings.taxRate,
+                serviceCharge: tenantSettings.serviceCharge,
+                timezone: tenantSettings.timezone,
+              } : null,
+            },
+            roles: user.roles,
+            mustChangePassword: user.mustChangePassword
+          })
+
+          const userData = authService.toAuthUser({
+            ...user,
+            tenantId: tenant.id,
+            tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug },
+          })
+
+          const response = NextResponse.json(createApiResponse({
+            user: userData,
+            tenantSettings,
+            token: accessToken,
+            expiresAt: accessExpiresAt,
+            mustChangePassword: user.mustChangePassword
+          }))
+
+          setAuthCookies(response, accessToken, newRefreshToken)
+          return response
+        }
+        // If tenant was deactivated, fall back to regular refresh (tenantId: null)
+      }
+
+      // Regular refresh: use user's DB tenant directly (preserves tenant.settings)
       const { accessToken, refreshToken: newRefreshToken, accessExpiresAt } = await authService.generateTokenPair({
         id: user.id,
         tenantId: user.tenantId,

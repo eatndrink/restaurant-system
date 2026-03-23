@@ -362,7 +362,7 @@ export const authService = {
         return null
       }
 
-      return user
+      return { user, tokenTenantId: (payload.tenantId as string | null) ?? null }
     } catch (error) {
       logger.debug('Refresh token verification failed:', error instanceof Error ? error.message : 'Unknown error')
       return null
