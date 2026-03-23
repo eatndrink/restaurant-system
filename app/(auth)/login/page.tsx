@@ -106,7 +106,7 @@ export default function LoginPage() {
         pin: data.pin
       })
 
-      if (rememberDevice) {
+      if (rememberDevice) { 
         setRememberedOutlet(normalizedOutletCode)
       } else {
         clearRememberedOutlet()
@@ -131,9 +131,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground">
+    <div className="w-full min-h-screen bg-background text-foreground">
       <div className="grid min-h-screen w-full lg:grid-cols-[minmax(420px,660px)_minmax(0,1fr)]">
-        <div className="relative flex items-center justify-center overflow-hidden border-b border-divider px-4 py-10 lg:border-b-0 lg:border-r lg:px-10">
+        <div className="relative flex items-center justify-center px-4 py-10 overflow-hidden border-b border-divider lg:border-b-0 lg:border-r lg:px-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.1),_transparent_42%),linear-gradient(180deg,_rgba(15,23,42,0.98),_rgba(2,6,23,1))]" />
 
           <Card radius="lg" shadow="lg" className="relative z-10 w-full max-w-lg">
@@ -142,7 +142,7 @@ export default function LoginPage() {
                 <div className="space-y-3">
 
                   <div>
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/12 text-xl font-bold text-primary">
+                    <div className="flex items-center justify-center mb-4 text-xl font-bold border h-14 w-14 rounded-2xl border-primary/20 bg-primary/12 text-primary">
                       RFC
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight">Staff Login</h1>
@@ -177,7 +177,7 @@ export default function LoginPage() {
                       <button
                         type="button"
                         onClick={handleForgetRememberedOutlet}
-                        className="font-medium text-primary underline-offset-2 transition-colors hover:underline"
+                        className="font-medium transition-colors text-primary underline-offset-2 hover:underline"
                       >
                         Forget saved outlet
                       </button>
@@ -204,7 +204,7 @@ export default function LoginPage() {
                 />
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="staff-pin-input" className="text-sm font-medium text-foreground text-center">
+                    <label htmlFor="staff-pin-input" className="text-sm font-medium text-center text-foreground">
                       PIN
                     </label>
                     <div className="flex justify-center">
@@ -256,7 +256,7 @@ export default function LoginPage() {
                   Sign In
                 </Button>
 
-                <div className="text-center text-sm text-default-500">
+                <div className="text-sm text-center text-default-500">
                   Need admin access?{' '}
                   <Link href={ROUTES.AUTH.ADMIN_LOGIN} className="font-medium text-primary">
                     Admin Login
@@ -271,7 +271,7 @@ export default function LoginPage() {
           <div className="absolute inset-0 bg-[linear-gradient(135deg,_rgba(15,23,42,1)_0%,_rgba(9,14,26,1)_48%,_rgba(17,24,39,0.98)_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_20%,_rgba(56,189,248,0.1),_transparent_30%),radial-gradient(circle_at_78%_22%,_rgba(148,163,184,0.08),_transparent_26%),radial-gradient(circle_at_70%_78%,_rgba(255,255,255,0.05),_transparent_22%)]" />
 
-          <div className="relative z-10 flex w-full flex-col justify-between p-14 text-white">
+          <div className="relative z-10 flex flex-col justify-between w-full text-white p-14">
             <div className="max-w-2xl space-y-6">
               <div className="inline-flex items-center rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.24em] text-slate-300">
                 RFC POS

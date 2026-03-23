@@ -130,6 +130,7 @@ async function getProductSales(
     Array<{
       productName: string;
       variantName: string | null;
+      categoryName: string | null;
       quantity: bigint;
       revenue: number;
       costTotal: number | null;
@@ -138,6 +139,7 @@ async function getProductSales(
     `SELECT
        oi."productName",
        oi."variantName",
+       c.name as "categoryName",
        SUM(oi.quantity)::bigint as quantity,
        COALESCE(SUM(oi.total), 0)::float as revenue,
        CASE
@@ -148,6 +150,8 @@ async function getProductSales(
      FROM order_items oi
      JOIN orders o ON o.id = oi."orderId"
      LEFT JOIN product_variants pv ON pv.id = oi."productVariantId"
+     LEFT JOIN products p ON p.id = pv."productId"
+     LEFT JOIN categories c ON c.id = p."categoryId"
      WHERE o."tenantId" = $1
        AND o."paymentStatus" = 'PAID'
        AND o.status != 'CANCELLED'
@@ -155,7 +159,7 @@ async function getProductSales(
          ${sessionIds.length > 0 ? `o."sessionId" = ANY($4::text[])` : "FALSE"}
          OR (o."sessionId" IS NULL AND o."createdAt" >= $2 AND o."createdAt" <= $3)
        )
-     GROUP BY oi."productName", oi."variantName"
+     GROUP BY oi."productName", oi."variantName", c.name
      ORDER BY revenue DESC`,
     tenantId,
     start,
@@ -174,6 +178,7 @@ async function getProductSales(
     return {
       productName: r.productName,
       variantName: r.variantName,
+      categoryName: r.categoryName,
       quantity: Number(r.quantity),
       revenue,
       costTotal,

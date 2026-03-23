@@ -18,6 +18,7 @@ export interface ReportSummary {
 export interface ProductSalesRow {
   productName: string;
   variantName: string | null;
+  categoryName: string | null;
   quantity: number;
   revenue: number;
   costTotal: number | null;
