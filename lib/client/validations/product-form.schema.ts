@@ -23,6 +23,7 @@ export const productFormSchema = z.object({
   description: z.string().optional().or(z.literal('')),
   isAvailable: z.boolean(),
   isActive: z.boolean().optional(),
+  excludeFromKOT: z.boolean().optional(),
   variants: z.array(productVariantRowSchema).min(1, 'At least one variant is required'),
 })
 

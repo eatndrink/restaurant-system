@@ -27,7 +27,8 @@ import { getDeliveryChargeValidationError } from "@/lib/shared/utils/order-prici
 import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
 import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
 import { KotTicket } from "@/components/pos/receipts/KotTicket"
-import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
+import { ModificationKotTicket } from "@/components/pos/receipts/ModificationKotTicket"
+import { buildBillReceiptData, buildKotData, buildModificationKotData } from "@/lib/client/utils/receipt.builder"
 
 export type DrawerEditMode = "items" | "metadata" | "responsibleStaff" | null
 
@@ -128,6 +129,14 @@ export function OrderDetailsDrawer({
       : null
   const canSaveMetadata = !metadataPhoneError && !metadataDeliveryChargeError
 
+  const handleSaveChanges = async () => {
+    if (!order) return
+    const diff = await handleConfirmAddItems()
+    if (diff?.hasChanges) {
+      printContent(<ModificationKotTicket data={buildModificationKotData(order, diff)} />)
+    }
+  }
+
   const handleOpenChangeInternal = (open: boolean) => {
     onOpenChange(open)
     if (!open) {
@@ -156,7 +165,7 @@ export function OrderDetailsDrawer({
 
   const handlePrintKot = () => {
     if (!order) return
-    const kotData = buildKotData(order)
+    const kotData = buildKotData(order, true)
     printContent(<KotTicket data={kotData} />)
   }
 
@@ -445,7 +454,7 @@ export function OrderDetailsDrawer({
                     <Button
                       color="primary"
                       radius="lg"
-                      onPress={handleConfirmAddItems}
+                      onPress={handleSaveChanges}
                       isDisabled={orderCreation.items.size === 0}
                       isLoading={updateItemsMutation.isPending}
                     >

@@ -363,6 +363,7 @@ export function useOrderCreation(
         image: null,
         isActive: true,
         isAvailable: true,
+        excludeFromKOT: item.excludeFromKOT ?? false,
         variants: [variant],
         updatedAt: '',
       }

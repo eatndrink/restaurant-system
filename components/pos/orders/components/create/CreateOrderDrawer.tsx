@@ -79,7 +79,7 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
 
   const renderStep = (onClose: () => void) => {
     const handleOrderCreated = (order: Order) => {
-      printContent(<KotTicket data={buildKotData(order)} />)
+      printContent(<KotTicket data={buildKotData(order, false)} />)
       onClose()
     }
 

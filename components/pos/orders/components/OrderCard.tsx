@@ -88,7 +88,7 @@ export function OrderCard({ order }: OrderCardProps) {
   }
 
   const handlePrintKot = () => {
-    const kotData = buildKotData(order)
+    const kotData = buildKotData(order, true)
     printContent(<KotTicket data={kotData} />)
   }
 

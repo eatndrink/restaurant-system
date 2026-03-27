@@ -62,6 +62,7 @@ export function ProductForm({
           description: initialData.description ?? '',
           isAvailable: initialData.isAvailable,
           isActive: initialData.isActive,
+          excludeFromKOT: initialData.excludeFromKOT,
           variants: initialData.variants.map((v) => ({
             id: v.id,
             variantId: v.variantId,
@@ -82,6 +83,7 @@ export function ProductForm({
           categoryId: '',
           description: '',
           isAvailable: true,
+          excludeFromKOT: false,
           variants: [{ variantId: '', price: 0, costPrice: undefined, sku: '', isAvailable: true, ingredients: [] }],
         },
   })
@@ -159,6 +161,7 @@ export function ProductForm({
     const cleaned = {
       ...data,
       description: data.description || undefined,
+      excludeFromKOT: data.excludeFromKOT ?? false,
       imageUploadId: pendingUploadId || undefined,
       removeImage: removeExisting || undefined,
       isActive: isEditMode ? data.isActive : undefined,
@@ -254,6 +257,24 @@ export function ProductForm({
             <span className="text-sm text-default-700">Available for ordering</span>
             <Switch
               isSelected={field.value}
+              onValueChange={field.onChange}
+              size="sm"
+            />
+          </div>
+        )}
+      />
+
+      <Controller
+        name="excludeFromKOT"
+        control={control}
+        render={({ field }) => (
+          <div className="flex items-center justify-between py-2">
+            <div>
+              <span className="text-sm text-default-700">Exclude from Kitchen Ticket (KOT)</span>
+              <p className="text-xs text-default-400">Enable for non-kitchen items like disposables, bottles, glasses</p>
+            </div>
+            <Switch
+              isSelected={field.value ?? false}
               onValueChange={field.onChange}
               size="sm"
             />

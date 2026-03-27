@@ -59,6 +59,7 @@ function toOrderItem(prismaItem: any): OrderItem {
     productName: prismaItem.productName ?? 'Unknown Product',
     variantName: prismaItem.variantName ?? 'Default',
     sku: prismaItem.productVariant?.sku ?? null,
+    excludeFromKOT: prismaItem.productVariant?.product?.excludeFromKOT ?? false,
     quantity: prismaItem.quantity,
     price: prismaItem.unitPrice,
     notes: prismaItem.notes ?? undefined
@@ -194,7 +195,8 @@ const orderItemsInclude = {
     include: {
       productVariant: {
         select: {
-          sku: true
+          sku: true,
+          product: { select: { excludeFromKOT: true } }
         }
       }
     }

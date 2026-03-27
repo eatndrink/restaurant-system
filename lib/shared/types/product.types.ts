@@ -24,6 +24,7 @@ export interface Product {
   image: string | null
   isActive: boolean
   isAvailable: boolean
+  excludeFromKOT: boolean
   variants: ProductVariant[]
   updatedAt: string
 }
@@ -45,6 +46,7 @@ export interface CreateProductRequest {
   imageUploadId?: string
   removeImage?: boolean
   isAvailable?: boolean
+  excludeFromKOT?: boolean
   variants: CreateProductVariantInput[]
 }
 
@@ -67,6 +69,7 @@ export interface UpdateProductRequest {
   removeImage?: boolean
   isActive?: boolean
   isAvailable?: boolean
+  excludeFromKOT?: boolean
   variants?: UpdateProductVariantInput[]
   updatedAt?: string
 }

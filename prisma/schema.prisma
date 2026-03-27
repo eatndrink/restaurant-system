@@ -192,8 +192,9 @@ model Product {
   image       String?
 
   // Status
-  isActive    Boolean @default(true)
-  isAvailable Boolean @default(true)
+  isActive       Boolean @default(true)
+  isAvailable    Boolean @default(true)
+  excludeFromKOT Boolean @default(false)
 
   // Variants (each variant has its own price, costPrice, sku)
   productVariants ProductVariant[]

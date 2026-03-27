@@ -18,6 +18,7 @@ import {
 } from "@/lib/client/queries/order.query"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { computeOrderItemsDiff, type OrderItemsDiff } from "@/lib/client/utils/order-diff"
 import { DEFAULT_ORDER_LOCK_STATUS, WORKFLOW_TEMPLATES } from "@/lib/shared/constants/workflow-data.constants"
 import { logger } from "@/lib/shared/utils/logger"
 import { buildWorkflowRuntimeConfig, isOrderLockedForChanges } from "@/lib/shared/utils/workflow.utils"
@@ -140,8 +141,16 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     setResponsibleStaffDraft(null)
   }
 
-  const handleConfirmAddItems = async () => {
-    if (!order) return
+  const handleConfirmAddItems = async (): Promise<OrderItemsDiff | null> => {
+    if (!order) return null
+
+    const diff = computeOrderItemsDiff(order.items, orderCreation.items)
+
+    if (!diff.hasChanges) {
+      setEditMode(null)
+      orderCreation.reset()
+      return null
+    }
 
     const selectedItems = Array.from(orderCreation.items.values()).map((item): CreateOrderItemInput => ({
       productVariantId: item.selectedVariant.id,
@@ -156,8 +165,10 @@ export function useOrderDetailsDrawer(orderId: string | null) {
       })
       setEditMode(null)
       orderCreation.reset()
+      return diff
     } catch (error) {
       logger.error("Failed to update items:", error)
+      return null
     }
   }
 

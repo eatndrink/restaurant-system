@@ -54,3 +54,19 @@ export type KotData = {
 
   isReprint: boolean
 }
+
+export type ModificationKotItem = {
+  sku: string | null
+  productName: string
+  quantity: number
+  notes: string | null
+}
+
+export type ModificationKotData = {
+  orderNumber: string
+  orderType: OrderType
+  tableNumber: string | null
+  modifiedAt: Date
+  additions: ModificationKotItem[]
+  cancellations: ModificationKotItem[]
+}

@@ -1,4 +1,5 @@
-import type { Order, TenantSettings, BillReceiptData, KotData } from '@/lib/shared/types'
+import type { Order, TenantSettings, BillReceiptData, KotData, ModificationKotData } from '@/lib/shared/types'
+import type { OrderItemsDiff } from './order-diff'
 
 export function buildBillReceiptData(
   order: Order,
@@ -46,21 +47,35 @@ export function buildBillReceiptData(
   }
 }
 
-export function buildKotData(order: Order): KotData {
-  const isReprint = order.status !== 'CONFIRMED'
-
+export function buildKotData(order: Order, isReprint: boolean = true): KotData {
   return {
     orderNumber: order.orderNumber,
     orderType: order.type,
     tableNumber: order.tableNumber ?? null,
     createdAt: new Date(order.createdAt),
 
-    items: order.items.map(item => ({
-      sku: item.sku ?? null,
-      quantity: item.quantity,
-      notes: item.notes ?? null,
-    })),
+    items: order.items
+      .filter(item => !item.excludeFromKOT)
+      .map(item => ({
+        sku: item.sku ?? null,
+        quantity: item.quantity,
+        notes: item.notes ?? null,
+      })),
 
     isReprint,
+  }
+}
+
+export function buildModificationKotData(
+  order: Order,
+  diff: OrderItemsDiff
+): ModificationKotData {
+  return {
+    orderNumber: order.orderNumber,
+    orderType: order.type,
+    tableNumber: order.tableNumber ?? null,
+    modifiedAt: new Date(),
+    additions: diff.additions,
+    cancellations: diff.cancellations,
   }
 }

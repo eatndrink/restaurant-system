@@ -14,6 +14,7 @@ export interface OrderItem {
   productName: string
   variantName: string
   sku?: string | null
+  excludeFromKOT?: boolean
   quantity: number
   price: number
   notes?: string
