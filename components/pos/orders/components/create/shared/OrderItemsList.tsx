@@ -61,6 +61,7 @@ export function OrderItemsList({
           return (
             <div
               key={variantId}
+              data-variant-id={variantId}
               className="flex gap-1.5 lg:gap-2 p-1.5 lg:p-2 rounded-lg bg-default-50 hover:bg-default-100 transition-colors"
             >
               {/* Product Image */}

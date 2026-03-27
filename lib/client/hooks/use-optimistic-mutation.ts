@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { closeToast } from '@heroui/toast'
 
 import { undoManager } from '@/lib/client/services/undo-manager.service'
 import { toast } from '@/lib/client/toast'
@@ -51,6 +52,8 @@ export function useOptimisticMutation<TData, TVariables, TPrevData, TError = Err
           return
         }
 
+        let toastId: string | undefined
+
         undoManager.scheduleAction({
           id: actionId,
           optimisticUpdate: () => {
@@ -72,6 +75,8 @@ export function useOptimisticMutation<TData, TVariables, TPrevData, TError = Err
             }
           },
           onCommitSuccess: (data: TData) => {
+            if (toastId) closeToast(toastId)
+
             queryClient.setQueryData<TData>(queryKey, data)
 
             queryClient.invalidateQueries({ queryKey: [queryKey[0]] })
@@ -83,6 +88,8 @@ export function useOptimisticMutation<TData, TVariables, TPrevData, TError = Err
             logger.info('Optimistic mutation committed', actionId)
           },
           onCommitError: (error: Error) => {
+            if (toastId) closeToast(toastId)
+
             const dataToRestore = rollbackFn ? rollbackFn(previousData) : previousData
             queryClient.setQueryData<TPrevData>(queryKey, dataToRestore)
 
@@ -107,14 +114,14 @@ export function useOptimisticMutation<TData, TVariables, TPrevData, TError = Err
             : successMessage
           : 'Changes saved'
 
-        toast.successWithUndo(message, () => {
+        toastId = toast.successWithUndo(message, () => {
           undoManager.undo(actionId)
           toast.info('Changes undone')
         }, {
           onConfirm: () => {
             undoManager.commit(actionId)
           }
-        })
+        }) ?? undefined
 
         resolve({} as TData)
       })

@@ -32,6 +32,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
   const [variantModalProduct, setVariantModalProduct] = useState<Product | null>(null)
   const [isVariantModalOpen, setIsVariantModalOpen] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const cartScrollRef = useRef<HTMLDivElement>(null)
 
   const { currentTenant } = useAuthStore()
   const { data: menuData, isLoading } = useMenu(currentTenant?.id)
@@ -102,6 +103,13 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
     return null
   }, [allProducts, searchQuery])
 
+  const scrollToCartItem = useCallback((variantId: string) => {
+    requestAnimationFrame(() => {
+      const el = cartScrollRef.current?.querySelector(`[data-variant-id="${variantId}"]`)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    })
+  }, [])
+
   const handleAddProduct = useCallback((productId: string) => {
     const product = allProducts?.find((p) => p.id === productId)
     if (!product) return
@@ -111,11 +119,12 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
 
     if (availableVariants.length === 1) {
       orderCreation.addItem(product, availableVariants[0])
+      scrollToCartItem(availableVariants[0].id)
     } else {
       setVariantModalProduct(product)
       setIsVariantModalOpen(true)
     }
-  }, [allProducts, orderCreation])
+  }, [allProducts, orderCreation, scrollToCartItem])
 
   const menuColumns = useResponsiveColumns([
     { minWidth: 1280, columns: 6 },
@@ -151,6 +160,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
 
   const handleVariantSelected = (product: Product, variant: ProductVariant) => {
     orderCreation.addItem(product, variant)
+    scrollToCartItem(variant.id)
   }
 
   const handleContinue = () => {
@@ -177,6 +187,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
                   if (e.key === 'Enter' && exactSkuMatch) {
                     e.preventDefault()
                     orderCreation.addItem(exactSkuMatch.product, exactSkuMatch.variant)
+                    scrollToCartItem(exactSkuMatch.variant.id)
                     setSearchQuery("")
                   }
                 }}
@@ -244,7 +255,7 @@ export function MenuSelectionStep({ orderCreation, hideFooter = false, portalCon
                 </p>
               </div>
 
-              <div className="flex-1 pr-1 -mr-1 overflow-y-auto lg:-mr-2 lg:pr-2">
+              <div ref={cartScrollRef} className="flex-1 pr-1 -mr-1 overflow-y-auto lg:-mr-2 lg:pr-2">
                 <OrderItemsList
                   items={itemsArray}
                   onUpdateQuantity={orderCreation.updateItemQuantity}
