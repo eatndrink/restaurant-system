@@ -110,6 +110,10 @@ export function useOptimisticMutation<TData, TVariables, TPrevData, TError = Err
         toast.successWithUndo(message, () => {
           undoManager.undo(actionId)
           toast.info('Changes undone')
+        }, {
+          onConfirm: () => {
+            undoManager.commit(actionId)
+          }
         })
 
         resolve({} as TData)

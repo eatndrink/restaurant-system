@@ -10,13 +10,14 @@ import { Button } from "@heroui/button"
 import { Checkbox } from "@heroui/checkbox"
 import { CircularProgress } from "@heroui/progress"
 import { Tooltip } from "@heroui/tooltip"
-import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon } from "@phosphor-icons/react/dist/ssr"
+import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon, NotePencilIcon, IdentificationCardIcon, UserSwitchIcon } from "@phosphor-icons/react/dist/ssr"
 
-import { OrderDetailsDrawer } from "./OrderDetailsDrawer"
+import { OrderDetailsDrawer, type DrawerEditMode } from "./OrderDetailsDrawer"
 import { PaymentModal } from "./PaymentModal"
 import { OrderStatusGate } from "./OrderStatusGate"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { usePendingAction } from "@/lib/client/hooks/use-pending-action"
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_TYPE_LABELS, ORDER_STATUS_NEXT_ACTIONS, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_COLORS } from "@/lib/shared/constants/order.constants"
 import { isPrepaidOrder } from "@/lib/shared/types/order.types"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
@@ -36,6 +37,7 @@ interface OrderCardProps {
 
 export function OrderCard({ order }: OrderCardProps) {
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false)
+  const [drawerEditMode, setDrawerEditMode] = useState<DrawerEditMode>(null)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const { hasPermission } = usePermissions()
   const { printContent } = usePrintFrame()
@@ -43,12 +45,14 @@ export function OrderCard({ order }: OrderCardProps) {
   const currentTenant = useAuthStore(s => s.currentTenant)
   const { data: workflowConfig } = useWorkflowConfig(true)
   const updateStatusMutation = useUpdateOrderStatus()
+  const isStatusPending = usePendingAction(`order-status-${order.id}`)
 
   const orderDate = formatOrderDate(order.createdAt)
   const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
 
   const canReadOrders = hasPermission('orders.read')
   const canUpdateOrders = hasPermission('orders.update')
+  const canManageResponsibleStaff = hasPermission('orders.manage')
 
   const runtimeWorkflowConfig = useMemo(
     () => workflowConfig ?? buildWorkflowRuntimeConfig(WORKFLOW_TEMPLATES.STANDARD, DEFAULT_ORDER_LOCK_STATUS),
@@ -59,6 +63,8 @@ export function OrderCard({ order }: OrderCardProps) {
     () => runtimeWorkflowConfig.transitions[order.status] ?? [],
     [order.status, runtimeWorkflowConfig]
   )
+
+  const isFinalized = order.status === 'COMPLETED' || order.status === 'CANCELLED'
 
   const handlePrintBill = () => {
     if (!tenantSettings || !currentTenant) return
@@ -76,6 +82,16 @@ export function OrderCard({ order }: OrderCardProps) {
       id: order.id,
       data: { status: nextStatus }
     })
+  }
+
+  const handleOpenDrawerWithEdit = (mode: DrawerEditMode) => {
+    setDrawerEditMode(mode)
+    setDetailsDrawerOpen(true)
+  }
+
+  const handleDrawerOpenChange = (open: boolean) => {
+    setDetailsDrawerOpen(open)
+    if (!open) setDrawerEditMode(null)
   }
 
   return (
@@ -248,6 +264,48 @@ export function OrderCard({ order }: OrderCardProps) {
                   </Tooltip>
                 </OrderStatusGate>
               )}
+
+              {canUpdateOrders && !isFinalized && (
+                <>
+                  <Tooltip content="Modify Order">
+                    <Button
+                      isIconOnly
+                      variant="light"
+                      radius="lg"
+                      size="sm"
+                      onPress={() => handleOpenDrawerWithEdit("items")}
+                    >
+                      <NotePencilIcon size={18} />
+                    </Button>
+                  </Tooltip>
+
+                  <Tooltip content="Edit Order Info">
+                    <Button
+                      isIconOnly
+                      variant="light"
+                      radius="lg"
+                      size="sm"
+                      onPress={() => handleOpenDrawerWithEdit("metadata")}
+                    >
+                      <IdentificationCardIcon size={18} />
+                    </Button>
+                  </Tooltip>
+                </>
+              )}
+
+              {canManageResponsibleStaff && !isFinalized && (
+                <Tooltip content="Reassign Staff">
+                  <Button
+                    isIconOnly
+                    variant="light"
+                    radius="lg"
+                    size="sm"
+                    onPress={() => handleOpenDrawerWithEdit("responsibleStaff")}
+                  >
+                    <UserSwitchIcon size={18} />
+                  </Button>
+                </Tooltip>
+              )}
             </div>
 
             {/* Right: primary actions */}
@@ -262,6 +320,7 @@ export function OrderCard({ order }: OrderCardProps) {
                     size="sm"
                     onPress={() => handleAdvanceStatus(validNextStatuses[0] as OrderStatus)}
                     isLoading={updateStatusMutation.isPending}
+                    isDisabled={isStatusPending}
                   >
                     <ArrowRightIcon size={18} weight="bold" />
                   </Button>
@@ -296,7 +355,8 @@ export function OrderCard({ order }: OrderCardProps) {
       <OrderDetailsDrawer
         isOpen={detailsDrawerOpen}
         orderId={order.id}
-        onOpenChange={setDetailsDrawerOpen}
+        onOpenChange={handleDrawerOpenChange}
+        initialEditMode={drawerEditMode}
       />
 
       <PaymentModal

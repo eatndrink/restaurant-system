@@ -5,14 +5,20 @@ import { logger } from '@/lib/shared/utils/logger'
 const DEFAULT_UNDO_DELAY = 5000
 const MAX_PENDING_ACTIONS = 20
 
+type MapListener = (actions: Map<string, PendingAction>) => void
+
 function createUndoManager() {
   let pendingActions = new Map<string, PendingAction>()
-  let listeners = new Set<(actions: Map<string, PendingAction>) => void>()
+  let listeners = new Set<MapListener>()
+  let reactListeners = new Set<() => void>()
+  let cachedSnapshot = new Map<string, PendingAction>()
 
   const notifyListeners = () => {
+    cachedSnapshot = new Map(pendingActions)
     listeners.forEach((listener) => {
-      listener(new Map(pendingActions))
+      listener(cachedSnapshot)
     })
+    reactListeners.forEach((listener) => listener())
   }
 
   const scheduleAction = <TData = any>(
@@ -144,12 +150,22 @@ function createUndoManager() {
     return pendingActions.has(actionId)
   }
 
-  const subscribe = (listener: (actions: Map<string, PendingAction>) => void): (() => void) => {
+  const subscribe = (listener: MapListener): (() => void) => {
     listeners.add(listener)
 
     return () => {
       listeners.delete(listener)
     }
+  }
+
+  // React 18 useSyncExternalStore support
+  const subscribeReact = (onStoreChange: () => void): (() => void) => {
+    reactListeners.add(onStoreChange)
+    return () => { reactListeners.delete(onStoreChange) }
+  }
+
+  const getSnapshot = (): Map<string, PendingAction> => {
+    return cachedSnapshot
   }
 
   return {
@@ -161,7 +177,9 @@ function createUndoManager() {
     getPendingActions,
     getPendingCount,
     hasPendingAction,
-    subscribe
+    subscribe,
+    subscribeReact,
+    getSnapshot
   }
 }
 

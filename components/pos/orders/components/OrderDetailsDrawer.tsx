@@ -1,10 +1,11 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, useEffect } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@heroui/drawer"
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
-import { XIcon, ArrowRightIcon, PencilSimpleIcon, CopyIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr"
+import { Tooltip } from "@heroui/tooltip"
+import { XIcon, ArrowRightIcon, PencilSimpleIcon, CopyIcon, CheckIcon, PrinterIcon, CookingPotIcon, CreditCardIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
@@ -13,29 +14,45 @@ import { OrderResponsibleStaffEditor } from "./OrderResponsibleStaffEditor"
 import { OrderItemsManager } from "./OrderItemsManager"
 import { OrderSummary } from "./OrderSummary"
 import { OrderStatusGate } from "./OrderStatusGate"
+import { PaymentModal } from "./PaymentModal"
 import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { usePendingAction } from "@/lib/client/hooks/use-pending-action"
 import { useOrderDetailsDrawer } from "@/lib/client/hooks/orders"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { ORDER_STATUS_NEXT_ACTIONS } from "@/lib/shared/constants/order.constants"
 import { toast } from "@/lib/client/toast"
 import { getDeliveryChargeValidationError } from "@/lib/shared/utils/order-pricing"
+import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
+import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
+import { KotTicket } from "@/components/pos/receipts/KotTicket"
+import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
+
+export type DrawerEditMode = "items" | "metadata" | "responsibleStaff" | null
 
 interface OrderDetailsDrawerProps {
   isOpen: boolean
   orderId: string | null
   onOpenChange: (isOpen: boolean) => void
+  initialEditMode?: DrawerEditMode
 }
 
 export function OrderDetailsDrawer({
   isOpen,
   orderId,
   onOpenChange,
+  initialEditMode = null,
 }: OrderDetailsDrawerProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const [isPhoneCopied, setIsPhoneCopied] = useState(false)
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const { hasPermission } = usePermissions()
+  const { printContent } = usePrintFrame()
+  const tenantSettings = useAuthStore(s => s.tenantSettings)
+  const currentTenant = useAuthStore(s => s.currentTenant)
   const canUpdateOrders = hasPermission('orders.update')
+  const canReadOrders = hasPermission('orders.read')
   const canManageResponsibleStaff = hasPermission('orders.manage')
 
   const {
@@ -71,12 +88,29 @@ export function OrderDetailsDrawer({
     handleReset
   } = useOrderDetailsDrawer(orderId)
 
+  const isStatusPending = usePendingAction(order ? `order-status-${order.id}` : undefined)
+
   const canModifyOrder = canUpdateOrders && !!order && !isLockedForChanges
   const canReassignResponsibleStaff =
     canUpdateOrders &&
     canManageResponsibleStaff &&
     !!order &&
     canEditResponsibleStaff
+
+  // Auto-trigger edit mode when drawer opens with initialEditMode
+  useEffect(() => {
+    if (!isOpen || !order || !initialEditMode) return
+
+    if (initialEditMode === "items" && canModifyOrder) {
+      handleAddItems()
+    } else if (initialEditMode === "metadata" && canModifyOrder) {
+      handleEditMetadata()
+    } else if (initialEditMode === "responsibleStaff" && canReassignResponsibleStaff) {
+      handleEditResponsibleStaff()
+    }
+   
+  }, [isOpen, order?.id, initialEditMode])
+
   const metadataPhoneError =
     order?.type === "DELIVERY" && isEditingMetadata && !metadataDraft.customerPhone.trim()
       ? "Customer phone is required for delivery orders"
@@ -96,6 +130,7 @@ export function OrderDetailsDrawer({
     onOpenChange(open)
     if (!open) {
       setIsPhoneCopied(false)
+      setPaymentModalOpen(false)
       handleReset()
     }
   }
@@ -111,9 +146,22 @@ export function OrderDetailsDrawer({
     }
   }
 
+  const handlePrintBill = () => {
+    if (!order || !tenantSettings || !currentTenant) return
+    const receiptData = buildBillReceiptData(order, tenantSettings, currentTenant.name)
+    printContent(<BillReceipt data={receiptData} />)
+  }
+
+  const handlePrintKot = () => {
+    if (!order) return
+    const kotData = buildKotData(order)
+    printContent(<KotTicket data={kotData} />)
+  }
+
   if (!isOpen) return null
 
   return (
+    <>
     <Drawer
       isOpen={isOpen}
       onOpenChange={handleOpenChangeInternal}
@@ -207,6 +255,7 @@ export function OrderDetailsDrawer({
                             endContent={<ArrowRightIcon size={20} weight="bold" />}
                             onPress={() => handleStatusChange(validNextStatuses[0])}
                             isLoading={updateStatusMutation.isPending}
+                            isDisabled={isStatusPending}
                           >
                             {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
                           </Button>
@@ -220,6 +269,7 @@ export function OrderDetailsDrawer({
                                 radius="lg"
                                 onPress={() => handleStatusChange(status)}
                                 isLoading={updateStatusMutation.isPending}
+                                isDisabled={isStatusPending}
                               >
                                 {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
                               </Button>
@@ -227,6 +277,63 @@ export function OrderDetailsDrawer({
                           </div>
                         )}
                       </div>
+                    )}
+                  </div>
+
+                  {/* Quick Actions Toolbar */}
+                  <div className="flex items-center justify-center gap-2">
+                    {canReadOrders && (
+                      <Tooltip content="Print Bill">
+                        <Button
+                          isIconOnly
+                          variant="flat"
+                          radius="lg"
+                          size="sm"
+                          onPress={handlePrintBill}
+                        >
+                          <PrinterIcon size={18} />
+                        </Button>
+                      </Tooltip>
+                    )}
+
+                    {canUpdateOrders && (
+                      <OrderStatusGate
+                        status={order.status}
+                        allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
+                      >
+                        <Tooltip content="Print KOT">
+                          <Button
+                            isIconOnly
+                            variant="flat"
+                            radius="lg"
+                            size="sm"
+                            onPress={handlePrintKot}
+                          >
+                            <CookingPotIcon size={18} />
+                          </Button>
+                        </Tooltip>
+                      </OrderStatusGate>
+                    )}
+
+                    {canUpdateOrders && (
+                      <OrderStatusGate
+                        status={order.status}
+                        paymentStatus={order.paymentStatus}
+                        onlyWhenUnpaid
+                      >
+                        <Tooltip content="Pay Bills">
+                          <Button
+                            isIconOnly
+                            variant="flat"
+                            color="success"
+                            radius="lg"
+                            size="sm"
+                            onPress={() => setPaymentModalOpen(true)}
+                          >
+                            <CreditCardIcon size={18} weight="bold" />
+                          </Button>
+                        </Tooltip>
+                      </OrderStatusGate>
                     )}
                   </div>
 
@@ -402,5 +509,14 @@ export function OrderDetailsDrawer({
         )}
       </DrawerContent>
     </Drawer>
+
+      {order && (
+        <PaymentModal
+          isOpen={paymentModalOpen}
+          onOpenChange={setPaymentModalOpen}
+          order={order}
+        />
+      )}
+    </>
   )
 }

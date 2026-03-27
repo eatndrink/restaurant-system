@@ -74,6 +74,7 @@ export const toast = {
     options?: {
       description?: string
       delay?: number
+      onConfirm?: () => void
     }
   ) => {
     const toastId = addToast({
@@ -84,16 +85,33 @@ export const toast = {
       radius: 'lg',
       timeout: options?.delay ?? 5000,
       endContent: createElement(
-        Button,
-        {
-          size: 'sm',
-          variant: 'flat',
-          onPress: () => {
-            onUndo()
-            if (toastId) closeToast(toastId)
-          }
-        },
-        'Undo'
+        'div',
+        { style: { display: 'flex', gap: '6px' } },
+        options?.onConfirm ? createElement(
+          Button,
+          {
+            size: 'sm',
+            variant: 'solid',
+            color: 'primary',
+            onPress: () => {
+              options.onConfirm!()
+              if (toastId) closeToast(toastId)
+            }
+          },
+          'Confirm'
+        ) : null,
+        createElement(
+          Button,
+          {
+            size: 'sm',
+            variant: 'flat',
+            onPress: () => {
+              onUndo()
+              if (toastId) closeToast(toastId)
+            }
+          },
+          'Undo'
+        )
       )
     })
 

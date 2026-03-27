@@ -4,12 +4,12 @@ import type { Order } from "@/lib/shared/types"
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody } from "@heroui/drawer"
 import { Breadcrumbs, BreadcrumbItem } from "@heroui/breadcrumbs"
-import { useRef, useMemo } from "react"
+import { useRef, useMemo, useEffect } from "react"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { OrderInfoStep } from "./steps/OrderInfoStep"
-import { TableSelectionStep } from "./steps/TableSelectionStep"
 import { MenuSelectionStep } from "./steps/MenuSelectionStep"
+import { CustomerDetailsStep } from "./steps/CustomerDetailsStep"
 import { OrderSummaryStep } from "./steps/OrderSummaryStep"
 import { PaymentStep } from "./steps/PaymentStep"
 
@@ -36,26 +36,31 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
   const { tenantSettings } = useAuthStore()
   const { printContent } = usePrintFrame()
 
-  useHotkeys('escape', () => onOpenChange(false))
+  useHotkeys('escape', () => onOpenChange(false), { enableOnFormTags: false })
 
   const orderCreation = useOrderCreation({
     taxRate: tenantSettings?.taxRate ?? 0.12,
     serviceCharge: tenantSettings?.serviceCharge ?? 0.1
   })
 
-  const activeSteps = useMemo(() => {
-    const steps = new Set<string>(['ORDER_INFO', 'MENU_SELECTION', 'SUMMARY'])
+  useHotkeys('shift+tab', (e) => {
+    e.preventDefault()
+    orderCreation.previousStep()
+  }, { enableOnFormTags: true, enabled: orderCreation.currentStep > 1 })
 
-    if (orderCreation.orderType === 'DINE_IN') {
-      steps.add('TABLE_SELECTION')
-    }
+  useEffect(() => {
+    bodyRef.current?.focus()
+  }, [orderCreation.currentStep])
+
+  const activeSteps = useMemo(() => {
+    const steps = new Set<string>(['ORDER_TYPE', 'MENU_SELECTION', 'CUSTOMER_DETAILS', 'SUMMARY'])
 
     if (orderCreation.includePayment) {
       steps.add('PAYMENT')
     }
 
     return steps
-  }, [orderCreation.orderType, orderCreation.includePayment])
+  }, [orderCreation.includePayment])
 
   const currentLogicalStep = orderCreation.getCurrentLogicalStep(orderCreation.currentStep)
   const currentStepIndex = ALL_ORDER_STEPS.findIndex(
@@ -67,10 +72,8 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
     const isPastStep = stepIndex < currentStepIndex
 
     if (isStepActive && isPastStep) {
-      const stepsBack = currentStepIndex - stepIndex
-      for (let i = 0; i < stepsBack; i++) {
-        orderCreation.previousStep()
-      }
+      // Map breadcrumb index to step number (both are 0-indexed offset by 1)
+      orderCreation.goToStep(stepIndex + 1)
     }
   }
 
@@ -81,12 +84,12 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
     }
 
     switch (currentLogicalStep) {
-      case 'ORDER_INFO':
+      case 'ORDER_TYPE':
         return <OrderInfoStep orderCreation={orderCreation} />
-      case 'TABLE_SELECTION':
-        return <TableSelectionStep orderCreation={orderCreation} />
       case 'MENU_SELECTION':
         return <MenuSelectionStep orderCreation={orderCreation} portalContainer={bodyRef.current} />
+      case 'CUSTOMER_DETAILS':
+        return <CustomerDetailsStep orderCreation={orderCreation} />
       case 'SUMMARY':
         return <OrderSummaryStep orderCreation={orderCreation} onOrderCreated={handleOrderCreated} />
       case 'PAYMENT':
@@ -163,7 +166,7 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
             </div>
 
             <DrawerBody className="overflow-y-auto">
-              <div ref={bodyRef} className="h-full">
+              <div ref={bodyRef} tabIndex={-1} className="h-full outline-none">
                 {renderStep(onClose)}
               </div>
             </DrawerBody>

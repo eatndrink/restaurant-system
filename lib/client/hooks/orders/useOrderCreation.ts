@@ -99,11 +99,10 @@ export function useOrderCreation(
     defaultResponsibleStaff?.staffCode
   ])
 
-  // Determine total steps based on order type
+  // Always 4 base steps + optional payment
   const totalSteps = useMemo(() => {
-    const baseSteps = state.orderType === 'DINE_IN' ? 5 : 4
-    return state.includePayment ? baseSteps + 1 : baseSteps
-  }, [state.orderType, state.includePayment])
+    return state.includePayment ? 5 : 4
+  }, [state.includePayment])
 
   // Calculate pricing using variant price
   const subtotal = useMemo(() => {
@@ -135,19 +134,13 @@ export function useOrderCreation(
     }).total
   }, [subtotal, taxAmount, serviceCharge, deliveryChargeAmount])
 
-  // Helper to determine which logical step we're on
+  // Linear step mapping — no branching by order type
   const getCurrentLogicalStep = (stepNumber: number): string => {
-    if (stepNumber === 1) return 'ORDER_INFO'
-    if (state.orderType === 'DINE_IN') {
-      if (stepNumber === 2) return 'TABLE_SELECTION'
-      if (stepNumber === 3) return 'MENU_SELECTION'
-      if (stepNumber === 4) return 'SUMMARY'
-      if (stepNumber === 5) return 'PAYMENT'
-    } else {
-      if (stepNumber === 2) return 'MENU_SELECTION'
-      if (stepNumber === 3) return 'SUMMARY'
-      if (stepNumber === 4) return 'PAYMENT'
-    }
+    if (stepNumber === 1) return 'ORDER_TYPE'
+    if (stepNumber === 2) return 'MENU_SELECTION'
+    if (stepNumber === 3) return 'CUSTOMER_DETAILS'
+    if (stepNumber === 4) return 'SUMMARY'
+    if (stepNumber === 5) return 'PAYMENT'
     return 'UNKNOWN'
   }
 
@@ -156,18 +149,9 @@ export function useOrderCreation(
     const logicalStep = getCurrentLogicalStep(state.currentStep)
 
     switch (logicalStep) {
-      case 'ORDER_INFO':
+      case 'ORDER_TYPE':
         if (!state.orderType) {
           return { isValid: false, message: 'Please select an order type' }
-        }
-        if (state.orderType === 'DELIVERY' && !state.customerPhone.trim()) {
-          return { isValid: false, message: 'Please enter a customer phone number for delivery orders' }
-        }
-        return { isValid: true }
-
-      case 'TABLE_SELECTION':
-        if (!state.tableId) {
-          return { isValid: false, message: 'Please select a table for dine-in orders' }
         }
         return { isValid: true }
 
@@ -177,8 +161,19 @@ export function useOrderCreation(
         }
         return { isValid: true }
 
-      case 'SUMMARY':
+      case 'CUSTOMER_DETAILS':
+        // Always valid — deferred validation at SUMMARY step
         return { isValid: true }
+
+      case 'SUMMARY': {
+        if (state.orderType === 'DINE_IN' && !state.tableId) {
+          return { isValid: false, message: 'Please select a table for dine-in orders' }
+        }
+        if (state.orderType === 'DELIVERY' && !state.customerPhone.trim()) {
+          return { isValid: false, message: 'Please enter a customer phone number for delivery orders' }
+        }
+        return { isValid: true }
+      }
 
       case 'PAYMENT':
         return { isValid: true }
@@ -191,6 +186,18 @@ export function useOrderCreation(
   // Legacy function for compatibility
   const canProceedFromStep = (): boolean => {
     return validateCurrentStep().isValid
+  }
+
+  // Compute missing fields for summary step validation banner
+  const getMissingFields = (): { field: string; label: string }[] => {
+    const missing: { field: string; label: string }[] = []
+    if (state.orderType === 'DINE_IN' && !state.tableId) {
+      missing.push({ field: 'tableId', label: 'Table' })
+    }
+    if (state.orderType === 'DELIVERY' && !state.customerPhone.trim()) {
+      missing.push({ field: 'customerPhone', label: 'Customer Phone' })
+    }
+    return missing
   }
 
   // Actions
@@ -390,6 +397,7 @@ export function useOrderCreation(
     validateCurrentStep,
     canProceedFromStep,
     canProceed: canProceedFromStep(),
+    getMissingFields,
 
     // Actions
     setOrderType,

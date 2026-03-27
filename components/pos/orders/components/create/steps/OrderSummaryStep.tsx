@@ -7,7 +7,7 @@ import { Button } from "@heroui/button"
 import { Kbd } from "@heroui/kbd"
 import { Divider } from "@heroui/divider"
 import { Chip } from "@heroui/chip"
-import { ShoppingCart, CreditCard, Storefront, Package, Truck, MapPinArea, CheckCircle, Money } from "@phosphor-icons/react"
+import { ShoppingCart, CreditCard, Storefront, Package, Truck, MapPinArea, CheckCircle, Money, WarningCircle } from "@phosphor-icons/react"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { OrderItemsList } from "../shared/OrderItemsList"
@@ -26,20 +26,24 @@ export function OrderSummaryStep({ orderCreation, onOrderCreated }: OrderSummary
     ? orderCreation.customerAddress.trim()
     : ''
 
+  const missingFields = orderCreation.getMissingFields()
+  const hasMissingFields = missingFields.length > 0
+  const isActionDisabled = createOrderMutation.isPending || hasMissingFields
+
   useHotkeys('enter', () => handleCreateOrder(), {
     enableOnFormTags: false,
-    enabled: !createOrderMutation.isPending,
-  }, [createOrderMutation.isPending])
+    enabled: !isActionDisabled,
+  }, [isActionDisabled])
 
   useHotkeys('p', () => handleCreateAndPay(), {
     enableOnFormTags: false,
-    enabled: !createOrderMutation.isPending,
-  }, [createOrderMutation.isPending])
+    enabled: !isActionDisabled,
+  }, [isActionDisabled])
 
   useHotkeys('r', () => handleCreateAndPrepay(), {
     enableOnFormTags: false,
-    enabled: !createOrderMutation.isPending,
-  }, [createOrderMutation.isPending])
+    enabled: !isActionDisabled,
+  }, [isActionDisabled])
 
   const getOrderTypeIcon = () => {
     switch (orderCreation.orderType) {
@@ -90,7 +94,6 @@ export function OrderSummaryStep({ orderCreation, onOrderCreated }: OrderSummary
     } catch {
       logger.error('Mutation failed')
       logger.groupEnd()
-      // Error handled by mutation
     }
   }
 
@@ -116,6 +119,28 @@ export function OrderSummaryStep({ orderCreation, onOrderCreated }: OrderSummary
             <h3 className="text-lg font-bold mb-1">Order Summary</h3>
             <p className="text-sm text-default-500">Review your order details before confirming</p>
           </div>
+
+          {/* Missing Fields Warning */}
+          {hasMissingFields && (
+            <div className="p-3 rounded-lg bg-warning-50 border border-warning-200 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <WarningCircle size={20} weight="fill" className="text-warning-600 flex-shrink-0" />
+                <p className="text-sm text-warning-700">
+                  Missing required: {missingFields.map(f => f.label).join(', ')}
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="flat"
+                color="warning"
+                radius="lg"
+                onPress={() => orderCreation.goToStep(3)}
+                className="flex-shrink-0 font-semibold"
+              >
+                Go to Details
+              </Button>
+            </div>
+          )}
 
           {/* Order Info */}
           <div className="p-3 rounded-lg bg-default-50 space-y-2">
@@ -236,7 +261,7 @@ export function OrderSummaryStep({ orderCreation, onOrderCreated }: OrderSummary
               startContent={<ShoppingCart size={18} weight="bold" />}
               onPress={handleCreateOrder}
               isLoading={createOrderMutation.isPending}
-              isDisabled={createOrderMutation.isPending}
+              isDisabled={isActionDisabled}
               className="font-semibold"
             >
               Create Order <Kbd className="ml-1">↵</Kbd>
@@ -249,7 +274,7 @@ export function OrderSummaryStep({ orderCreation, onOrderCreated }: OrderSummary
               radius="lg"
               startContent={<Money size={18} weight="bold" />}
               onPress={handleCreateAndPrepay}
-              isDisabled={createOrderMutation.isPending}
+              isDisabled={isActionDisabled}
               className="font-semibold"
             >
               Create & Prepay <Kbd className="ml-1">R</Kbd>
@@ -261,7 +286,7 @@ export function OrderSummaryStep({ orderCreation, onOrderCreated }: OrderSummary
               radius="lg"
               startContent={<CreditCard size={18} weight="bold" />}
               onPress={handleCreateAndPay}
-              isDisabled={createOrderMutation.isPending}
+              isDisabled={isActionDisabled}
               className="font-semibold"
             >
               Create & Pay Now <Kbd className="ml-1">P</Kbd>

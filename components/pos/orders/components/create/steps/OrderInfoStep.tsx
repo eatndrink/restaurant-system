@@ -1,31 +1,21 @@
 "use client"
 
 import type { OrderType } from "@/lib/shared/types/order.types"
-import type { DeliveryZone } from "@/lib/shared/types/order.types"
 import type { useOrderCreation } from "@/lib/client/hooks/orders"
 
 import { Button } from "@heroui/button"
-import { Input, Textarea } from "@heroui/input"
 import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
-import { Tab, Tabs } from "@heroui/tabs"
-import { Chip } from "@heroui/chip"
-import { ArrowRight, Storefront, Package, Truck, MapPin, MapPinArea, CheckCircle } from "@phosphor-icons/react"
+import { ArrowRight, Storefront, Package, Truck } from "@phosphor-icons/react"
 import { useHotkeys } from "react-hotkeys-hook"
 
-import { ResponsibleStaffField } from "../../ResponsibleStaffField"
-
 import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
-import { usePermissions } from "@/lib/client/hooks/usePermissions"
 
 interface OrderInfoStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
 }
 
 export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
-  const { hasPermission } = usePermissions()
-  const canAssignResponsibleStaff = hasPermission('orders.manage')
-
   const handleContinue = () => {
     orderCreation.nextStep()
   }
@@ -44,8 +34,8 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
       <div className="flex-1 overflow-y-auto px-6 py-4">
         <div className="max-w-2xl mx-auto space-y-4">
           <div>
-            <h3 className="text-lg font-bold mb-1">Order Information</h3>
-            <p className="text-sm text-default-500">Select order type, capture customer details, and confirm who owns the service</p>
+            <h3 className="text-lg font-bold mb-1">Order Type</h3>
+            <p className="text-sm text-default-500">What kind of order is this?</p>
           </div>
 
           {/* Order Type Selection */}
@@ -120,142 +110,6 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
               </Radio>
             </RadioGroup>
           </div>
-
-          {/* Customer Name */}
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-foreground">
-              Customer Name <span className="text-default-400 font-normal">(Optional)</span>
-            </p>
-            <Input
-              placeholder="Enter customer name"
-              value={orderCreation.customerName}
-              onValueChange={orderCreation.setCustomerName}
-              radius="lg"
-            />
-          </div>
-
-          {canAssignResponsibleStaff && (
-            <ResponsibleStaffField
-              value={orderCreation.responsibleUserId ? {
-                id: orderCreation.responsibleUserId,
-                name: orderCreation.responsibleUserName,
-                avatar: orderCreation.responsibleUserAvatar,
-                staffCode: orderCreation.responsibleUserStaffCode,
-                hotkey: null,
-              } : null}
-              onChange={orderCreation.setResponsibleStaff}
-              isEditable
-              helperText="Optional. Pick the waiter, cashier, or delivery staff who should own this order operationally."
-            />
-          )}
-
-          {/* Customer Number */}
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-foreground">
-              Customer Number{" "}
-              {orderCreation.orderType === "DELIVERY" ? (
-                <span className="text-danger">*</span>
-              ) : (
-                <span className="text-default-400 font-normal">(Optional)</span>
-              )}
-            </p>
-            <Input
-              type="number"
-              placeholder="Enter customer phone number"
-              value={orderCreation.customerPhone}
-              onValueChange={orderCreation.setCustomerPhone}
-              radius="lg"
-            />
-          </div>
-
-          {orderCreation.orderType === "DELIVERY" && (
-            <>
-              {/* Delivery Zone Toggle */}
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-foreground">
-                  Delivery Zone <span className="text-danger">*</span>
-                </p>
-                <Tabs
-                  selectedKey={orderCreation.deliveryZone}
-                  onSelectionChange={(key) => orderCreation.setDeliveryZone(key as DeliveryZone)}
-                  variant="bordered"
-                  radius="lg"
-                  size="md"
-                  fullWidth
-                  classNames={{
-                    tabList: "bg-default-100/50",
-                    cursor: orderCreation.deliveryZone === "IN_CITY" ? "bg-success-50" : "bg-warning-50",
-                  }}
-                >
-                  <Tab
-                    key="IN_CITY"
-                    title={
-                      <div className="flex items-center gap-1.5">
-                        <MapPin size={16} weight="duotone" className={orderCreation.deliveryZone === "IN_CITY" ? "text-success" : ""} />
-                        <span className={orderCreation.deliveryZone === "IN_CITY" ? "text-success-700 font-semibold" : ""}>In-City</span>
-                      </div>
-                    }
-                  />
-                  <Tab
-                    key="OUT_OF_CITY"
-                    title={
-                      <div className="flex items-center gap-1.5">
-                        <MapPinArea size={16} weight="duotone" className={orderCreation.deliveryZone === "OUT_OF_CITY" ? "text-warning-600" : ""} />
-                        <span className={orderCreation.deliveryZone === "OUT_OF_CITY" ? "text-warning-700 font-semibold" : ""}>Out-of-City</span>
-                      </div>
-                    }
-                  />
-                </Tabs>
-
-                {orderCreation.deliveryZone === "IN_CITY" && (
-                  <Chip
-                    startContent={<CheckCircle size={14} weight="fill" />}
-                    variant="flat"
-                    color="success"
-                    size="sm"
-                    classNames={{ content: "font-medium" }}
-                  >
-                    Free Delivery
-                  </Chip>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-foreground">
-                  Delivery Address <span className="text-default-400 font-normal">(Optional)</span>
-                </p>
-                <Textarea
-                  placeholder="Enter delivery address"
-                  value={orderCreation.customerAddress}
-                  onValueChange={orderCreation.setCustomerAddress}
-                  radius="lg"
-                  minRows={3}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-foreground">
-                  Delivery Charge{" "}
-                  {orderCreation.deliveryZone === "IN_CITY" ? (
-                    <span className="text-success font-normal">(Free — In-City)</span>
-                  ) : (
-                    <span className="text-default-400 font-normal">(Optional — required at payment)</span>
-                  )}
-                </p>
-                <Input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  placeholder={orderCreation.deliveryZone === "IN_CITY" ? "Free delivery" : "Enter delivery charge"}
-                  value={orderCreation.deliveryCharge}
-                  onValueChange={orderCreation.setDeliveryCharge}
-                  radius="lg"
-                  startContent={<span className="text-default-400">Rs</span>}
-                  isDisabled={orderCreation.deliveryZone === "IN_CITY"}
-                />
-              </div>
-            </>
-          )}
         </div>
       </div>
 
