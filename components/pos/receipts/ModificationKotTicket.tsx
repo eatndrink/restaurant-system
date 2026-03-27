@@ -102,7 +102,7 @@ function ItemList({ items }: { items: ModificationKotItem[] }) {
         <div key={i}>
           <div style={styles.itemRow}>
             <span style={styles.itemQty}>{item.quantity}</span>
-            <span style={styles.itemName}>{item.sku ?? item.productName}</span>
+            <span style={styles.itemName}>{item.sku ?? 'NO SKU'}</span>
           </div>
           {item.notes && (
             <div style={styles.itemNotes}>&gt;&gt; {item.notes}</div>

@@ -1,10 +1,16 @@
-import type { Order, TenantSettings, BillReceiptData, KotData, ModificationKotData } from '@/lib/shared/types'
-import type { OrderItemsDiff } from './order-diff'
+import type {
+  Order,
+  TenantSettings,
+  BillReceiptData,
+  KotData,
+  ModificationKotData,
+} from "@/lib/shared/types";
+import type { OrderItemsDiff } from "./order-diff";
 
 export function buildBillReceiptData(
   order: Order,
   tenantSettings: TenantSettings,
-  tenantName: string
+  tenantName: string,
 ): BillReceiptData {
   return {
     tenantName,
@@ -17,13 +23,13 @@ export function buildBillReceiptData(
     customerName: order.customerName ?? null,
     customerPhone: order.customerPhone ?? null,
     customerAddress: order.customerAddress ?? null,
-    createdBy: order.createdByName ?? 'Staff',
+    createdBy: order.createdByName ?? "Staff",
     createdAt: new Date(order.createdAt),
     completedAt: order.completedAt ? new Date(order.completedAt) : null,
 
-    items: order.items.map(item => ({
+    items: order.items.map((item) => ({
       productName: item.productName,
-      variantName: item.variantName !== 'Default' ? item.variantName : null,
+      variantName: item.variantName !== "Default" ? item.variantName : null,
       quantity: item.quantity,
       unitPrice: item.price,
       total: item.price * item.quantity,
@@ -44,7 +50,7 @@ export function buildBillReceiptData(
     paidAmount: order.paidAmount ?? null,
 
     receiptFooter: tenantSettings.receiptFooter,
-  }
+  };
 }
 
 export function buildKotData(order: Order, isReprint: boolean = true): KotData {
@@ -55,27 +61,27 @@ export function buildKotData(order: Order, isReprint: boolean = true): KotData {
     createdAt: new Date(order.createdAt),
 
     items: order.items
-      .filter(item => !item.excludeFromKOT)
-      .map(item => ({
+      .filter((item) => !item.excludeFromKOT)
+      .map((item) => ({
         sku: item.sku ?? null,
         quantity: item.quantity,
         notes: item.notes ?? null,
       })),
 
     isReprint,
-  }
+  };
 }
 
 export function buildModificationKotData(
   order: Order,
-  diff: OrderItemsDiff
+  diff: OrderItemsDiff,
 ): ModificationKotData {
   return {
     orderNumber: order.orderNumber,
     orderType: order.type,
     tableNumber: order.tableNumber ?? null,
     modifiedAt: new Date(),
-    additions: diff.additions,
-    cancellations: diff.cancellations,
-  }
+    additions: diff.additions.filter((i) => !i.excludeFromKOT),
+    cancellations: diff.cancellations.filter((i) => !i.excludeFromKOT),
+  };
 }

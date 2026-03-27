@@ -111,7 +111,7 @@ export function OrderDetailsDrawer({
     } else if (initialEditMode === "responsibleStaff" && canReassignResponsibleStaff) {
       handleEditResponsibleStaff()
     }
-   
+
   }, [isOpen, order?.id, initialEditMode])
 
   const metadataPhoneError =
@@ -122,17 +122,17 @@ export function OrderDetailsDrawer({
   const metadataDeliveryChargeError =
     order && isEditingMetadata
       ? getDeliveryChargeValidationError({
-          orderType: order.type,
-          deliveryCharge: Number.isFinite(rawMetadataDeliveryCharge) ? rawMetadataDeliveryCharge : 0,
-          required: false
-        })
+        orderType: order.type,
+        deliveryCharge: Number.isFinite(rawMetadataDeliveryCharge) ? rawMetadataDeliveryCharge : 0,
+        required: false
+      })
       : null
   const canSaveMetadata = !metadataPhoneError && !metadataDeliveryChargeError
 
   const handleSaveChanges = async () => {
     if (!order) return
     const diff = await handleConfirmAddItems()
-    if (diff?.hasChanges) {
+    if (diff?.hasKotChanges) {
       printContent(<ModificationKotTicket data={buildModificationKotData(order, diff)} />)
     }
   }
@@ -173,362 +173,362 @@ export function OrderDetailsDrawer({
 
   return (
     <>
-    <Drawer
-      isOpen={isOpen}
-      onOpenChange={handleOpenChangeInternal}
-      placement="bottom"
-      size="5xl"
-      hideCloseButton
-      classNames={{
-        base: "h-[95vh]",
-        body: "p-0"
-      }}
-    >
-      <DrawerContent>
-        {(onClose) => (
-          <>
-            <DrawerHeader className="flex items-center justify-between px-6 py-4 border-b border-default-200">
-              <div>
-                <h2 className="text-xl font-bold">
-                  {order ? `Order ${order.orderNumber}` : "Order Details"}
-                </h2>
-                {order && (
-                  <div className="space-y-1">
-                    <p className="text-sm text-default-500">
-                      {order.customerName || "Walk-in Customer"}
-                    </p>
-                    {order.customerPhone && (
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-medium text-default-700">
-                          {order.customerPhone}
-                        </p>
-                        <Button
-                          size="sm"
-                          variant="flat"
-                          radius="lg"
-                          startContent={
-                            isPhoneCopied
-                              ? <CheckIcon size={14} weight="bold" />
-                              : <CopyIcon size={14} weight="bold" />
-                          }
-                          onPress={() => handleCopyPhone(order.customerPhone!)}
-                        >
-                          {isPhoneCopied ? "Copied" : "Copy"}
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-              <Button
-                isIconOnly
-                variant="light"
-                radius="lg"
-                onPress={onClose}
-              >
-                <XIcon size={24} weight="bold" />
-              </Button>
-            </DrawerHeader>
-
-            <DrawerBody className="overflow-y-auto">
-              <div ref={bodyRef}>
-              {isLoading && (
-                <div className="flex items-center justify-center h-full">
-                  <Spinner size="lg" label="Loading order details..." variant="wave" />
-                </div>
-              )}
-
-              {error && (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center">
-                    <p className="font-semibold text-danger">Failed to load order</p>
-                    <p className="mt-2 text-sm text-default-500">Please try again</p>
-                  </div>
-                </div>
-              )}
-
-              {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (
-                <div className="max-w-6xl px-6 py-6 mx-auto space-y-6">
-                  {/* Status Tabs + Action Button */}
-                  <div className="space-y-4">
-                    <OrderStatusTabs
-                      currentStatus={order.status}
-                      workflowStatuses={workflowStatuses}
-                    />
-
-                    {/* Status Action Button */}
-                    {canUpdateOrders && validNextStatuses.length > 0 && (
-                      <div className="flex justify-center">
-                        {validNextStatuses.length === 1 ? (
+      <Drawer
+        isOpen={isOpen}
+        onOpenChange={handleOpenChangeInternal}
+        placement="bottom"
+        size="5xl"
+        hideCloseButton
+        classNames={{
+          base: "h-[95vh]",
+          body: "p-0"
+        }}
+      >
+        <DrawerContent>
+          {(onClose) => (
+            <>
+              <DrawerHeader className="flex items-center justify-between px-6 py-4 border-b border-default-200">
+                <div>
+                  <h2 className="text-xl font-bold">
+                    {order ? `Order ${order.orderNumber}` : "Order Details"}
+                  </h2>
+                  {order && (
+                    <div className="space-y-1">
+                      <p className="text-sm text-default-500">
+                        {order.customerName || "Walk-in Customer"}
+                      </p>
+                      {order.customerPhone && (
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-default-700">
+                            {order.customerPhone}
+                          </p>
                           <Button
-                            color="primary"
+                            size="sm"
+                            variant="flat"
                             radius="lg"
-                            endContent={<ArrowRightIcon size={20} weight="bold" />}
-                            onPress={() => handleStatusChange(validNextStatuses[0])}
-                            isLoading={updateStatusMutation.isPending}
-                            isDisabled={isStatusPending}
+                            startContent={
+                              isPhoneCopied
+                                ? <CheckIcon size={14} weight="bold" />
+                                : <CopyIcon size={14} weight="bold" />
+                            }
+                            onPress={() => handleCopyPhone(order.customerPhone!)}
                           >
-                            {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
+                            {isPhoneCopied ? "Copied" : "Copy"}
                           </Button>
-                        ) : (
-                          <div className="flex gap-2">
-                            {validNextStatuses.map((status) => (
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <Button
+                  isIconOnly
+                  variant="light"
+                  radius="lg"
+                  onPress={onClose}
+                >
+                  <XIcon size={24} weight="bold" />
+                </Button>
+              </DrawerHeader>
+
+              <DrawerBody className="overflow-y-auto">
+                <div ref={bodyRef}>
+                  {isLoading && (
+                    <div className="flex items-center justify-center h-full">
+                      <Spinner size="lg" label="Loading order details..." variant="wave" />
+                    </div>
+                  )}
+
+                  {error && (
+                    <div className="flex items-center justify-center h-full">
+                      <div className="text-center">
+                        <p className="font-semibold text-danger">Failed to load order</p>
+                        <p className="mt-2 text-sm text-default-500">Please try again</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (
+                    <div className="max-w-6xl px-6 py-6 mx-auto space-y-6">
+                      {/* Status Tabs + Action Button */}
+                      <div className="space-y-4">
+                        <OrderStatusTabs
+                          currentStatus={order.status}
+                          workflowStatuses={workflowStatuses}
+                        />
+
+                        {/* Status Action Button */}
+                        {canUpdateOrders && validNextStatuses.length > 0 && (
+                          <div className="flex justify-center">
+                            {validNextStatuses.length === 1 ? (
                               <Button
-                                key={status}
                                 color="primary"
-                                variant="flat"
                                 radius="lg"
-                                onPress={() => handleStatusChange(status)}
+                                endContent={<ArrowRightIcon size={20} weight="bold" />}
+                                onPress={() => handleStatusChange(validNextStatuses[0])}
                                 isLoading={updateStatusMutation.isPending}
                                 isDisabled={isStatusPending}
                               >
-                                {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
+                                {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
                               </Button>
-                            ))}
+                            ) : (
+                              <div className="flex gap-2">
+                                {validNextStatuses.map((status) => (
+                                  <Button
+                                    key={status}
+                                    color="primary"
+                                    variant="flat"
+                                    radius="lg"
+                                    onPress={() => handleStatusChange(status)}
+                                    isLoading={updateStatusMutation.isPending}
+                                    isDisabled={isStatusPending}
+                                  >
+                                    {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
+                                  </Button>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
-                    )}
-                  </div>
 
-                  {/* Quick Actions Toolbar */}
-                  <div className="flex items-center justify-center gap-2">
-                    {canReadOrders && (
-                      <Tooltip content="Print Bill">
-                        <Button
-                          isIconOnly
-                          variant="flat"
-                          radius="lg"
-                          size="sm"
-                          onPress={handlePrintBill}
-                        >
-                          <PrinterIcon size={18} />
-                        </Button>
-                      </Tooltip>
-                    )}
+                      {/* Quick Actions Toolbar */}
+                      <div className="flex items-center justify-center gap-2">
+                        {canReadOrders && (
+                          <Tooltip content="Print Bill">
+                            <Button
+                              isIconOnly
+                              variant="flat"
+                              radius="lg"
+                              size="sm"
+                              onPress={handlePrintBill}
+                            >
+                              <PrinterIcon size={18} />
+                            </Button>
+                          </Tooltip>
+                        )}
 
-                    {canUpdateOrders && (
-                      <OrderStatusGate
-                        status={order.status}
-                        allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
-                      >
-                        <Tooltip content="Print KOT">
-                          <Button
-                            isIconOnly
-                            variant="flat"
-                            radius="lg"
-                            size="sm"
-                            onPress={handlePrintKot}
+                        {canUpdateOrders && (
+                          <OrderStatusGate
+                            status={order.status}
+                            allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
                           >
-                            <CookingPotIcon size={18} />
-                          </Button>
-                        </Tooltip>
-                      </OrderStatusGate>
-                    )}
+                            <Tooltip content="Print KOT">
+                              <Button
+                                isIconOnly
+                                variant="flat"
+                                radius="lg"
+                                size="sm"
+                                onPress={handlePrintKot}
+                              >
+                                <CookingPotIcon size={18} />
+                              </Button>
+                            </Tooltip>
+                          </OrderStatusGate>
+                        )}
 
-                    {canUpdateOrders && (
-                      <OrderStatusGate
-                        status={order.status}
-                        paymentStatus={order.paymentStatus}
-                        onlyWhenUnpaid
-                      >
-                        <Tooltip content="Pay Bills">
-                          <Button
-                            isIconOnly
-                            variant="flat"
-                            color="success"
-                            radius="lg"
-                            size="sm"
-                            onPress={() => setPaymentModalOpen(true)}
+                        {canUpdateOrders && (
+                          <OrderStatusGate
+                            status={order.status}
+                            paymentStatus={order.paymentStatus}
+                            onlyWhenUnpaid
                           >
-                            <CreditCardIcon size={18} weight="bold" />
-                          </Button>
-                        </Tooltip>
-                      </OrderStatusGate>
-                    )}
-                  </div>
+                            <Tooltip content="Pay Bills">
+                              <Button
+                                isIconOnly
+                                variant="flat"
+                                color="success"
+                                radius="lg"
+                                size="sm"
+                                onPress={() => setPaymentModalOpen(true)}
+                              >
+                                <CreditCardIcon size={18} weight="bold" />
+                              </Button>
+                            </Tooltip>
+                          </OrderStatusGate>
+                        )}
+                      </div>
 
-                  {/* Responsive Grid for Info + Summary */}
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <OrderInfoCard order={order} />
-                    <OrderSummary order={order} />
-                  </div>
+                      {/* Responsive Grid for Info + Summary */}
+                      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        <OrderInfoCard order={order} />
+                        <OrderSummary order={order} />
+                      </div>
 
-                  {/* Order Items - Full Width (Read-only) */}
-                  <OrderItemsManager
-                    order={order}
-                    isEditable={false}
-                  />
+                      {/* Order Items - Full Width (Read-only) */}
+                      <OrderItemsManager
+                        order={order}
+                        isEditable={false}
+                      />
+                    </div>
+                  )}
+
+                  {order && canUpdateOrders && isAddingItems && (
+                    <div className="flex flex-col h-full">
+                      <div className="flex-1 overflow-hidden">
+                        <MenuSelectionStep orderCreation={orderCreation} hideFooter portalContainer={bodyRef.current} />
+                      </div>
+                    </div>
+                  )}
+
+                  {order && canUpdateOrders && isEditingMetadata && (
+                    <div className="flex flex-col h-full">
+                      <div className="flex-1 overflow-y-auto">
+                        <OrderMetadataEditor
+                          order={order}
+                          metadataDraft={metadataDraft}
+                          phoneError={metadataPhoneError}
+                          deliveryChargeError={metadataDeliveryChargeError}
+                          onFieldChange={handleMetadataDraftChange}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {order && canReassignResponsibleStaff && isEditingResponsibleStaff && (
+                    <div className="flex flex-col h-full">
+                      <div className="flex-1 overflow-y-auto">
+                        <OrderResponsibleStaffEditor
+                          order={order}
+                          responsibleStaffDraft={responsibleStaffDraft}
+                          onChange={handleResponsibleStaffDraftChange}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
+              </DrawerBody>
+
+              {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (canModifyOrder || canEditMetadata || canReassignResponsibleStaff) && (
+                <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                  <div className="flex items-center w-full max-w-6xl gap-2 mx-auto">
+                    {canEditMetadata && (
+                      <Button
+                        variant="bordered"
+                        radius="lg"
+                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                        onPress={handleEditMetadata}
+                      >
+                        Edit Order Info
+                      </Button>
+                    )}
+
+                    {canModifyOrder && (
+                      <Button
+                        variant="bordered"
+                        radius="lg"
+                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                        onPress={handleAddItems}
+                      >
+                        Modify Order
+                      </Button>
+                    )}
+
+                    {canReassignResponsibleStaff && (
+                      <Button
+                        variant="bordered"
+                        radius="lg"
+                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                        onPress={handleEditResponsibleStaff}
+                      >
+                        Reassign Staff
+                      </Button>
+                    )}
+                  </div>
+                </DrawerFooter>
               )}
 
               {order && canUpdateOrders && isAddingItems && (
-                <div className="flex flex-col h-full">
-                  <div className="flex-1 overflow-hidden">
-                    <MenuSelectionStep orderCreation={orderCreation} hideFooter portalContainer={bodyRef.current} />
+                <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                  <div className="flex items-center justify-between w-full max-w-6xl mx-auto">
+                    <div className="text-sm text-default-600">
+                      {orderCreation.items.size} items selected
+                    </div>
+                    <div className="flex gap-3">
+                      <Button
+                        variant="flat"
+                        radius="lg"
+                        onPress={handleCancelAddItems}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        color="primary"
+                        radius="lg"
+                        onPress={handleSaveChanges}
+                        isDisabled={orderCreation.items.size === 0}
+                        isLoading={updateItemsMutation.isPending}
+                      >
+                        Save Changes
+                      </Button>
+                    </div>
                   </div>
-                </div>
+                </DrawerFooter>
               )}
 
-              {order && canUpdateOrders && isEditingMetadata && (
-                <div className="flex flex-col h-full">
-                  <div className="flex-1 overflow-y-auto">
-                    <OrderMetadataEditor
-                      order={order}
-                      metadataDraft={metadataDraft}
-                      phoneError={metadataPhoneError}
-                      deliveryChargeError={metadataDeliveryChargeError}
-                      onFieldChange={handleMetadataDraftChange}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {order && canReassignResponsibleStaff && isEditingResponsibleStaff && (
-                <div className="flex flex-col h-full">
-                  <div className="flex-1 overflow-y-auto">
-                    <OrderResponsibleStaffEditor
-                      order={order}
-                      responsibleStaffDraft={responsibleStaffDraft}
-                      onChange={handleResponsibleStaffDraftChange}
-                    />
-                  </div>
-                </div>
-              )}
-              </div>
-            </DrawerBody>
-
-            {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (canModifyOrder || canEditMetadata || canReassignResponsibleStaff) && (
-              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-                <div className="flex items-center w-full max-w-6xl gap-2 mx-auto">
-                  {canEditMetadata && (
-                    <Button
-                      variant="bordered"
-                      radius="lg"
-                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                      onPress={handleEditMetadata}
-                    >
-                      Edit Order Info
-                    </Button>
-                  )}
-
-                  {canModifyOrder && (
-                    <Button
-                      variant="bordered"
-                      radius="lg"
-                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                      onPress={handleAddItems}
-                    >
-                      Modify Order
-                    </Button>
-                  )}
-
-                  {canReassignResponsibleStaff && (
-                    <Button
-                      variant="bordered"
-                      radius="lg"
-                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                      onPress={handleEditResponsibleStaff}
-                    >
-                      Reassign Staff
-                    </Button>
-                  )}
-                </div>
-              </DrawerFooter>
-            )}
-
-            {order && canUpdateOrders && isAddingItems && (
-              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-                <div className="flex items-center justify-between w-full max-w-6xl mx-auto">
-                  <div className="text-sm text-default-600">
-                    {orderCreation.items.size} items selected
-                  </div>
-                  <div className="flex gap-3">
+              {order && isEditingMetadata && (
+                <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                  <div className="flex items-center justify-end w-full max-w-3xl gap-3 mx-auto">
                     <Button
                       variant="flat"
                       radius="lg"
-                      onPress={handleCancelAddItems}
+                      onPress={handleCancelEditMetadata}
+                      isDisabled={updateMetadataMutation.isPending}
                     >
                       Cancel
                     </Button>
+
                     <Button
                       color="primary"
                       radius="lg"
-                      onPress={handleSaveChanges}
-                      isDisabled={orderCreation.items.size === 0}
-                      isLoading={updateItemsMutation.isPending}
+                      startContent={<CheckIcon size={18} weight="bold" />}
+                      onPress={handleConfirmEditMetadata}
+                      isDisabled={!canSaveMetadata || updateMetadataMutation.isPending}
+                      isLoading={updateMetadataMutation.isPending}
                     >
-                      Save Changes
+                      Save Order Info
                     </Button>
                   </div>
-                </div>
-              </DrawerFooter>
-            )}
+                </DrawerFooter>
+              )}
 
-            {order && isEditingMetadata && (
-              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-                <div className="flex items-center justify-end w-full max-w-3xl gap-3 mx-auto">
-                  <Button
-                    variant="flat"
-                    radius="lg"
-                    onPress={handleCancelEditMetadata}
-                    isDisabled={updateMetadataMutation.isPending}
-                  >
-                    Cancel
-                  </Button>
+              {order && canReassignResponsibleStaff && isEditingResponsibleStaff && (
+                <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
+                  <div className="flex items-center justify-end w-full max-w-3xl gap-3 mx-auto">
+                    <Button
+                      variant="flat"
+                      radius="lg"
+                      onPress={handleCancelEditResponsibleStaff}
+                      isDisabled={updateResponsibleUserMutation.isPending}
+                    >
+                      Cancel
+                    </Button>
 
-                  <Button
-                    color="primary"
-                    radius="lg"
-                    startContent={<CheckIcon size={18} weight="bold" />}
-                    onPress={handleConfirmEditMetadata}
-                    isDisabled={!canSaveMetadata || updateMetadataMutation.isPending}
-                    isLoading={updateMetadataMutation.isPending}
-                  >
-                    Save Order Info
-                  </Button>
-                </div>
-              </DrawerFooter>
-            )}
+                    <Button
+                      color="primary"
+                      radius="lg"
+                      startContent={<CheckIcon size={18} weight="bold" />}
+                      onPress={handleConfirmEditResponsibleStaff}
+                      isDisabled={!responsibleStaffDraft?.id || updateResponsibleUserMutation.isPending}
+                      isLoading={updateResponsibleUserMutation.isPending}
+                    >
+                      Save Responsible Staff
+                    </Button>
+                  </div>
+                </DrawerFooter>
+              )}
 
-            {order && canReassignResponsibleStaff && isEditingResponsibleStaff && (
-              <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
-                <div className="flex items-center justify-end w-full max-w-3xl gap-3 mx-auto">
-                  <Button
-                    variant="flat"
-                    radius="lg"
-                    onPress={handleCancelEditResponsibleStaff}
-                    isDisabled={updateResponsibleUserMutation.isPending}
-                  >
-                    Cancel
-                  </Button>
-
-                  <Button
-                    color="primary"
-                    radius="lg"
-                    startContent={<CheckIcon size={18} weight="bold" />}
-                    onPress={handleConfirmEditResponsibleStaff}
-                    isDisabled={!responsibleStaffDraft?.id || updateResponsibleUserMutation.isPending}
-                    isLoading={updateResponsibleUserMutation.isPending}
-                  >
-                    Save Responsible Staff
-                  </Button>
-                </div>
-              </DrawerFooter>
-            )}
-
-            {order && (
-              <PaymentModal
-                isOpen={paymentModalOpen}
-                onOpenChange={setPaymentModalOpen}
-                order={order}
-                portalContainer={bodyRef.current}
-              />
-            )}
-          </>
-        )}
-      </DrawerContent>
-    </Drawer>
+              {order && (
+                <PaymentModal
+                  isOpen={paymentModalOpen}
+                  onOpenChange={setPaymentModalOpen}
+                  order={order}
+                  portalContainer={bodyRef.current}
+                />
+              )}
+            </>
+          )}
+        </DrawerContent>
+      </Drawer>
     </>
   )
 }
