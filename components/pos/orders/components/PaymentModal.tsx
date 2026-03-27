@@ -31,21 +31,22 @@ interface PaymentModalProps {
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   order: Order | null
+  portalContainer?: HTMLElement | null
 }
 
 const QUICK_AMOUNTS = [20, 50, 100, 200, 500, 1000]
 
 type AccordionSelection = Set<Key> | "all"
 
-export function PaymentModal({ isOpen, onOpenChange, order }: PaymentModalProps) {
+export function PaymentModal({ isOpen, onOpenChange, order, portalContainer }: PaymentModalProps) {
   const { hasPermission } = usePermissions()
 
   if (!hasPermission('orders.update') || !isOpen || !order) return null
 
-  return <PaymentModalContent onOpenChange={onOpenChange} order={order} />
+  return <PaymentModalContent onOpenChange={onOpenChange} order={order} portalContainer={portalContainer} />
 }
 
-function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: boolean) => void; order: Order }) {
+function PaymentModalContent({ onOpenChange, order, portalContainer }: { onOpenChange: (isOpen: boolean) => void; order: Order; portalContainer?: HTMLElement | null }) {
   const cashInputRef = useRef<HTMLInputElement>(null)
   const [paymentType, setPaymentType] = useState<PaymentMethod>("CASH")
   const [cashAmount, setCashAmount] = useState("")
@@ -208,6 +209,7 @@ function PaymentModalContent({ onOpenChange, order }: { onOpenChange: (isOpen: b
       size="4xl"
       scrollBehavior="inside"
       hideCloseButton
+      {...(portalContainer && { portalContainer })}
       classNames={{
         base: "max-h-[90vh]",
         body: "p-0"

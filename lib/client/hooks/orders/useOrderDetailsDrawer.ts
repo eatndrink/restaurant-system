@@ -77,6 +77,11 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     )
   }, [order, runtimeWorkflowConfig])
 
+  const isFinalized = useMemo(() => {
+    if (!order) return true
+    return order.status === 'COMPLETED' || order.status === 'CANCELLED'
+  }, [order])
+
   const canEditResponsibleStaff = useMemo(() => {
     if (!order) return false
     return order.status !== 'COMPLETED' && order.status !== 'CANCELLED'
@@ -91,7 +96,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
   }
 
   const handleEditMetadata = () => {
-    if (!order || isLockedForChanges) return
+    if (!order || isFinalized) return
 
     setMetadataDraft({
       customerName: order.customerName ?? '',
@@ -287,6 +292,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
     workflowStatuses,
     validNextStatuses,
     isLockedForChanges,
+    isFinalized,
     canEditResponsibleStaff,
     updateStatusMutation,
     updateItemsMutation,

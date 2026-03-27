@@ -71,6 +71,18 @@ export function buildWorkflowRuntimeConfig(
   }
 }
 
+export function calculateWorkflowProgress(
+  currentStatus: OrderStatus,
+  workflowStatuses: OrderStatus[]
+): number {
+  if (currentStatus === 'CANCELLED') return 0
+
+  const index = workflowStatuses.indexOf(currentStatus)
+  if (index === -1) return 0
+
+  return Math.round(((index + 1) / workflowStatuses.length) * 100)
+}
+
 export function isOrderLockedForChanges(
   orderStatus: OrderStatus,
   workflowStatuses: OrderStatus[],

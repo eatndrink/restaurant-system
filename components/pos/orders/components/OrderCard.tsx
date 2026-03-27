@@ -28,7 +28,7 @@ import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.b
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useUpdateOrderStatus } from "@/lib/client/queries/order.query"
-import { buildWorkflowRuntimeConfig } from "@/lib/shared/utils/workflow.utils"
+import { buildWorkflowRuntimeConfig, isOrderLockedForChanges, calculateWorkflowProgress } from "@/lib/shared/utils/workflow.utils"
 import { DEFAULT_ORDER_LOCK_STATUS, WORKFLOW_TEMPLATES } from "@/lib/shared/constants/workflow-data.constants"
 
 interface OrderCardProps {
@@ -65,6 +65,21 @@ export function OrderCard({ order }: OrderCardProps) {
   )
 
   const isFinalized = order.status === 'COMPLETED' || order.status === 'CANCELLED'
+
+  const isLockedForChanges = useMemo(
+    () => isOrderLockedForChanges(order.status, runtimeWorkflowConfig.statuses, runtimeWorkflowConfig.lockStatus),
+    [order.status, runtimeWorkflowConfig]
+  )
+
+  const orderProgress = useMemo(
+    () => calculateWorkflowProgress(order.status, runtimeWorkflowConfig.statuses),
+    [order.status, runtimeWorkflowConfig]
+  )
+
+  const forwardTransitions = useMemo(
+    () => validNextStatuses.filter(s => s !== 'CANCELLED'),
+    [validNextStatuses]
+  )
 
   const handlePrintBill = () => {
     if (!tenantSettings || !currentTenant) return
@@ -144,7 +159,7 @@ export function OrderCard({ order }: OrderCardProps) {
           <div className="flex items-center justify-between py-2 px-3 bg-warning-50 dark:bg-warning-50/30 rounded-lg">
             <div className="flex items-center gap-3">
               <CircularProgress
-                value={order.progress}
+                value={orderProgress}
                 color={ORDER_STATUS_COLORS[order.status]}
                 size="sm"
                 showValueLabel={true}
@@ -265,32 +280,32 @@ export function OrderCard({ order }: OrderCardProps) {
                 </OrderStatusGate>
               )}
 
-              {canUpdateOrders && !isFinalized && (
-                <>
-                  <Tooltip content="Modify Order">
-                    <Button
-                      isIconOnly
-                      variant="light"
-                      radius="lg"
-                      size="sm"
-                      onPress={() => handleOpenDrawerWithEdit("items")}
-                    >
-                      <NotePencilIcon size={18} />
-                    </Button>
-                  </Tooltip>
+              {canUpdateOrders && !isLockedForChanges && (
+                <Tooltip content="Modify Order">
+                  <Button
+                    isIconOnly
+                    variant="light"
+                    radius="lg"
+                    size="sm"
+                    onPress={() => handleOpenDrawerWithEdit("items")}
+                  >
+                    <NotePencilIcon size={18} />
+                  </Button>
+                </Tooltip>
+              )}
 
-                  <Tooltip content="Edit Order Info">
-                    <Button
-                      isIconOnly
-                      variant="light"
-                      radius="lg"
-                      size="sm"
-                      onPress={() => handleOpenDrawerWithEdit("metadata")}
-                    >
-                      <IdentificationCardIcon size={18} />
-                    </Button>
-                  </Tooltip>
-                </>
+              {canUpdateOrders && !isFinalized && (
+                <Tooltip content="Edit Order Info">
+                  <Button
+                    isIconOnly
+                    variant="light"
+                    radius="lg"
+                    size="sm"
+                    onPress={() => handleOpenDrawerWithEdit("metadata")}
+                  >
+                    <IdentificationCardIcon size={18} />
+                  </Button>
+                </Tooltip>
               )}
 
               {canManageResponsibleStaff && !isFinalized && (
@@ -310,21 +325,40 @@ export function OrderCard({ order }: OrderCardProps) {
 
             {/* Right: primary actions */}
             <div className="flex items-center gap-1">
-              {canUpdateOrders && validNextStatuses.length === 1 && (
-                <Tooltip content={ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}>
+              {canUpdateOrders && forwardTransitions.length === 1 && (
+                <Tooltip content={ORDER_STATUS_NEXT_ACTIONS[order.status]?.[forwardTransitions[0]] ?? forwardTransitions[0]}>
                   <Button
                     isIconOnly
                     variant="flat"
                     color="primary"
                     radius="lg"
                     size="sm"
-                    onPress={() => handleAdvanceStatus(validNextStatuses[0] as OrderStatus)}
+                    onPress={() => handleAdvanceStatus(forwardTransitions[0] as OrderStatus)}
                     isLoading={updateStatusMutation.isPending}
                     isDisabled={isStatusPending}
                   >
                     <ArrowRightIcon size={18} weight="bold" />
                   </Button>
                 </Tooltip>
+              )}
+
+              {canUpdateOrders && forwardTransitions.length > 1 && (
+                forwardTransitions.map((status) => (
+                  <Tooltip key={status} content={ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}>
+                    <Button
+                      isIconOnly
+                      variant="flat"
+                      color="primary"
+                      radius="lg"
+                      size="sm"
+                      onPress={() => handleAdvanceStatus(status as OrderStatus)}
+                      isLoading={updateStatusMutation.isPending}
+                      isDisabled={isStatusPending}
+                    >
+                      <ArrowRightIcon size={18} weight="bold" />
+                    </Button>
+                  </Tooltip>
+                ))
               )}
 
               {canUpdateOrders && (

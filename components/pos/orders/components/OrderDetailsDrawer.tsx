@@ -68,6 +68,7 @@ export function OrderDetailsDrawer({
     workflowStatuses,
     validNextStatuses,
     isLockedForChanges,
+    isFinalized,
     canEditResponsibleStaff,
     updateStatusMutation,
     updateItemsMutation,
@@ -91,6 +92,7 @@ export function OrderDetailsDrawer({
   const isStatusPending = usePendingAction(order ? `order-status-${order.id}` : undefined)
 
   const canModifyOrder = canUpdateOrders && !!order && !isLockedForChanges
+  const canEditMetadata = canUpdateOrders && !!order && !isFinalized
   const canReassignResponsibleStaff =
     canUpdateOrders &&
     canManageResponsibleStaff &&
@@ -103,7 +105,7 @@ export function OrderDetailsDrawer({
 
     if (initialEditMode === "items" && canModifyOrder) {
       handleAddItems()
-    } else if (initialEditMode === "metadata" && canModifyOrder) {
+    } else if (initialEditMode === "metadata" && canEditMetadata) {
       handleEditMetadata()
     } else if (initialEditMode === "responsibleStaff" && canReassignResponsibleStaff) {
       handleEditResponsibleStaff()
@@ -387,29 +389,29 @@ export function OrderDetailsDrawer({
               </div>
             </DrawerBody>
 
-            {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (canModifyOrder || canReassignResponsibleStaff) && (
+            {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (canModifyOrder || canEditMetadata || canReassignResponsibleStaff) && (
               <DrawerFooter className="px-6 py-4 border-t border-default-200 bg-content1">
                 <div className="flex items-center w-full max-w-6xl gap-2 mx-auto">
-                  {canModifyOrder && (
-                    <OrderStatusGate status={order.status} hideWhenFinalized>
-                      <Button
-                        variant="bordered"
-                        radius="lg"
-                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                        onPress={handleEditMetadata}
-                      >
-                        Edit Order Info
-                      </Button>
+                  {canEditMetadata && (
+                    <Button
+                      variant="bordered"
+                      radius="lg"
+                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                      onPress={handleEditMetadata}
+                    >
+                      Edit Order Info
+                    </Button>
+                  )}
 
-                      <Button
-                        variant="bordered"
-                        radius="lg"
-                        startContent={<PencilSimpleIcon size={20} weight="bold" />}
-                        onPress={handleAddItems}
-                      >
-                        Modify Order
-                      </Button>
-                    </OrderStatusGate>
+                  {canModifyOrder && (
+                    <Button
+                      variant="bordered"
+                      radius="lg"
+                      startContent={<PencilSimpleIcon size={20} weight="bold" />}
+                      onPress={handleAddItems}
+                    >
+                      Modify Order
+                    </Button>
                   )}
 
                   {canReassignResponsibleStaff && (
@@ -505,18 +507,19 @@ export function OrderDetailsDrawer({
                 </div>
               </DrawerFooter>
             )}
+
+            {order && (
+              <PaymentModal
+                isOpen={paymentModalOpen}
+                onOpenChange={setPaymentModalOpen}
+                order={order}
+                portalContainer={bodyRef.current}
+              />
+            )}
           </>
         )}
       </DrawerContent>
     </Drawer>
-
-      {order && (
-        <PaymentModal
-          isOpen={paymentModalOpen}
-          onOpenChange={setPaymentModalOpen}
-          order={order}
-        />
-      )}
     </>
   )
 }

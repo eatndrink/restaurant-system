@@ -80,10 +80,12 @@ export const toast = {
     const toastId = addToast({
       title,
       description: options?.description,
-      color: 'success',
+      color: 'default',
       variant: 'solid',
       radius: 'lg',
+      
       timeout: options?.delay ?? 5000,
+      shouldShowTimeoutProgress: true,
       endContent: createElement(
         'div',
         { style: { display: 'flex', gap: '6px' } },
@@ -92,7 +94,7 @@ export const toast = {
           {
             size: 'sm',
             variant: 'solid',
-            color: 'primary',
+            color: 'success',
             onPress: () => {
               options.onConfirm!()
               if (toastId) closeToast(toastId)
@@ -104,7 +106,6 @@ export const toast = {
           Button,
           {
             size: 'sm',
-            variant: 'flat',
             onPress: () => {
               onUndo()
               if (toastId) closeToast(toastId)

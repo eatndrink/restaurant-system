@@ -19,6 +19,7 @@ import { orderService } from '@/lib/client/services/order.service'
 import { useOptimisticMutation } from '@/lib/client/hooks/use-optimistic-mutation'
 import { TABLE_QUERY_KEYS } from '@/lib/client/queries/table.query'
 import { handleApiError } from '@/lib/client/utils/error-handler'
+import { ORDER_STATUS_LABELS } from '@/lib/shared/constants/order.constants'
 
 async function refreshTableAvailability(queryClient: ReturnType<typeof useQueryClient>) {
   await queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() })
@@ -116,8 +117,8 @@ export function useUpdateOrderStatus() {
       queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
-    successMessage: 'Order status updated',
-    errorMessage: 'Failed to update order status',
+    successMessage: (_data, variables) => `Order status updated to ${ORDER_STATUS_LABELS[variables.data.status]}`,
+    errorMessage: `Failed to update order status`,
     undoDelay: 5000,
     generateActionId: (variables) => `order-status-${variables.id}`
   })
