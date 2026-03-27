@@ -349,7 +349,7 @@ export function useOrderCreation(
         variantName: item.variantName,
         price: item.price,
         costPrice: null,
-        sku: null,
+        sku: item.sku ?? null,
         isAvailable: true,
       }
 
