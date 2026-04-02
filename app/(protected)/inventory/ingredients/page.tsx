@@ -3,19 +3,27 @@
 import { useState } from "react"
 import { Card, CardBody } from "@heroui/card"
 import { Input } from "@heroui/input"
-import { Button } from "@heroui/button"
-import { MagnifyingGlassIcon } from "@phosphor-icons/react"
+import { Button, ButtonGroup } from "@heroui/button"
+import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from "@heroui/dropdown"
+import {
+  MagnifyingGlassIcon,
+  UploadSimpleIcon,
+  DownloadSimpleIcon,
+  CaretDownIcon,
+} from "@phosphor-icons/react"
 
 import { useIngredients } from "@/lib/client/queries/ingredient.query"
 import {
   useIngredientsView,
   useIngredientDrawer,
+  useIngredientBulkImport,
 } from "@/lib/client/hooks/inventory"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import {
   IngredientsTable,
   IngredientDrawer,
 } from "@/components/pos/inventory"
+import { BulkImportDrawer } from "@/components/pos/ui/BulkImportDrawer"
 import { PermissionGate } from "@/components/auth/PermissionGate"
 import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
@@ -67,6 +75,17 @@ function IngredientsPageContent() {
     isDeleting,
   } = useIngredientDrawer()
 
+  const {
+    isOpen: isBulkOpen,
+    onOpenChange: onBulkOpenChange,
+    onOpen: openBulkImport,
+    handleDownloadTemplate,
+    handleValidate,
+    handleCommit,
+    handleExport,
+    headers: bulkHeaders,
+  } = useIngredientBulkImport()
+
   const canCreate = hasPermission(INGREDIENT_PERMISSIONS.CREATE)
   const ingredientLoading = isCreating || isUpdating || isDeleting
 
@@ -98,14 +117,41 @@ function IngredientsPageContent() {
             />
           </div>
           {canCreate && (
-            <Button
-              color="primary"
-              radius="lg"
-              className="font-semibold"
-              onPress={openCreate}
-            >
-              Add Ingredient
-            </Button>
+            <ButtonGroup variant="flat" radius="lg">
+              <Button
+                color="primary"
+                className="font-semibold"
+                onPress={openCreate}
+              >
+                Add Ingredient
+              </Button>
+              <Dropdown placement="bottom-end">
+                <DropdownTrigger>
+                  <Button
+                    isIconOnly
+                    color="primary"
+                  >
+                    <CaretDownIcon size={16} weight="bold" />
+                  </Button>
+                </DropdownTrigger>
+                <DropdownMenu aria-label="Bulk actions">
+                  <DropdownItem
+                    key="import"
+                    startContent={<UploadSimpleIcon size={16} />}
+                    onPress={openBulkImport}
+                  >
+                    Import from CSV
+                  </DropdownItem>
+                  <DropdownItem
+                    key="export"
+                    startContent={<DownloadSimpleIcon size={16} />}
+                    onPress={handleExport}
+                  >
+                    Export to CSV
+                  </DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
+            </ButtonGroup>
           )}
         </div>
 
@@ -131,6 +177,17 @@ function IngredientsPageContent() {
         onUpdate={handleUpdate}
         onDelete={handleDelete}
         isLoading={ingredientLoading}
+      />
+
+      <BulkImportDrawer
+        isOpen={isBulkOpen}
+        onOpenChange={onBulkOpenChange}
+        title="Bulk Import Ingredients"
+        description="Create or update ingredients from a CSV file"
+        headers={bulkHeaders}
+        onDownloadTemplate={handleDownloadTemplate}
+        onValidate={handleValidate}
+        onCommit={handleCommit}
       />
 
     </>

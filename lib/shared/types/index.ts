@@ -19,3 +19,4 @@ export * from "./workflow.types";
 export * from "./media.types";
 export * from "./analytics.types";
 export * from "./report.types";
+export * from "./bulk-import.types";

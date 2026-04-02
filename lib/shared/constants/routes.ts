@@ -77,6 +77,9 @@ export const API_ROUTES = {
   PRODUCTS: {
     BASE: "/products",
     BY_ID: (id: string) => `/products/${id}`,
+    RECIPE_EXPORT: "/products/recipe-export",
+    BULK_RECIPE_VALIDATE: "/products/bulk-recipe/validate",
+    BULK_RECIPE: "/products/bulk-recipe",
   },
   MEDIA: {
     PREPARE: "/media/prepare",
@@ -104,6 +107,9 @@ export const API_ROUTES = {
     RESTOCK: (id: string) => `/ingredients/${id}/restock`,
     ADJUST: (id: string) => `/ingredients/${id}/adjust`,
     BATCH_RESTOCK: "/ingredients/batch-restock",
+    EXPORT: "/ingredients/export",
+    BULK_VALIDATE: "/ingredients/bulk-import/validate",
+    BULK_IMPORT: "/ingredients/bulk-import",
     LOGS: "/ingredients/logs",
     DAILY_REPORT: "/ingredients/daily-report",
     CLOSE_DAY: "/ingredients/close-day",

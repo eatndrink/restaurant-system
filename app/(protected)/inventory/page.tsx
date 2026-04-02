@@ -4,8 +4,14 @@ import { useState } from "react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 import { Input } from "@heroui/input"
-import { Button } from "@heroui/button"
-import { MagnifyingGlassIcon } from "@phosphor-icons/react"
+import { Button, ButtonGroup } from "@heroui/button"
+import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from "@heroui/dropdown"
+import {
+  MagnifyingGlassIcon,
+  UploadSimpleIcon,
+  DownloadSimpleIcon,
+  CaretDownIcon,
+} from "@phosphor-icons/react"
 
 import { useProducts } from "@/lib/client/queries/product.query"
 import { useCategories } from "@/lib/client/queries/category.query"
@@ -14,6 +20,7 @@ import { useIngredients } from "@/lib/client/queries/ingredient.query"
 import {
   useProductsView,
   useProductDrawer,
+  useRecipeBulkImport,
 } from "@/lib/client/hooks/inventory"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { PermissionGate } from "@/components/auth/PermissionGate"
@@ -23,6 +30,7 @@ import {
   ProductFilters,
   ProductDrawer,
 } from "@/components/pos/inventory"
+import { BulkImportDrawer } from "@/components/pos/ui/BulkImportDrawer"
 import { PRODUCT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
@@ -74,6 +82,17 @@ function ProductsPageContent() {
     isDeleting,
   } = useProductDrawer()
 
+  const {
+    isOpen: isRecipeBulkOpen,
+    onOpenChange: onRecipeBulkOpenChange,
+    onOpen: openRecipeBulkImport,
+    handleDownloadTemplate: handleRecipeDownloadTemplate,
+    handleValidate: handleRecipeValidate,
+    handleCommit: handleRecipeCommit,
+    handleExport: handleRecipeExport,
+    headers: recipeHeaders,
+  } = useRecipeBulkImport()
+
   const canReadIngredients = hasPermission(INGREDIENT_PERMISSIONS.READ)
   const canCreate = hasPermission(PRODUCT_PERMISSIONS.CREATE)
   const shouldFetchIngredients = canReadIngredients && isProductDrawerOpen && productMode !== 'view'
@@ -108,14 +127,41 @@ function ProductsPageContent() {
             />
           </div>
           {canCreate && (
-            <Button
-              color="primary"
-              radius="lg"
-              className="font-semibold"
-              onPress={openProductCreate}
-            >
-              Add Product
-            </Button>
+            <ButtonGroup variant="flat" radius="lg">
+              <Button
+                color="primary"
+                className="font-semibold"
+                onPress={openProductCreate}
+              >
+                Add Product
+              </Button>
+              <Dropdown placement="bottom-end">
+                <DropdownTrigger>
+                  <Button
+                    isIconOnly
+                    color="primary"
+                  >
+                    <CaretDownIcon size={16} weight="bold" />
+                  </Button>
+                </DropdownTrigger>
+                <DropdownMenu aria-label="Bulk recipe actions">
+                  <DropdownItem
+                    key="import-recipes"
+                    startContent={<UploadSimpleIcon size={16} />}
+                    onPress={openRecipeBulkImport}
+                  >
+                    Import Recipes from CSV
+                  </DropdownItem>
+                  <DropdownItem
+                    key="export-recipes"
+                    startContent={<DownloadSimpleIcon size={16} />}
+                    onPress={handleRecipeExport}
+                  >
+                    Export Recipes to CSV
+                  </DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
+            </ButtonGroup>
           )}
         </div>
 
@@ -132,7 +178,7 @@ function ProductsPageContent() {
             <Spinner size="lg" label="Loading products..." variant="wave" />
           </div>
         ) : filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}
@@ -163,6 +209,17 @@ function ProductsPageContent() {
         categories={categoriesData?.categories || []}
         availableVariants={variantsData?.variants || []}
         availableIngredients={ingredientsData?.ingredients || []}
+      />
+
+      <BulkImportDrawer
+        isOpen={isRecipeBulkOpen}
+        onOpenChange={onRecipeBulkOpenChange}
+        title="Bulk Import Recipes"
+        description="Import ingredient recipes for product variants from a CSV file"
+        headers={recipeHeaders}
+        onDownloadTemplate={handleRecipeDownloadTemplate}
+        onValidate={handleRecipeValidate}
+        onCommit={handleRecipeCommit}
       />
     </>
   )
