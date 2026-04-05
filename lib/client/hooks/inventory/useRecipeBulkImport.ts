@@ -43,7 +43,14 @@ export function useRecipeBulkImport() {
       if (nonEmptyRows.length === 0) {
         return {
           validatedRows: [],
-          summary: { total: 0, valid: 0, errors: 0, warnings: 0 },
+          summary: {
+            total: 0,
+            valid: 0,
+            errors: 0,
+            warnings: 0,
+            toCreate: 0,
+            toUpdate: 0,
+          },
         };
       }
 

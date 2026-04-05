@@ -3,7 +3,7 @@
 import type { CSVHeader } from "@/lib/shared/utils/csv"
 import type { ValidatedRow, RowValidationStatus } from "@/lib/shared/types"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useRef, useEffect } from "react"
 import {
     Table,
     TableHeader,
@@ -44,18 +44,13 @@ export function BulkPreviewTable({
 }: BulkPreviewTableProps) {
     const [page, setPage] = useState(1)
     const [editingCell, setEditingCell] = useState<{ rowIndex: number; key: string } | null>(null)
+    const isClickingCellRef = useRef(false)
 
     const visibleHeaders = headers.filter(h => h.key !== "productVariantId")
     const totalPages = Math.ceil(rows.length / ROWS_PER_PAGE)
     const paginatedRows = rows.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE)
 
-    const handleCellClick = useCallback((rowIndex: number, header: CSVHeader) => {
-        if (header.readOnly) return
-        setEditingCell({ rowIndex, key: header.key })
-    }, [])
-
-    const handleCellBlur = useCallback((rowIndex: number, key: string, value: string, header: CSVHeader) => {
-        setEditingCell(null)
+    const saveCell = useCallback((rowIndex: number, key: string, value: string, header: CSVHeader) => {
         if (header.type === "number") {
             const num = value === "" ? null : Number(value)
             if (value !== "" && isNaN(num as number)) return
@@ -65,13 +60,33 @@ export function BulkPreviewTable({
         }
     }, [onRowUpdate])
 
+    const handleCellClick = useCallback((rowIndex: number, header: CSVHeader) => {
+        if (header.readOnly) return
+        isClickingCellRef.current = true
+        setEditingCell({ rowIndex, key: header.key })
+        requestAnimationFrame(() => { isClickingCellRef.current = false })
+    }, [])
+
+    const handleCellBlur = useCallback((rowIndex: number, key: string, value: string, header: CSVHeader) => {
+        saveCell(rowIndex, key, value, header)
+        if (!isClickingCellRef.current) {
+            setEditingCell(null)
+        }
+    }, [saveCell])
+
+    const handleSelectCommit = useCallback((rowIndex: number, key: string, value: string, header: CSVHeader) => {
+        saveCell(rowIndex, key, value, header)
+        setEditingCell(null)
+    }, [saveCell])
+
     const handleKeyDown = useCallback((e: React.KeyboardEvent, rowIndex: number, key: string, value: string, header: CSVHeader) => {
         if (e.key === "Enter") {
-            handleCellBlur(rowIndex, key, value, header)
+            saveCell(rowIndex, key, value, header)
+            setEditingCell(null)
         } else if (e.key === "Escape") {
             setEditingCell(null)
         }
-    }, [handleCellBlur])
+    }, [saveCell])
 
     const allColumns = [
         { key: "__row", label: "#", required: false, readOnly: true },
@@ -148,6 +163,7 @@ export function BulkPreviewTable({
                                             isEditing={editingCell?.rowIndex === row.rowIndex && editingCell?.key === h.key}
                                             onCellClick={() => handleCellClick(row.rowIndex, h)}
                                             onCellBlur={(value) => handleCellBlur(row.rowIndex, h.key, value, h)}
+                                            onSelectCommit={(value) => handleSelectCommit(row.rowIndex, h.key, value, h)}
                                             onKeyDown={(e, value) => handleKeyDown(e, row.rowIndex, h.key, value, h)}
                                             portalContainer={portalContainer}
                                         />
@@ -181,6 +197,7 @@ function CellContent({
     isEditing,
     onCellClick,
     onCellBlur,
+    onSelectCommit,
     onKeyDown,
     portalContainer,
 }: {
@@ -189,6 +206,7 @@ function CellContent({
     isEditing: boolean
     onCellClick: () => void
     onCellBlur: (value: string) => void
+    onSelectCommit: (value: string) => void
     onKeyDown: (e: React.KeyboardEvent, value: string) => void
     portalContainer?: HTMLElement | null
 }) {
@@ -208,7 +226,7 @@ function CellContent({
                     selectedKeys={displayValue ? new Set([displayValue]) : new Set()}
                     onSelectionChange={(keys) => {
                         const selected = Array.from(keys)[0] as string
-                        onCellBlur(selected ?? "")
+                        onSelectCommit(selected ?? "")
                     }}
                     {...(portalContainer && { popoverProps: { portalContainer } })}
                 >
@@ -220,7 +238,7 @@ function CellContent({
         }
 
         return (
-            <Input
+            <AutoFocusInput
                 size="sm"
                 radius="lg"
                 type={header.type === "number" ? "number" : "text"}
@@ -235,7 +253,7 @@ function CellContent({
     return (
         <div
             className={`flex items-center gap-1 min-h-[28px] ${header.readOnly ? "text-default-400" : "cursor-pointer hover:bg-default-100 rounded-lg px-1 -mx-1"}`}
-            onClick={header.readOnly ? undefined : onCellClick}
+            onMouseDown={header.readOnly ? undefined : onCellClick}
         >
             <div className="flex-1 truncate">
                 {diff ? (
@@ -256,4 +274,14 @@ function CellContent({
             )}
         </div>
     )
+}
+
+function AutoFocusInput(props: React.ComponentProps<typeof Input>) {
+    const inputRef = useRef<HTMLInputElement>(null)
+
+    useEffect(() => {
+        inputRef.current?.focus()
+    }, [])
+
+    return <Input ref={inputRef} {...props} />
 }
