@@ -9,4 +9,6 @@ export * from "./useIngredientsView";
 export * from "./useIngredientDrawer";
 export * from "./useIngredientBulkImport";
 export * from "./useStockIntakeDrawer";
+export * from "./useStockAdjustDrawer";
+export * from "./useWasteRecordDrawer";
 export * from "./useStockLogsTab";

@@ -76,6 +76,16 @@ export async function seedPermissions() {
       action: "delete",
       description: "Remove ingredients",
     },
+    {
+      resource: "ingredients",
+      action: "adjust",
+      description: "Adjust ingredient stock levels",
+    },
+    {
+      resource: "ingredients",
+      action: "waste",
+      description: "Record ingredient waste",
+    },
 
     // Reports
     { resource: "reports", action: "read", description: "View reports" },

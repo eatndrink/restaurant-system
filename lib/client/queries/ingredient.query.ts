@@ -5,6 +5,7 @@ import type {
   RestockIngredientRequest,
   AdjustStockRequest,
   BatchRestockRequest,
+  BatchAdjustRequest,
 } from "@/lib/shared/types";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -185,6 +186,52 @@ export function useBatchRestock() {
     },
     onError: (error) => {
       handleApiError(error, "Failed to Process Stock Intake");
+    },
+  });
+}
+
+export function useBatchAdjust() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: BatchAdjustRequest) =>
+      ingredientService.batchAdjust(data),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({
+        queryKey: INGREDIENT_QUERY_KEYS.lists(),
+      });
+      queryClient.invalidateQueries({ queryKey: INVENTORY_LOG_QUERY_KEYS.all });
+      handleApiSuccess(
+        result,
+        `${result.adjustedCount} ingredient(s) adjusted`,
+        "Stock Adjusted",
+      );
+    },
+    onError: (error) => {
+      handleApiError(error, "Failed to Adjust Stock");
+    },
+  });
+}
+
+export function useBatchWaste() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: BatchAdjustRequest) =>
+      ingredientService.batchWaste(data),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({
+        queryKey: INGREDIENT_QUERY_KEYS.lists(),
+      });
+      queryClient.invalidateQueries({ queryKey: INVENTORY_LOG_QUERY_KEYS.all });
+      handleApiSuccess(
+        result,
+        `${result.adjustedCount} item(s) recorded as waste`,
+        "Waste Recorded",
+      );
+    },
+    onError: (error) => {
+      handleApiError(error, "Failed to Record Waste");
     },
   });
 }

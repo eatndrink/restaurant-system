@@ -12,9 +12,10 @@ import type {
   AdjustStockInput,
   IngredientQueryInput,
   BatchRestockInput,
+  BatchAdjustInput,
   BulkIngredientRow,
 } from "@/lib/server/validations/ingredient.schema";
-import type { BatchRestockResponse } from "@/lib/shared/types";
+import type { BatchRestockResponse, BatchAdjustResponse } from "@/lib/shared/types";
 
 import { prisma } from "@/lib/server/prisma";
 import { UNIT_OPTIONS } from "@/lib/shared/constants/inventory.constants";
@@ -273,6 +274,55 @@ export const ingredientService = {
       }
 
       return { restockedCount: data.items.length };
+    });
+  },
+
+  batchAdjust: async (
+    data: BatchAdjustInput,
+    userId: string,
+    tenantId: string,
+    sessionId: string,
+  ): Promise<BatchAdjustResponse> => {
+    return prisma.$transaction(async (tx) => {
+      for (const item of data.items) {
+        const ingredient = await tx.ingredient.findFirst({
+          where: { id: item.ingredientId, tenantId },
+          select: { id: true },
+        });
+
+        if (!ingredient) {
+          throw new Error(`Ingredient ${item.ingredientId} not found`);
+        }
+
+        const updated = await tx.ingredient.update({
+          where: { id: item.ingredientId, tenantId },
+          data: { currentStock: { increment: item.quantity } },
+          select: { currentStock: true },
+        });
+
+        const newStock = updated.currentStock;
+        const previousStock = newStock - item.quantity;
+
+        if (newStock < 0) {
+          throw new Error("Insufficient stock for this adjustment");
+        }
+
+        await tx.inventoryLog.create({
+          data: {
+            tenantId,
+            ingredientId: item.ingredientId,
+            type: data.type,
+            quantity: item.quantity,
+            previousStock,
+            newStock,
+            notes: item.notes,
+            performedById: userId,
+            sessionId,
+          },
+        });
+      }
+
+      return { adjustedCount: data.items.length };
     });
   },
 

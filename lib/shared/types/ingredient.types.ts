@@ -73,3 +73,18 @@ export interface BatchRestockRequest {
 export interface BatchRestockResponse {
   restockedCount: number
 }
+
+export interface BatchAdjustItem {
+  ingredientId: string
+  quantity: number
+  notes?: string
+}
+
+export interface BatchAdjustRequest {
+  items: BatchAdjustItem[]
+  type: 'ADJUSTMENT' | 'WASTE'
+}
+
+export interface BatchAdjustResponse {
+  adjustedCount: number
+}

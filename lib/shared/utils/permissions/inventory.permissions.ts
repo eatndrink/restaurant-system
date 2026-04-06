@@ -12,6 +12,8 @@ export const INGREDIENT_PERMISSIONS = {
   CREATE: 'ingredients.create' as PermissionString,
   UPDATE: 'ingredients.update' as PermissionString,
   DELETE: 'ingredients.delete' as PermissionString,
+  ADJUST: 'ingredients.adjust' as PermissionString,
+  WASTE: 'ingredients.waste' as PermissionString,
 }
 
 export const CATEGORY_PERMISSIONS = {

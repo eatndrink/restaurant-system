@@ -107,6 +107,8 @@ export const API_ROUTES = {
     RESTOCK: (id: string) => `/ingredients/${id}/restock`,
     ADJUST: (id: string) => `/ingredients/${id}/adjust`,
     BATCH_RESTOCK: "/ingredients/batch-restock",
+    BATCH_ADJUST: "/ingredients/batch-adjust",
+    BATCH_WASTE: "/ingredients/batch-waste",
     EXPORT: "/ingredients/export",
     BULK_VALIDATE: "/ingredients/bulk-import/validate",
     BULK_IMPORT: "/ingredients/bulk-import",

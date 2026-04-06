@@ -6,6 +6,7 @@ import type {
   AdjustStockInput,
   IngredientQueryInput,
   BatchRestockInput,
+  BatchAdjustInput,
   BulkIngredientValidateInput,
   BulkIngredientImportInput,
 } from "@/lib/server/validations/ingredient.schema";
@@ -157,6 +158,27 @@ export const ingredientController = {
         createApiResponse(
           result,
           `${result.restockedCount} ingredient(s) restocked`,
+        ),
+      );
+    } catch (error) {
+      return NextResponse.json(createApiError(error), {
+        status: getErrorStatusCode(error),
+      });
+    }
+  },
+
+  batchAdjust: async (data: BatchAdjustInput, context: AuthContext) => {
+    try {
+      const result = await ingredientService.batchAdjust(
+        data,
+        context.user.id,
+        context.user.tenantId!,
+        context.openSession!.id,
+      );
+      return NextResponse.json(
+        createApiResponse(
+          result,
+          `${result.adjustedCount} ingredient(s) adjusted`,
         ),
       );
     } catch (error) {

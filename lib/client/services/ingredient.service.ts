@@ -8,6 +8,8 @@ import type {
   AdjustStockRequest,
   BatchRestockRequest,
   BatchRestockResponse,
+  BatchAdjustRequest,
+  BatchAdjustResponse,
   BulkValidationResponse,
   BulkImportResult,
 } from "@/lib/shared/types";
@@ -77,6 +79,26 @@ export const ingredientService = {
   ): Promise<BatchRestockResponse> => {
     const response = await apiClient.post(
       API_ROUTES.INGREDIENTS.BATCH_RESTOCK,
+      data,
+    );
+    return response.data;
+  },
+
+  batchAdjust: async (
+    data: BatchAdjustRequest,
+  ): Promise<BatchAdjustResponse> => {
+    const response = await apiClient.post(
+      API_ROUTES.INGREDIENTS.BATCH_ADJUST,
+      data,
+    );
+    return response.data;
+  },
+
+  batchWaste: async (
+    data: BatchAdjustRequest,
+  ): Promise<BatchAdjustResponse> => {
+    const response = await apiClient.post(
+      API_ROUTES.INGREDIENTS.BATCH_WASTE,
       data,
     );
     return response.data;
