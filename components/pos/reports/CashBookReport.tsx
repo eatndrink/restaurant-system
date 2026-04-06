@@ -111,16 +111,6 @@ export function CashBookReport({ data }: CashBookReportProps) {
         </tbody>
       </table>
 
-      {/* Net Profit/Loss */}
-      <table style={{ marginTop: '4px' }}>
-        <tbody>
-          <tr className="total-row">
-            <td>Net {data.summary.netProfitLoss >= 0 ? 'Profit' : 'Loss'}</td>
-            <td className="amount">{formatCurrency(data.summary.netProfitLoss)}</td>
-          </tr>
-        </tbody>
-      </table>
-
       {/* Signature Block */}
       <div className="signature-block">
         <div className="signature-line">Prepared By</div>

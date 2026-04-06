@@ -307,7 +307,7 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                 onOpenChange={setIsPrintDialogOpen}
                 items={reportItems}
                 tenantName={tenantName}
-                date={selectedDate}
+                date={report?.businessDate || selectedDate}
                 sessionInfo={isHistoryMode
                     ? `All Sessions (${report?.sessionCount ?? 0})`
                     : 'Active Session'}

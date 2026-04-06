@@ -107,7 +107,7 @@ function CashBookPageContent() {
     )
     const { data: cashBook, isLoading, error } = useCashBook(queryDate, querySessionId, shouldFetchCashBook)
     const { data: expensesData } = useExpenses(
-        { startDate: queryDate, endDate: queryDate, sessionId: querySessionId },
+        { startDate: queryDate, endDate: queryDate, sessionId: querySessionId, limit: -1 },
         shouldFetchCashBook
     )
 
