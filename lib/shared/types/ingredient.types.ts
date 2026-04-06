@@ -8,6 +8,8 @@ export interface Ingredient {
   lowStockThreshold: number
   costPerIntakeUnit: number | null
   supplier: string | null
+  reportCategoryId: string | null
+  reportCategoryName: string | null
   isActive: boolean
   createdAt: string
   updatedAt: string
@@ -22,6 +24,7 @@ export interface CreateIngredientRequest {
   lowStockThreshold?: number
   costPerIntakeUnit?: number
   supplier?: string
+  reportCategoryId?: string
 }
 
 export interface UpdateIngredientRequest {
@@ -32,6 +35,7 @@ export interface UpdateIngredientRequest {
   lowStockThreshold?: number
   costPerIntakeUnit?: number | null
   supplier?: string | null
+  reportCategoryId?: string | null
   isActive?: boolean
 }
 

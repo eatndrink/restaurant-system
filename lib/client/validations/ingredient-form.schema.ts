@@ -9,6 +9,7 @@ export const createIngredientFormSchema = z.object({
   lowStockThreshold: z.number().min(0, 'Threshold cannot be negative').optional(),
   costPerIntakeUnit: z.number().positive('Cost must be positive').optional(),
   supplier: z.string().optional(),
+  reportCategoryId: z.string().optional(),
 })
 
 export const updateIngredientFormSchema = z.object({
@@ -19,6 +20,7 @@ export const updateIngredientFormSchema = z.object({
   lowStockThreshold: z.number().min(0, 'Threshold cannot be negative').optional(),
   costPerIntakeUnit: z.number().positive('Cost must be positive').optional(),
   supplier: z.string().optional(),
+  reportCategoryId: z.string().nullable().optional(),
   isActive: z.boolean(),
 })
 

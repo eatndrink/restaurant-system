@@ -20,3 +20,4 @@ export * from "./media.types";
 export * from "./analytics.types";
 export * from "./report.types";
 export * from "./bulk-import.types";
+export * from "./report-category.types";

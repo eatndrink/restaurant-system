@@ -4,7 +4,7 @@ import type { DateValue } from "@internationalized/date"
 import type { SessionViewMode } from "@/lib/shared/constants/session-view.constants"
 
 import { useState, useCallback, useMemo } from "react"
-import { CaretLeftIcon, CaretRightIcon, ArrowUpIcon, ArrowDownIcon, WalletIcon, ReceiptIcon, MoneyIcon } from "@phosphor-icons/react"
+import { CaretLeftIcon, CaretRightIcon, ArrowUpIcon, ArrowDownIcon, WalletIcon, ReceiptIcon, MoneyIcon, PrinterIcon } from "@phosphor-icons/react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody, CardHeader } from "@heroui/card"
 import { Divider } from "@heroui/divider"
@@ -13,7 +13,9 @@ import { Button } from "@heroui/button"
 import { DatePicker } from "@heroui/date-picker"
 import { today, getLocalTimeZone, parseDate } from "@internationalized/date"
 
-import { useCashBook } from "@/lib/client/queries/expense.query"
+import { useCashBook, useExpenses } from "@/lib/client/queries/expense.query"
+import { useA4PrintFrame } from "@/components/pos/reports/A4PrintFrame"
+import { CashBookReport } from "@/components/pos/reports/CashBookReport"
 import { useFinancialVisibility } from "@/lib/client/hooks/useFinancialVisibility"
 import { useSessionFilter } from "@/lib/client/hooks/useSessionFilter"
 import { useSessionViewMode } from "@/lib/client/hooks/useSessionViewMode"
@@ -104,6 +106,33 @@ function CashBookPageContent() {
         viewMode === 'HISTORY_DATE' || Boolean(currentSession)
     )
     const { data: cashBook, isLoading, error } = useCashBook(queryDate, querySessionId, shouldFetchCashBook)
+    const { data: expensesData } = useExpenses(
+        { startDate: queryDate, endDate: queryDate, sessionId: querySessionId },
+        shouldFetchCashBook
+    )
+
+    const tenantName = useAuthStore(state => state.currentTenant?.name) || ''
+    const { printContent } = useA4PrintFrame()
+
+    const handlePrint = useCallback(() => {
+        if (!cashBook) return
+        const sessionInfo = cashBook.sessionId
+            ? `Session`
+            : `All Sessions (${cashBook.sessionCount || 0})`
+        printContent(
+            <CashBookReport
+                data={{
+                    tenantName,
+                    date: formatDisplayDate(cashBook.date || queryDate),
+                    sessionInfo,
+                    income: cashBook.income,
+                    expenses: expensesData?.expenses || [],
+                    expenseTotals: cashBook.expenses,
+                    summary: cashBook.summary,
+                }}
+            />
+        )
+    }, [cashBook, expensesData, tenantName, queryDate, printContent])
 
     const formatCurrency = (amount: number) =>
         `₨ ${amount.toLocaleString('en-PK')}`
@@ -167,6 +196,17 @@ function CashBookPageContent() {
                         {formatDisplayDate(cashBook?.date || queryDate)}
                     </p>
                     <div className="flex items-center gap-2">
+                        <Button
+                            isIconOnly
+                            variant="flat"
+                            size="sm"
+                            radius="lg"
+                            isDisabled={!cashBook}
+                            onPress={handlePrint}
+                            aria-label="Print cash book"
+                        >
+                            <PrinterIcon size={18} />
+                        </Button>
                         <AmountVisibilityToggle />
                         <div className="flex items-center gap-1 p-1 rounded-xl bg-default-100">
                             <Button

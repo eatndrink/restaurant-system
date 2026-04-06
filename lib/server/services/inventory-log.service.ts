@@ -142,7 +142,7 @@ async function buildLegacyDateReport(date: string, tenantId: string, timezone: s
   const [ingredients, dailyRecords, logs] = await Promise.all([
     prisma.ingredient.findMany({
       where: { tenantId, isActive: true },
-      select: { id: true, name: true, usageUnit: true, currentStock: true },
+      select: { id: true, name: true, usageUnit: true, currentStock: true, reportCategoryId: true, reportCategory: { select: { name: true } } },
       orderBy: { name: 'asc' },
     }),
     prisma.dailyInventory.findMany({
@@ -175,6 +175,8 @@ async function buildLegacyDateReport(date: string, tenantId: string, timezone: s
       ingredientId: ingredient.id,
       ingredientName: ingredient.name,
       usageUnit: ingredient.usageUnit,
+      reportCategoryId: ingredient.reportCategoryId ?? null,
+      reportCategoryName: (ingredient as any).reportCategory?.name ?? null,
       openingStock: Math.max(0, openingStock),
       totalIntake: agg.intake,
       totalUsage: agg.usage,
@@ -288,7 +290,7 @@ export const inventoryLogService = {
       const [ingredients, logs, dailyRecords] = await Promise.all([
         prisma.ingredient.findMany({
           where: { tenantId, isActive: true },
-          select: { id: true, name: true, usageUnit: true, currentStock: true },
+          select: { id: true, name: true, usageUnit: true, currentStock: true, reportCategoryId: true, reportCategory: { select: { name: true } } },
           orderBy: { name: 'asc' },
         }),
         prisma.inventoryLog.findMany({
@@ -317,6 +319,8 @@ export const inventoryLogService = {
           ingredientId: ingredient.id,
           ingredientName: ingredient.name,
           usageUnit: ingredient.usageUnit,
+          reportCategoryId: ingredient.reportCategoryId ?? null,
+          reportCategoryName: (ingredient as any).reportCategory?.name ?? null,
           openingStock: Math.max(0, openingStock),
           totalIntake: daily?.totalIntake ?? agg.intake,
           totalUsage: daily?.totalUsage ?? agg.usage,
@@ -349,7 +353,7 @@ export const inventoryLogService = {
     const [ingredients, logs, dailyRecords] = await Promise.all([
       prisma.ingredient.findMany({
         where: { tenantId, isActive: true },
-        select: { id: true, name: true, usageUnit: true, currentStock: true },
+        select: { id: true, name: true, usageUnit: true, currentStock: true, reportCategoryId: true, reportCategory: { select: { name: true } } },
         orderBy: { name: 'asc' },
       }),
       prisma.inventoryLog.findMany({
@@ -393,6 +397,8 @@ export const inventoryLogService = {
           ingredientId: ingredient.id,
           ingredientName: ingredient.name,
           usageUnit: ingredient.usageUnit,
+          reportCategoryId: ingredient.reportCategoryId ?? null,
+          reportCategoryName: (ingredient as any).reportCategory?.name ?? null,
           openingStock: ingredient.currentStock,
           totalIntake: 0,
           totalUsage: 0,
@@ -406,6 +412,8 @@ export const inventoryLogService = {
         ingredientId: ingredient.id,
         ingredientName: ingredient.name,
         usageUnit: ingredient.usageUnit,
+        reportCategoryId: ingredient.reportCategoryId ?? null,
+        reportCategoryName: (ingredient as any).reportCategory?.name ?? null,
         openingStock: perSessionValues[0].openingStock,
         totalIntake: perSessionValues.reduce((sum, value) => sum + value.totalIntake, 0),
         totalUsage: perSessionValues.reduce((sum, value) => sum + value.totalUsage, 0),

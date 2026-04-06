@@ -42,6 +42,8 @@ export interface DailyInventoryItem {
   totalWaste: number
   adjustments: number
   closingStock: number
+  reportCategoryId: string | null
+  reportCategoryName: string | null
 }
 
 export interface DailyInventoryReport {

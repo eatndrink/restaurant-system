@@ -19,6 +19,7 @@ export const createIngredientSchema = z.object({
     .default(0),
   costPerIntakeUnit: z.number().positive("Cost must be positive").optional(),
   supplier: z.string().max(100).optional(),
+  reportCategoryId: z.string().uuid().optional(),
 });
 
 export const updateIngredientSchema = z.object({
@@ -29,6 +30,7 @@ export const updateIngredientSchema = z.object({
   lowStockThreshold: z.number().min(0).optional(),
   costPerIntakeUnit: z.number().positive().nullable().optional(),
   supplier: z.string().max(100).nullable().optional(),
+  reportCategoryId: z.string().uuid().nullable().optional(),
   isActive: z.boolean().optional(),
 });
 

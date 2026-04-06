@@ -1,4 +1,6 @@
 import type { PaymentMethod, OrderType } from "./order.types";
+import type { DailyCashBook, Expense } from "./expense.types";
+import type { DailyInventoryItem } from "./inventory-log.types";
 
 // ── Section A: Summary Header ──────────────────────────────────────
 
@@ -141,4 +143,26 @@ export interface OperationalReportResponse {
   cancelledOrders: CancelledOrdersSection;
   paymentBreakdown: PaymentMethodRow[];
   comparison: PeriodComparison | null;
+}
+
+// ── Print Report Types ───────────────────────────────────────────
+
+export interface CashBookPrintData {
+  tenantName: string;
+  date: string;
+  sessionInfo: string;
+  income: DailyCashBook["income"];
+  expenses: Expense[];
+  expenseTotals: DailyCashBook["expenses"];
+  summary: DailyCashBook["summary"];
+}
+
+export interface IngredientReportPrintData {
+  tenantName: string;
+  date: string;
+  sessionInfo: string;
+  categories: Array<{
+    name: string;
+    items: DailyInventoryItem[];
+  }>;
 }

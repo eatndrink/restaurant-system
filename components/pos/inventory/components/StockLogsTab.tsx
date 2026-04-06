@@ -5,7 +5,7 @@ import type { StockLogsView } from "@/lib/shared/constants/stock-logs.constants"
 import type { DateValue } from "@internationalized/date"
 import type { SessionViewMode } from "@/lib/shared/constants/session-view.constants"
 
-import { useCallback, useEffect, useMemo } from "react"
+import { useState, useCallback, useEffect, useMemo } from "react"
 import { Tab, Tabs } from "@heroui/tabs"
 import { Button } from "@heroui/button"
 import { Chip } from "@heroui/chip"
@@ -14,7 +14,7 @@ import { Card, CardBody } from "@heroui/card"
 import { Select, SelectItem } from "@heroui/select"
 import { DatePicker } from "@heroui/date-picker"
 import { getLocalTimeZone, parseDate, today } from "@internationalized/date"
-import { ClockCounterClockwiseIcon, ChartBarIcon, LockIcon } from "@phosphor-icons/react"
+import { ClockCounterClockwiseIcon, ChartBarIcon, LockIcon, TagIcon, PrinterIcon } from "@phosphor-icons/react"
 
 import { useStockLogsTab } from "@/lib/client/hooks/inventory/useStockLogsTab"
 import { DataTable } from "@/components/ui/data-table"
@@ -22,12 +22,19 @@ import { SessionPicker } from "@/components/pos/ui/SessionPicker"
 import { STOCK_LOG_COLUMNS, DAILY_REPORT_COLUMNS, INVENTORY_LOG_TYPE_LABELS } from "@/lib/shared/constants/stock-logs.constants"
 import { SESSION_VIEW_LABELS } from "@/lib/shared/constants/session-view.constants"
 import { renderLogCell, renderReportCell } from "@/components/pos/inventory/components/StockLogsColumns"
+import { ReportCategoryDrawer } from "@/components/pos/inventory/components/ReportCategoryDrawer"
+import { IngredientReportDialog } from "@/components/pos/reports/IngredientReportDialog"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 interface StockLogsTabProps {
     searchQuery: string
 }
 
 export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
+    const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(false)
+    const [isPrintDialogOpen, setIsPrintDialogOpen] = useState(false)
+    const tenantName = useAuthStore(state => state.currentTenant?.name) || ''
+
     const {
         activeView,
         setActiveView,
@@ -130,9 +137,30 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                   </Chip>
                 )}
             </div>
-            <Chip size="sm" variant="flat" color="default">
-                {report?.sessionCount ?? 0} {report?.sessionCount === 1 ? 'session' : 'sessions'}
-            </Chip>
+            <div className="flex items-center gap-2">
+                <Button
+                    size="sm"
+                    radius="lg"
+                    variant="flat"
+                    startContent={<PrinterIcon size={14} />}
+                    onPress={() => setIsPrintDialogOpen(true)}
+                    isDisabled={reportItems.length === 0}
+                >
+                    Print
+                </Button>
+                <Button
+                    size="sm"
+                    radius="lg"
+                    variant="flat"
+                    startContent={<TagIcon size={14} />}
+                    onPress={() => setIsCategoryDrawerOpen(true)}
+                >
+                    Report Categories
+                </Button>
+                <Chip size="sm" variant="flat" color="default">
+                    {report?.sessionCount ?? 0} {report?.sessionCount === 1 ? 'session' : 'sessions'}
+                </Chip>
+            </div>
         </div>
     ), [report])
 
@@ -268,6 +296,22 @@ export function StockLogsTab({ searchQuery }: StockLogsTabProps) {
                     />
                 )
             )}
+
+            <ReportCategoryDrawer
+                isOpen={isCategoryDrawerOpen}
+                onOpenChange={() => setIsCategoryDrawerOpen(false)}
+            />
+
+            <IngredientReportDialog
+                isOpen={isPrintDialogOpen}
+                onOpenChange={setIsPrintDialogOpen}
+                items={reportItems}
+                tenantName={tenantName}
+                date={selectedDate}
+                sessionInfo={isHistoryMode
+                    ? `All Sessions (${report?.sessionCount ?? 0})`
+                    : 'Active Session'}
+            />
         </div>
     )
 }

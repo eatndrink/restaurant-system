@@ -16,6 +16,7 @@ import {
   type CreateIngredientFormData,
   type UpdateIngredientFormData,
 } from '@/lib/client/validations/ingredient-form.schema'
+import { useReportCategories } from '@/lib/client/queries/report-category.query'
 import { UNIT_OPTIONS } from "@/lib/shared/constants/inventory.constants"
 
 interface IngredientFormProps {
@@ -27,6 +28,7 @@ interface IngredientFormProps {
 
 export function IngredientForm({ initialData, onSubmit, isLoading, portalContainer }: IngredientFormProps) {
   const isEditMode = !!initialData
+  const { data: reportCategories } = useReportCategories()
 
   const {
     control,
@@ -46,6 +48,7 @@ export function IngredientForm({ initialData, onSubmit, isLoading, portalContain
           lowStockThreshold: initialData.lowStockThreshold,
           costPerIntakeUnit: initialData.costPerIntakeUnit ?? undefined,
           supplier: initialData.supplier ?? undefined,
+          reportCategoryId: initialData.reportCategoryId ?? undefined,
           isActive: initialData.isActive,
         }
       : {
@@ -57,6 +60,7 @@ export function IngredientForm({ initialData, onSubmit, isLoading, portalContain
           lowStockThreshold: 0,
           costPerIntakeUnit: undefined,
           supplier: '',
+          reportCategoryId: undefined,
         },
   })
 
@@ -70,6 +74,7 @@ export function IngredientForm({ initialData, onSubmit, isLoading, portalContain
         lowStockThreshold: initialData.lowStockThreshold,
         costPerIntakeUnit: initialData.costPerIntakeUnit ?? undefined,
         supplier: initialData.supplier ?? undefined,
+        reportCategoryId: initialData.reportCategoryId ?? undefined,
         isActive: initialData.isActive,
       })
     }
@@ -80,6 +85,7 @@ export function IngredientForm({ initialData, onSubmit, isLoading, portalContain
       ...data,
       supplier: data.supplier || undefined,
       costPerIntakeUnit: data.costPerIntakeUnit || undefined,
+      reportCategoryId: data.reportCategoryId || null,
     }
     await onSubmit(cleaned as CreateIngredientRequest | UpdateIngredientRequest)
   }
@@ -250,6 +256,32 @@ export function IngredientForm({ initialData, onSubmit, isLoading, portalContain
           />
         )}
       />
+
+      {reportCategories && reportCategories.length > 0 && (
+        <Controller
+          name="reportCategoryId"
+          control={control}
+          render={({ field }) => (
+            <Select
+              label="Report Category (Optional)"
+              placeholder="Select report category"
+              selectedKeys={field.value ? new Set([field.value]) : new Set()}
+              onSelectionChange={(keys) => {
+                const selected = Array.from(keys as Set<string>)[0]
+                field.onChange(selected || undefined)
+              }}
+              radius="lg"
+              {...(portalContainer && { popoverProps: { portalContainer } })}
+            >
+              {reportCategories
+                .filter((c) => c.isActive)
+                .map((category) => (
+                  <SelectItem key={category.id}>{category.name}</SelectItem>
+                ))}
+            </Select>
+          )}
+        />
+      )}
 
       {isEditMode && (
         <Controller

@@ -132,6 +132,10 @@ export const API_ROUTES = {
     BASE: "/expense-categories",
     BY_ID: (id: string) => `/expense-categories/${id}`,
   },
+  REPORT_CATEGORIES: {
+    BASE: "/report-categories",
+    BY_ID: (id: string) => `/report-categories/${id}`,
+  },
   CASH_BOOK: "/cash-book",
   DASHBOARD: "/dashboard",
   WORKFLOW: "/workflow",
