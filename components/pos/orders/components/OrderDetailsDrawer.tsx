@@ -1,5 +1,8 @@
 "use client"
 
+import type { ActivityEntry } from "@/lib/client/stores/order-activity.store"
+import type { OrderType } from "@/lib/shared/types"
+
 import { useRef, useState, useEffect } from "react"
 import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@heroui/drawer"
 import { Button } from "@heroui/button"
@@ -30,7 +33,39 @@ import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
 import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
 import { KotTicket } from "@/components/pos/receipts/KotTicket"
 import { ModificationKotTicket } from "@/components/pos/receipts/ModificationKotTicket"
-import { buildBillReceiptData, buildKotData, buildModificationKotData } from "@/lib/client/utils/receipt.builder"
+import { buildBillReceiptData, buildKotData, buildModificationKotData, buildModificationKotDataFromChanges } from "@/lib/client/utils/receipt.builder"
+
+function ActivityKotButton({ entry, order, printContent }: {
+  entry: ActivityEntry
+  order: { orderNumber: string; type: OrderType; tableNumber?: string }
+  printContent: (content: React.ReactElement) => void
+}) {
+  if (!entry.changes?.items || entry.changes.items.length === 0) return null
+
+  const kotData = buildModificationKotDataFromChanges(
+    order.orderNumber,
+    order.type,
+    order.tableNumber ?? null,
+    entry.changes,
+    entry.timestamp,
+  )
+  if (!kotData) return null
+
+  return (
+    <Tooltip content="Print KOT for this change">
+      <Button
+        isIconOnly
+        variant="light"
+        size="sm"
+        radius="lg"
+        className="shrink-0"
+        onPress={() => printContent(<ModificationKotTicket data={kotData} />)}
+      >
+        <CookingPotIcon size={16} />
+      </Button>
+    </Tooltip>
+  )
+}
 
 export type DrawerEditMode = "items" | "metadata" | "responsibleStaff" | null
 
@@ -204,7 +239,7 @@ export function OrderDetailsDrawer({
         <DrawerContent>
           {(onClose) => (
             <>
-              <DrawerHeader className="flex items-center justify-between px-6 py-4 border-b border-default-200">
+              <DrawerHeader className="flex items-center justify-between px-6 py-2 border-b border-default-200">
                 <div>
                   <h2 className="text-xl font-bold">
                     {order ? `Order ${order.orderNumber}` : "Order Details"}
@@ -237,6 +272,40 @@ export function OrderDetailsDrawer({
                     </div>
                   )}
                 </div>
+
+                <Tabs
+                  selectedKey={drawerTab}
+                  onSelectionChange={handleTabChange}
+                  color="primary"
+                  size="sm"
+                  radius="lg"
+                  variant="bordered"
+                >
+                  <Tab
+                    key="details"
+                    title={
+                      <div className="flex items-center gap-2">
+                        <ListBulletsIcon size={16} />
+                        <span>Details</span>
+                      </div>
+                    }
+                  />
+                  <Tab
+                    key="activity"
+                    title={
+                      <div className="flex items-center gap-2">
+                        <ClockCounterClockwiseIcon size={16} />
+                        <span>Activity</span>
+                        {unseenCount > 0 && (
+                          <Badge content={unseenCount} color="primary" size="sm">
+                            <div className="w-1" />
+                          </Badge>
+                        )}
+                      </div>
+                    }
+                  />
+                </Tabs>
+                <div className="flex justify-end min-w-60">
                 <Button
                   isIconOnly
                   variant="light"
@@ -245,6 +314,7 @@ export function OrderDetailsDrawer({
                 >
                   <XIcon size={24} weight="bold" />
                 </Button>
+                </div>
               </DrawerHeader>
 
               <DrawerBody className="overflow-y-auto">
@@ -265,43 +335,12 @@ export function OrderDetailsDrawer({
                   )}
 
                   {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (
-                    <div className="max-w-6xl px-6 py-6 mx-auto space-y-6">
-                      <Tabs
-                        selectedKey={drawerTab}
-                        onSelectionChange={handleTabChange}
-                        variant="underlined"
-                        color="primary"
-                        size="sm"
-                      >
-                        <Tab
-                          key="details"
-                          title={
-                            <div className="flex items-center gap-2">
-                              <ListBulletsIcon size={16} />
-                              <span>Details</span>
-                            </div>
-                          }
-                        />
-                        <Tab
-                          key="activity"
-                          title={
-                            <div className="flex items-center gap-2">
-                              <ClockCounterClockwiseIcon size={16} />
-                              <span>Activity</span>
-                              {unseenCount > 0 && (
-                                <Badge content={unseenCount} color="primary" size="sm">
-                                  <div className="w-1" />
-                                </Badge>
-                              )}
-                            </div>
-                          }
-                        />
-                      </Tabs>
+                    <div className="flex-col items-center justify-center max-w-6xl pt-1 pb-6 mx-auto space-y-2">
 
                       {drawerTab === "details" && (
                         <>
                           {/* Status Tabs + Action Button */}
-                          <div className="space-y-4">
+                          <div className="flex-col items-center justify-center space-y-2 ">
                             <OrderStatusTabs
                               currentStatus={order.status}
                               workflowStatuses={workflowStatuses}
@@ -314,6 +353,7 @@ export function OrderDetailsDrawer({
                                   <Button
                                     color="primary"
                                     radius="lg"
+                                    size="sm"
                                     endContent={<ArrowRightIcon size={20} weight="bold" />}
                                     onPress={() => handleStatusChange(validNextStatuses[0])}
                                     isLoading={updateStatusMutation.isPending}
@@ -329,6 +369,7 @@ export function OrderDetailsDrawer({
                                         color="primary"
                                         variant="flat"
                                         radius="lg"
+                                        size="sm"
                                         onPress={() => handleStatusChange(status)}
                                         isLoading={updateStatusMutation.isPending}
                                         isDisabled={updateStatusMutation.isPending}
@@ -436,7 +477,7 @@ export function OrderDetailsDrawer({
                             <div className="flex flex-col items-center justify-center py-12 text-default-400">
                               <ClockCounterClockwiseIcon size={40} />
                               <p className="mt-3 text-sm">No activity recorded yet</p>
-                              <p className="text-xs text-default-300 mt-1">Changes by other users will appear here</p>
+                              <p className="mt-1 text-xs text-default-300">Changes by other users will appear here</p>
                             </div>
                           ) : (
                             <div className="relative pl-6">
@@ -445,17 +486,22 @@ export function OrderDetailsDrawer({
                                 {activities.map((entry) => (
                                   <div key={entry.id} className="relative">
                                     <div className="absolute -left-6 top-1.5 w-[7px] h-[7px] rounded-full bg-primary border-2 border-background" />
-                                    <div>
-                                      <p className="text-sm">
-                                        <span className="font-medium">{entry.actorName}</span>
-                                        <span className="text-default-500"> {entry.action.replace(/_/g, ' ')}</span>
-                                        {entry.detail && <span className="text-default-400"> {entry.detail}</span>}
-                                      </p>
-                                      <p className="text-xs text-default-400 mt-0.5">
-                                        {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                        {' · '}
-                                        {new Date(entry.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                                      </p>
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="flex-1 min-w-0">
+                                        <p className="text-sm">
+                                          <span className="font-medium">{entry.actorName}</span>
+                                          <span className="text-default-500"> {entry.action.replace(/_/g, ' ')}</span>
+                                          {entry.detail && <span className="text-default-400"> {entry.detail}</span>}
+                                        </p>
+                                        <p className="text-xs text-default-400 mt-0.5">
+                                          {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                          {' · '}
+                                          {new Date(entry.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                                        </p>
+                                      </div>
+                                      {order && (
+                                        <ActivityKotButton entry={entry} order={order} printContent={printContent} />
+                                      )}
                                     </div>
                                   </div>
                                 ))}

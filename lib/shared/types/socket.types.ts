@@ -14,6 +14,9 @@ export interface OrderItemChange {
   quantity?: number;
   from?: number;
   to?: number;
+  sku?: string | null;
+  notes?: string | null;
+  excludeFromKOT?: boolean;
 }
 
 export interface OrderFieldChange {

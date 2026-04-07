@@ -782,11 +782,15 @@ interface OldItemSnapshot {
   productName: string;
   variantName: string;
   quantity: number;
+  notes: string | null;
+  sku: string | null;
+  excludeFromKOT: boolean;
 }
 
 interface NewItemEntry {
   productVariantId: string;
   quantity: number;
+  notes?: string;
 }
 
 function computeItemChanges(
@@ -794,7 +798,8 @@ function computeItemChanges(
   newItems: NewItemEntry[],
   productVariants: Array<{
     id: string;
-    product: { name: string };
+    sku?: string | null;
+    product: { name: string; excludeFromKOT?: boolean };
     variant: { name: string };
   }>,
 ): OrderItemChange[] {
@@ -816,15 +821,28 @@ function computeItemChanges(
     const name = pv
       ? `${pv.product.name}${pv.variant.name !== "Default" ? ` (${pv.variant.name})` : ""}`
       : "Unknown";
+    const sku = pv?.sku ?? null;
+    const excludeFromKOT = pv?.product.excludeFromKOT ?? false;
+    const notes = newItem.notes ?? null;
 
     if (!old) {
-      changes.push({ name, type: "added", quantity: newItem.quantity });
+      changes.push({
+        name,
+        type: "added",
+        quantity: newItem.quantity,
+        sku,
+        notes,
+        excludeFromKOT,
+      });
     } else if (old.quantity !== newItem.quantity) {
       changes.push({
         name,
         type: "quantity_changed",
         from: old.quantity,
         to: newItem.quantity,
+        sku,
+        notes,
+        excludeFromKOT,
       });
     }
   });
@@ -832,7 +850,14 @@ function computeItemChanges(
   oldMap.forEach((oldItem, variantId) => {
     if (!newMap.has(variantId)) {
       const name = `${oldItem.productName}${oldItem.variantName !== "Default" ? ` (${oldItem.variantName})` : ""}`;
-      changes.push({ name, type: "removed", quantity: oldItem.quantity });
+      changes.push({
+        name,
+        type: "removed",
+        quantity: oldItem.quantity,
+        sku: oldItem.sku,
+        notes: oldItem.notes,
+        excludeFromKOT: oldItem.excludeFromKOT,
+      });
     }
   });
 
@@ -1367,8 +1392,25 @@ export const orderService = {
         productName: true,
         variantName: true,
         quantity: true,
+        notes: true,
+        productVariant: {
+          select: {
+            sku: true,
+            product: { select: { excludeFromKOT: true } },
+          },
+        },
       },
     });
+
+    const oldItemSnapshots: OldItemSnapshot[] = oldItems.map((item) => ({
+      productVariantId: item.productVariantId,
+      productName: item.productName,
+      variantName: item.variantName,
+      quantity: item.quantity,
+      notes: item.notes,
+      sku: item.productVariant?.sku ?? null,
+      excludeFromKOT: item.productVariant?.product?.excludeFromKOT ?? false,
+    }));
 
     const variantIds = getUniqueVariantIds(data.items);
     const productVariants = await prisma.productVariant.findMany({
@@ -1376,7 +1418,8 @@ export const orderService = {
       select: {
         id: true,
         price: true,
-        product: { select: { name: true } },
+        sku: true,
+        product: { select: { name: true, excludeFromKOT: true } },
         variant: { select: { name: true } },
         productIngredients: {
           select: {
@@ -1452,7 +1495,7 @@ export const orderService = {
     });
 
     const itemChanges = computeItemChanges(
-      oldItems,
+      oldItemSnapshots,
       data.items,
       productVariants,
     );

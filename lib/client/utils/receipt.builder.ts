@@ -4,6 +4,8 @@ import type {
   BillReceiptData,
   KotData,
   ModificationKotData,
+  OrderChanges,
+  ModificationKotItem,
 } from "@/lib/shared/types";
 import type { OrderItemsDiff } from "./order-diff";
 
@@ -83,5 +85,58 @@ export function buildModificationKotData(
     modifiedAt: new Date(),
     additions: diff.additions.filter((i) => !i.excludeFromKOT),
     cancellations: diff.cancellations.filter((i) => !i.excludeFromKOT),
+  };
+}
+
+export function buildModificationKotDataFromChanges(
+  orderNumber: string,
+  orderType: Order["type"],
+  tableNumber: string | null,
+  changes: OrderChanges,
+  timestamp: string,
+): ModificationKotData | null {
+  if (!changes.items || changes.items.length === 0) return null;
+
+  const additions: ModificationKotItem[] = [];
+  const cancellations: ModificationKotItem[] = [];
+
+  for (const item of changes.items) {
+    if (item.excludeFromKOT) continue;
+
+    const base: ModificationKotItem = {
+      sku: item.sku ?? null,
+      productName: item.name,
+      quantity: item.quantity ?? 1,
+      notes: item.notes ?? null,
+    };
+
+    switch (item.type) {
+      case "added":
+        additions.push(base);
+        break;
+      case "removed":
+        cancellations.push(base);
+        break;
+      case "quantity_changed": {
+        const delta = (item.to ?? 0) - (item.from ?? 0);
+        if (delta > 0) {
+          additions.push({ ...base, quantity: delta });
+        } else if (delta < 0) {
+          cancellations.push({ ...base, quantity: Math.abs(delta) });
+        }
+        break;
+      }
+    }
+  }
+
+  if (additions.length === 0 && cancellations.length === 0) return null;
+
+  return {
+    orderNumber,
+    orderType,
+    tableNumber,
+    modifiedAt: new Date(timestamp),
+    additions,
+    cancellations,
   };
 }

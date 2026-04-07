@@ -48,6 +48,7 @@ export function OrderStatusTabs({ currentStatus, workflowStatuses }: OrderStatus
     <Tabs
       selectedKey={currentStatus}
       radius="lg"
+      size="sm"
       classNames={{
         tabList: "w-full justify-start overflow-x-auto sm:justify-center",
         cursor: "w-full",
