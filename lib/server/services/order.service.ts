@@ -4,11 +4,14 @@ import type {
   OrderItem,
   OrderStatus,
   OrderType,
-  TokenTenantSettings
-} from '@/lib/shared/types'
-import type { Prisma } from '@prisma/client'
+  TokenTenantSettings,
+  OrderChanges,
+  OrderItemChange,
+  OrderFieldChange,
+} from "@/lib/shared/types";
+import type { Prisma } from "@prisma/client";
 
-import { workflowService } from './workflow.service'
+import { workflowService } from "./workflow.service";
 
 import {
   CreateOrderInput,
@@ -18,23 +21,30 @@ import {
   UpdateOrderMetadataInput,
   UpdateOrderResponsibleUserInput,
   ProcessPaymentInput,
-  type OrderQueryInput
-} from '@/lib/server/validations/order.schema'
-import { prisma } from '@/lib/server/prisma'
-import { AppError } from '@/lib/server/errors/app-error'
-import { formatDisplayOrderNumber, formatInternalOrderNumber, getVisibleOrderNumber } from '@/lib/server/utils/order-number'
-import { getBusinessDayRange, getDateStrInTimezone } from '@/lib/server/utils/timezone'
-import { isOrderLockedForChanges } from '@/lib/shared/utils/workflow.utils'
+  type OrderQueryInput,
+} from "@/lib/server/validations/order.schema";
+import { prisma } from "@/lib/server/prisma";
+import { AppError } from "@/lib/server/errors/app-error";
+import {
+  formatDisplayOrderNumber,
+  formatInternalOrderNumber,
+  getVisibleOrderNumber,
+} from "@/lib/server/utils/order-number";
+import {
+  getBusinessDayRange,
+  getDateStrInTimezone,
+} from "@/lib/server/utils/timezone";
+import { isOrderLockedForChanges } from "@/lib/shared/utils/workflow.utils";
 import {
   amountToCents,
   calculateOrderPricing,
   getDeliveryChargeValidationError,
   getDiscountValidationError,
   normalizeCurrencyAmount,
-  normalizeDiscountReason
-} from '@/lib/shared/utils/order-pricing'
+  normalizeDiscountReason,
+} from "@/lib/shared/utils/order-pricing";
 
-const INCLUDE_LEGACY_NULL_SESSION_DATA = true
+const INCLUDE_LEGACY_NULL_SESSION_DATA = true;
 
 // ============================================================================
 // Transform Functions - Map Prisma results to frontend types
@@ -47,27 +57,27 @@ function calculateOrderProgress(status: string): number {
     READY: 75,
     SERVED: 90,
     COMPLETED: 100,
-    CANCELLED: 0
-  }
-  return progressMap[status] ?? 0
+    CANCELLED: 0,
+  };
+  return progressMap[status] ?? 0;
 }
 
 function toOrderItem(prismaItem: any): OrderItem {
   return {
     id: prismaItem.id,
     productVariantId: prismaItem.productVariantId,
-    productName: prismaItem.productName ?? 'Unknown Product',
-    variantName: prismaItem.variantName ?? 'Default',
+    productName: prismaItem.productName ?? "Unknown Product",
+    variantName: prismaItem.variantName ?? "Default",
     sku: prismaItem.productVariant?.sku ?? null,
     excludeFromKOT: prismaItem.productVariant?.product?.excludeFromKOT ?? false,
     quantity: prismaItem.quantity,
     price: prismaItem.unitPrice,
-    notes: prismaItem.notes ?? undefined
-  }
+    notes: prismaItem.notes ?? undefined,
+  };
 }
 
 function toOrder(prismaOrder: any): Order {
-  const responsibleUser = prismaOrder.responsibleUser
+  const responsibleUser = prismaOrder.responsibleUser;
 
   return {
     id: prismaOrder.id,
@@ -78,7 +88,8 @@ function toOrder(prismaOrder: any): Order {
     customerName: prismaOrder.customerName ?? undefined,
     customerPhone: prismaOrder.customerPhone ?? undefined,
     customerAddress: prismaOrder.customerAddress ?? undefined,
-    tableNumber: prismaOrder.tableNumber ?? prismaOrder.table?.number ?? undefined,
+    tableNumber:
+      prismaOrder.tableNumber ?? prismaOrder.table?.number ?? undefined,
     tableId: prismaOrder.tableId ?? undefined,
     items: prismaOrder.items?.map(toOrderItem) ?? [],
     subtotal: prismaOrder.subtotal,
@@ -100,8 +111,8 @@ function toOrder(prismaOrder: any): Order {
     createdAt: prismaOrder.createdAt.toISOString(),
     updatedAt: prismaOrder.updatedAt.toISOString(),
     completedAt: prismaOrder.completedAt?.toISOString() ?? undefined,
-    progress: calculateOrderProgress(prismaOrder.status)
-  }
+    progress: calculateOrderProgress(prismaOrder.status),
+  };
 }
 
 // ============================================================================
@@ -112,32 +123,34 @@ function calculateTotalsFromVariants(
   items: Array<{ productVariantId: string; quantity: number }>,
   productVariants: Array<{ id: string; price: number }>,
   tenantSettings: { taxRate: number; serviceCharge: number },
-  deliveryCharge = 0
+  deliveryCharge = 0,
 ) {
-  let subtotal = 0
-  items.forEach(item => {
-    const variant = productVariants.find(pv => pv.id === item.productVariantId)
+  let subtotal = 0;
+  items.forEach((item) => {
+    const variant = productVariants.find(
+      (pv) => pv.id === item.productVariantId,
+    );
     if (variant) {
-      subtotal += variant.price * item.quantity
+      subtotal += variant.price * item.quantity;
     }
-  })
+  });
 
-  const taxAmount = subtotal * (tenantSettings.taxRate / 100)
-  const serviceCharge = subtotal * (tenantSettings.serviceCharge / 100)
+  const taxAmount = subtotal * (tenantSettings.taxRate / 100);
+  const serviceCharge = subtotal * (tenantSettings.serviceCharge / 100);
   const pricing = calculateOrderPricing({
     subtotal,
     taxAmount,
     serviceCharge,
-    deliveryCharge
-  })
+    deliveryCharge,
+  });
 
   return {
     subtotal: pricing.subtotal,
     taxAmount: pricing.taxAmount,
     serviceCharge: pricing.serviceCharge,
     deliveryCharge: pricing.deliveryCharge,
-    total: pricing.total
-  }
+    total: pricing.total,
+  };
 }
 
 async function fetchOrderPrerequisites(
@@ -145,9 +158,9 @@ async function fetchOrderPrerequisites(
   tenantId: string,
   tenantSettings: TokenTenantSettings,
   tableId?: string,
-  deliveryCharge = 0
+  deliveryCharge = 0,
 ) {
-  const variantIds = getUniqueVariantIds(items)
+  const variantIds = getUniqueVariantIds(items);
 
   const [productVariants, table] = await Promise.all([
     prisma.productVariant.findMany({
@@ -165,30 +178,40 @@ async function fetchOrderPrerequisites(
                 id: true,
                 name: true,
                 currentStock: true,
-              }
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     }),
     tableId
-      ? prisma.table.findFirst({ where: { id: tableId, tenantId }, select: { number: true } })
-      : null
-  ])
+      ? prisma.table.findFirst({
+          where: { id: tableId, tenantId },
+          select: { number: true },
+        })
+      : null,
+  ]);
 
   if (productVariants.length !== variantIds.length) {
-    throw new Error('Some product variants not found or do not belong to this tenant')
+    throw new Error(
+      "Some product variants not found or do not belong to this tenant",
+    );
   }
 
-  assertIngredientStockAvailability(items, productVariants)
+  assertIngredientStockAvailability(items, productVariants);
 
-  const totals = calculateTotalsFromVariants(items, productVariants, tenantSettings, deliveryCharge)
+  const totals = calculateTotalsFromVariants(
+    items,
+    productVariants,
+    tenantSettings,
+    deliveryCharge,
+  );
 
   return {
     productVariants,
     tableNumber: table?.number,
-    ...totals
-  }
+    ...totals,
+  };
 }
 
 const orderItemsInclude = {
@@ -197,20 +220,20 @@ const orderItemsInclude = {
       productVariant: {
         select: {
           sku: true,
-          product: { select: { excludeFromKOT: true } }
-        }
-      }
-    }
-  }
-}
+          product: { select: { excludeFromKOT: true } },
+        },
+      },
+    },
+  },
+};
 
 const orderInclude = {
   ...orderItemsInclude,
   table: {
     select: {
       number: true,
-      name: true
-    }
+      name: true,
+    },
   },
   createdBy: {
     select: {
@@ -218,8 +241,8 @@ const orderInclude = {
       name: true,
       email: true,
       avatar: true,
-      staffCode: true
-    }
+      staffCode: true,
+    },
   },
   responsibleUser: {
     select: {
@@ -227,19 +250,19 @@ const orderInclude = {
       name: true,
       avatar: true,
       staffCode: true,
-      isActive: true
-    }
-  }
-} as const
+      isActive: true,
+    },
+  },
+} as const;
 
 async function getSessionIdsForDateRange(
   tenantId: string,
   startDate: string,
   endDate: string,
-  timezone: string
+  timezone: string,
 ): Promise<string[]> {
-  const { start } = getBusinessDayRange(startDate, timezone)
-  const { end } = getBusinessDayRange(endDate, timezone)
+  const { start } = getBusinessDayRange(startDate, timezone);
+  const { end } = getBusinessDayRange(endDate, timezone);
 
   const sessions = await prisma.businessSession.findMany({
     where: {
@@ -250,35 +273,35 @@ async function getSessionIdsForDateRange(
       },
     },
     select: { id: true },
-  })
+  });
 
-  return sessions.map((session) => session.id)
+  return sessions.map((session) => session.id);
 }
 
 function normalizeDateInput(dateStr: string, timezone: string): string {
-  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateStr);
   if (isDateOnly) {
-    return dateStr
+    return dateStr;
   }
 
-  const parsed = new Date(dateStr)
+  const parsed = new Date(dateStr);
   if (isNaN(parsed.getTime())) {
-    throw new Error(`Invalid date input: ${dateStr}`)
+    throw new Error(`Invalid date input: ${dateStr}`);
   }
 
-  return getDateStrInTimezone(parsed, timezone)
+  return getDateStrInTimezone(parsed, timezone);
 }
 
 function assertOrderBelongsToOpenSession(
   order: { sessionId: string | null },
-  openSessionId: string
+  openSessionId: string,
 ) {
   if (order.sessionId !== openSessionId) {
     throw new AppError(
-      'ORDER_SESSION_MISMATCH',
-      'This order belongs to a different/closed session and cannot be changed.',
-      409
-    )
+      "ORDER_SESSION_MISMATCH",
+      "This order belongs to a different/closed session and cannot be changed.",
+      409,
+    );
   }
 }
 
@@ -287,27 +310,29 @@ function assertOrderCanBeChanged(
   workflowStatuses: OrderStatus[],
   lockStatus: OrderStatus,
   message: string,
-  code: string
+  code: string,
 ) {
   if (!isOrderLockedForChanges(orderStatus, workflowStatuses, lockStatus)) {
-    return
+    return;
   }
 
-  throw new AppError(code, message, 409)
+  throw new AppError(code, message, 409);
 }
 
-type DbClient = Prisma.TransactionClient | typeof prisma
+type DbClient = Prisma.TransactionClient | typeof prisma;
 
 async function allocateSessionOrderIdentifiers(
   tx: Prisma.TransactionClient,
   params: {
-    sessionId: string
-    tenantId: string
-    timezone: string
-    now: Date
-  }
+    sessionId: string;
+    tenantId: string;
+    timezone: string;
+    now: Date;
+  },
 ) {
-  const [updatedSession] = await tx.$queryRaw<Array<{ orderSequenceCounter: number }>>`
+  const [updatedSession] = await tx.$queryRaw<
+    Array<{ orderSequenceCounter: number }>
+  >`
     UPDATE "business_sessions" AS bs
     SET
       "orderSequenceCounter" = GREATEST(
@@ -326,50 +351,61 @@ async function allocateSessionOrderIdentifiers(
       AND bs."tenantId" = ${params.tenantId}
       AND bs."status" = 'OPEN'::"BusinessSessionStatus"
     RETURNING "orderSequenceCounter"
-  `
+  `;
 
   if (!updatedSession) {
-    throw new AppError('SESSION_NOT_OPEN', 'No current open session. Please open a session first.', 409)
+    throw new AppError(
+      "SESSION_NOT_OPEN",
+      "No current open session. Please open a session first.",
+      409,
+    );
   }
 
-  const sessionSequence = updatedSession.orderSequenceCounter
+  const sessionSequence = updatedSession.orderSequenceCounter;
 
   return {
     sessionSequence,
-    displayOrderNumber: formatDisplayOrderNumber(params.now, sessionSequence, params.timezone),
-    internalOrderNumber: formatInternalOrderNumber(params.sessionId, sessionSequence)
-  }
+    displayOrderNumber: formatDisplayOrderNumber(
+      params.now,
+      sessionSequence,
+      params.timezone,
+    ),
+    internalOrderNumber: formatInternalOrderNumber(
+      params.sessionId,
+      sessionSequence,
+    ),
+  };
 }
 
 type ItemQuantityInput = {
-  productVariantId: string
-  quantity: number
-}
+  productVariantId: string;
+  quantity: number;
+};
 
 type ProductVariantWithIngredientStock = {
-  id: string
+  id: string;
   productIngredients: Array<{
-    quantityNeeded: number
+    quantityNeeded: number;
     ingredient: {
-      id: string
-      name: string
-      currentStock: number
-    }
-  }>
-}
+      id: string;
+      name: string;
+      currentStock: number;
+    };
+  }>;
+};
 
 type IngredientRequirement = {
-  ingredientId: string
-  ingredientName: string
-  requiredQuantity: number
-  availableStock: number
-}
+  ingredientId: string;
+  ingredientName: string;
+  requiredQuantity: number;
+  availableStock: number;
+};
 
 type IngredientShortage = {
-  ingredientName: string
-  needed: number
-  available: number
-}
+  ingredientName: string;
+  needed: number;
+  available: number;
+};
 
 const ingredientStockSelect = {
   id: true,
@@ -381,64 +417,65 @@ const ingredientStockSelect = {
           id: true,
           name: true,
           currentStock: true,
-        }
-      }
-    }
-  }
-} as const
+        },
+      },
+    },
+  },
+} as const;
 
 type DiscountInput = {
-  discount?: number
-  discountReason?: string
-}
+  discount?: number;
+  discountReason?: string;
+};
 
 type DeliveryChargeInput = {
-  deliveryCharge?: number
-}
+  deliveryCharge?: number;
+};
 
 function normalizeOptionalTextValue(value?: string): string | null {
-  const trimmedValue = value?.trim()
-  return trimmedValue ? trimmedValue : null
+  const trimmedValue = value?.trim();
+  return trimmedValue ? trimmedValue : null;
 }
 
 async function getAssignableResponsibleUser(
   db: DbClient,
   responsibleUserId: string,
-  tenantId: string
+  tenantId: string,
 ) {
   const responsibleUser = await db.userProfile.findFirst({
     where: {
       id: responsibleUserId,
       tenantId,
-      isActive: true
+      isActive: true,
     },
     select: {
-      id: true
-    }
-  })
+      id: true,
+      name: true,
+    },
+  });
 
   if (!responsibleUser) {
     throw new AppError(
-      'INVALID_ORDER_RESPONSIBLE_USER',
-      'Selected responsible staff member is not active for this outlet.',
-      400
-    )
+      "INVALID_ORDER_RESPONSIBLE_USER",
+      "Selected responsible staff member is not active for this outlet.",
+      400,
+    );
   }
 
-  return responsibleUser
+  return responsibleUser;
 }
 
 async function resolveResponsibleUserIdForCreate(
   db: DbClient,
   params: {
-    responsibleUserId?: string
-    actorUserId: string
-    tenantId: string
-    canManageResponsibleStaff: boolean
-  }
+    responsibleUserId?: string;
+    actorUserId: string;
+    tenantId: string;
+    canManageResponsibleStaff: boolean;
+  },
 ) {
   if (!params.responsibleUserId) {
-    return null
+    return null;
   }
 
   if (
@@ -446,28 +483,28 @@ async function resolveResponsibleUserIdForCreate(
     !params.canManageResponsibleStaff
   ) {
     throw new AppError(
-      'ORDER_RESPONSIBLE_USER_FORBIDDEN',
-      'Insufficient permissions to assign orders to other staff.',
-      403
-    )
+      "ORDER_RESPONSIBLE_USER_FORBIDDEN",
+      "Insufficient permissions to assign orders to other staff.",
+      403,
+    );
   }
 
   const responsibleUser = await getAssignableResponsibleUser(
     db,
     params.responsibleUserId,
-    params.tenantId
-  )
+    params.tenantId,
+  );
 
-  return responsibleUser.id
+  return responsibleUser.id;
 }
 
 function assertOrderResponsibilityCanBeChanged(orderStatus: OrderStatus) {
-  if (orderStatus === 'COMPLETED' || orderStatus === 'CANCELLED') {
+  if (orderStatus === "COMPLETED" || orderStatus === "CANCELLED") {
     throw new AppError(
-      'ORDER_LOCKED_FOR_RESPONSIBLE_USER_UPDATES',
-      'Cannot reassign responsible staff once the order is completed or cancelled.',
-      409
-    )
+      "ORDER_LOCKED_FOR_RESPONSIBLE_USER_UPDATES",
+      "Cannot reassign responsible staff once the order is completed or cancelled.",
+      409,
+    );
   }
 }
 
@@ -475,188 +512,205 @@ function resolveDeliveryChargePayload(
   orderType: OrderType,
   input: DeliveryChargeInput,
   options?: {
-    fallbackDeliveryCharge?: number
-    required?: boolean
-  }
+    fallbackDeliveryCharge?: number;
+    required?: boolean;
+  },
 ) {
-  const rawDeliveryCharge = input.deliveryCharge ?? options?.fallbackDeliveryCharge ?? 0
-  const deliveryCharge = normalizeCurrencyAmount(rawDeliveryCharge)
+  const rawDeliveryCharge =
+    input.deliveryCharge ?? options?.fallbackDeliveryCharge ?? 0;
+  const deliveryCharge = normalizeCurrencyAmount(rawDeliveryCharge);
   const deliveryChargeError = getDeliveryChargeValidationError({
     orderType,
     deliveryCharge,
-    required: options?.required
-  })
+    required: options?.required,
+  });
 
   if (deliveryChargeError) {
-    throw new AppError('INVALID_ORDER_DELIVERY_CHARGE', deliveryChargeError, 400)
+    throw new AppError(
+      "INVALID_ORDER_DELIVERY_CHARGE",
+      deliveryChargeError,
+      400,
+    );
   }
 
-  return deliveryCharge
+  return deliveryCharge;
 }
 
-function resolveDiscountPayload(
-  input: DiscountInput,
-  maxDiscount: number
-) {
-  const discount = normalizeCurrencyAmount(input.discount ?? 0)
-  const discountReason = normalizeDiscountReason(input.discountReason)
+function resolveDiscountPayload(input: DiscountInput, maxDiscount: number) {
+  const discount = normalizeCurrencyAmount(input.discount ?? 0);
+  const discountReason = normalizeDiscountReason(input.discountReason);
   const discountError = getDiscountValidationError({
     discount,
     discountReason,
-    maxDiscount
-  })
+    maxDiscount,
+  });
 
   if (discountError) {
-    throw new AppError('INVALID_ORDER_DISCOUNT', discountError, 400)
+    throw new AppError("INVALID_ORDER_DISCOUNT", discountError, 400);
   }
 
   return {
     discount,
-    discountReason
-  }
+    discountReason,
+  };
 }
 
 function getUniqueVariantIds(items: ItemQuantityInput[]) {
-  return Array.from(new Set(items.map(item => item.productVariantId)))
+  return Array.from(new Set(items.map((item) => item.productVariantId)));
 }
 
 function formatQuantity(value: number): string {
   if (Number.isInteger(value)) {
-    return value.toString()
+    return value.toString();
   }
-  return value.toFixed(2).replace(/\.?0+$/, '')
+  return value.toFixed(2).replace(/\.?0+$/, "");
 }
 
-function buildInsufficientStockMessage(shortages: IngredientShortage[]): string {
-  const MAX_SHORTAGES_IN_MESSAGE = 4
-  const listed = shortages.slice(0, MAX_SHORTAGES_IN_MESSAGE)
+function buildInsufficientStockMessage(
+  shortages: IngredientShortage[],
+): string {
+  const MAX_SHORTAGES_IN_MESSAGE = 4;
+  const listed = shortages.slice(0, MAX_SHORTAGES_IN_MESSAGE);
 
   const details = listed
-    .map((shortage) => (
-      `${shortage.ingredientName} (needed ${formatQuantity(shortage.needed)}, available ${formatQuantity(shortage.available)})`
-    ))
-    .join('; ')
+    .map(
+      (shortage) =>
+        `${shortage.ingredientName} (needed ${formatQuantity(shortage.needed)}, available ${formatQuantity(shortage.available)})`,
+    )
+    .join("; ");
 
-  const remaining = shortages.length - listed.length
-  const remainingPart = remaining > 0 ? `; and ${remaining} more` : ''
+  const remaining = shortages.length - listed.length;
+  const remainingPart = remaining > 0 ? `; and ${remaining} more` : "";
 
-  return `Insufficient ingredient stock: ${details}${remainingPart}.`
+  return `Insufficient ingredient stock: ${details}${remainingPart}.`;
 }
 
 function buildIngredientRequirements(
   items: ItemQuantityInput[],
-  productVariants: ProductVariantWithIngredientStock[]
+  productVariants: ProductVariantWithIngredientStock[],
 ): IngredientRequirement[] {
   if (items.length === 0 || productVariants.length === 0) {
-    return []
+    return [];
   }
 
-  const quantityByVariantId = new Map<string, number>()
+  const quantityByVariantId = new Map<string, number>();
   for (const item of items) {
-    const current = quantityByVariantId.get(item.productVariantId) ?? 0
-    quantityByVariantId.set(item.productVariantId, current + item.quantity)
+    const current = quantityByVariantId.get(item.productVariantId) ?? 0;
+    quantityByVariantId.set(item.productVariantId, current + item.quantity);
   }
 
-  const requirements = new Map<string, IngredientRequirement>()
+  const requirements = new Map<string, IngredientRequirement>();
 
   for (const productVariant of productVariants) {
-    const orderQty = quantityByVariantId.get(productVariant.id) ?? 0
+    const orderQty = quantityByVariantId.get(productVariant.id) ?? 0;
     if (orderQty <= 0) {
-      continue
+      continue;
     }
 
     for (const productIngredient of productVariant.productIngredients) {
-      const requiredQuantity = productIngredient.quantityNeeded * orderQty
+      const requiredQuantity = productIngredient.quantityNeeded * orderQty;
       if (requiredQuantity <= 0) {
-        continue
+        continue;
       }
 
-      const ingredient = productIngredient.ingredient
-      const existing = requirements.get(ingredient.id)
+      const ingredient = productIngredient.ingredient;
+      const existing = requirements.get(ingredient.id);
 
       if (!existing) {
         requirements.set(ingredient.id, {
           ingredientId: ingredient.id,
           ingredientName: ingredient.name,
           requiredQuantity,
-          availableStock: ingredient.currentStock
-        })
-        continue
+          availableStock: ingredient.currentStock,
+        });
+        continue;
       }
 
-      existing.requiredQuantity += requiredQuantity
+      existing.requiredQuantity += requiredQuantity;
     }
   }
 
-  return Array.from(requirements.values())
+  return Array.from(requirements.values());
 }
 
 async function fetchProductVariantsForIngredientStock(
   items: ItemQuantityInput[],
   tenantId: string,
-  db: DbClient
+  db: DbClient,
 ): Promise<ProductVariantWithIngredientStock[]> {
-  const uniqueVariantIds = getUniqueVariantIds(items)
+  const uniqueVariantIds = getUniqueVariantIds(items);
 
   if (uniqueVariantIds.length === 0) {
-    return []
+    return [];
   }
 
   const variants = await db.productVariant.findMany({
     where: { id: { in: uniqueVariantIds }, product: { tenantId } },
     select: ingredientStockSelect,
-  })
+  });
 
   if (variants.length !== uniqueVariantIds.length) {
-    throw new Error('Some product variants not found or do not belong to this tenant')
+    throw new Error(
+      "Some product variants not found or do not belong to this tenant",
+    );
   }
 
-  return variants
+  return variants;
 }
 
 function throwIfInsufficientStock(requirements: IngredientRequirement[]) {
   const shortages = requirements
-    .filter((requirement) => requirement.availableStock < requirement.requiredQuantity)
+    .filter(
+      (requirement) =>
+        requirement.availableStock < requirement.requiredQuantity,
+    )
     .map((requirement) => ({
       ingredientName: requirement.ingredientName,
       needed: requirement.requiredQuantity,
-      available: requirement.availableStock
-    }))
+      available: requirement.availableStock,
+    }));
 
   if (shortages.length === 0) {
-    return
+    return;
   }
 
   throw new AppError(
-    'INSUFFICIENT_INGREDIENT_STOCK',
+    "INSUFFICIENT_INGREDIENT_STOCK",
     buildInsufficientStockMessage(shortages),
-    409
-  )
+    409,
+  );
 }
 
 function assertIngredientStockAvailability(
   items: ItemQuantityInput[],
-  productVariants: ProductVariantWithIngredientStock[]
+  productVariants: ProductVariantWithIngredientStock[],
 ) {
-  const requirements = buildIngredientRequirements(items, productVariants)
-  throwIfInsufficientStock(requirements)
+  const requirements = buildIngredientRequirements(items, productVariants);
+  throwIfInsufficientStock(requirements);
 }
 
 async function consumeIngredientsForCompletedOrder(
   tx: Prisma.TransactionClient,
   params: {
-    orderId: string
-    tenantId: string
-    userId: string
-    sessionId: string
-    items: ItemQuantityInput[]
-  }
+    orderId: string;
+    tenantId: string;
+    userId: string;
+    sessionId: string;
+    items: ItemQuantityInput[];
+  },
 ) {
-  const productVariants = await fetchProductVariantsForIngredientStock(params.items, params.tenantId, tx)
-  const requirements = buildIngredientRequirements(params.items, productVariants)
+  const productVariants = await fetchProductVariantsForIngredientStock(
+    params.items,
+    params.tenantId,
+    tx,
+  );
+  const requirements = buildIngredientRequirements(
+    params.items,
+    productVariants,
+  );
 
   if (requirements.length === 0) {
-    return
+    return;
   }
 
   for (const requirement of requirements) {
@@ -664,56 +718,143 @@ async function consumeIngredientsForCompletedOrder(
       where: {
         id: requirement.ingredientId,
         tenantId: params.tenantId,
-        currentStock: { gte: requirement.requiredQuantity }
+        currentStock: { gte: requirement.requiredQuantity },
       },
       data: {
-        currentStock: { decrement: requirement.requiredQuantity }
-      }
-    })
+        currentStock: { decrement: requirement.requiredQuantity },
+      },
+    });
 
     if (updateResult.count === 0) {
       const latestIngredient = await tx.ingredient.findFirst({
         where: { id: requirement.ingredientId, tenantId: params.tenantId },
-        select: { name: true, currentStock: true }
-      })
+        select: { name: true, currentStock: true },
+      });
 
       throw new AppError(
-        'INSUFFICIENT_INGREDIENT_STOCK',
-        buildInsufficientStockMessage([{
-          ingredientName: latestIngredient?.name ?? requirement.ingredientName,
-          needed: requirement.requiredQuantity,
-          available: latestIngredient?.currentStock ?? 0
-        }]),
-        409
-      )
+        "INSUFFICIENT_INGREDIENT_STOCK",
+        buildInsufficientStockMessage([
+          {
+            ingredientName:
+              latestIngredient?.name ?? requirement.ingredientName,
+            needed: requirement.requiredQuantity,
+            available: latestIngredient?.currentStock ?? 0,
+          },
+        ]),
+        409,
+      );
     }
 
     const updatedIngredient = await tx.ingredient.findFirst({
       where: { id: requirement.ingredientId, tenantId: params.tenantId },
-      select: { currentStock: true }
-    })
+      select: { currentStock: true },
+    });
 
     if (!updatedIngredient) {
-      throw new Error(`Ingredient ${requirement.ingredientId} not found`)
+      throw new Error(`Ingredient ${requirement.ingredientId} not found`);
     }
 
-    const newStock = updatedIngredient.currentStock
-    const previousStock = newStock + requirement.requiredQuantity
+    const newStock = updatedIngredient.currentStock;
+    const previousStock = newStock + requirement.requiredQuantity;
 
     await tx.inventoryLog.create({
       data: {
         tenantId: params.tenantId,
         ingredientId: requirement.ingredientId,
-        type: 'USAGE',
+        type: "USAGE",
         quantity: -requirement.requiredQuantity,
         previousStock,
         newStock,
         orderId: params.orderId,
         performedById: params.userId,
         sessionId: params.sessionId,
-      }
-    })
+      },
+    });
   }
+}
+
+// ============================================================================
+// Diff Computation Helpers
+// ============================================================================
+
+interface OldItemSnapshot {
+  productVariantId: string;
+  productName: string;
+  variantName: string;
+  quantity: number;
+}
+
+interface NewItemEntry {
+  productVariantId: string;
+  quantity: number;
+}
+
+function computeItemChanges(
+  oldItems: OldItemSnapshot[],
+  newItems: NewItemEntry[],
+  productVariants: Array<{
+    id: string;
+    product: { name: string };
+    variant: { name: string };
+  }>,
+): OrderItemChange[] {
+  const changes: OrderItemChange[] = [];
+
+  const oldMap = new Map<string, OldItemSnapshot>();
+  for (const item of oldItems) {
+    oldMap.set(item.productVariantId, item);
+  }
+
+  const newMap = new Map<string, NewItemEntry>();
+  for (const item of newItems) {
+    newMap.set(item.productVariantId, item);
+  }
+
+  newMap.forEach((newItem, variantId) => {
+    const old = oldMap.get(variantId);
+    const pv = productVariants.find((v) => v.id === variantId);
+    const name = pv
+      ? `${pv.product.name}${pv.variant.name !== "Default" ? ` (${pv.variant.name})` : ""}`
+      : "Unknown";
+
+    if (!old) {
+      changes.push({ name, type: "added", quantity: newItem.quantity });
+    } else if (old.quantity !== newItem.quantity) {
+      changes.push({
+        name,
+        type: "quantity_changed",
+        from: old.quantity,
+        to: newItem.quantity,
+      });
+    }
+  });
+
+  oldMap.forEach((oldItem, variantId) => {
+    if (!newMap.has(variantId)) {
+      const name = `${oldItem.productName}${oldItem.variantName !== "Default" ? ` (${oldItem.variantName})` : ""}`;
+      changes.push({ name, type: "removed", quantity: oldItem.quantity });
+    }
+  });
+
+  return changes;
+}
+
+function computeFieldChanges(
+  fields: Array<{
+    field: string;
+    oldValue?: string | null;
+    newValue?: string | null;
+  }>,
+): OrderFieldChange[] {
+  const changes: OrderFieldChange[] = [];
+  for (const { field, oldValue, newValue } of fields) {
+    const normalizedOld = oldValue ?? null;
+    const normalizedNew = newValue ?? null;
+    if (normalizedOld !== normalizedNew) {
+      changes.push({ field, from: normalizedOld, to: normalizedNew });
+    }
+  }
+  return changes;
 }
 
 // ============================================================================
@@ -721,7 +862,12 @@ async function consumeIngredientsForCompletedOrder(
 // ============================================================================
 
 export const orderService = {
-  async getOrders(params: OrderQueryInput, tenantId: string, tenantSettings?: TokenTenantSettings | null, createdByFilter?: string) {
+  async getOrders(
+    params: OrderQueryInput,
+    tenantId: string,
+    tenantSettings?: TokenTenantSettings | null,
+    createdByFilter?: string,
+  ) {
     const {
       page = 1,
       limit = 10,
@@ -732,58 +878,66 @@ export const orderService = {
       type,
       search,
       startDate,
-      endDate
-    } = params
-    const timezone = tenantSettings?.timezone || 'Asia/Karachi'
+      endDate,
+    } = params;
+    const timezone = tenantSettings?.timezone || "Asia/Karachi";
 
-    const whereClause: any = { tenantId }
-    const andClauses: any[] = []
+    const whereClause: any = { tenantId };
+    const andClauses: any[] = [];
 
     if (createdByFilter) {
-      whereClause.createdById = createdByFilter
+      whereClause.createdById = createdByFilter;
     }
 
     if (status) {
-      whereClause.status = status
+      whereClause.status = status;
     }
 
     if (type) {
-      whereClause.type = type
+      whereClause.type = type;
     }
 
     if (search) {
       andClauses.push({
         OR: [
-          { displayOrderNumber: { contains: search, mode: 'insensitive' } },
-          { orderNumber: { contains: search, mode: 'insensitive' } },
-          { customerName: { contains: search, mode: 'insensitive' } },
-          { customerAddress: { contains: search, mode: 'insensitive' } }
-        ]
-      })
+          { displayOrderNumber: { contains: search, mode: "insensitive" } },
+          { orderNumber: { contains: search, mode: "insensitive" } },
+          { customerName: { contains: search, mode: "insensitive" } },
+          { customerAddress: { contains: search, mode: "insensitive" } },
+        ],
+      });
     }
 
     if (sessionId) {
-      whereClause.sessionId = sessionId
-    } else if (scope === 'SESSION') {
-      whereClause.sessionId = { in: [] }
+      whereClause.sessionId = sessionId;
+    } else if (scope === "SESSION") {
+      whereClause.sessionId = { in: [] };
     } else {
       const shouldUseDateAggregate =
-        scope === 'DATE_AGGREGATE' || Boolean(date || startDate || endDate)
+        scope === "DATE_AGGREGATE" || Boolean(date || startDate || endDate);
 
       if (shouldUseDateAggregate) {
-        const rawStart = date || startDate || endDate
-        const rawEnd = date || endDate || startDate
+        const rawStart = date || startDate || endDate;
+        const rawEnd = date || endDate || startDate;
 
         if (rawStart && rawEnd) {
-          const normalizedStart = normalizeDateInput(rawStart, timezone)
-          const normalizedEnd = normalizeDateInput(rawEnd, timezone)
-          const sessionIds = await getSessionIdsForDateRange(tenantId, normalizedStart, normalizedEnd, timezone)
-          const startBoundary = getBusinessDayRange(normalizedStart, timezone).start
-          const endBoundary = getBusinessDayRange(normalizedEnd, timezone).end
-          const aggregateOr: any[] = []
+          const normalizedStart = normalizeDateInput(rawStart, timezone);
+          const normalizedEnd = normalizeDateInput(rawEnd, timezone);
+          const sessionIds = await getSessionIdsForDateRange(
+            tenantId,
+            normalizedStart,
+            normalizedEnd,
+            timezone,
+          );
+          const startBoundary = getBusinessDayRange(
+            normalizedStart,
+            timezone,
+          ).start;
+          const endBoundary = getBusinessDayRange(normalizedEnd, timezone).end;
+          const aggregateOr: any[] = [];
 
           if (sessionIds.length > 0) {
-            aggregateOr.push({ sessionId: { in: sessionIds } })
+            aggregateOr.push({ sessionId: { in: sessionIds } });
           }
 
           if (INCLUDE_LEGACY_NULL_SESSION_DATA) {
@@ -792,21 +946,21 @@ export const orderService = {
               createdAt: {
                 gte: startBoundary,
                 lte: endBoundary,
-              }
-            })
+              },
+            });
           }
 
           if (aggregateOr.length === 0) {
-            whereClause.sessionId = { in: [] }
+            whereClause.sessionId = { in: [] };
           } else {
-            andClauses.push({ OR: aggregateOr })
+            andClauses.push({ OR: aggregateOr });
           }
         }
       }
     }
 
     if (andClauses.length > 0) {
-      whereClause.AND = andClauses
+      whereClause.AND = andClauses;
     }
 
     const [orders, total] = await Promise.all([
@@ -815,10 +969,10 @@ export const orderService = {
         include: orderInclude,
         skip: limit === -1 ? undefined : (page - 1) * limit,
         take: limit === -1 ? undefined : limit,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       }),
-      prisma.order.count({ where: whereClause })
-    ])
+      prisma.order.count({ where: whereClause }),
+    ]);
 
     return {
       orders: orders.map(toOrder),
@@ -826,25 +980,25 @@ export const orderService = {
         page,
         limit,
         total,
-        pages: limit === -1 ? 1 : Math.ceil(total / limit)
-      }
-    }
+        pages: limit === -1 ? 1 : Math.ceil(total / limit),
+      },
+    };
   },
 
   async getOrderById(id: string, tenantId: string): Promise<Order | null> {
     const order = await prisma.order.findFirst({
       where: { id, tenantId },
-      include: orderInclude
-    })
+      include: orderInclude,
+    });
 
-    return order ? toOrder(order) : null
+    return order ? toOrder(order) : null;
   },
 
   async getAssignableStaff(tenantId: string): Promise<AssignableOrderStaff[]> {
     return prisma.userProfile.findMany({
       where: {
         tenantId,
-        isActive: true
+        isActive: true,
       },
       select: {
         id: true,
@@ -855,14 +1009,14 @@ export const orderService = {
         roles: {
           select: {
             id: true,
-            name: true
-          }
-        }
+            name: true,
+          },
+        },
       },
       orderBy: {
-        name: 'asc'
-      }
-    })
+        name: "asc",
+      },
+    });
   },
 
   async createOrder(
@@ -871,26 +1025,39 @@ export const orderService = {
     tenantId: string,
     tenantSettings: TokenTenantSettings,
     sessionId: string,
-    canManageResponsibleStaff: boolean
+    canManageResponsibleStaff: boolean,
   ) {
-    const deliveryCharge = resolveDeliveryChargePayload(data.type, data)
-    const { productVariants, tableNumber, subtotal, taxAmount, serviceCharge, total } =
-      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId, deliveryCharge)
+    const deliveryCharge = resolveDeliveryChargePayload(data.type, data);
+    const {
+      productVariants,
+      tableNumber,
+      subtotal,
+      taxAmount,
+      serviceCharge,
+      total,
+    } = await fetchOrderPrerequisites(
+      data.items,
+      tenantId,
+      tenantSettings,
+      data.tableId,
+      deliveryCharge,
+    );
 
     const order = await prisma.$transaction(async (tx) => {
-      const now = new Date()
-      const { internalOrderNumber, displayOrderNumber, sessionSequence } = await allocateSessionOrderIdentifiers(tx, {
-        sessionId,
-        tenantId,
-        timezone: tenantSettings.timezone,
-        now
-      })
+      const now = new Date();
+      const { internalOrderNumber, displayOrderNumber, sessionSequence } =
+        await allocateSessionOrderIdentifiers(tx, {
+          sessionId,
+          tenantId,
+          timezone: tenantSettings.timezone,
+          now,
+        });
       const responsibleUserId = await resolveResponsibleUserIdForCreate(tx, {
         responsibleUserId: data.responsibleUserId,
         actorUserId: userId,
         tenantId,
-        canManageResponsibleStaff
-      })
+        canManageResponsibleStaff,
+      });
 
       const newOrder = await tx.order.create({
         data: {
@@ -898,7 +1065,7 @@ export const orderService = {
           displayOrderNumber,
           sessionSequence,
           type: data.type,
-          status: 'CONFIRMED',
+          status: "CONFIRMED",
           customerName: data.customerName,
           customerPhone: data.customerPhone,
           customerAddress: data.customerAddress || undefined,
@@ -915,8 +1082,10 @@ export const orderService = {
           deliveryCharge,
           total,
           items: {
-            create: data.items.map(item => {
-              const pv = productVariants.find(v => v.id === item.productVariantId)!
+            create: data.items.map((item) => {
+              const pv = productVariants.find(
+                (v) => v.id === item.productVariantId,
+              )!;
               return {
                 productVariantId: item.productVariantId,
                 productName: pv.product.name,
@@ -924,25 +1093,25 @@ export const orderService = {
                 quantity: item.quantity,
                 unitPrice: pv.price,
                 total: pv.price * item.quantity,
-                notes: item.notes
-              }
-            })
-          }
+                notes: item.notes,
+              };
+            }),
+          },
         },
-        include: orderInclude
-      })
+        include: orderInclude,
+      });
 
-      if (data.tableId && data.type === 'DINE_IN') {
+      if (data.tableId && data.type === "DINE_IN") {
         await tx.table.update({
           where: { id: data.tableId },
-          data: { status: 'OCCUPIED', currentOrderId: newOrder.id }
-        })
+          data: { status: "OCCUPIED", currentOrderId: newOrder.id },
+        });
       }
 
-      return newOrder
-    })
+      return newOrder;
+    });
 
-    return toOrder(order)
+    return toOrder(order);
   },
 
   async createOrderWithPayment(
@@ -951,56 +1120,70 @@ export const orderService = {
     tenantId: string,
     tenantSettings: TokenTenantSettings,
     sessionId: string,
-    canManageResponsibleStaff: boolean
+    canManageResponsibleStaff: boolean,
   ) {
-    const deliveryCharge = resolveDeliveryChargePayload(data.type, data)
+    const deliveryCharge = resolveDeliveryChargePayload(data.type, data);
     const { productVariants, tableNumber, subtotal, taxAmount, serviceCharge } =
-      await fetchOrderPrerequisites(data.items, tenantId, tenantSettings, data.tableId, deliveryCharge)
+      await fetchOrderPrerequisites(
+        data.items,
+        tenantId,
+        tenantSettings,
+        data.tableId,
+        deliveryCharge,
+      );
 
     const pricingBeforeDiscount = calculateOrderPricing({
       subtotal,
       taxAmount,
       serviceCharge,
-      deliveryCharge
-    })
-    const { discount, discountReason } = resolveDiscountPayload(data, pricingBeforeDiscount.preDiscountTotal)
+      deliveryCharge,
+    });
+    const { discount, discountReason } = resolveDiscountPayload(
+      data,
+      pricingBeforeDiscount.preDiscountTotal,
+    );
     const pricing = calculateOrderPricing({
       subtotal,
       taxAmount,
       serviceCharge,
       deliveryCharge,
-      discount
-    })
-    const paidAmount = data.paidAmount === undefined
-      ? undefined
-      : normalizeCurrencyAmount(data.paidAmount)
+      discount,
+    });
+    const paidAmount =
+      data.paidAmount === undefined
+        ? undefined
+        : normalizeCurrencyAmount(data.paidAmount);
 
-    if (data.paymentMethod === 'CASH') {
+    if (data.paymentMethod === "CASH") {
       if (pricing.totalCents > 0 && paidAmount === undefined) {
-        throw new Error('Paid amount is required for cash payments')
+        throw new Error("Paid amount is required for cash payments");
       }
 
-      if (paidAmount !== undefined && amountToCents(paidAmount) < pricing.totalCents) {
-        throw new Error('Paid amount is less than order total')
+      if (
+        paidAmount !== undefined &&
+        amountToCents(paidAmount) < pricing.totalCents
+      ) {
+        throw new Error("Paid amount is less than order total");
       }
     }
 
     const order = await prisma.$transaction(async (tx) => {
-      const now = new Date()
-      const { internalOrderNumber, displayOrderNumber, sessionSequence } = await allocateSessionOrderIdentifiers(tx, {
-        sessionId,
-        tenantId,
-        timezone: tenantSettings.timezone,
-        now
-      })
+      const now = new Date();
+      const { internalOrderNumber, displayOrderNumber, sessionSequence } =
+        await allocateSessionOrderIdentifiers(tx, {
+          sessionId,
+          tenantId,
+          timezone: tenantSettings.timezone,
+          now,
+        });
       const responsibleUserId = await resolveResponsibleUserIdForCreate(tx, {
         responsibleUserId: data.responsibleUserId,
         actorUserId: userId,
         tenantId,
-        canManageResponsibleStaff
-      })
+        canManageResponsibleStaff,
+      });
 
-      const isPrepay = data.prepay === true
+      const isPrepay = data.prepay === true;
 
       const newOrder = await tx.order.create({
         data: {
@@ -1025,14 +1208,16 @@ export const orderService = {
           discount,
           discountReason,
           total: pricing.total,
-          status: isPrepay ? 'CONFIRMED' : 'COMPLETED',
-          paymentStatus: 'PAID',
+          status: isPrepay ? "CONFIRMED" : "COMPLETED",
+          paymentStatus: "PAID",
           paymentMethod: data.paymentMethod as any,
           paidAmount,
           completedAt: isPrepay ? undefined : now,
           items: {
-            create: data.items.map(item => {
-              const pv = productVariants.find(v => v.id === item.productVariantId)!
+            create: data.items.map((item) => {
+              const pv = productVariants.find(
+                (v) => v.id === item.productVariantId,
+              )!;
               return {
                 productVariantId: item.productVariantId,
                 productName: pv.product.name,
@@ -1040,13 +1225,13 @@ export const orderService = {
                 quantity: item.quantity,
                 unitPrice: pv.price,
                 total: pv.price * item.quantity,
-                notes: item.notes
-              }
-            })
-          }
+                notes: item.notes,
+              };
+            }),
+          },
         },
-        include: orderInclude
-      })
+        include: orderInclude,
+      });
 
       if (!isPrepay) {
         await consumeIngredientsForCompletedOrder(tx, {
@@ -1054,24 +1239,24 @@ export const orderService = {
           tenantId,
           userId,
           sessionId,
-          items: data.items.map(item => ({
+          items: data.items.map((item) => ({
             productVariantId: item.productVariantId,
-            quantity: item.quantity
-          }))
-        })
+            quantity: item.quantity,
+          })),
+        });
       }
 
-      if (isPrepay && data.tableId && data.type === 'DINE_IN') {
+      if (isPrepay && data.tableId && data.type === "DINE_IN") {
         await tx.table.update({
           where: { id: data.tableId },
-          data: { status: 'OCCUPIED', currentOrderId: newOrder.id }
-        })
+          data: { status: "OCCUPIED", currentOrderId: newOrder.id },
+        });
       }
 
-      return newOrder
-    })
+      return newOrder;
+    });
 
-    return toOrder(order)
+    return toOrder(order);
   },
 
   async updateOrderStatus(
@@ -1079,55 +1264,65 @@ export const orderService = {
     data: UpdateOrderStatusInput,
     tenantId: string,
     sessionId: string,
-    userId: string
-  ) {
+    userId: string,
+  ): Promise<{ order: Order; changes: OrderChanges }> {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { status: true, sessionId: true }
-    })
+      select: { status: true, sessionId: true },
+    });
 
     if (!order) {
-      throw new Error('Order not found')
+      throw new Error("Order not found");
     }
-    assertOrderBelongsToOpenSession(order, sessionId)
+    assertOrderBelongsToOpenSession(order, sessionId);
+
+    const previousStatus = order.status as OrderStatus;
 
     const isValidTransition = await workflowService.validateTransition(
       tenantId,
       order.status as OrderStatus,
-      data.status as OrderStatus
-    )
+      data.status as OrderStatus,
+    );
 
     if (!isValidTransition) {
-      throw new Error(`Cannot transition from ${order.status} to ${data.status}`)
+      throw new Error(
+        `Cannot transition from ${order.status} to ${data.status}`,
+      );
     }
 
     const updatedOrder = await prisma.$transaction(async (tx) => {
-      if (data.status === 'COMPLETED' && order.status !== 'COMPLETED') {
+      if (data.status === "COMPLETED" && order.status !== "COMPLETED") {
         const orderItems = await tx.orderItem.findMany({
           where: { orderId },
-          select: { productVariantId: true, quantity: true }
-        })
+          select: { productVariantId: true, quantity: true },
+        });
 
         await consumeIngredientsForCompletedOrder(tx, {
           orderId,
           tenantId,
           userId,
           sessionId,
-          items: orderItems
-        })
+          items: orderItems,
+        });
       }
 
       return tx.order.update({
         where: { id: orderId },
         data: {
           status: data.status,
-          ...(data.status === 'COMPLETED' && { completedAt: new Date() })
+          ...(data.status === "COMPLETED" && { completedAt: new Date() }),
         },
-        include: orderInclude
-      })
-    })
+        include: orderInclude,
+      });
+    });
 
-    return toOrder(updatedOrder)
+    const changes: OrderChanges = {
+      fields: computeFieldChanges([
+        { field: "Status", oldValue: previousStatus, newValue: data.status },
+      ]),
+    };
+
+    return { order: toOrder(updatedOrder), changes };
   },
 
   async updateOrderItems(
@@ -1135,8 +1330,8 @@ export const orderService = {
     data: UpdateOrderItemsInput,
     tenantId: string,
     tenantSettings: TokenTenantSettings,
-    sessionId: string
-  ) {
+    sessionId: string,
+  ): Promise<{ order: Order; changes: OrderChanges }> {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
       select: {
@@ -1146,26 +1341,36 @@ export const orderService = {
         deliveryCharge: true,
         discount: true,
         paymentStatus: true,
-        total: true
-      }
-    })
+        total: true,
+      },
+    });
 
     if (!order) {
-      throw new Error('Order not found')
+      throw new Error("Order not found");
     }
-    assertOrderBelongsToOpenSession(order, sessionId)
+    assertOrderBelongsToOpenSession(order, sessionId);
 
-    const workflowConfig = await workflowService.getWorkflowConfig(tenantId)
+    const workflowConfig = await workflowService.getWorkflowConfig(tenantId);
 
     assertOrderCanBeChanged(
       order.status as OrderStatus,
       workflowConfig.statuses,
       workflowConfig.lockStatus,
       `Cannot update items once the order reaches ${workflowConfig.lockStatus}`,
-      'ORDER_LOCKED_FOR_ITEM_UPDATES'
-    )
+      "ORDER_LOCKED_FOR_ITEM_UPDATES",
+    );
 
-    const variantIds = getUniqueVariantIds(data.items)
+    const oldItems = await prisma.orderItem.findMany({
+      where: { orderId },
+      select: {
+        productVariantId: true,
+        productName: true,
+        variantName: true,
+        quantity: true,
+      },
+    });
+
+    const variantIds = getUniqueVariantIds(data.items);
     const productVariants = await prisma.productVariant.findMany({
       where: { id: { in: variantIds }, product: { tenantId } },
       select: {
@@ -1181,38 +1386,42 @@ export const orderService = {
                 id: true,
                 name: true,
                 currentStock: true,
-              }
-            }
-          }
-        }
-      }
-    })
+              },
+            },
+          },
+        },
+      },
+    });
 
     if (productVariants.length !== variantIds.length) {
-      throw new Error('Some product variants not found or do not belong to this tenant')
+      throw new Error(
+        "Some product variants not found or do not belong to this tenant",
+      );
     }
 
-    assertIngredientStockAvailability(data.items, productVariants)
+    assertIngredientStockAvailability(data.items, productVariants);
 
     const { subtotal, taxAmount, serviceCharge } = calculateTotalsFromVariants(
       data.items,
       productVariants,
       tenantSettings,
-      order.deliveryCharge ?? 0
-    )
+      order.deliveryCharge ?? 0,
+    );
     const pricing = calculateOrderPricing({
       subtotal,
       taxAmount,
       serviceCharge,
       deliveryCharge: order.deliveryCharge ?? 0,
-      discount: order.discount ?? 0
-    })
+      discount: order.discount ?? 0,
+    });
 
-    await prisma.orderItem.deleteMany({ where: { orderId } })
+    await prisma.orderItem.deleteMany({ where: { orderId } });
 
-    const wasPrepaid = order.paymentStatus === 'PAID' && order.status !== 'COMPLETED'
-    const totalChanged = amountToCents(pricing.total) !== amountToCents(order.total)
-    const revertPayment = wasPrepaid && totalChanged
+    const wasPrepaid =
+      order.paymentStatus === "PAID" && order.status !== "COMPLETED";
+    const totalChanged =
+      amountToCents(pricing.total) !== amountToCents(order.total);
+    const revertPayment = wasPrepaid && totalChanged;
 
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
@@ -1221,10 +1430,12 @@ export const orderService = {
         taxAmount,
         serviceCharge,
         total: pricing.total,
-        ...(revertPayment && { paymentStatus: 'PENDING' }),
+        ...(revertPayment && { paymentStatus: "PENDING" }),
         items: {
-          create: data.items.map(item => {
-            const pv = productVariants.find(v => v.id === item.productVariantId)!
+          create: data.items.map((item) => {
+            const pv = productVariants.find(
+              (v) => v.id === item.productVariantId,
+            )!;
             return {
               productVariantId: item.productVariantId,
               productName: pv.product.name,
@@ -1232,23 +1443,29 @@ export const orderService = {
               quantity: item.quantity,
               unitPrice: pv.price,
               total: pv.price * item.quantity,
-              notes: item.notes
-            }
-          })
-        }
+              notes: item.notes,
+            };
+          }),
+        },
       },
-      include: orderInclude
-    })
+      include: orderInclude,
+    });
 
-    return toOrder(updatedOrder)
+    const itemChanges = computeItemChanges(
+      oldItems,
+      data.items,
+      productVariants,
+    );
+
+    return { order: toOrder(updatedOrder), changes: { items: itemChanges } };
   },
 
   async updateOrderMetadata(
     orderId: string,
     data: UpdateOrderMetadataInput,
     tenantId: string,
-    sessionId: string
-  ) {
+    sessionId: string,
+  ): Promise<{ order: Order; changes: OrderChanges }> {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
       select: {
@@ -1262,44 +1479,51 @@ export const orderService = {
         customerName: true,
         customerPhone: true,
         customerAddress: true,
-        deliveryCharge: true
-      }
-    })
+        deliveryCharge: true,
+      },
+    });
 
     if (!order) {
-      throw new Error('Order not found')
+      throw new Error("Order not found");
     }
-    assertOrderBelongsToOpenSession(order, sessionId)
+    assertOrderBelongsToOpenSession(order, sessionId);
 
-    const workflowConfig = await workflowService.getWorkflowConfig(tenantId)
+    const workflowConfig = await workflowService.getWorkflowConfig(tenantId);
 
     assertOrderCanBeChanged(
       order.status as OrderStatus,
       workflowConfig.statuses,
       workflowConfig.lockStatus,
       `Cannot update order info once the order reaches ${workflowConfig.lockStatus}`,
-      'ORDER_LOCKED_FOR_METADATA_UPDATES'
-    )
+      "ORDER_LOCKED_FOR_METADATA_UPDATES",
+    );
 
-    const customerName = data.customerName !== undefined
-      ? normalizeOptionalTextValue(data.customerName)
-      : order.customerName ?? null
-    const customerPhone = data.customerPhone !== undefined
-      ? normalizeOptionalTextValue(data.customerPhone)
-      : order.customerPhone ?? null
-    const customerAddress = data.customerAddress !== undefined
-      ? normalizeOptionalTextValue(data.customerAddress)
-      : order.customerAddress ?? null
-    const deliveryCharge = resolveDeliveryChargePayload(order.type as OrderType, data, {
-      fallbackDeliveryCharge: order.deliveryCharge ?? 0
-    })
+    const customerName =
+      data.customerName !== undefined
+        ? normalizeOptionalTextValue(data.customerName)
+        : (order.customerName ?? null);
+    const customerPhone =
+      data.customerPhone !== undefined
+        ? normalizeOptionalTextValue(data.customerPhone)
+        : (order.customerPhone ?? null);
+    const customerAddress =
+      data.customerAddress !== undefined
+        ? normalizeOptionalTextValue(data.customerAddress)
+        : (order.customerAddress ?? null);
+    const deliveryCharge = resolveDeliveryChargePayload(
+      order.type as OrderType,
+      data,
+      {
+        fallbackDeliveryCharge: order.deliveryCharge ?? 0,
+      },
+    );
 
-    if (order.type === 'DELIVERY' && !customerPhone) {
+    if (order.type === "DELIVERY" && !customerPhone) {
       throw new AppError(
-        'INVALID_ORDER_METADATA',
-        'Customer phone is required for delivery orders',
-        400
-      )
+        "INVALID_ORDER_METADATA",
+        "Customer phone is required for delivery orders",
+        400,
+      );
     }
 
     const pricing = calculateOrderPricing({
@@ -1307,8 +1531,8 @@ export const orderService = {
       taxAmount: order.taxAmount,
       serviceCharge: order.serviceCharge,
       deliveryCharge,
-      discount: order.discount ?? 0
-    })
+      discount: order.discount ?? 0,
+    });
 
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
@@ -1317,45 +1541,83 @@ export const orderService = {
         customerPhone,
         customerAddress,
         deliveryCharge,
-        total: pricing.total
+        total: pricing.total,
       },
-      include: orderInclude
-    })
+      include: orderInclude,
+    });
 
-    return toOrder(updatedOrder)
+    const fieldChanges = computeFieldChanges([
+      {
+        field: "Customer name",
+        oldValue: order.customerName,
+        newValue: customerName,
+      },
+      {
+        field: "Phone",
+        oldValue: order.customerPhone,
+        newValue: customerPhone,
+      },
+      {
+        field: "Address",
+        oldValue: order.customerAddress,
+        newValue: customerAddress,
+      },
+      {
+        field: "Delivery charge",
+        oldValue: String(order.deliveryCharge ?? 0),
+        newValue: String(deliveryCharge),
+      },
+    ]);
+
+    return { order: toOrder(updatedOrder), changes: { fields: fieldChanges } };
   },
 
   async updateResponsibleUser(
     orderId: string,
     data: UpdateOrderResponsibleUserInput,
     tenantId: string,
-    sessionId: string
-  ) {
+    sessionId: string,
+  ): Promise<{ order: Order; changes: OrderChanges }> {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
       select: {
         status: true,
-        sessionId: true
-      }
-    })
+        sessionId: true,
+        responsibleUser: {
+          select: { name: true },
+        },
+      },
+    });
 
     if (!order) {
-      throw new Error('Order not found')
+      throw new Error("Order not found");
     }
-    assertOrderBelongsToOpenSession(order, sessionId)
-    assertOrderResponsibilityCanBeChanged(order.status as OrderStatus)
+    assertOrderBelongsToOpenSession(order, sessionId);
+    assertOrderResponsibilityCanBeChanged(order.status as OrderStatus);
 
-    await getAssignableResponsibleUser(prisma, data.responsibleUserId, tenantId)
+    const newUser = await getAssignableResponsibleUser(
+      prisma,
+      data.responsibleUserId,
+      tenantId,
+    );
 
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
-        responsibleUserId: data.responsibleUserId
+        responsibleUserId: data.responsibleUserId,
       },
-      include: orderInclude
-    })
+      include: orderInclude,
+    });
 
-    return toOrder(updatedOrder)
+    const fieldChanges = computeFieldChanges([
+      {
+        field: "Responsible staff",
+        oldValue: order.responsibleUser?.name,
+        newValue: newUser.name,
+      },
+    ]);
+
+    return { order: toOrder(updatedOrder), changes: { fields: fieldChanges } };
   },
 
   async processPayment(
@@ -1363,7 +1625,7 @@ export const orderService = {
     data: ProcessPaymentInput,
     tenantId: string,
     sessionId: string,
-    userId: string
+    userId: string,
   ) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
@@ -1374,47 +1636,58 @@ export const orderService = {
         subtotal: true,
         taxAmount: true,
         serviceCharge: true,
-        deliveryCharge: true
-      }
-    })
+        deliveryCharge: true,
+      },
+    });
 
     if (!order) {
-      throw new Error('Order not found')
+      throw new Error("Order not found");
     }
-    assertOrderBelongsToOpenSession(order, sessionId)
+    assertOrderBelongsToOpenSession(order, sessionId);
 
-    const deliveryCharge = resolveDeliveryChargePayload(order.type as OrderType, data, {
-      fallbackDeliveryCharge: order.deliveryCharge ?? 0
-    })
+    const deliveryCharge = resolveDeliveryChargePayload(
+      order.type as OrderType,
+      data,
+      {
+        fallbackDeliveryCharge: order.deliveryCharge ?? 0,
+      },
+    );
     const pricingBeforeDiscount = calculateOrderPricing({
       subtotal: order.subtotal,
       taxAmount: order.taxAmount,
       serviceCharge: order.serviceCharge,
-      deliveryCharge
-    })
-    const { discount, discountReason } = resolveDiscountPayload(data, pricingBeforeDiscount.preDiscountTotal)
+      deliveryCharge,
+    });
+    const { discount, discountReason } = resolveDiscountPayload(
+      data,
+      pricingBeforeDiscount.preDiscountTotal,
+    );
     const pricing = calculateOrderPricing({
       subtotal: order.subtotal,
       taxAmount: order.taxAmount,
       serviceCharge: order.serviceCharge,
       deliveryCharge,
-      discount
-    })
-    const paidAmount = data.paidAmount === undefined
-      ? undefined
-      : normalizeCurrencyAmount(data.paidAmount)
+      discount,
+    });
+    const paidAmount =
+      data.paidAmount === undefined
+        ? undefined
+        : normalizeCurrencyAmount(data.paidAmount);
 
-    if (data.paymentMethod === 'CASH') {
+    if (data.paymentMethod === "CASH") {
       if (pricing.totalCents > 0 && paidAmount === undefined) {
-        throw new Error('Paid amount is required for cash payments')
+        throw new Error("Paid amount is required for cash payments");
       }
 
-      if (paidAmount !== undefined && amountToCents(paidAmount) < pricing.totalCents) {
-        throw new Error('Paid amount is less than order total')
+      if (
+        paidAmount !== undefined &&
+        amountToCents(paidAmount) < pricing.totalCents
+      ) {
+        throw new Error("Paid amount is less than order total");
       }
     }
 
-    const isPrepay = data.prepay === true
+    const isPrepay = data.prepay === true;
 
     const updatedOrder = await prisma.$transaction(async (tx) => {
       if (!isPrepay) {
@@ -1422,27 +1695,27 @@ export const orderService = {
           where: {
             id: orderId,
             tenantId,
-            status: { not: 'COMPLETED' }
+            status: { not: "COMPLETED" },
           },
           data: {
-            status: 'COMPLETED',
-            completedAt: new Date()
-          }
-        })
+            status: "COMPLETED",
+            completedAt: new Date(),
+          },
+        });
 
         if (transitionedToCompleted.count > 0) {
           const orderItems = await tx.orderItem.findMany({
             where: { orderId },
-            select: { productVariantId: true, quantity: true }
-          })
+            select: { productVariantId: true, quantity: true },
+          });
 
           await consumeIngredientsForCompletedOrder(tx, {
             orderId,
             tenantId,
             userId,
             sessionId,
-            items: orderItems
-          })
+            items: orderItems,
+          });
         }
       }
 
@@ -1453,75 +1726,88 @@ export const orderService = {
           discount,
           discountReason,
           total: pricing.total,
-          paymentStatus: 'PAID',
+          paymentStatus: "PAID",
           paymentMethod: data.paymentMethod,
-          paidAmount
+          paidAmount,
         },
-        include: orderInclude
-      })
+        include: orderInclude,
+      });
 
       if (!isPrepay && order.tableId) {
         await tx.table.update({
           where: { id: order.tableId },
           data: {
-            status: 'AVAILABLE',
-            currentOrderId: null
-          }
-        })
+            status: "AVAILABLE",
+            currentOrderId: null,
+          },
+        });
       }
 
-      return paidOrder
-    })
+      return paidOrder;
+    });
 
-    return toOrder(updatedOrder)
+    return toOrder(updatedOrder);
   },
 
   async cancelOrder(orderId: string, tenantId: string, sessionId: string) {
     const order = await prisma.order.findFirst({
       where: { id: orderId, tenantId },
-      select: { status: true, tableId: true, sessionId: true, paymentStatus: true, paidAmount: true }
-    })
+      select: {
+        status: true,
+        tableId: true,
+        sessionId: true,
+        paymentStatus: true,
+        paidAmount: true,
+      },
+    });
 
     if (!order) {
-      throw new Error('Order not found')
+      throw new Error("Order not found");
     }
-    assertOrderBelongsToOpenSession(order, sessionId)
+    assertOrderBelongsToOpenSession(order, sessionId);
 
-    if (order.status === 'CANCELLED') {
-      throw new AppError('ORDER_ALREADY_CANCELLED', 'Order is already cancelled', 409)
+    if (order.status === "CANCELLED") {
+      throw new AppError(
+        "ORDER_ALREADY_CANCELLED",
+        "Order is already cancelled",
+        409,
+      );
     }
 
-    const workflowConfig = await workflowService.getWorkflowConfig(tenantId)
+    const workflowConfig = await workflowService.getWorkflowConfig(tenantId);
 
     assertOrderCanBeChanged(
       order.status as OrderStatus,
       workflowConfig.statuses,
       workflowConfig.lockStatus,
       `Cannot cancel order once it reaches ${workflowConfig.lockStatus}`,
-      'ORDER_LOCKED_FOR_CANCELLATION'
-    )
+      "ORDER_LOCKED_FOR_CANCELLATION",
+    );
 
-    const wasPrepaid = order.paymentStatus === 'PAID' && order.paidAmount != null && order.paidAmount > 0
+    const wasPrepaid =
+      order.paymentStatus === "PAID" &&
+      order.paidAmount != null &&
+      order.paidAmount > 0;
 
     const updatedOrder = await prisma.order.update({
       where: { id: orderId },
       data: {
-        status: 'CANCELLED',
-        ...(wasPrepaid && { paymentStatus: 'PENDING' }),
+        status: "CANCELLED",
+        ...(wasPrepaid && { paymentStatus: "PENDING" }),
       },
-      include: orderInclude
-    })
+      include: orderInclude,
+    });
 
     if (order.tableId) {
       await prisma.table.update({
         where: { id: order.tableId },
         data: {
-          status: 'AVAILABLE',
-          currentOrderId: null
-        }
-      })
+          status: "AVAILABLE",
+          currentOrderId: null,
+        },
+      });
     }
 
-    return toOrder(updatedOrder)
-  }
-}
+    return toOrder(updatedOrder);
+  },
+};

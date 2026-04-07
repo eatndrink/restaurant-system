@@ -21,7 +21,6 @@ import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
 
 import { useOrderActivityStore } from "@/lib/client/stores/order-activity.store"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
-import { usePendingAction } from "@/lib/client/hooks/use-pending-action"
 import { useOrderDetailsDrawer } from "@/lib/client/hooks/orders"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { ORDER_STATUS_NEXT_ACTIONS } from "@/lib/shared/constants/order.constants"
@@ -100,7 +99,6 @@ export function OrderDetailsDrawer({
     handleReset
   } = useOrderDetailsDrawer(orderId)
 
-  const isStatusPending = usePendingAction(order ? `order-status-${order.id}` : undefined)
 
   const canModifyOrder = canUpdateOrders && !!order && !isLockedForChanges
   const canEditMetadata = canUpdateOrders && !!order && !isFinalized
@@ -319,7 +317,7 @@ export function OrderDetailsDrawer({
                                     endContent={<ArrowRightIcon size={20} weight="bold" />}
                                     onPress={() => handleStatusChange(validNextStatuses[0])}
                                     isLoading={updateStatusMutation.isPending}
-                                    isDisabled={isStatusPending}
+                                    isDisabled={updateStatusMutation.isPending}
                                   >
                                     {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
                                   </Button>
@@ -333,7 +331,7 @@ export function OrderDetailsDrawer({
                                         radius="lg"
                                         onPress={() => handleStatusChange(status)}
                                         isLoading={updateStatusMutation.isPending}
-                                        isDisabled={isStatusPending}
+                                        isDisabled={updateStatusMutation.isPending}
                                       >
                                         {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
                                       </Button>

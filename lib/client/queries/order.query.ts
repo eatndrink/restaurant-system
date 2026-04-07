@@ -1,6 +1,5 @@
 import type {
   AssignableOrderStaff,
-  Order,
   OrderQuery,
   CreateOrderRequest,
   CreateOrderWithPaymentRequest,
@@ -16,7 +15,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '../toast'
 
 import { orderService } from '@/lib/client/services/order.service'
-import { useOptimisticMutation } from '@/lib/client/hooks/use-optimistic-mutation'
 import { TABLE_QUERY_KEYS } from '@/lib/client/queries/table.query'
 import { handleApiError } from '@/lib/client/utils/error-handler'
 import { ORDER_STATUS_LABELS } from '@/lib/shared/constants/order.constants'
@@ -104,23 +102,19 @@ export function useCreateOrderWithPayment() {
 export function useUpdateOrderStatus() {
   const queryClient = useQueryClient()
 
-  return useOptimisticMutation<Order, { id: string; data: UpdateOrderStatusRequest }, Order>({
-    mutationFn: ({ id, data }) => orderService.updateStatus(id, data),
-    queryKey: (variables) => ORDER_QUERY_KEYS.detail(variables.id),
-    optimisticUpdateFn: (variables, previousData) => ({
-      ...previousData,
-      status: variables.data.status
-    }),
-    onSuccess: (updatedOrder) => {
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateOrderStatusRequest }) =>
+      orderService.updateStatus(id, data),
+    onSuccess: (updatedOrder, variables) => {
       queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.lists() })
       queryClient.setQueryData(ORDER_QUERY_KEYS.detail(updatedOrder.id), updatedOrder)
       queryClient.invalidateQueries({ queryKey: ['business-session', 'close-preview'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      toast.success(`Order status updated to ${ORDER_STATUS_LABELS[variables.data.status]}`)
     },
-    successMessage: (_data, variables) => `Order status updated to ${ORDER_STATUS_LABELS[variables.data.status]}`,
-    errorMessage: `Failed to update order status`,
-    undoDelay: 5000,
-    generateActionId: (variables) => `order-status-${variables.id}`
+    onError: (error: any) => {
+      handleApiError(error, 'Failed to update order status')
+    },
   })
 }
 

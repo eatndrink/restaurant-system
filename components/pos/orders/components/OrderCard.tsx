@@ -2,8 +2,9 @@
 
 import type { Order, OrderStatus } from "@/lib/shared/types"
 import type { DrawerEditMode } from "./OrderDetailsDrawer"
+import type { ActivityEntry } from "@/lib/client/stores/order-activity.store"
 
-import { useState, useMemo } from "react"
+import { useMemo, useState } from "react"
 import { Card, CardHeader, CardBody, CardFooter } from "@heroui/card"
 import { Avatar } from "@heroui/avatar"
 import { Chip } from "@heroui/chip"
@@ -13,13 +14,12 @@ import { CircularProgress } from "@heroui/progress"
 import { Tooltip } from "@heroui/tooltip"
 import { Badge } from "@heroui/badge"
 import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover"
-import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon, NotePencilIcon, IdentificationCardIcon, UserSwitchIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr"
+import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon, NotePencilIcon, IdentificationCardIcon, UserSwitchIcon, ClockCounterClockwiseIcon, ChecksIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { PaymentModal } from "./PaymentModal"
 import { OrderStatusGate } from "./OrderStatusGate"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
-import { usePendingAction } from "@/lib/client/hooks/use-pending-action"
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_TYPE_LABELS, ORDER_STATUS_NEXT_ACTIONS, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_COLORS } from "@/lib/shared/constants/order.constants"
 import { isPrepaidOrder } from "@/lib/shared/types/order.types"
 import { formatOrderDate } from "@/lib/shared/utils/format-date"
@@ -39,7 +39,7 @@ interface OrderCardProps {
   onOpenDrawer: (orderId: string, editMode?: DrawerEditMode) => void
 }
 
-const EMPTY_ACTIVITIES: never[] = []
+const EMPTY_ACTIVITIES: ActivityEntry[] = []
 
 export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
@@ -49,11 +49,10 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
   const currentTenant = useAuthStore(s => s.currentTenant)
   const { data: workflowConfig } = useWorkflowConfig(true)
   const updateStatusMutation = useUpdateOrderStatus()
-  const isStatusPending = usePendingAction(`order-status-${order.id}`)
   const unseenCount = useOrderActivityStore((s) => s.unseenCounts[order.id] ?? 0)
-  const activityLog = useOrderActivityStore((s) => s.activityLog[order.id])
-  const recentActivities = useMemo(() => (activityLog ?? EMPTY_ACTIVITIES).slice(0, 3), [activityLog])
   const markSeen = useOrderActivityStore((s) => s.markSeen)
+  const activityLog = useOrderActivityStore((s) => s.activityLog)
+  const activities = activityLog[order.id] ?? EMPTY_ACTIVITIES
 
   const orderDate = formatOrderDate(order.createdAt)
   const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
@@ -112,63 +111,23 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
     onOpenDrawer(order.id)
   }
 
+  const recentActivities = activities.slice(0, 5)
+  const hasUnseen = unseenCount > 0
+
   return (
     <>
-      <Card radius="lg" shadow="sm" className="w-full relative">
-        {unseenCount > 0 && (
-          <div className="absolute top-2 right-2 z-10">
-            <Popover placement="left-start" showArrow>
-              <PopoverTrigger>
-                <button
-                  className="cursor-pointer"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Badge content={unseenCount} color="primary" size="sm">
-                    <div className="w-4 h-4" />
-                  </Badge>
-                </button>
-              </PopoverTrigger>
-              <PopoverContent>
-                <div className="px-2 py-2 min-w-[200px]">
-                  <p className="text-xs font-semibold text-default-500 mb-2">Recent activity</p>
-                  <div className="space-y-1.5">
-                    {recentActivities.map((entry) => (
-                      <div key={entry.id} className="text-xs">
-                        <span className="font-medium">{entry.actorName}</span>
-                        <span className="text-default-500"> {entry.action.replace(/_/g, ' ')}</span>
-                        {entry.detail && <span className="text-default-400"> {entry.detail}</span>}
-                        <p className="text-[10px] text-default-400">
-                          {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    className="mt-2 pt-2 border-t border-default-200 w-full text-xs text-primary font-medium text-left flex items-center gap-1"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      markSeen(order.id)
-                    }}
-                  >
-                    <CheckIcon size={12} />
-                    Mark as read
-                  </button>
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        )}
+      <Card radius="lg" shadow="sm" className={`w-full${hasUnseen ? ' ring-2 ring-primary' : ''}`}>
         <CardHeader className="flex flex-col items-start gap-2 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold">Order# {order.orderNumber}</span>
-              <span className="text-default-400 text-sm">/ {ORDER_TYPE_LABELS[order.type]}</span>
+              <span className="text-sm text-default-400">/ {ORDER_TYPE_LABELS[order.type]}</span>
             </div>
-            <span className="text-default-400 text-xs">{orderDate}</span>
+            <span className="text-xs text-default-400">{orderDate}</span>
           </div>
         </CardHeader>
 
-        <CardBody className="px-4 py-3 gap-3">
+        <CardBody className="gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <Avatar
               name={order.tableNumber || customerInitials}
@@ -183,7 +142,7 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
               <p className="text-xs text-default-500">Customer Name</p>
               <p className="text-sm font-medium">{order.customerName || "Walk-in Customer"}</p>
               {order.customerPhone && (
-                <p className="text-xs text-default-500 mt-1">
+                <p className="mt-1 text-xs text-default-500">
                   Phone: <span className="text-sm font-medium text-foreground">{order.customerPhone}</span>
                 </p>
               )}
@@ -202,7 +161,7 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between py-2 px-3 bg-warning-50 dark:bg-warning-50/30 rounded-lg">
+          <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-warning-50 dark:bg-warning-50/30">
             <div className="flex items-center gap-3">
               <CircularProgress
                 value={orderProgress}
@@ -249,13 +208,13 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
             </div>
           </div>
 
-          <div className="border border-default-200 rounded-lg overflow-hidden">
+          <div className="overflow-hidden border rounded-lg border-default-200">
             <div className="grid grid-cols-[1fr_auto_auto] gap-4 px-3 py-2 bg-default-100 text-xs font-medium text-default-600">
               <span>Items</span>
-              <span className="text-center w-12">Qty</span>
-              <span className="text-right w-20">Price</span>
+              <span className="w-12 text-center">Qty</span>
+              <span className="w-20 text-right">Price</span>
             </div>
-            <div className="max-h-32 overflow-y-auto">
+            <div className="overflow-y-auto max-h-32">
               {order.items.map((item) => (
                 <div
                   key={item.id}
@@ -263,8 +222,8 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
                 >
                   <Checkbox size="sm" radius="sm" />
                   <span className="text-sm truncate">{item.productName}{item.variantName !== 'Default' ? ` (${item.variantName})` : ''}</span>
-                  <span className="text-sm text-default-600 text-center w-12">{item.quantity}</span>
-                  <span className="text-sm font-medium text-right w-20">$ {item.price.toFixed(2)}</span>
+                  <span className="w-12 text-sm text-center text-default-600">{item.quantity}</span>
+                  <span className="w-20 text-sm font-medium text-right">$ {item.price.toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -277,7 +236,7 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
           </div>
         </CardBody>
 
-        <CardFooter className="px-4 pb-4 pt-0">
+        <CardFooter className="px-4 pt-0 pb-4">
           <div className="flex items-center justify-between w-full">
             {/* Left: informational actions */}
             <div className="flex items-center gap-1">
@@ -367,6 +326,76 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
                   </Button>
                 </Tooltip>
               )}
+
+              <Popover placement="top" showArrow radius="lg" shadow="lg" offset={10}>
+                <PopoverTrigger>
+                  <Button
+                    isIconOnly
+                    variant={hasUnseen ? "flat" : "light"}
+                    color={hasUnseen ? "primary" : "default"}
+                    radius="lg"
+                    size="sm"
+                  >
+                    <Badge content={unseenCount} color="primary" size="sm" shape="circle" isInvisible={!hasUnseen}>
+                      <ClockCounterClockwiseIcon size={18} />
+                    </Badge>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72">
+                  <div className="px-1 py-2 w-full">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-sm font-semibold">Recent Activity</p>
+                      {hasUnseen && (
+                        <Button
+                          size="sm"
+                          variant="light"
+                          radius="lg"
+                          onPress={() => markSeen(order.id)}
+                          startContent={<ChecksIcon size={14} />}
+                        >
+                          Mark as Read
+                        </Button>
+                      )}
+                    </div>
+                    {recentActivities.length === 0 ? (
+                      <p className="py-3 text-xs text-center text-default-400">No activity recorded yet</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {recentActivities.map((entry) => (
+                          <div key={entry.id} className="flex gap-2">
+                            <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs leading-snug">
+                                <span className="font-medium">{entry.actorName}</span>
+                                {' '}
+                                <span className="text-default-500">{entry.action.replace(/_/g, ' ')}</span>
+                                {entry.detail && <span className="text-default-400"> {entry.detail}</span>}
+                              </p>
+                              <p className="text-[10px] text-default-400">
+                                {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {activities.length > 0 && (
+                      <Button
+                        size="sm"
+                        variant="light"
+                        radius="lg"
+                        className="w-full mt-2"
+                        onPress={() => {
+                          markSeen(order.id)
+                          onOpenDrawer(order.id)
+                        }}
+                      >
+                        View All Activity
+                      </Button>
+                    )}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
 
             {/* Right: primary actions */}
@@ -381,7 +410,7 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
                     size="sm"
                     onPress={() => handleAdvanceStatus(forwardTransitions[0] as OrderStatus)}
                     isLoading={updateStatusMutation.isPending}
-                    isDisabled={isStatusPending}
+                    isDisabled={updateStatusMutation.isPending}
                   >
                     <ArrowRightIcon size={18} weight="bold" />
                   </Button>
@@ -399,7 +428,7 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
                       size="sm"
                       onPress={() => handleAdvanceStatus(status as OrderStatus)}
                       isLoading={updateStatusMutation.isPending}
-                      isDisabled={isStatusPending}
+                      isDisabled={updateStatusMutation.isPending}
                     >
                       <ArrowRightIcon size={18} weight="bold" />
                     </Button>
