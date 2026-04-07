@@ -1,6 +1,7 @@
 "use client"
 
 import type { Order, OrderStatus } from "@/lib/shared/types"
+import type { DrawerEditMode } from "./OrderDetailsDrawer"
 
 import { useState, useMemo } from "react"
 import { Card, CardHeader, CardBody, CardFooter } from "@heroui/card"
@@ -10,9 +11,10 @@ import { Button } from "@heroui/button"
 import { Checkbox } from "@heroui/checkbox"
 import { CircularProgress } from "@heroui/progress"
 import { Tooltip } from "@heroui/tooltip"
-import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon, NotePencilIcon, IdentificationCardIcon, UserSwitchIcon } from "@phosphor-icons/react/dist/ssr"
+import { Badge } from "@heroui/badge"
+import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover"
+import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon, NotePencilIcon, IdentificationCardIcon, UserSwitchIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr"
 
-import { OrderDetailsDrawer, type DrawerEditMode } from "./OrderDetailsDrawer"
 import { PaymentModal } from "./PaymentModal"
 import { OrderStatusGate } from "./OrderStatusGate"
 
@@ -34,11 +36,12 @@ import { DEFAULT_ORDER_LOCK_STATUS, WORKFLOW_TEMPLATES } from "@/lib/shared/cons
 
 interface OrderCardProps {
   order: Order
+  onOpenDrawer: (orderId: string, editMode?: DrawerEditMode) => void
 }
 
-export function OrderCard({ order }: OrderCardProps) {
-  const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false)
-  const [drawerEditMode, setDrawerEditMode] = useState<DrawerEditMode>(null)
+const EMPTY_ACTIVITIES: never[] = []
+
+export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const { hasPermission } = usePermissions()
   const { printContent } = usePrintFrame()
@@ -47,7 +50,9 @@ export function OrderCard({ order }: OrderCardProps) {
   const { data: workflowConfig } = useWorkflowConfig(true)
   const updateStatusMutation = useUpdateOrderStatus()
   const isStatusPending = usePendingAction(`order-status-${order.id}`)
-  const unseenChange = useOrderActivityStore((s) => s.getUnseenChange(order.id))
+  const unseenCount = useOrderActivityStore((s) => s.unseenCounts[order.id] ?? 0)
+  const activityLog = useOrderActivityStore((s) => s.activityLog[order.id])
+  const recentActivities = useMemo(() => (activityLog ?? EMPTY_ACTIVITIES).slice(0, 3), [activityLog])
   const markSeen = useOrderActivityStore((s) => s.markSeen)
 
   const orderDate = formatOrderDate(order.createdAt)
@@ -102,33 +107,56 @@ export function OrderCard({ order }: OrderCardProps) {
     })
   }
 
-  const handleOpenDrawerWithEdit = (mode: DrawerEditMode) => {
-    setDrawerEditMode(mode)
-    setDetailsDrawerOpen(true)
-  }
-
-  const handleDrawerOpenChange = (open: boolean) => {
-    setDetailsDrawerOpen(open)
-    if (!open) setDrawerEditMode(null)
-  }
-
   const handleViewOrder = () => {
     markSeen(order.id)
-    setDetailsDrawerOpen(true)
+    onOpenDrawer(order.id)
   }
 
   return (
     <>
       <Card radius="lg" shadow="sm" className="w-full relative">
-        {unseenChange && (
-          <Tooltip content={`${unseenChange.actorName} — ${unseenChange.action.replace('_', ' ')}`}>
-            <div className="absolute top-2 right-2 z-10">
-              <span className="flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary" />
-              </span>
-            </div>
-          </Tooltip>
+        {unseenCount > 0 && (
+          <div className="absolute top-2 right-2 z-10">
+            <Popover placement="left-start" showArrow>
+              <PopoverTrigger>
+                <button
+                  className="cursor-pointer"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Badge content={unseenCount} color="primary" size="sm">
+                    <div className="w-4 h-4" />
+                  </Badge>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent>
+                <div className="px-2 py-2 min-w-[200px]">
+                  <p className="text-xs font-semibold text-default-500 mb-2">Recent activity</p>
+                  <div className="space-y-1.5">
+                    {recentActivities.map((entry) => (
+                      <div key={entry.id} className="text-xs">
+                        <span className="font-medium">{entry.actorName}</span>
+                        <span className="text-default-500"> {entry.action.replace(/_/g, ' ')}</span>
+                        {entry.detail && <span className="text-default-400"> {entry.detail}</span>}
+                        <p className="text-[10px] text-default-400">
+                          {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    className="mt-2 pt-2 border-t border-default-200 w-full text-xs text-primary font-medium text-left flex items-center gap-1"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      markSeen(order.id)
+                    }}
+                  >
+                    <CheckIcon size={12} />
+                    Mark as read
+                  </button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
         )}
         <CardHeader className="flex flex-col items-start gap-2 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between w-full">
@@ -305,7 +333,7 @@ export function OrderCard({ order }: OrderCardProps) {
                     variant="light"
                     radius="lg"
                     size="sm"
-                    onPress={() => handleOpenDrawerWithEdit("items")}
+                    onPress={() => onOpenDrawer(order.id, "items")}
                   >
                     <NotePencilIcon size={18} />
                   </Button>
@@ -319,7 +347,7 @@ export function OrderCard({ order }: OrderCardProps) {
                     variant="light"
                     radius="lg"
                     size="sm"
-                    onPress={() => handleOpenDrawerWithEdit("metadata")}
+                    onPress={() => onOpenDrawer(order.id, "metadata")}
                   >
                     <IdentificationCardIcon size={18} />
                   </Button>
@@ -333,7 +361,7 @@ export function OrderCard({ order }: OrderCardProps) {
                     variant="light"
                     radius="lg"
                     size="sm"
-                    onPress={() => handleOpenDrawerWithEdit("responsibleStaff")}
+                    onPress={() => onOpenDrawer(order.id, "responsibleStaff")}
                   >
                     <UserSwitchIcon size={18} />
                   </Button>
@@ -403,13 +431,6 @@ export function OrderCard({ order }: OrderCardProps) {
           </div>
         </CardFooter>
       </Card>
-
-      <OrderDetailsDrawer
-        isOpen={detailsDrawerOpen}
-        orderId={order.id}
-        onOpenChange={handleDrawerOpenChange}
-        initialEditMode={drawerEditMode}
-      />
 
       <PaymentModal
         isOpen={paymentModalOpen}

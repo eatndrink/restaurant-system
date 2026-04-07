@@ -8,6 +8,7 @@
         "@heroui/alert": "^2.2.29",
         "@heroui/autocomplete": "^2.3.32",
         "@heroui/avatar": "^2.2.19",
+        "@heroui/badge": "^2.2.18",
         "@heroui/breadcrumbs": "^2.2.24",
         "@heroui/button": "2.2.23",
         "@heroui/card": "^2.2.23",
@@ -217,6 +218,8 @@
     "@heroui/autocomplete": ["@heroui/autocomplete@2.3.32", "", { "dependencies": { "@heroui/aria-utils": "2.2.27", "@heroui/button": "2.2.30", "@heroui/form": "2.1.30", "@heroui/input": "2.4.31", "@heroui/listbox": "2.3.29", "@heroui/popover": "2.3.30", "@heroui/react-utils": "2.1.14", "@heroui/scroll-shadow": "2.3.19", "@heroui/shared-icons": "2.1.10", "@heroui/shared-utils": "2.1.12", "@heroui/use-safe-layout-effect": "2.1.8", "@react-aria/combobox": "3.14.1", "@react-aria/i18n": "3.12.14", "@react-stately/combobox": "3.12.1", "@react-types/combobox": "3.13.10", "@react-types/shared": "3.32.1" }, "peerDependencies": { "@heroui/system": ">=2.4.18", "@heroui/theme": ">=2.4.24", "framer-motion": ">=11.5.6 || >=12.0.0-alpha.1", "react": ">=18 || >=19.0.0-rc.0", "react-dom": ">=18 || >=19.0.0-rc.0" } }, "sha512-S9K79trOMBkaCCSJNmKC/69YCMQOQumtJ68P4IhC8XcRntf4s4TUGmDrFGX/J9MoaM2V4nTA2BS/yMXdAEXyBg=="],
 
     "@heroui/avatar": ["@heroui/avatar@2.2.19", "", { "dependencies": { "@heroui/react-utils": "2.1.12", "@heroui/shared-utils": "2.1.10", "@heroui/use-image": "2.1.11", "@react-aria/focus": "3.20.5", "@react-aria/interactions": "3.25.3" }, "peerDependencies": { "@heroui/system": ">=2.4.18", "@heroui/theme": ">=2.4.17", "react": ">=18 || >=19.0.0-rc.0", "react-dom": ">=18 || >=19.0.0-rc.0" } }, "sha512-hnyF0mMYZgUr/vLSsNjFB9POFa3JZfIK54oYe0qxDZNzNhXNm5S5e8hhSF2QlZyUiiUPNGxAyPWaGyO92kaWnA=="],
+
+    "@heroui/badge": ["@heroui/badge@2.2.18", "", { "dependencies": { "@heroui/react-utils": "2.1.14", "@heroui/shared-utils": "2.1.12" }, "peerDependencies": { "@heroui/system": ">=2.4.18", "@heroui/theme": ">=2.4.23", "react": ">=18 || >=19.0.0-rc.0", "react-dom": ">=18 || >=19.0.0-rc.0" } }, "sha512-OfGove8YJ9oDrdugzq05FC15ZKD5nzqe+thPZ+1SY1LZorJQjZvqSD9QnoEH1nG7fu2IdH6pYJy3sZ/b6Vj5Kg=="],
 
     "@heroui/breadcrumbs": ["@heroui/breadcrumbs@2.2.24", "", { "dependencies": { "@heroui/react-utils": "2.1.14", "@heroui/shared-icons": "2.1.10", "@heroui/shared-utils": "2.1.12", "@react-aria/breadcrumbs": "3.5.30", "@react-aria/focus": "3.21.3", "@react-types/breadcrumbs": "3.7.17" }, "peerDependencies": { "@heroui/system": ">=2.4.18", "@heroui/theme": ">=2.4.24", "react": ">=18 || >=19.0.0-rc.0", "react-dom": ">=18 || >=19.0.0-rc.0" } }, "sha512-O4M+FrqmAyBB0kfUjBN8PyuVfMMuMRg8B6dl7U+DxFyzfc3TmgtI9t2rIrnnNKj/EA3s/FEv9iaPcb02W6Fp5A=="],
 

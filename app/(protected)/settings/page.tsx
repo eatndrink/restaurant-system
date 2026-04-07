@@ -105,7 +105,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-default-200 bg-default-50/50 p-4 text-sm text-default-600 dark:bg-default-100/10">
+              <div className="p-4 text-sm border rounded-2xl border-default-200 bg-default-50/50 text-default-600 dark:bg-default-100/10">
                 POS staff use a 6-digit PIN here. Super admin credentials are managed separately so account security stays consistent across outlets.
               </div>
 
@@ -124,7 +124,7 @@ export default function SettingsPage() {
           <Card radius="lg" shadow="sm">
             <CardBody className="gap-5 p-6">
               <div className="flex items-start gap-3">
-                <div className="rounded-2xl bg-success/10 p-3 text-success">
+                <div className="p-3 rounded-2xl bg-success/10 text-success">
                   <ShieldIcon size={22} weight="duotone" />
                 </div>
                 <div>
@@ -135,22 +135,22 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-2xl border border-default-200 p-4">
+              <div className="p-4 space-y-3 border rounded-2xl border-default-200">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Admin</p>
+                  <p className="text-xs font-semibold tracking-wide uppercase text-default-500">Admin</p>
                   <p className="mt-1 font-medium">{user?.name || "Current user"}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Role</p>
+                  <p className="text-xs font-semibold tracking-wide uppercase text-default-500">Role</p>
                   <p className="mt-1 font-medium">{roleName}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Outlet Context</p>
+                  <p className="text-xs font-semibold tracking-wide uppercase text-default-500">Outlet Context</p>
                   <p className="mt-1 font-medium">{outletName}</p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-default-700 dark:text-default-500">
+              <div className="p-4 text-sm border rounded-2xl border-warning/30 bg-warning/10 text-default-700 dark:text-default-500">
                 Staff PIN management remains available only for employee POS accounts.
               </div>
             </CardBody>
@@ -164,7 +164,7 @@ export default function SettingsPage() {
     <div className="space-y-4">
       <PageHeader
         icon={<KeyIcon size={32} weight="duotone" className="text-foreground" />}
-        title="PIN Settings"
+        title="Settings"
       />
 
       <Tabs
@@ -276,7 +276,7 @@ export default function SettingsPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-default-200 bg-default-50/50 p-4 text-sm text-default-600 dark:bg-default-100/10">
+                  <div className="p-4 text-sm border rounded-2xl border-default-200 bg-default-50/50 text-default-600 dark:bg-default-100/10">
                     Email-based verification will be added later. For now, the current PIN is required before any change is saved.
                   </div>
 
@@ -297,7 +297,7 @@ export default function SettingsPage() {
             <Card radius="lg" shadow="sm">
               <CardBody className="gap-5 p-6">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-2xl bg-success/10 p-3 text-success">
+                  <div className="p-3 rounded-2xl bg-success/10 text-success">
                     <ShieldIcon size={22} weight="duotone" />
                   </div>
                   <div>
@@ -308,22 +308,22 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3 rounded-2xl border border-default-200 p-4">
+                <div className="p-4 space-y-3 border rounded-2xl border-default-200">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Employee</p>
+                    <p className="text-xs font-semibold tracking-wide uppercase text-default-500">Employee</p>
                     <p className="mt-1 font-medium">{user?.name || "Current user"}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Role</p>
+                    <p className="text-xs font-semibold tracking-wide uppercase text-default-500">Role</p>
                     <p className="mt-1 font-medium">{roleName}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-default-500">Outlet</p>
+                    <p className="text-xs font-semibold tracking-wide uppercase text-default-500">Outlet</p>
                     <p className="mt-1 font-medium">{outletName}</p>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-default-700 dark:text-default-500">
+                <div className="p-4 text-sm border rounded-2xl border-warning/30 bg-warning/10 text-default-700 dark:text-default-500">
                   After the change, use the new PIN the next time you log into the POS terminal.
                 </div>
               </CardBody>
@@ -355,7 +355,7 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-2xl border border-default-200 p-4">
+                <div className="flex items-center justify-between p-4 border rounded-2xl border-default-200">
                   <div className="flex items-center gap-3">
                     <div className="rounded-2xl bg-primary/10 p-2.5 text-primary">
                       <SpeakerHighIcon size={20} weight="duotone" />
@@ -395,7 +395,7 @@ export default function SettingsPage() {
             <Card radius="lg" shadow="sm">
               <CardBody className="gap-5 p-6">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-2xl bg-primary/10 p-3 text-primary">
+                  <div className="p-3 rounded-2xl bg-primary/10 text-primary">
                     <BellIcon size={22} weight="duotone" />
                   </div>
                   <div>
@@ -406,9 +406,9 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3 rounded-2xl border border-default-200 p-4 text-sm text-default-600">
+                <div className="p-4 space-y-3 text-sm border rounded-2xl border-default-200 text-default-600">
                   <p>When enabled, you will hear a sound when:</p>
-                  <ul className="list-disc pl-4 space-y-1">
+                  <ul className="pl-4 space-y-1 list-disc">
                     <li>A new order is created by another user</li>
                     <li>An order status is changed</li>
                     <li>A payment is processed</li>
@@ -416,7 +416,7 @@ export default function SettingsPage() {
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-default-200 bg-default-50/50 p-4 text-sm text-default-600 dark:bg-default-100/10">
+                <div className="p-4 text-sm border rounded-2xl border-default-200 bg-default-50/50 text-default-600 dark:bg-default-100/10">
                   You will also see a toast message with the details of each change, regardless of sound settings.
                 </div>
               </CardBody>

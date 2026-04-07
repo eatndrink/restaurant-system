@@ -5,7 +5,9 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerBody, DrawerFooter } from "@
 import { Button } from "@heroui/button"
 import { Spinner } from "@heroui/spinner"
 import { Tooltip } from "@heroui/tooltip"
-import { XIcon, ArrowRightIcon, PencilSimpleIcon, CopyIcon, CheckIcon, PrinterIcon, CookingPotIcon, CreditCardIcon } from "@phosphor-icons/react/dist/ssr"
+import { Tabs, Tab } from "@heroui/tabs"
+import { Badge } from "@heroui/badge"
+import { XIcon, ArrowRightIcon, PencilSimpleIcon, CopyIcon, CheckIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ClockCounterClockwiseIcon, ListBulletsIcon, ChecksIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
@@ -17,6 +19,7 @@ import { OrderStatusGate } from "./OrderStatusGate"
 import { PaymentModal } from "./PaymentModal"
 import { MenuSelectionStep } from "./create/steps/MenuSelectionStep"
 
+import { useOrderActivityStore } from "@/lib/client/stores/order-activity.store"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { usePendingAction } from "@/lib/client/hooks/use-pending-action"
 import { useOrderDetailsDrawer } from "@/lib/client/hooks/orders"
@@ -31,6 +34,8 @@ import { ModificationKotTicket } from "@/components/pos/receipts/ModificationKot
 import { buildBillReceiptData, buildKotData, buildModificationKotData } from "@/lib/client/utils/receipt.builder"
 
 export type DrawerEditMode = "items" | "metadata" | "responsibleStaff" | null
+
+const EMPTY_ACTIVITIES: never[] = []
 
 interface OrderDetailsDrawerProps {
   isOpen: boolean
@@ -48,6 +53,11 @@ export function OrderDetailsDrawer({
   const bodyRef = useRef<HTMLDivElement>(null)
   const [isPhoneCopied, setIsPhoneCopied] = useState(false)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
+  const [drawerTab, setDrawerTab] = useState<string>("details")
+  const activityLog = useOrderActivityStore((s) => s.activityLog[orderId ?? ''])
+  const activities = activityLog ?? EMPTY_ACTIVITIES
+  const unseenCount = useOrderActivityStore((s) => s.unseenCounts[orderId ?? ''] ?? 0)
+  const markSeen = useOrderActivityStore((s) => s.markSeen)
   const { hasPermission } = usePermissions()
   const { printContent } = usePrintFrame()
   const tenantSettings = useAuthStore(s => s.tenantSettings)
@@ -142,7 +152,16 @@ export function OrderDetailsDrawer({
     if (!open) {
       setIsPhoneCopied(false)
       setPaymentModalOpen(false)
+      setDrawerTab("details")
       handleReset()
+    }
+  }
+
+  const handleTabChange = (key: React.Key) => {
+    const tab = key.toString()
+    setDrawerTab(tab)
+    if (tab === "activity" && orderId) {
+      markSeen(orderId)
     }
   }
 
@@ -249,116 +268,204 @@ export function OrderDetailsDrawer({
 
                   {order && !isAddingItems && !isEditingMetadata && !isEditingResponsibleStaff && (
                     <div className="max-w-6xl px-6 py-6 mx-auto space-y-6">
-                      {/* Status Tabs + Action Button */}
-                      <div className="space-y-4">
-                        <OrderStatusTabs
-                          currentStatus={order.status}
-                          workflowStatuses={workflowStatuses}
+                      <Tabs
+                        selectedKey={drawerTab}
+                        onSelectionChange={handleTabChange}
+                        variant="underlined"
+                        color="primary"
+                        size="sm"
+                      >
+                        <Tab
+                          key="details"
+                          title={
+                            <div className="flex items-center gap-2">
+                              <ListBulletsIcon size={16} />
+                              <span>Details</span>
+                            </div>
+                          }
                         />
+                        <Tab
+                          key="activity"
+                          title={
+                            <div className="flex items-center gap-2">
+                              <ClockCounterClockwiseIcon size={16} />
+                              <span>Activity</span>
+                              {unseenCount > 0 && (
+                                <Badge content={unseenCount} color="primary" size="sm">
+                                  <div className="w-1" />
+                                </Badge>
+                              )}
+                            </div>
+                          }
+                        />
+                      </Tabs>
 
-                        {/* Status Action Button */}
-                        {canUpdateOrders && validNextStatuses.length > 0 && (
-                          <div className="flex justify-center">
-                            {validNextStatuses.length === 1 ? (
-                              <Button
-                                color="primary"
-                                radius="lg"
-                                endContent={<ArrowRightIcon size={20} weight="bold" />}
-                                onPress={() => handleStatusChange(validNextStatuses[0])}
-                                isLoading={updateStatusMutation.isPending}
-                                isDisabled={isStatusPending}
-                              >
-                                {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
-                              </Button>
-                            ) : (
-                              <div className="flex gap-2">
-                                {validNextStatuses.map((status) => (
+                      {drawerTab === "details" && (
+                        <>
+                          {/* Status Tabs + Action Button */}
+                          <div className="space-y-4">
+                            <OrderStatusTabs
+                              currentStatus={order.status}
+                              workflowStatuses={workflowStatuses}
+                            />
+
+                            {/* Status Action Button */}
+                            {canUpdateOrders && validNextStatuses.length > 0 && (
+                              <div className="flex justify-center">
+                                {validNextStatuses.length === 1 ? (
                                   <Button
-                                    key={status}
                                     color="primary"
-                                    variant="flat"
                                     radius="lg"
-                                    onPress={() => handleStatusChange(status)}
+                                    endContent={<ArrowRightIcon size={20} weight="bold" />}
+                                    onPress={() => handleStatusChange(validNextStatuses[0])}
                                     isLoading={updateStatusMutation.isPending}
                                     isDisabled={isStatusPending}
                                   >
-                                    {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
+                                    {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
                                   </Button>
-                                ))}
+                                ) : (
+                                  <div className="flex gap-2">
+                                    {validNextStatuses.map((status) => (
+                                      <Button
+                                        key={status}
+                                        color="primary"
+                                        variant="flat"
+                                        radius="lg"
+                                        onPress={() => handleStatusChange(status)}
+                                        isLoading={updateStatusMutation.isPending}
+                                        isDisabled={isStatusPending}
+                                      >
+                                        {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>
-                        )}
-                      </div>
 
-                      {/* Quick Actions Toolbar */}
-                      <div className="flex items-center justify-center gap-2">
-                        {canReadOrders && (
-                          <Tooltip content="Print Bill">
-                            <Button
-                              isIconOnly
-                              variant="flat"
-                              radius="lg"
-                              size="sm"
-                              onPress={handlePrintBill}
-                            >
-                              <PrinterIcon size={18} />
-                            </Button>
-                          </Tooltip>
-                        )}
+                          {/* Quick Actions Toolbar */}
+                          <div className="flex items-center justify-center gap-2">
+                            {canReadOrders && (
+                              <Tooltip content="Print Bill">
+                                <Button
+                                  isIconOnly
+                                  variant="flat"
+                                  radius="lg"
+                                  size="sm"
+                                  onPress={handlePrintBill}
+                                >
+                                  <PrinterIcon size={18} />
+                                </Button>
+                              </Tooltip>
+                            )}
 
-                        {canUpdateOrders && (
-                          <OrderStatusGate
-                            status={order.status}
-                            allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
-                          >
-                            <Tooltip content="Print KOT">
-                              <Button
-                                isIconOnly
-                                variant="flat"
-                                radius="lg"
-                                size="sm"
-                                onPress={handlePrintKot}
+                            {canUpdateOrders && (
+                              <OrderStatusGate
+                                status={order.status}
+                                allowedStatuses={["CONFIRMED", "PREPARING", "READY", "SERVED", "COMPLETED"]}
                               >
-                                <CookingPotIcon size={18} />
-                              </Button>
-                            </Tooltip>
-                          </OrderStatusGate>
-                        )}
+                                <Tooltip content="Print KOT">
+                                  <Button
+                                    isIconOnly
+                                    variant="flat"
+                                    radius="lg"
+                                    size="sm"
+                                    onPress={handlePrintKot}
+                                  >
+                                    <CookingPotIcon size={18} />
+                                  </Button>
+                                </Tooltip>
+                              </OrderStatusGate>
+                            )}
 
-                        {canUpdateOrders && (
-                          <OrderStatusGate
-                            status={order.status}
-                            paymentStatus={order.paymentStatus}
-                            onlyWhenUnpaid
-                          >
-                            <Tooltip content="Pay Bills">
-                              <Button
-                                isIconOnly
-                                variant="flat"
-                                color="success"
-                                radius="lg"
-                                size="sm"
-                                onPress={() => setPaymentModalOpen(true)}
+                            {canUpdateOrders && (
+                              <OrderStatusGate
+                                status={order.status}
+                                paymentStatus={order.paymentStatus}
+                                onlyWhenUnpaid
                               >
-                                <CreditCardIcon size={18} weight="bold" />
-                              </Button>
-                            </Tooltip>
-                          </OrderStatusGate>
-                        )}
-                      </div>
+                                <Tooltip content="Pay Bills">
+                                  <Button
+                                    isIconOnly
+                                    variant="flat"
+                                    color="success"
+                                    radius="lg"
+                                    size="sm"
+                                    onPress={() => setPaymentModalOpen(true)}
+                                  >
+                                    <CreditCardIcon size={18} weight="bold" />
+                                  </Button>
+                                </Tooltip>
+                              </OrderStatusGate>
+                            )}
+                          </div>
 
-                      {/* Responsive Grid for Info + Summary */}
-                      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        <OrderInfoCard order={order} />
-                        <OrderSummary order={order} />
-                      </div>
+                          {/* Responsive Grid for Info + Summary */}
+                          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <OrderInfoCard order={order} />
+                            <OrderSummary order={order} />
+                          </div>
 
-                      {/* Order Items - Full Width (Read-only) */}
-                      <OrderItemsManager
-                        order={order}
-                        isEditable={false}
-                      />
+                          {/* Order Items - Full Width (Read-only) */}
+                          <OrderItemsManager
+                            order={order}
+                            isEditable={false}
+                          />
+                        </>
+                      )}
+
+                      {drawerTab === "activity" && (
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-semibold text-default-700">Activity Log</h3>
+                            {activities.length > 0 && (
+                              <Tooltip content="Mark all as read">
+                                <Button
+                                  isIconOnly
+                                  variant="light"
+                                  size="sm"
+                                  radius="lg"
+                                  onPress={() => orderId && markSeen(orderId)}
+                                >
+                                  <ChecksIcon size={18} />
+                                </Button>
+                              </Tooltip>
+                            )}
+                          </div>
+
+                          {activities.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-12 text-default-400">
+                              <ClockCounterClockwiseIcon size={40} />
+                              <p className="mt-3 text-sm">No activity recorded yet</p>
+                              <p className="text-xs text-default-300 mt-1">Changes by other users will appear here</p>
+                            </div>
+                          ) : (
+                            <div className="relative pl-6">
+                              <div className="absolute left-[9px] top-1 bottom-1 w-px bg-default-200" />
+                              <div className="space-y-4">
+                                {activities.map((entry) => (
+                                  <div key={entry.id} className="relative">
+                                    <div className="absolute -left-6 top-1.5 w-[7px] h-[7px] rounded-full bg-primary border-2 border-background" />
+                                    <div>
+                                      <p className="text-sm">
+                                        <span className="font-medium">{entry.actorName}</span>
+                                        <span className="text-default-500"> {entry.action.replace(/_/g, ' ')}</span>
+                                        {entry.detail && <span className="text-default-400"> {entry.detail}</span>}
+                                      </p>
+                                      <p className="text-xs text-default-400 mt-0.5">
+                                        {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        {' · '}
+                                        {new Date(entry.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
 

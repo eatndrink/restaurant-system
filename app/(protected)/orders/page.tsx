@@ -1,25 +1,30 @@
 "use client"
 
 import type { OrderStatus } from "@/lib/shared/types"
+import type { DrawerEditMode } from "@/components/pos/orders/components/OrderDetailsDrawer"
 
-import { useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { Spinner } from "@heroui/spinner"
 import { Card, CardBody } from "@heroui/card"
 import { Kbd } from "@heroui/kbd"
 import { useDisclosure } from "@heroui/use-disclosure"
-import { ReceiptIcon } from "@phosphor-icons/react"
+import { ReceiptIcon, ChecksIcon } from "@phosphor-icons/react"
+import { Chip } from "@heroui/chip"
+import { Tooltip } from "@heroui/tooltip"
+import { Button } from "@heroui/button"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { useOrders } from "@/lib/client/queries/order.query"
 import { useCurrentSession } from "@/lib/client/queries/session.query"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useOrdersSocket } from "@/lib/client/hooks/socket"
+import { useOrderActivityStore } from "@/lib/client/stores/order-activity.store"
 import { useOrdersPage } from "@/lib/client/hooks/orders"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { PermissionGate } from "@/components/auth/PermissionGate"
 import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
-import { OrderFilters, OrderCard, CreateOrderDrawer } from "@/components/pos/orders"
+import { OrderFilters, OrderCard, OrderDetailsDrawer, CreateOrderDrawer } from "@/components/pos/orders"
 
 export default function OrdersPage() {
   return (
@@ -61,6 +66,26 @@ function OrdersPageContent() {
   }, [workflowConfig?.statuses])
 
   useOrdersSocket()
+
+  const totalUnseen = useOrderActivityStore((s) => Object.values(s.unseenCounts).reduce((sum, c) => sum + c, 0))
+  const markAllSeen = useOrderActivityStore((s) => s.markAllSeen)
+
+  const [drawerOrderId, setDrawerOrderId] = useState<string | null>(null)
+  const [drawerEditMode, setDrawerEditMode] = useState<DrawerEditMode>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+
+  const handleOpenDrawer = useCallback((orderId: string, editMode?: DrawerEditMode) => {
+    setDrawerOrderId(orderId)
+    setDrawerEditMode(editMode ?? null)
+    setDrawerOpen(true)
+  }, [])
+
+  const handleDrawerOpenChange = useCallback((open: boolean) => {
+    setDrawerOpen(open)
+    if (!open) {
+      setDrawerEditMode(null)
+    }
+  }, [])
 
   useHotkeys('o', () => {
     if (currentSession) onOpen()
@@ -109,6 +134,20 @@ function OrdersPageContent() {
         onSearchChange={setSearchQuery}
         onRefresh={() => refetch()}
         isRefreshing={isFetching && !isLoading}
+        endContent={totalUnseen > 0 ? (
+          <Tooltip content="Mark all notifications as read" delay={500}>
+            <Button
+              size="sm"
+              variant="flat"
+              radius="lg"
+              startContent={<ChecksIcon size={16} />}
+              onPress={markAllSeen}
+            >
+              <Chip size="sm" variant="solid" color="primary" className="h-5 min-w-5">{totalUnseen}</Chip>
+              <span className="text-xs">Mark all read</span>
+            </Button>
+          </Tooltip>
+        ) : undefined}
         actionLabel={currentSession && canCreateOrder ? "Create New Order" : undefined}
         onAction={currentSession && canCreateOrder ? onOpen : undefined}
         actionEndContent={currentSession && canCreateOrder ? <Kbd className="ml-1" >O</Kbd> : undefined}
@@ -138,6 +177,13 @@ function OrdersPageContent() {
         workflowStatuses={workflowStatuses}
       />
 
+      <OrderDetailsDrawer
+        isOpen={drawerOpen}
+        orderId={drawerOrderId}
+        onOpenChange={handleDrawerOpenChange}
+        initialEditMode={drawerEditMode}
+      />
+
       {isLoadingSession ? (
         <div className="flex items-center justify-center py-12">
           <Spinner size="lg" label="Loading session..." variant="wave" />
@@ -163,7 +209,7 @@ function OrdersPageContent() {
       ) : sortedOrders.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {sortedOrders.map((order) => (
-            <OrderCard key={order.id} order={order} />
+            <OrderCard key={order.id} order={order} onOpenDrawer={handleOpenDrawer} />
           ))}
         </div>
       ) : (

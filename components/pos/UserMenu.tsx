@@ -22,7 +22,7 @@ export function UserMenu() {
   const userRole = user?.roles?.[0]?.name || "Employee"
   const avatarFallback = userName.slice(0, 2).toUpperCase()
   const isAdminUser = isSuperAdmin()
-  const settingsLabel = isAdminUser ? "Admin Settings" : "PIN Settings"
+  const settingsLabel = isAdminUser ? "Admin Settings" : "Settings"
   const settingsIcon = isAdminUser ? <ArrowSquareOutIcon size={18} /> : <KeyIcon size={18} />
 
   const handleSettingsPress = async () => {
@@ -57,7 +57,7 @@ export function UserMenu() {
       </DropdownTrigger>
       <DropdownMenu aria-label="User menu actions">
         <DropdownSection showDivider>
-          <DropdownItem key="profile" isReadOnly className="cursor-default opacity-100">
+          <DropdownItem key="profile" isReadOnly className="opacity-100 cursor-default">
             <p className="text-sm font-medium">{userName}</p>
             <p className="text-xs text-default-500">{userRole}</p>
           </DropdownItem>
