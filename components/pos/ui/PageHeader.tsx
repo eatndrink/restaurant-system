@@ -2,7 +2,8 @@
 
 import { Input } from "@heroui/input"
 import { Button } from "@heroui/button"
-import { MagnifyingGlass } from "@phosphor-icons/react"
+import { Tooltip } from "@heroui/tooltip"
+import { MagnifyingGlass, ArrowsClockwiseIcon } from "@phosphor-icons/react"
 
 interface PageHeaderProps {
   icon: React.ReactNode
@@ -15,6 +16,8 @@ interface PageHeaderProps {
   onAction?: () => void
   actionIcon?: React.ReactNode
   actionEndContent?: React.ReactNode
+  onRefresh?: () => void
+  isRefreshing?: boolean
 }
 
 export function PageHeader({
@@ -28,6 +31,8 @@ export function PageHeader({
   onAction,
   actionIcon,
   actionEndContent,
+  onRefresh,
+  isRefreshing,
 }: PageHeaderProps) {
   const showSearch = searchPlaceholder && onSearchChange
 
@@ -52,6 +57,24 @@ export function PageHeader({
               }}
             />
           </div>
+        )}
+
+        {onRefresh && (
+          <Tooltip content="Refresh data" delay={500}>
+            <Button
+              isIconOnly
+              variant="light"
+              size="sm"
+              radius="lg"
+              isLoading={isRefreshing}
+              onPress={onRefresh}
+            >
+              <ArrowsClockwiseIcon
+                size={20}
+                className={isRefreshing ? "animate-spin" : ""}
+              />
+            </Button>
+          </Tooltip>
         )}
 
         {endContent}

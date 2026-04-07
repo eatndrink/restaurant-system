@@ -13,10 +13,9 @@ import { useHotkeys } from "react-hotkeys-hook"
 import { useOrders } from "@/lib/client/queries/order.query"
 import { useCurrentSession } from "@/lib/client/queries/session.query"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
-import { useOrdersSocket } from "@/lib/client/hooks/useOrdersSocket"
+import { useOrdersSocket } from "@/lib/client/hooks/socket"
 import { useOrdersPage } from "@/lib/client/hooks/orders"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
-import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { PermissionGate } from "@/components/auth/PermissionGate"
 import { PermissionDeniedState } from "@/components/auth/PermissionDeniedState"
 import { PageHeader } from "@/components/pos/ui/PageHeader"
@@ -39,7 +38,6 @@ export default function OrdersPage() {
 }
 
 function OrdersPageContent() {
-  const { currentTenant } = useAuthStore()
   const { hasPermission } = usePermissions()
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
   const { data: currentSession, isLoading: isLoadingSession } = useCurrentSession()
@@ -62,13 +60,13 @@ function OrdersPageContent() {
     return nextStatuses
   }, [workflowConfig?.statuses])
 
-  useOrdersSocket(currentTenant?.id)
+  useOrdersSocket()
 
   useHotkeys('o', () => {
     if (currentSession) onOpen()
   }, { enabled: canCreateOrder && !isOpen, enableOnFormTags: false })
 
-  const { data, isLoading, error } = useOrders(
+  const { data, isLoading, isFetching, error, refetch } = useOrders(
     currentSession
       ? {
           sessionId: currentSession.id,
@@ -109,6 +107,8 @@ function OrdersPageContent() {
         searchPlaceholder="Search by order, customer, phone, staff..."
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        onRefresh={() => refetch()}
+        isRefreshing={isFetching && !isLoading}
         actionLabel={currentSession && canCreateOrder ? "Create New Order" : undefined}
         onAction={currentSession && canCreateOrder ? onOpen : undefined}
         actionEndContent={currentSession && canCreateOrder ? <Kbd className="ml-1" >O</Kbd> : undefined}

@@ -31,7 +31,7 @@ export default function TablesPage() {
 
 function TablesPageContent() {
   const { hasPermission } = usePermissions()
-  const { data: tables, isLoading, error } = useTables()
+  const { data: tables, isLoading, isFetching, error, refetch } = useTables()
 
   const {
     selectedStatus,
@@ -85,6 +85,8 @@ function TablesPageContent() {
           searchPlaceholder="Search Table Number or Name"
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          onRefresh={() => refetch()}
+          isRefreshing={isFetching && !isLoading}
           actionLabel={hasPermission(TABLE_PERMISSIONS.CREATE) ? 'Add Table' : undefined}
           onAction={hasPermission(TABLE_PERMISSIONS.CREATE) ? openCreate : undefined}
         />

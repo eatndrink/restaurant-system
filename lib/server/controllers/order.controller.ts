@@ -1,4 +1,5 @@
 import type { AuthContext } from '@/lib/server/middleware/auth.middleware'
+import type { OrderEventAction } from '@/lib/shared/types'
 
 import { NextResponse } from 'next/server'
 
@@ -16,7 +17,25 @@ import {
 import { isAppError } from '@/lib/server/errors/app-error'
 import { createApiResponse, createApiError, getErrorStatusCode } from '@/lib/server/utils/api.utils'
 import { orderService } from '@/lib/server/services/order.service'
+import { emitSocketEvent } from '@/lib/server/utils/socket-emitter'
 import { amountToCents } from '@/lib/shared/utils/order-pricing'
+
+function emitOrderEvent(
+  tenantId: string,
+  event: 'order:created' | 'order:updated' | 'order:cancelled' | 'order:payment',
+  order: any,
+  action: OrderEventAction,
+  context: AuthContext
+) {
+  emitSocketEvent(tenantId, event, {
+    order,
+    action,
+    actorId: context.userId,
+    actorName: context.user.name,
+    tenantId,
+    timestamp: new Date().toISOString(),
+  })
+}
 
 function handleControllerError(error: any, fallbackMessage: string, fallbackStatus: number) {
   if (isAppError(error)) {
@@ -74,6 +93,8 @@ export const orderController = {
         canManageResponsibleStaff
       )
 
+      emitOrderEvent(tenantId, 'order:created', order, 'created', context)
+
       return NextResponse.json(
         createApiResponse(order, 'Order created successfully'),
         { status: 201 }
@@ -118,6 +139,8 @@ export const orderController = {
         context.openSession!.id,
         canManageResponsibleStaff
       )
+
+      emitOrderEvent(tenantId, 'order:created', order, 'created', context)
 
       return NextResponse.json(
         createApiResponse(order, 'Order created and payment processed'),
@@ -200,6 +223,8 @@ export const orderController = {
         context.userId
       )
 
+      emitOrderEvent(tenantId, 'order:updated', order, 'status_updated', context)
+
       return NextResponse.json(createApiResponse(order, 'Order status updated successfully'))
     } catch (error: any) {
       console.error('Error updating order status:', error)
@@ -231,6 +256,8 @@ export const orderController = {
         context.openSession!.id
       )
 
+      emitOrderEvent(tenantId, 'order:updated', order, 'items_updated', context)
+
       return NextResponse.json(createApiResponse(order, 'Order items updated successfully'))
     } catch (error: any) {
       console.error('Error updating order items:', error)
@@ -260,6 +287,8 @@ export const orderController = {
         context.openSession!.id
       )
 
+      emitOrderEvent(tenantId, 'order:updated', order, 'metadata_updated', context)
+
       return NextResponse.json(createApiResponse(order, 'Order info updated successfully'))
     } catch (error: any) {
       console.error('Error updating order metadata:', error)
@@ -288,6 +317,8 @@ export const orderController = {
         tenantId,
         context.openSession!.id
       )
+
+      emitOrderEvent(tenantId, 'order:updated', order, 'metadata_updated', context)
 
       return NextResponse.json(createApiResponse(order, 'Responsible staff updated successfully'))
     } catch (error: any) {
@@ -319,6 +350,8 @@ export const orderController = {
         context.userId
       )
 
+      emitOrderEvent(tenantId, 'order:payment', order, 'payment_processed', context)
+
       return NextResponse.json(createApiResponse(order, 'Payment processed successfully'))
     } catch (error: any) {
       console.error('Error processing payment:', error)
@@ -339,6 +372,8 @@ export const orderController = {
       }
 
       const order = await orderService.cancelOrder(id, tenantId, context.openSession!.id)
+
+      emitOrderEvent(tenantId, 'order:cancelled', order, 'cancelled', context)
 
       return NextResponse.json(createApiResponse(order, 'Order cancelled successfully'))
     } catch (error: any) {

@@ -36,6 +36,7 @@ export interface AuthContext {
   isSuperAdmin: boolean
   mustChangePassword: boolean
   user: NonNullable<AuthenticatedRequest['user']>
+  accessToken: string
   openSession?: {
     id: string
     status: BusinessSessionStatus
@@ -90,7 +91,8 @@ export async function extractAuthContext(request: NextRequest): Promise<AuthCont
       permissions: payload.permissions,
       isSuperAdmin: payload.isSuperAdmin || false,
       mustChangePassword: payload.mustChangePassword || false,
-      user: userData
+      user: userData,
+      accessToken,
     }
   } catch (error) {
     logger.error('Auth context extraction failed:', error)

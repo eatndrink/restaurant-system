@@ -138,7 +138,7 @@ export function useHistoryPage() {
     viewMode === 'HISTORY_DATE' || Boolean(currentSession)
   )
 
-  const { data, isLoading } = useOrders(orderFilters, shouldFetchOrders)
+  const { data, isLoading, isFetching, refetch } = useOrders(orderFilters, shouldFetchOrders)
 
   const handlePresetChange = (preset: Exclude<DatePreset, 'custom'>) => {
     setDatePreset(preset)
@@ -211,5 +211,7 @@ export function useHistoryPage() {
 
     filteredItems,
     isLoading,
+    isFetching,
+    refetch,
   }
 }

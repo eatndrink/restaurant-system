@@ -64,7 +64,7 @@ export const toast = {
       color: 'primary',
       variant: 'solid',
       radius: 'lg',
-      timeout: 4000,
+      timeout: 5000,
     })
   },
 

@@ -18,6 +18,7 @@ interface AuthState {
   isAuthenticated: boolean
   currentTenant: SimpleTenant
   tenantSettings: TenantSettings | null
+  socketToken: string | null
   isInitialized: boolean
   isValidating: boolean
   isAssumedTenant: boolean
@@ -45,6 +46,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       currentTenant: null,
       tenantSettings: null,
+      socketToken: null,
       isInitialized: false,
       isValidating: false,
       isAssumedTenant: false,
@@ -78,6 +80,7 @@ export const useAuthStore = create<AuthState>()(
             set({
               user: response.user,
               tenantSettings: response.tenantSettings,
+              socketToken: response.socketToken || null,
               isAuthenticated: true,
               currentTenant: response.user.tenant,
               isValidating: false
@@ -115,6 +118,7 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
           currentTenant: null,
           tenantSettings: null,
+          socketToken: null,
           isAssumedTenant: false,
         })
       },

@@ -3,17 +3,20 @@
 import { useMemo, useCallback, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { Tabs, Tab } from "@heroui/tabs"
-import { BellIcon, ListIcon, ArrowLeftIcon, BuildingsIcon } from "@phosphor-icons/react"
+import { SpeakerHighIcon, SpeakerSlashIcon, ListIcon, ArrowLeftIcon, BuildingsIcon } from "@phosphor-icons/react"
 import { Button } from "@heroui/button"
 import { Chip } from "@heroui/chip"
 import { Drawer, DrawerContent, DrawerBody } from "@heroui/drawer"
 import { useDisclosure } from "@heroui/use-disclosure"
+import { Tooltip } from "@heroui/tooltip"
 
 import { UserMenu } from "./UserMenu"
 import { ThemeToggleButton } from "./ThemeToggleButton"
 import { SessionStatusControl } from "./SessionStatusControl"
 
 import { useAuthStore } from "@/lib/client/stores"
+import { useSoundPreferences } from "@/lib/client/stores/sound-preferences.store"
+import { playNotificationSound } from "@/lib/client/utils/sound"
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { POS_TABS, canAccessPOSTab } from "@/lib/shared/constants/navigation"
 import { ROUTES } from "@/lib/shared/constants/routes"
@@ -25,6 +28,7 @@ export function POSHeader() {
   const { hasPermission, hasAnyPermission, hasAllPermissions, isSuperAdmin } = usePermissions()
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
   const { currentTenant, isAssumedTenant, revertTenant } = useAuthStore()
+  const soundPrefs = useSoundPreferences()
   const [isReverting, setIsReverting] = useState(false)
 
   const showAdminReturn = isSuperAdmin() && isAssumedTenant
@@ -150,14 +154,28 @@ export function POSHeader() {
           <div className="flex items-center gap-3">
             <SessionStatusControl />
             <ThemeToggleButton />
-            <Button
-              isIconOnly
-              variant="light"
-              size="sm"
-              radius="lg"
+            <Tooltip
+              content={soundPrefs.enabled ? "Notifications: ON" : "Notifications: OFF"}
+              delay={500}
             >
-              <BellIcon size={20} />
-            </Button>
+              <Button
+                isIconOnly
+                variant="light"
+                size="sm"
+                radius="lg"
+                onPress={() => {
+                  soundPrefs.toggleEnabled()
+                  if (!soundPrefs.enabled) {
+                    playNotificationSound()
+                  }
+                }}
+              >
+                {soundPrefs.enabled
+                  ? <SpeakerHighIcon size={20} />
+                  : <SpeakerSlashIcon size={20} className="text-default-400" />
+                }
+              </Button>
+            </Tooltip>
             <UserMenu />
           </div>
         </div>

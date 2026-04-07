@@ -60,6 +60,8 @@ function HistoryPageContent() {
     isSessionsForDateLoading,
     filteredItems,
     isLoading,
+    isFetching,
+    refetch,
   } = useHistoryPage()
 
   const { selectedOrder, isOpen, onOpenChange, openView } = useHistoryDrawer()
@@ -170,6 +172,8 @@ function HistoryPageContent() {
         searchPlaceholder="Search Order Number or Customer Name"
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        onRefresh={() => refetch()}
+        isRefreshing={isFetching && !isLoading}
       />
 
       <DataTable<Order>

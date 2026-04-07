@@ -42,6 +42,7 @@ export const GET = withAuth(async (_request: NextRequest, context) => {
         user: effectiveUser,
         tenantSettings,
         mustChangePassword: user.mustChangePassword,
+        socketToken: context.accessToken,
       },
       'User authenticated successfully'
     )

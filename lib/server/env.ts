@@ -13,6 +13,10 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
+
+  // Socket.IO — optional, real-time features disabled when absent
+  SOCKET_INTERNAL_SECRET: z.string().optional(),
+  SOCKET_SERVER_INTERNAL_URL: z.string().optional(),
 });
 
 const cloudinaryEnvSchema = z.object({
@@ -47,6 +51,11 @@ export function validateEnv() {
   }
 
   console.log("✅ Environment variables validated successfully");
+
+  if (!parsed.data.SOCKET_INTERNAL_SECRET) {
+    console.warn("⚠️  SOCKET_INTERNAL_SECRET not set — real-time socket events will be disabled");
+  }
+
   return parsed.data;
 }
 

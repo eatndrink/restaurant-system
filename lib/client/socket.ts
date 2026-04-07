@@ -1,49 +1,54 @@
+import type { ServerToClientEvents, ClientToServerEvents } from "@/lib/shared/types"
+
 import { io, Socket } from "socket.io-client"
 
-// Use environment variable or default to localhost for dev
-// The user mentioned "independent" hosting, so this URL should be configurable
+import { logger } from "@/lib/shared/utils/logger"
+
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001"
 
-let socket: Socket | null = null
+type TypedSocket = Socket<ServerToClientEvents, ClientToServerEvents>
 
-export const getSocket = (): Socket => {
+let socket: TypedSocket | null = null
+
+export function getSocket(): TypedSocket {
   if (!socket) {
     socket = io(SOCKET_URL, {
-      autoConnect: false, // We'll connect manually when needed (e.g., after auth)
+      autoConnect: false,
       transports: ["websocket"],
       reconnection: true,
-      reconnectionAttempts: 5,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
-    })
+      reconnectionDelayMax: 10000,
+    }) as TypedSocket
 
     socket.on("connect", () => {
-      console.log("Socket connected:", socket?.id)
+      logger.info("Socket connected:", socket?.id)
     })
 
     socket.on("disconnect", (reason) => {
-      console.log("Socket disconnected:", reason)
+      logger.info("Socket disconnected:", reason)
     })
 
     socket.on("connect_error", (err) => {
-      console.error("Socket connection error:", err)
+      logger.error("Socket connection error:", err.message)
     })
   }
 
   return socket
 }
 
-export const connectSocket = (token?: string) => {
+export function connectSocket(token: string): TypedSocket {
   const s = getSocket()
-  if (token) {
-    s.auth = { token }
-  }
+  s.auth = { token }
+
   if (!s.connected) {
     s.connect()
   }
+
   return s
 }
 
-export const disconnectSocket = () => {
+export function disconnectSocket() {
   if (socket) {
     socket.disconnect()
     socket = null

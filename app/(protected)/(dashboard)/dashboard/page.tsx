@@ -99,7 +99,7 @@ function MetricCard({ title, value, note, icon }: MetricCardProps) {
 export default function DashboardPage() {
   const { isAmountVisible } = useFinancialVisibility()
   const { hasPermission } = usePermissions()
-  const { data, isLoading, error } = useDashboardOverview()
+  const { data, isLoading, isFetching, error, refetch } = useDashboardOverview()
 
   const canViewOrders = hasPermission('orders.read')
   const canViewTables = hasPermission('tables.read')
@@ -203,6 +203,8 @@ export default function DashboardPage() {
       <PageHeader
         icon={<HouseIcon size={32} weight="duotone" className="text-foreground" />}
         title="Dashboard"
+        onRefresh={() => refetch()}
+        isRefreshing={isFetching && !isLoading}
         endContent={<AmountVisibilityToggle />}
       />
 
