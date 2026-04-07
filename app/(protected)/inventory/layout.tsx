@@ -7,7 +7,9 @@ import { usePathname, useRouter } from "next/navigation"
 import { Tabs, Tab } from "@heroui/tabs"
 import { Button, ButtonGroup } from "@heroui/button"
 import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from "@heroui/dropdown"
-import { PackageIcon, ArrowFatLineUpIcon, SlidersHorizontalIcon, TrashIcon, CaretDownIcon } from "@phosphor-icons/react"
+import { PackageIcon, ArrowFatLineUpIcon, SlidersHorizontalIcon, TrashIcon, CaretDownIcon, ArrowsClockwiseIcon } from "@phosphor-icons/react"
+import { Tooltip } from "@heroui/tooltip"
+import { useQueryClient, useIsFetching } from "@tanstack/react-query"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
 import { useIngredients } from "@/lib/client/queries/ingredient.query"
@@ -16,10 +18,24 @@ import { StockIntakeDrawer, StockAdjustDrawer, WasteRecordDrawer } from "@/compo
 import { INVENTORY_TABS, canAccessPOSTab } from "@/lib/shared/constants/navigation"
 import { INGREDIENT_PERMISSIONS } from "@/lib/shared/utils/permissions"
 
+const INVENTORY_QUERY_KEYS = ['products', 'ingredients', 'categories', 'variants', 'stock-logs']
+
 export default function InventoryLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions()
+
+  const isFetchingCount = useIsFetching({
+    predicate: (query) => INVENTORY_QUERY_KEYS.includes(query.queryKey[0] as string)
+  })
+  const isRefreshing = isFetchingCount > 0
+
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({
+      predicate: (query) => INVENTORY_QUERY_KEYS.includes(query.queryKey[0] as string)
+    })
+  }
 
   const visibleTabs = INVENTORY_TABS.filter(tab => {
     return canAccessPOSTab(tab, {
@@ -46,6 +62,21 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
         <div className="flex items-center gap-3 -ml-6 pl-6 py-2 pr-4 border border-l-transparent rounded-large bg-content1 rounded-l-none border-default-200">
           <PackageIcon size={32} weight="duotone" className="text-foreground" />
           <h1 className="text-2xl font-bold">Inventory</h1>
+          <Tooltip content="Refresh data" delay={500}>
+            <Button
+              isIconOnly
+              variant="light"
+              size="sm"
+              radius="lg"
+              isLoading={isRefreshing}
+              onPress={handleRefresh}
+            >
+              <ArrowsClockwiseIcon
+                size={20}
+                className={isRefreshing ? "animate-spin" : ""}
+              />
+            </Button>
+          </Tooltip>
         </div>
         <InventoryStockActions />
       </div>

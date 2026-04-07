@@ -7,11 +7,14 @@ import { Button } from "@heroui/button"
 import { Card, CardBody } from "@heroui/card"
 import { InputOtp } from "@heroui/input-otp"
 import { Tab, Tabs } from "@heroui/tabs"
-import { ArrowSquareOutIcon, GearIcon, KeyIcon, ShieldIcon } from "@phosphor-icons/react"
+import { Switch } from "@heroui/switch"
+import { ArrowSquareOutIcon, GearIcon, KeyIcon, ShieldIcon, BellIcon, SpeakerHighIcon } from "@phosphor-icons/react"
 
 import { PageHeader } from "@/components/pos/ui/PageHeader"
 import { useChangePin } from "@/lib/client/queries"
 import { useAuthStore } from "@/lib/client/stores"
+import { useSoundPreferences } from "@/lib/client/stores/sound-preferences.store"
+import { playNotificationSound } from "@/lib/client/utils/sound"
 import { toast } from "@/lib/client/toast"
 import { changePinFormSchema, type ChangePinFormData } from "@/lib/client/validations/auth.schema"
 import { ROUTES } from "@/lib/shared/constants/routes"
@@ -23,6 +26,8 @@ export default function SettingsPage() {
   const roleName = user?.roles?.[0]?.name || "Employee"
   const outletName = currentTenant?.name || "Outlet staff account"
   const isSuperAdmin = user?.roles?.some((role) => role.name === "Super Admin") ?? false
+
+  const soundPrefs = useSoundPreferences()
 
   const {
     control,
@@ -320,6 +325,99 @@ export default function SettingsPage() {
 
                 <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-default-700 dark:text-default-500">
                   After the change, use the new PIN the next time you log into the POS terminal.
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+        </Tab>
+
+        <Tab
+          key="notifications"
+          title={(
+            <div className="flex items-center gap-2">
+              <BellIcon size={18} />
+              <span>Notifications</span>
+            </div>
+          )}
+        >
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <Card radius="lg" shadow="sm">
+              <CardBody className="gap-6 p-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                    Alerts
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-semibold">Notification sounds</h2>
+                    <p className="mt-1 text-sm text-default-500">
+                      Play a sound when another user creates or updates an order in your outlet.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between rounded-2xl border border-default-200 p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-2xl bg-primary/10 p-2.5 text-primary">
+                      <SpeakerHighIcon size={20} weight="duotone" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Enable sounds</p>
+                      <p className="text-sm text-default-500">
+                        {soundPrefs.enabled ? "Notification sounds are on" : "Notification sounds are off"}
+                      </p>
+                    </div>
+                  </div>
+                  <Switch
+                    isSelected={soundPrefs.enabled}
+                    onValueChange={(value) => {
+                      soundPrefs.setEnabled(value)
+                      if (value) {
+                        playNotificationSound()
+                      }
+                    }}
+                    size="sm"
+                    color="primary"
+                  />
+                </div>
+
+                <Button
+                  variant="flat"
+                  radius="lg"
+                  startContent={<SpeakerHighIcon size={18} />}
+                  onPress={() => playNotificationSound()}
+                  isDisabled={!soundPrefs.enabled}
+                >
+                  Test sound
+                </Button>
+              </CardBody>
+            </Card>
+
+            <Card radius="lg" shadow="sm">
+              <CardBody className="gap-5 p-6">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-2xl bg-primary/10 p-3 text-primary">
+                    <BellIcon size={22} weight="duotone" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold">How it works</h3>
+                    <p className="mt-1 text-sm text-default-500">
+                      Real-time notifications keep your team in sync.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3 rounded-2xl border border-default-200 p-4 text-sm text-default-600">
+                  <p>When enabled, you will hear a sound when:</p>
+                  <ul className="list-disc pl-4 space-y-1">
+                    <li>A new order is created by another user</li>
+                    <li>An order status is changed</li>
+                    <li>A payment is processed</li>
+                    <li>An order is cancelled</li>
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-default-200 bg-default-50/50 p-4 text-sm text-default-600 dark:bg-default-100/10">
+                  You will also see a toast message with the details of each change, regardless of sound settings.
                 </div>
               </CardBody>
             </Card>

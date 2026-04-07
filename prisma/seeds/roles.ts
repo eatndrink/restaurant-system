@@ -31,7 +31,7 @@ export async function seedRoles() {
       permissions: permissions.filter(
         (p) =>
           (["orders", "products", "tables"].includes(p.resource) &&
-            ["read", "create", "update"].includes(p.action)) ||
+            ["read", "create", "update", "viewAll"].includes(p.action)) ||
           (p.resource === "dashboard" && p.action === "read") ||
           (p.resource === "sessions" && p.action === "read"),
       ),

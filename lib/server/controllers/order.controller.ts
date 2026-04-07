@@ -61,7 +61,9 @@ export const orderController = {
         )
       }
 
-      const result = await orderService.getOrders(queryParams, tenantId, context.tenantSettings)
+      const canViewAll = context.isSuperAdmin || context.permissions.includes('orders.viewAll')
+      const createdByFilter = canViewAll ? undefined : context.userId
+      const result = await orderService.getOrders(queryParams, tenantId, context.tenantSettings, createdByFilter)
 
       return NextResponse.json(createApiResponse(result, 'Orders retrieved successfully'))
     } catch (error: any) {

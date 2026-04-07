@@ -30,6 +30,11 @@ export async function seedPermissions() {
       action: "manage",
       description: "Assign and reassign responsible staff on orders",
     },
+    {
+      resource: "orders",
+      action: "viewAll",
+      description: "View all orders in the outlet, not just own",
+    },
 
     // Table management
     { resource: "tables", action: "create", description: "Create tables" },

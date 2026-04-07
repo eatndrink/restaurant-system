@@ -91,6 +91,7 @@ function toOrder(prismaOrder: any): Order {
     paymentStatus: prismaOrder.paymentStatus,
     paymentMethod: prismaOrder.paymentMethod ?? undefined,
     paidAmount: prismaOrder.paidAmount ?? undefined,
+    createdById: prismaOrder.createdById ?? undefined,
     createdByName: prismaOrder.createdBy?.name ?? undefined,
     responsibleUserId: responsibleUser?.id ?? undefined,
     responsibleUserName: responsibleUser?.name ?? undefined,
@@ -720,7 +721,7 @@ async function consumeIngredientsForCompletedOrder(
 // ============================================================================
 
 export const orderService = {
-  async getOrders(params: OrderQueryInput, tenantId: string, tenantSettings?: TokenTenantSettings | null) {
+  async getOrders(params: OrderQueryInput, tenantId: string, tenantSettings?: TokenTenantSettings | null, createdByFilter?: string) {
     const {
       page = 1,
       limit = 10,
@@ -737,6 +738,10 @@ export const orderService = {
 
     const whereClause: any = { tenantId }
     const andClauses: any[] = []
+
+    if (createdByFilter) {
+      whereClause.createdById = createdByFilter
+    }
 
     if (status) {
       whereClause.status = status

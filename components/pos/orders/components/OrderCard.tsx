@@ -26,6 +26,7 @@ import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
 import { KotTicket } from "@/components/pos/receipts/KotTicket"
 import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
+import { useOrderActivityStore } from "@/lib/client/stores/order-activity.store"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
 import { useUpdateOrderStatus } from "@/lib/client/queries/order.query"
 import { buildWorkflowRuntimeConfig, isOrderLockedForChanges, calculateWorkflowProgress } from "@/lib/shared/utils/workflow.utils"
@@ -46,6 +47,8 @@ export function OrderCard({ order }: OrderCardProps) {
   const { data: workflowConfig } = useWorkflowConfig(true)
   const updateStatusMutation = useUpdateOrderStatus()
   const isStatusPending = usePendingAction(`order-status-${order.id}`)
+  const unseenChange = useOrderActivityStore((s) => s.getUnseenChange(order.id))
+  const markSeen = useOrderActivityStore((s) => s.markSeen)
 
   const orderDate = formatOrderDate(order.createdAt)
   const customerInitials = order.customerName?.slice(0, 2).toUpperCase() || order.tableNumber || "??"
@@ -109,9 +112,24 @@ export function OrderCard({ order }: OrderCardProps) {
     if (!open) setDrawerEditMode(null)
   }
 
+  const handleViewOrder = () => {
+    markSeen(order.id)
+    setDetailsDrawerOpen(true)
+  }
+
   return (
     <>
-      <Card radius="lg" shadow="sm" className="w-full">
+      <Card radius="lg" shadow="sm" className="w-full relative">
+        {unseenChange && (
+          <Tooltip content={`${unseenChange.actorName} — ${unseenChange.action.replace('_', ' ')}`}>
+            <div className="absolute top-2 right-2 z-10">
+              <span className="flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary" />
+              </span>
+            </div>
+          </Tooltip>
+        )}
         <CardHeader className="flex flex-col items-start gap-2 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
@@ -241,7 +259,7 @@ export function OrderCard({ order }: OrderCardProps) {
                   variant="light"
                   radius="lg"
                   size="sm"
-                  onPress={() => setDetailsDrawerOpen(true)}
+                  onPress={handleViewOrder}
                 >
                   <EyeIcon size={18} />
                 </Button>

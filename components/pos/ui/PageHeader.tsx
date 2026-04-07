@@ -41,24 +41,6 @@ export function PageHeader({
       <div className="flex items-center gap-3 -ml-6 pl-6 py-2 pr-4 border border-l-transparent rounded-large bg-content1 rounded-l-none border-default-200">
         {icon}
         <h1 className="text-2xl font-bold">{title}</h1>
-      </div>
-      <div className="flex items-center gap-4 flex-1 justify-end">
-        {showSearch && (
-          <div className="flex items-center gap-3 flex-1 max-w-md">
-            <Input
-              placeholder={searchPlaceholder}
-              value={searchQuery ?? ""}
-              onValueChange={onSearchChange}
-              startContent={<MagnifyingGlass size={20} className="text-default-400" />}
-              radius="lg"
-              classNames={{
-                input: "text-sm",
-                inputWrapper: "bg-default-100"
-              }}
-            />
-          </div>
-        )}
-
         {onRefresh && (
           <Tooltip content="Refresh data" delay={500}>
             <Button
@@ -75,6 +57,23 @@ export function PageHeader({
               />
             </Button>
           </Tooltip>
+        )}
+      </div>
+      <div className="flex items-center gap-4 flex-1 justify-end">
+        {showSearch && (
+          <div className="flex items-center gap-3 flex-1 max-w-md">
+            <Input
+              placeholder={searchPlaceholder}
+              value={searchQuery ?? ""}
+              onValueChange={onSearchChange}
+              startContent={<MagnifyingGlass size={20} className="text-default-400" />}
+              radius="lg"
+              classNames={{
+                input: "text-sm",
+                inputWrapper: "bg-default-100"
+              }}
+            />
+          </div>
         )}
 
         {endContent}

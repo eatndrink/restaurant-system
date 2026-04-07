@@ -149,6 +149,16 @@ export const PERMISSION_DESCRIPTIONS: Record<string, PermissionDescription> = {
       'Cannot reassign completed or cancelled orders'
     ]
   },
+  'orders.viewAll': {
+    label: 'View All Orders',
+    description: 'View orders created by all staff, not just your own',
+    details: [
+      'See all orders in the outlet regardless of who created them',
+      'Receive real-time notifications for all order changes',
+      'Without this permission, only orders you created are visible',
+      'Recommended for managers and cashiers'
+    ]
+  },
 
   // Table Management
   'tables.create': {
@@ -529,7 +539,10 @@ const ACTION_USAGE_HINTS: Record<PermissionAction, string> = {
   update: 'Required to edit records, status transitions, and operational controls.',
   delete: 'Required to remove records where deletion is allowed.',
   export: 'Required to export or download report data.',
-  manage: 'Grants broad administrative control for this module.'
+  manage: 'Grants broad administrative control for this module.',
+  viewAll: 'View all records in the module, not just your own.',
+  adjust: 'Adjust stock levels for inventory items.',
+  waste: 'Record waste for inventory items.'
 };
 
 const PERMISSION_USAGE_OVERRIDES: Partial<Record<PermissionString, PermissionUsageContext>> = {

@@ -58,6 +58,7 @@ export interface Order {
   paymentStatus: PaymentStatus
   paymentMethod?: PaymentMethod
   paidAmount?: number
+  createdById?: string
   createdByName?: string
   responsibleUserId?: string
   responsibleUserName?: string

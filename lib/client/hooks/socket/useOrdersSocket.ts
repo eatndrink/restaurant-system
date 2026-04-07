@@ -9,6 +9,7 @@ import { useSocketEvent } from "./useSocketEvent"
 
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { useSoundPreferences } from "@/lib/client/stores/sound-preferences.store"
+import { useOrderActivityStore } from "@/lib/client/stores/order-activity.store"
 import { playNotificationSound } from "@/lib/client/utils/sound"
 import { toast } from "@/lib/client/toast"
 import { ORDER_QUERY_KEYS } from "@/lib/client/queries/order.query"
@@ -64,12 +65,18 @@ function prependOrderToList(
 
 export function useOrdersSocket() {
   const queryClient = useQueryClient()
-  const user = useAuthStore((s) => s.user)
+  const { user, hasPermission } = useAuthStore()
+  const canViewAllOrders = hasPermission('orders', 'viewAll')
   const soundPrefs = useSoundPreferences()
+  const markChanged = useOrderActivityStore((s) => s.markChanged)
 
   const handleOrderCreated = useCallback(
     (payload: OrderEventPayload) => {
       logger.info("Socket: order:created", payload.order.orderNumber)
+
+      // Skip if user can't view this order (not theirs and no viewAll permission)
+      const isOwnOrder = payload.order.createdById === user?.id
+      if (!canViewAllOrders && !isOwnOrder) return
 
       // Inject into list caches
       queryClient.setQueriesData<{ orders: Order[]; pagination?: any }>(
@@ -85,18 +92,22 @@ export function useOrdersSocket() {
       // Skip notification for self
       if (payload.actorId === user?.id) return
 
+      markChanged(payload.order.id, payload.action, payload.actorName)
       toast.info(formatToastMessage(payload))
 
       if (soundPrefs.enabled && soundPrefs.orderCreated) {
         playNotificationSound()
       }
     },
-    [queryClient, user?.id, soundPrefs.enabled, soundPrefs.orderCreated]
+    [queryClient, user?.id, canViewAllOrders, markChanged, soundPrefs.enabled, soundPrefs.orderCreated]
   )
 
   const handleOrderUpdated = useCallback(
     (payload: OrderEventPayload) => {
       logger.info("Socket: order:updated", payload.order.orderNumber, payload.action)
+
+      const isOwnOrder = payload.order.createdById === user?.id
+      if (!canViewAllOrders && !isOwnOrder) return
 
       // Update in list caches
       queryClient.setQueriesData<{ orders: Order[]; pagination?: any }>(
@@ -117,18 +128,22 @@ export function useOrdersSocket() {
 
       if (payload.actorId === user?.id) return
 
+      markChanged(payload.order.id, payload.action, payload.actorName)
       toast.info(formatToastMessage(payload))
 
       if (soundPrefs.enabled && soundPrefs.orderStatusChanged) {
         playNotificationSound()
       }
     },
-    [queryClient, user?.id, soundPrefs.enabled, soundPrefs.orderStatusChanged]
+    [queryClient, user?.id, canViewAllOrders, markChanged, soundPrefs.enabled, soundPrefs.orderStatusChanged]
   )
 
   const handleOrderCancelled = useCallback(
     (payload: OrderEventPayload) => {
       logger.info("Socket: order:cancelled", payload.order.orderNumber)
+
+      const isOwnOrder = payload.order.createdById === user?.id
+      if (!canViewAllOrders && !isOwnOrder) return
 
       queryClient.setQueriesData<{ orders: Order[]; pagination?: any }>(
         { queryKey: ORDER_QUERY_KEYS.lists() },
@@ -146,18 +161,22 @@ export function useOrdersSocket() {
 
       if (payload.actorId === user?.id) return
 
+      markChanged(payload.order.id, payload.action, payload.actorName)
       toast.warning(formatToastMessage(payload))
 
       if (soundPrefs.enabled && soundPrefs.orderStatusChanged) {
         playNotificationSound()
       }
     },
-    [queryClient, user?.id, soundPrefs.enabled, soundPrefs.orderStatusChanged]
+    [queryClient, user?.id, canViewAllOrders, markChanged, soundPrefs.enabled, soundPrefs.orderStatusChanged]
   )
 
   const handleOrderPayment = useCallback(
     (payload: OrderEventPayload) => {
       logger.info("Socket: order:payment", payload.order.orderNumber)
+
+      const isOwnOrder = payload.order.createdById === user?.id
+      if (!canViewAllOrders && !isOwnOrder) return
 
       queryClient.setQueriesData<{ orders: Order[]; pagination?: any }>(
         { queryKey: ORDER_QUERY_KEYS.lists() },
@@ -174,9 +193,10 @@ export function useOrdersSocket() {
 
       if (payload.actorId === user?.id) return
 
+      markChanged(payload.order.id, payload.action, payload.actorName)
       toast.success(formatToastMessage(payload))
     },
-    [queryClient, user?.id]
+    [queryClient, user?.id, canViewAllOrders, markChanged]
   )
 
   useSocketEvent('order:created', handleOrderCreated)
