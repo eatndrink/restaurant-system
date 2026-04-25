@@ -13,7 +13,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
 import { AppError } from "@/lib/server/errors/app-error";
 import { getCloudinary } from "@/lib/server/cloudinary";
-import { env, getCloudinaryEnv } from "@/lib/server/env";
+import { getEnv, getCloudinaryEnv } from "@/lib/server/env";
 import { logger } from "@/lib/shared/utils/logger";
 
 const PENDING_UPLOAD_TTL_MS = 24 * 60 * 60 * 1000;
@@ -61,10 +61,11 @@ function getExpectedUploadParams(media: {
   entityType: MediaEntityType;
   tenantId: string | null;
 }) {
-  const folder = `${APP_FOLDER}/${env.NODE_ENV}/${getTenantFolder(media.tenantId)}/${getEntityFolder(media.entityType)}`;
+  const nodeEnv = getEnv().NODE_ENV;
+  const folder = `${APP_FOLDER}/${nodeEnv}/${getTenantFolder(media.tenantId)}/${getEntityFolder(media.entityType)}`;
   const tags = [
     `app:${APP_FOLDER}`,
-    `env:${env.NODE_ENV}`,
+    `env:${nodeEnv}`,
     `entity:${media.entityType.toLowerCase()}`,
     `tenant:${media.tenantId ?? "global"}`,
     `upload:${media.id}`,

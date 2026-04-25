@@ -38,25 +38,43 @@ function formatIssues(error: z.ZodError) {
     .join("\n");
 }
 
-export function validateEnv() {
+// During `next build` Next.js loads server modules to collect page data.
+// We must NOT validate (or crash) at that point — env is only required at runtime.
+function isBuildPhase() {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
+let envCache: Env | null = null;
+
+export function getEnv(): Env {
+  if (envCache) return envCache;
+
   const parsed = envSchema.safeParse(process.env);
 
   if (!parsed.success) {
-    console.error("❌ Environment validation failed:");
-    console.error(formatIssues(parsed.error));
-    console.error(
-      "\n💡 Check your environment variables and ensure all required values are set",
+    throw new Error(
+      `Environment validation failed:\n${formatIssues(parsed.error)}\n\n` +
+        `💡 Check your environment variables and ensure all required values are set.`,
     );
-    process.exit(1);
   }
-
-  console.log("✅ Environment variables validated successfully");
 
   if (!parsed.data.SOCKET_INTERNAL_SECRET) {
-    console.warn("⚠️  SOCKET_INTERNAL_SECRET not set — real-time socket events will be disabled");
+    console.warn(
+      "⚠️  SOCKET_INTERNAL_SECRET not set — real-time socket events will be disabled",
+    );
   }
 
-  return parsed.data;
+  envCache = parsed.data;
+  return envCache;
+}
+
+/**
+ * Eagerly validates env. Safe to call at server startup. No-op during `next build`.
+ * Throws on failure — let Next.js surface the error rather than `process.exit`.
+ */
+export function validateEnv(): Env | null {
+  if (isBuildPhase()) return null;
+  return getEnv();
 }
 
 let cloudinaryEnvCache: CloudinaryEnv | null = null;
@@ -77,8 +95,6 @@ export function getCloudinaryEnv() {
   cloudinaryEnvCache = parsed.data;
   return cloudinaryEnvCache;
 }
-
-export const env = validateEnv();
 
 export type Env = z.infer<typeof envSchema>;
 export type CloudinaryEnv = z.infer<typeof cloudinaryEnvSchema>;

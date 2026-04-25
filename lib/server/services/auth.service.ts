@@ -3,22 +3,26 @@ import type {
   StaffLoginRequest,
   ChangePasswordRequest,
   ChangePinRequest,
-} from '@/lib/server/validations/auth.schema'
-import type { AccessTokenPayload, RefreshTokenPayload, TokenTenantSettings } from '@/lib/shared/types'
-import type { AuthUser } from '@/lib/shared/types/user.types'
+} from "@/lib/server/validations/auth.schema";
+import type {
+  AccessTokenPayload,
+  RefreshTokenPayload,
+  TokenTenantSettings,
+} from "@/lib/shared/types";
+import type { AuthUser } from "@/lib/shared/types/user.types";
 
-import bcrypt from 'bcryptjs'
-import jwt from 'jsonwebtoken'
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
-import { tokenBlacklistService } from './token-blacklist.service'
+import { tokenBlacklistService } from "./token-blacklist.service";
 
-import { prisma } from '@/lib/server/prisma'
-import { env } from '@/lib/server/env'
-import { logger } from '@/lib/shared/utils/logger'
-import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
+import { prisma } from "@/lib/server/prisma";
+import { getEnv } from "@/lib/server/env";
+import { logger } from "@/lib/shared/utils/logger";
+import { normalizeAuthCode } from "@/lib/shared/utils/auth-identifier.utils";
 
-const MAX_FAILED_LOGIN_ATTEMPTS = 5
-const LOGIN_LOCKOUT_MS = 15 * 60 * 1000
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
 
 const authUserSelect = {
   id: true,
@@ -43,10 +47,10 @@ const authUserSelect = {
         select: {
           taxRate: true,
           serviceCharge: true,
-          timezone: true
-        }
-      }
-    }
+          timezone: true,
+        },
+      },
+    },
   },
   roles: {
     select: {
@@ -56,31 +60,31 @@ const authUserSelect = {
         select: {
           id: true,
           resource: true,
-          action: true
-        }
-      }
-    }
-  }
-} as const
+          action: true,
+        },
+      },
+    },
+  },
+} as const;
 
 function hasSuperAdminRole(roles: Array<{ name: string }>) {
-  return roles.some((role) => role.name === 'Super Admin')
+  return roles.some((role) => role.name === "Super Admin");
 }
 
 function isLocked(user: { lockedUntil: Date | null }) {
-  return Boolean(user.lockedUntil && user.lockedUntil > new Date())
+  return Boolean(user.lockedUntil && user.lockedUntil > new Date());
 }
 
 function buildLockoutDate() {
-  return new Date(Date.now() + LOGIN_LOCKOUT_MS)
+  return new Date(Date.now() + LOGIN_LOCKOUT_MS);
 }
 
 export const authService = {
   async findUserById(userId: string) {
     return await prisma.userProfile.findUnique({
       where: { id: userId },
-      select: authUserSelect
-    })
+      select: authUserSelect,
+    });
   },
 
   async findAdminUserByEmail(email: string) {
@@ -88,11 +92,11 @@ export const authService = {
       where: {
         email: {
           equals: email.trim(),
-          mode: 'insensitive'
-        }
+          mode: "insensitive",
+        },
       },
-      select: authUserSelect
-    })
+      select: authUserSelect,
+    });
   },
 
   async findStaffUser(outletCode: string, staffCode: string) {
@@ -100,51 +104,52 @@ export const authService = {
       where: { loginCode: normalizeAuthCode(outletCode) },
       select: {
         id: true,
-        isActive: true
-      }
-    })
+        isActive: true,
+      },
+    });
 
     if (!tenant || !tenant.isActive) {
-      return null
+      return null;
     }
 
     return await prisma.userProfile.findFirst({
       where: {
         tenantId: tenant.id,
-        staffCode: normalizeAuthCode(staffCode)
+        staffCode: normalizeAuthCode(staffCode),
       },
-      select: authUserSelect
-    })
+      select: authUserSelect,
+    });
   },
 
   async verifyPin(hashedPin: string, plainPin: string) {
-    return await bcrypt.compare(plainPin, hashedPin)
+    return await bcrypt.compare(plainPin, hashedPin);
   },
 
   async verifyPassword(hashedPassword: string, plainPassword: string) {
-    return await bcrypt.compare(plainPassword, hashedPassword)
+    return await bcrypt.compare(plainPassword, hashedPassword);
   },
 
   async hashPassword(password: string) {
-    return await bcrypt.hash(password, 12)
+    return await bcrypt.hash(password, 12);
   },
 
   async hashPin(pin: string) {
-    return await bcrypt.hash(pin, 12)
+    return await bcrypt.hash(pin, 12);
   },
 
   async recordFailedLogin(user: { id: string; failedLoginAttempts: number }) {
-    const failedLoginAttempts = user.failedLoginAttempts + 1
+    const failedLoginAttempts = user.failedLoginAttempts + 1;
 
     return await prisma.userProfile.update({
       where: { id: user.id },
       data: {
         failedLoginAttempts,
-        lockedUntil: failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS
-          ? buildLockoutDate()
-          : null
-      }
-    })
+        lockedUntil:
+          failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS
+            ? buildLockoutDate()
+            : null,
+      },
+    });
   },
 
   async markStaffLoginSuccess(userId: string) {
@@ -154,9 +159,9 @@ export const authService = {
         lastLoginAt: new Date(),
         pinExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         failedLoginAttempts: 0,
-        lockedUntil: null
-      }
-    })
+        lockedUntil: null,
+      },
+    });
   },
 
   async markAdminLoginSuccess(userId: string) {
@@ -165,13 +170,13 @@ export const authService = {
       data: {
         lastLoginAt: new Date(),
         failedLoginAttempts: 0,
-        lockedUntil: null
-      }
-    })
+        lockedUntil: null,
+      },
+    });
   },
 
   async updatePassword(userId: string, input: ChangePasswordRequest) {
-    const passwordHash = await authService.hashPassword(input.newPassword)
+    const passwordHash = await authService.hashPassword(input.newPassword);
 
     return await prisma.userProfile.update({
       where: { id: userId },
@@ -179,14 +184,14 @@ export const authService = {
         passwordHash,
         mustChangePassword: false,
         failedLoginAttempts: 0,
-        lockedUntil: null
+        lockedUntil: null,
       },
-      select: authUserSelect
-    })
+      select: authUserSelect,
+    });
   },
 
   async updatePin(userId: string, input: ChangePinRequest) {
-    const pin = await authService.hashPin(input.newPin)
+    const pin = await authService.hashPin(input.newPin);
 
     return await prisma.userProfile.update({
       where: { id: userId },
@@ -194,33 +199,42 @@ export const authService = {
         pin,
         failedLoginAttempts: 0,
         lockedUntil: null,
-        pinExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+        pinExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
-      select: authUserSelect
-    })
+      select: authUserSelect,
+    });
   },
 
   async validateStaffLogin(credentials: StaffLoginRequest) {
-    const user = await authService.findStaffUser(credentials.outletCode, credentials.staffCode)
+    const user = await authService.findStaffUser(
+      credentials.outletCode,
+      credentials.staffCode,
+    );
 
     if (!user || !user.isActive || !user.tenantId) {
-      return { success: false, error: 'Invalid credentials' }
+      return { success: false, error: "Invalid credentials" };
     }
 
     if (isLocked(user)) {
-      return { success: false, error: 'Account temporarily locked. Please try again later.' }
+      return {
+        success: false,
+        error: "Account temporarily locked. Please try again later.",
+      };
     }
 
-    if (!user.pin || !await authService.verifyPin(user.pin, credentials.pin)) {
-      await authService.recordFailedLogin(user)
-      return { success: false, error: 'Invalid credentials' }
+    if (
+      !user.pin ||
+      !(await authService.verifyPin(user.pin, credentials.pin))
+    ) {
+      await authService.recordFailedLogin(user);
+      return { success: false, error: "Invalid credentials" };
     }
 
-    return { success: true, user }
+    return { success: true, user };
   },
 
   async validateAdminLogin(credentials: AdminLoginRequest) {
-    const user = await authService.findAdminUserByEmail(credentials.email)
+    const user = await authService.findAdminUserByEmail(credentials.email);
 
     if (
       !user ||
@@ -229,64 +243,72 @@ export const authService = {
       !user.passwordHash ||
       !hasSuperAdminRole(user.roles)
     ) {
-      return { success: false, error: 'Invalid credentials' }
+      return { success: false, error: "Invalid credentials" };
     }
 
     if (isLocked(user)) {
-      return { success: false, error: 'Account temporarily locked. Please try again later.' }
+      return {
+        success: false,
+        error: "Account temporarily locked. Please try again later.",
+      };
     }
 
-    if (!await authService.verifyPassword(user.passwordHash, credentials.password)) {
-      await authService.recordFailedLogin(user)
-      return { success: false, error: 'Invalid credentials' }
+    if (
+      !(await authService.verifyPassword(
+        user.passwordHash,
+        credentials.password,
+      ))
+    ) {
+      await authService.recordFailedLogin(user);
+      return { success: false, error: "Invalid credentials" };
     }
 
-    return { success: true, user }
+    return { success: true, user };
   },
 
   async generateTokenPair(user: {
-    id: string
-    tenantId: string | null
-    name?: string
+    id: string;
+    tenantId: string | null;
+    name?: string;
     tenant?: {
-      id: string
-      name: string
-      slug: string
-      settings?: TokenTenantSettings | null
-    } | null
+      id: string;
+      name: string;
+      slug: string;
+      settings?: TokenTenantSettings | null;
+    } | null;
     roles?: Array<{
-      id: string
-      name: string
-      permissions: Array<{ resource: string; action: string }>
-    }>
-    mustChangePassword?: boolean
+      id: string;
+      name: string;
+      permissions: Array<{ resource: string; action: string }>;
+    }>;
+    mustChangePassword?: boolean;
   }): Promise<{
-    accessToken: string
-    refreshToken: string
-    accessExpiresAt: Date
-    refreshExpiresAt: Date
+    accessToken: string;
+    refreshToken: string;
+    accessExpiresAt: Date;
+    refreshExpiresAt: Date;
   }> {
-    let permissions: string[] = []
-    let isSuperAdmin = false
+    let permissions: string[] = [];
+    let isSuperAdmin = false;
 
     if (user.roles) {
-      const permSet = new Set<string>()
+      const permSet = new Set<string>();
 
-      user.roles.forEach(role => {
-        if (role.name === 'Super Admin') {
-          isSuperAdmin = true
+      user.roles.forEach((role) => {
+        if (role.name === "Super Admin") {
+          isSuperAdmin = true;
         }
 
-        role.permissions.forEach(perm => {
-          permSet.add(`${perm.resource}.${perm.action}`)
-        })
-      })
+        role.permissions.forEach((perm) => {
+          permSet.add(`${perm.resource}.${perm.action}`);
+        });
+      });
 
-      permissions = Array.from(permSet)
+      permissions = Array.from(permSet);
     }
 
-    const now = Date.now()
-    const accessExpiresAt = new Date(now + 15 * 60 * 1000)
+    const now = Date.now();
+    const accessExpiresAt = new Date(now + 15 * 60 * 1000);
     const accessPayload: AccessTokenPayload = {
       userId: user.id,
       tenantId: user.tenantId,
@@ -296,101 +318,110 @@ export const authService = {
       permissions,
       isSuperAdmin,
       mustChangePassword: user.mustChangePassword ?? false,
-      type: 'access',
+      type: "access",
       iat: Math.floor(now / 1000),
-      exp: Math.floor(accessExpiresAt.getTime() / 1000)
-    }
+      exp: Math.floor(accessExpiresAt.getTime() / 1000),
+    };
 
-    const refreshExpiresAt = new Date(now + 7 * 24 * 60 * 60 * 1000)
+    const refreshExpiresAt = new Date(now + 7 * 24 * 60 * 60 * 1000);
     const refreshPayload: RefreshTokenPayload = {
       userId: user.id,
       tenantId: user.tenantId,
-      type: 'refresh',
+      type: "refresh",
       iat: Math.floor(now / 1000),
-      exp: Math.floor(refreshExpiresAt.getTime() / 1000)
-    }
+      exp: Math.floor(refreshExpiresAt.getTime() / 1000),
+    };
 
     return {
-      accessToken: jwt.sign(accessPayload, env.JWT_SECRET),
-      refreshToken: jwt.sign(refreshPayload, env.JWT_SECRET),
+      accessToken: jwt.sign(accessPayload, getEnv().JWT_SECRET),
+      refreshToken: jwt.sign(refreshPayload, getEnv().JWT_SECRET),
       accessExpiresAt,
-      refreshExpiresAt
-    }
+      refreshExpiresAt,
+    };
   },
 
   async verifyToken(token: string) {
     try {
       if (await tokenBlacklistService.isTokenBlacklisted(token)) {
-        logger.debug('Token is blacklisted')
-        return null
+        logger.debug("Token is blacklisted");
+        return null;
       }
 
-      const payload = jwt.verify(token, env.JWT_SECRET) as any
+      const payload = jwt.verify(token, getEnv().JWT_SECRET) as any;
 
       if (!payload.userId) {
-        return null
+        return null;
       }
 
-      const user = await authService.findUserById(payload.userId)
+      const user = await authService.findUserById(payload.userId);
 
       if (!user || !user.isActive) {
-        return null
+        return null;
       }
 
-      return user
+      return user;
     } catch (error) {
-      logger.debug('Token verification failed:', error instanceof Error ? error.message : 'Unknown error')
-      return null
+      logger.debug(
+        "Token verification failed:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      return null;
     }
   },
 
   async verifyRefreshToken(token: string) {
     try {
       if (await tokenBlacklistService.isTokenBlacklisted(token)) {
-        return null
+        return null;
       }
 
-      const payload = jwt.verify(token, env.JWT_SECRET) as any
+      const payload = jwt.verify(token, getEnv().JWT_SECRET) as any;
 
-      if (!payload.userId || payload.type !== 'refresh') {
-        return null
+      if (!payload.userId || payload.type !== "refresh") {
+        return null;
       }
 
-      const user = await authService.findUserById(payload.userId)
+      const user = await authService.findUserById(payload.userId);
 
       if (!user || !user.isActive) {
-        return null
+        return null;
       }
 
-      return { user, tokenTenantId: (payload.tenantId as string | null) ?? null }
+      return {
+        user,
+        tokenTenantId: (payload.tenantId as string | null) ?? null,
+      };
     } catch (error) {
-      logger.debug('Refresh token verification failed:', error instanceof Error ? error.message : 'Unknown error')
-      return null
+      logger.debug(
+        "Refresh token verification failed:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      return null;
     }
   },
 
   toAuthUser(user: {
-    id: string
-    name: string
-    email: string
-    avatar: string | null
-    staffCode: string | null
-    tenantId: string | null
-    mustChangePassword: boolean
+    id: string;
+    name: string;
+    email: string;
+    avatar: string | null;
+    staffCode: string | null;
+    tenantId: string | null;
+    mustChangePassword: boolean;
     tenant: {
-      id: string
-      name: string
-      slug: string
-    } | null
+      id: string;
+      name: string;
+      slug: string;
+    } | null;
     roles: Array<{
-      id: string
-      name: string
+      id: string;
+      name: string;
       permissions: Array<{
-        id: string
-        resource: string
-        action: string
-      }>
-    }>
+        id: string;
+        resource: string;
+        action: string;
+      }>;
+    }>;
   }): AuthUser {
     return {
       id: user.id,
@@ -400,20 +431,22 @@ export const authService = {
       staffCode: user.staffCode,
       mustChangePassword: user.mustChangePassword,
       tenantId: user.tenantId,
-      tenant: user.tenant ? {
-        id: user.tenant.id,
-        name: user.tenant.name,
-        slug: user.tenant.slug
-      } : null,
-      roles: user.roles.map(role => ({
+      tenant: user.tenant
+        ? {
+            id: user.tenant.id,
+            name: user.tenant.name,
+            slug: user.tenant.slug,
+          }
+        : null,
+      roles: user.roles.map((role) => ({
         id: role.id,
         name: role.name,
-        permissions: role.permissions.map(permission => ({
+        permissions: role.permissions.map((permission) => ({
           id: permission.id,
           resource: permission.resource,
-          action: permission.action
-        }))
-      }))
-    }
-  }
-}
+          action: permission.action,
+        })),
+      })),
+    };
+  },
+};
