@@ -82,6 +82,7 @@
     "react-hook-form": "^7.61.1",
     "react-hotkeys-hook": "^5.2.4",
     "recharts": "^3.8.0",
+    "repocards": "^0.1.1",
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3",
     "zod": "^4.0.10",

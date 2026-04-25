@@ -1,0 +1,2194 @@
+{
+  "README.md": {
+    "hash": "55ae68611b1dfce4c2f7c7215f1fd32bafac1a20dfd212c8e03780a31d267ebe",
+    "loc": 54
+  },
+  "eslint.config.mjs": {
+    "hash": "2c3cbaa816528154a58f83cb732de08fa3ec0e002317f909382e6eb84f6dbd89",
+    "loc": 136
+  },
+  "middleware.ts": {
+    "hash": "2813da488acdb23c1c584b87f88e541fe2fee98697f0b5ed519bf74205b82174",
+    "loc": 31
+  },
+  "next.config.js": {
+    "hash": "8dda40f784357efdbff276e21e11dd71b0dc8b51a75b07a9b057012702bcb21f",
+    "loc": 14
+  },
+  "postcss.config.js": {
+    "hash": "634c731fa72c21651878645a738b1adcba479dee328360119749d1fce66e4fd4",
+    "loc": 6
+  },
+  "tailwind.config.js": {
+    "hash": "28a769ac2c309bf0476465a2ccd579d6a12d3bd9e4ee2b28b849474421754131",
+    "loc": 25
+  },
+  "app/error.tsx": {
+    "hash": "370e4acd19eb0db943cdc174e136b4b5bdb579ebd7dbce4e9bde02ee6bdf647f",
+    "loc": 32
+  },
+  "app/layout.tsx": {
+    "hash": "d9e4f89d47f03a10c3c16cb07d37193738f339fa45137bb03d0addc951c6cf44",
+    "loc": 47
+  },
+  "app/page.tsx": {
+    "hash": "0625884bda787906f21d2f2f392fc744f3b75996ddd9d228db925bb74f71f3f3",
+    "loc": 7
+  },
+  "app/providers.tsx": {
+    "hash": "ae2630673288af53759e456beeaf9cd651a3f9429992d0fbe429820567e5d646",
+    "loc": 51
+  },
+  "components/icons.tsx": {
+    "hash": "acffafada659f2e422877ace9aad330042c10d549265980b0d6939d3dc0bcc15",
+    "loc": 50
+  },
+  "components/index.ts": {
+    "hash": "b87dae2d3b552b185e4c1a8a76e9ee95b3a3ce049dc470f1b9aca68738a3af39",
+    "loc": 4
+  },
+  "config/fonts.ts": {
+    "hash": "84c2001c3bdf22ff9e70c7244dccc2390d4d1d9a6900e0f38d861ef84af90395",
+    "loc": 7
+  },
+  "config/site.ts": {
+    "hash": "08e76fd1a9d05154e50aa2b77219b3ddba8126d9e5c30a36c916d1a6ce5315ae",
+    "loc": 67
+  },
+  "docs/multi-tenant-architecture.md": {
+    "hash": "2f579ded031663b5da25f0eae2e5a520e09626f8ca1cf9ffe20f0fee90da8f40",
+    "loc": 173
+  },
+  "docs/phase-3-assessment.md": {
+    "hash": "14ffa2b8489413b55549932579783264729c994635b7641c286b059b0e9e5058",
+    "loc": 163
+  },
+  "docs/production-bootstrap-and-railway.md": {
+    "hash": "fa72abc7d75e0e02f0610931ca2bef6a8a4537c932137cc0cc1d4cd9483710db",
+    "loc": 111
+  },
+  "docs/receipt-and-kot-printing.md": {
+    "hash": "63112505b03a560163222b86ea91c654799cc8e3a953bab845b710a246317945",
+    "loc": 410
+  },
+  "prisma/bootstrap.prod.ts": {
+    "hash": "95c0e296bc68723f66353e9a638227dda7639da3b204af7475a3ee869c7fcdff",
+    "loc": 281
+  },
+  "prisma/seed.ts": {
+    "hash": "c651c1fba04e27065b677aae59018e372add5150ceb756ca6b85aea11cc1bf9d",
+    "loc": 67
+  },
+  "scripts/backfill-auth-identifiers.ts": {
+    "hash": "8f54e26a853131633ea13ea305089d5b903559333036c96deefa8c8dc7fddf6f",
+    "loc": 132
+  },
+  "scripts/validate-order-data.ts": {
+    "hash": "c116753104d6398c5ddc2dae7ebe330b10146492601314298dbf1e7866eb3aeb",
+    "loc": 141
+  },
+  "server/index.ts": {
+    "hash": "5f4d39e7b9061c52ed8c0d79b3b57b292d4b77b4463347b0478baf99bfa47820",
+    "loc": 109
+  },
+  "server/socket.auth.ts": {
+    "hash": "5ef2917fd1877bece66504a30c0636848d27cfcca55fab477f556f1e97b9a3b9",
+    "loc": 40
+  },
+  "server/socket.handlers.ts": {
+    "hash": "26d1837876b16f893be2de2c4d1c249e188ccfc2b58b8d68d98f8edf17c0b1eb",
+    "loc": 26
+  },
+  "app/(admin)/layout.tsx": {
+    "hash": "5b064553c219e24bc548cffc779068ae2c99c8b6bc55b991cdc1eb8b00816c58",
+    "loc": 16
+  },
+  "app/(auth)/layout.tsx": {
+    "hash": "bda523f1b9d3e1ab4f126aaecac72e8f4ca01e0e22addd0cd9e50d8c5e899403",
+    "loc": 12
+  },
+  "app/(protected)/layout.tsx": {
+    "hash": "b731e38c3cdc295108ffe744d5f8fdafa9855c7c570d3f61b7e67b09ff883fd3",
+    "loc": 22
+  },
+  "components/admin/AdminLayout.tsx": {
+    "hash": "4d812603119d5a38797ec938b1cca2d075d332f84dd02d67e071b61e9636e652",
+    "loc": 286
+  },
+  "components/auth/AuthInitializer.tsx": {
+    "hash": "627e82d8bc5bdacc809cbc5c20a4acf92f95c813fb42f9d9bfbc0fa0874329c8",
+    "loc": 30
+  },
+  "components/auth/AuthProvider.tsx": {
+    "hash": "3f250a0cf26d5169f9c5b48212e1ae7c9f117b97ece9162e2d90afec1bb61334",
+    "loc": 4
+  },
+  "components/auth/PermissionDeniedState.tsx": {
+    "hash": "9d3c29465b530fd0239b37d35ea6fa45451e7906799347e89287b546275e719b",
+    "loc": 29
+  },
+  "components/auth/PermissionGate.tsx": {
+    "hash": "b30782d413072d97bad8f9330747cb1c7a5cdb307a07b006ff0c078c0ac07998",
+    "loc": 128
+  },
+  "components/common/LoadingSkeleton.tsx": {
+    "hash": "45f6d9057b53a788947fe178a349917b2fab2d33cab941aa2fcb10077bce5ef1",
+    "loc": 17
+  },
+  "components/media/ManagedImageUploadField.tsx": {
+    "hash": "5994f5b53afb6df8a2bdd24ef0f667eb27e68a0627431037ae81f88ea31dfe1a",
+    "loc": 177
+  },
+  "components/pos/POSHeader.tsx": {
+    "hash": "b0f517ce40d1c1081e67fb23fa5ba976d7ff9ed147bac7328636e1f0aed2fe38",
+    "loc": 210
+  },
+  "components/pos/SessionStatusControl.tsx": {
+    "hash": "0c4d9b6fabcf2eb9e69a11dfae4c22f0f3b983f5227419a9cd2e45a0f8c552e0",
+    "loc": 120
+  },
+  "components/pos/ThemeToggleButton.tsx": {
+    "hash": "cb35e91d2126bd5cc0a366ad1ee06d797dfbb6ad761dc3ec990718d47552a8b3",
+    "loc": 34
+  },
+  "components/pos/UserMenu.tsx": {
+    "hash": "b8f6ba4258695f659d81a98398ed7f08b04490044a163f6f6799bab4d695df6d",
+    "loc": 86
+  },
+  "components/ui/data-table.tsx": {
+    "hash": "e115cd0ce16f85ce0df26b8cc25c37fa395ce9895fac70b4296d0af7710b9d5c",
+    "loc": 391
+  },
+  "components/ui/skeleton.tsx": {
+    "hash": "100f5c8ff8a387ec4014680f95e5b553ad23ae51291485cf9f8cafc6f6898ffd",
+    "loc": 140
+  },
+  "components/ui/table.tsx": {
+    "hash": "fbe39603e9d22448160ba42467f1257ccf993e4e604231a793a10ba35a633d6c",
+    "loc": 66
+  },
+  "docs/flags/TIMEZONE_AUDIT.md": {
+    "hash": "8326c8f1688ec39ad9d699169f15a7b8346a9812a10b9cac0572cbea9900301f",
+    "loc": 263
+  },
+  "docs/flags/inventory-order-concurrency.md": {
+    "hash": "270c177a48e6e8cf069d4002c69b19a51a05e6de2d7963c9067b16a99a7988df",
+    "loc": 148
+  },
+  "lib/client/api-client.ts": {
+    "hash": "e705b8e544cd598cf2fc312fe019c2b471db96e9fac45269d8b0ca96fb36ab7a",
+    "loc": 192
+  },
+  "lib/client/socket.ts": {
+    "hash": "98afae8d35d27e8dd5610f2c1eb39130fd0125f0eac401850422f86e97cd2450",
+    "loc": 57
+  },
+  "lib/client/toast.ts": {
+    "hash": "c56a4959c12492ef307b51cecea7302e916f634a53ce2e073ba26786d24d25e6",
+    "loc": 122
+  },
+  "lib/shared/index.ts": {
+    "hash": "082b221763806d413da8ae9672883f5e228d0721d50b78e0a4df088ddbba62f6",
+    "loc": 3
+  },
+  "lib/server/cloudinary.ts": {
+    "hash": "774da59c24f28782b2e2a9a3cab1ededee4f3d820de5a40f3d28516d6f3034fc",
+    "loc": 23
+  },
+  "lib/server/env.ts": {
+    "hash": "4afa2e644f51de290f9b88b64cbb7b281b70813c4047803e212ba548ae866995",
+    "loc": 85
+  },
+  "lib/server/prisma.ts": {
+    "hash": "c70e71cfb73c666192ebef466d46a1c677f0b8486ad6db52d4b75eaf3e0653c9",
+    "loc": 26
+  },
+  "prisma/seeds/clear.ts": {
+    "hash": "cb6f3263c85f99da0fc9bd884fff09c07d0a24a34c9cd8736097316b855d0f5c",
+    "loc": 94
+  },
+  "prisma/seeds/client.ts": {
+    "hash": "6314cf391cc02ac76666283cf83dd5bc9c1b54351bc04b4069837f6e0503264e",
+    "loc": 4
+  },
+  "prisma/seeds/expenseCategories.ts": {
+    "hash": "e754a0e33ab72e28abd416e68c25d2a621e326db69a5c1a1e78bfe233053d1ef",
+    "loc": 36
+  },
+  "prisma/seeds/menuData.ts": {
+    "hash": "90fe66d8b3b8e9ab8964259294016aa576ebee5930e05c772dd3b8b2e2e17123",
+    "loc": 130
+  },
+  "prisma/seeds/permissions.ts": {
+    "hash": "e25af9967991584b090aad759b37878ba7ea7dc456b943567c85f0708b10a7ad",
+    "loc": 163
+  },
+  "prisma/seeds/roles.ts": {
+    "hash": "80fcf0737d6f5184541ea25c95885952ee708bab912e3935b6f88ad25bc38b46",
+    "loc": 88
+  },
+  "prisma/seeds/tables.ts": {
+    "hash": "16ed54a52c7618de6ee42186f6f877ddb9c422877c7ab3bf7f2ede7860a20f57",
+    "loc": 46
+  },
+  "prisma/seeds/tenants.ts": {
+    "hash": "8377450493f5aad1467cefeae65c26a5fa917b48cf47d45b1a18e58a5949602f",
+    "loc": 54
+  },
+  "prisma/seeds/users.ts": {
+    "hash": "8b0a96563185b4bb8f5d77fa3d4f3fb5c733c8eeee4390d5fd7b619abaea0b43",
+    "loc": 126
+  },
+  "prisma/seeds/verification.ts": {
+    "hash": "4733381609baf4fffe2525f8596095a5ddda47cd5955af911460fbb37675785e",
+    "loc": 104
+  },
+  "app/(admin)/admin/page.tsx": {
+    "hash": "c1e55394b5b871a796b085f7b88b27bb354abb9b60efca80f71b810328188905",
+    "loc": 161
+  },
+  "app/(auth)/login/page.tsx": {
+    "hash": "23b690aeea0e3aeb94a09f00d38fb30508109ac12d290564cb3891947ce08da7",
+    "loc": 318
+  },
+  "app/(protected)/cash-book/layout.tsx": {
+    "hash": "77636861f7af84fa418003048469484b521cbff70d489217126465e9270c8bca",
+    "loc": 72
+  },
+  "app/(protected)/cash-book/page.tsx": {
+    "hash": "881fb81bc76fdf7c36ea4956967b6676fc4e4a451eba48793f4473f5d15e7d9f",
+    "loc": 492
+  },
+  "app/(protected)/history/page.tsx": {
+    "hash": "263de14d7334fd1a6eeee40c81a80d76d037e99db81fbaab5e0d1cdc1376a333",
+    "loc": 201
+  },
+  "app/(protected)/inventory/layout.tsx": {
+    "hash": "d25c59045809eacab28fa122a69583090007a20b89b033193a08498d373158c9",
+    "loc": 221
+  },
+  "app/(protected)/inventory/page.tsx": {
+    "hash": "bd7b950c76fed657e19be4f37c55a8b7c2ad02d7c43af55420c8bbe02bf5e48f",
+    "loc": 227
+  },
+  "app/(protected)/orders/page.tsx": {
+    "hash": "3fff07666f251c1209abbabb5d8d8168131a0336e509f672756cf0496aa97794",
+    "loc": 223
+  },
+  "app/(protected)/(dashboard)/layout.tsx": {
+    "hash": "02a0c501d013ae05f250cc9c01f1caeec4733b7e4a559d2cd96c7c6b7978b01b",
+    "loc": 13
+  },
+  "app/(protected)/settings/page.tsx": {
+    "hash": "b6c4f696fb3975e3f9b9a3ee0b4423a5f5a98d2f1af734475886e6817395a923",
+    "loc": 430
+  },
+  "app/(protected)/tables/page.tsx": {
+    "hash": "6886c461264128155dd266aede58ef7b2ae992b70f367b1e292294b95209f218",
+    "loc": 133
+  },
+  "components/admin/analytics/AnalyticsDateFilter.tsx": {
+    "hash": "38c80c74e181097515e405de48befa1809d865996c1838edb5d33b84802d0de2",
+    "loc": 88
+  },
+  "components/admin/analytics/index.ts": {
+    "hash": "f6e359bfc16ef044639342c548abb716a4a2e5361ae4e3cb1a894c6669c1c5ba",
+    "loc": 5
+  },
+  "components/pos/history/index.ts": {
+    "hash": "132cfefdaf2b7f5efa08c00e7c4fc643e238a15646ed2b6b33a6b9dfbee7b926",
+    "loc": 4
+  },
+  "components/pos/expenses/index.ts": {
+    "hash": "20ec6268ec91c08c40fec1653c9a428a13e6e94a3065b1df5663ad7d8958932a",
+    "loc": 9
+  },
+  "components/pos/inventory/index.ts": {
+    "hash": "ed0b029307418febf99700321287e63ec7cc449f9a11f812e3f30afc65afc94f",
+    "loc": 24
+  },
+  "components/pos/orders/index.ts": {
+    "hash": "542842d14ec0f8788af7f58898ebaf13f6a45d5e26b8d976326af52ce95be1de",
+    "loc": 12
+  },
+  "components/pos/receipts/BillReceipt.tsx": {
+    "hash": "4c9cfd6c58663c91511fe8f5f563bc29852fda8592e24f0f69cd8503359e5f69",
+    "loc": 319
+  },
+  "components/pos/receipts/KotTicket.tsx": {
+    "hash": "a52c96097b97a6524517eeadfbe9a87a912d9ac64db1b36cd697fb0b6467a318",
+    "loc": 161
+  },
+  "components/pos/receipts/ModificationKotTicket.tsx": {
+    "hash": "0f5610fd1fe706f165a167eb7ed2606f8ffa730229e8c5458947f8e5d15e4ee4",
+    "loc": 166
+  },
+  "components/pos/receipts/PrintFrame.tsx": {
+    "hash": "4342874b739dc1ac3da4512eb79b57cfc8eb994d5ba1364a4858356df2c3ffae",
+    "loc": 86
+  },
+  "components/pos/reports/A4PrintFrame.tsx": {
+    "hash": "eff405252b604a2b6b8c3e48dcdc14459d70f5054d845109c95b9bb1931df2e5",
+    "loc": 78
+  },
+  "components/pos/reports/CashBookReport.tsx": {
+    "hash": "367bf25f913d36e5dad1338c6d4ccfa2e68f411d99a13b0d88cfc3904668f5e6",
+    "loc": 123
+  },
+  "components/pos/reports/IngredientReport.tsx": {
+    "hash": "229aee4eed37a10e87c7727aae399787025f18f83ead5c44776f9bf8299e9a08",
+    "loc": 79
+  },
+  "components/pos/reports/IngredientReportDialog.tsx": {
+    "hash": "dc73f2e4cd2bc73d08b7f9310149b7c6cc11e69ca3467a63dee48e30953a8929",
+    "loc": 161
+  },
+  "components/pos/session/CloseSessionModal.tsx": {
+    "hash": "78faf536c6f598f790f2dbd7ebe7835ef5896ca544c3037a5d4731021453c9e7",
+    "loc": 230
+  },
+  "components/pos/session/OpenSessionModal.tsx": {
+    "hash": "34468b8daee4658d752e525da13334fd6f502c3990665deed297dd322a593310",
+    "loc": 81
+  },
+  "components/pos/tables/index.ts": {
+    "hash": "68f765e7c81cf9f81abf6bc6deafb1ea88fb93fd28b61c279c2427db364a6266",
+    "loc": 5
+  },
+  "components/admin/reports/CancelledOrdersTable.tsx": {
+    "hash": "9ac996b0c78a9029c26ac51b1fb08231ef2e5c38734f1654830295bf0ad3cab8",
+    "loc": 45
+  },
+  "components/admin/reports/EmployeeTable.tsx": {
+    "hash": "960b84982823a3bdacd7eaceb24e3e47ea0f630973d78012eb744e7490c539ab",
+    "loc": 58
+  },
+  "components/admin/reports/ExpenseDetailTable.tsx": {
+    "hash": "da76e3819d4a28a29e30d10805a9d2f5fc6db264b503209b374c133d011461d2",
+    "loc": 67
+  },
+  "components/admin/reports/PaymentBreakdownTable.tsx": {
+    "hash": "d1d723855515c228bea63fd43a52a3da89db17473ce1d5c4171f02d6f1467a59",
+    "loc": 47
+  },
+  "components/admin/reports/ProductSalesFilters.tsx": {
+    "hash": "49bdfd711541a741bcc2082c9134d97371cd818d0aab8e7c1ad4ff43f9afd5a8",
+    "loc": 79
+  },
+  "components/admin/reports/ProductSalesTable.tsx": {
+    "hash": "df4f6de2986368f0a7faa235800bb08d922870991175942431d3c1d931d7d795",
+    "loc": 112
+  },
+  "components/admin/reports/ReportSummaryHeader.tsx": {
+    "hash": "ecb9e1a05f529ea7400c019d75eeb369ddb8ff45b3dbc5cb57842d36944761e1",
+    "loc": 122
+  },
+  "components/admin/reports/SessionSummaryTable.tsx": {
+    "hash": "3146be237868d7092ba1378801cddaf355a022ae74e51a01b908d8a19609bf68",
+    "loc": 31
+  },
+  "components/admin/reports/index.ts": {
+    "hash": "92870a0fb644bda4302994de77148fe662c903a1d78541ac2dab77d236a4c071",
+    "loc": 8
+  },
+  "components/pos/ui/AmountVisibilityToggle.tsx": {
+    "hash": "fb60280e057521aa218158364a559e7770105d3c7e6ea54004be862f753aa7be",
+    "loc": 25
+  },
+  "components/pos/ui/BulkImportDrawer.tsx": {
+    "hash": "7930a0fb8cc2db534b1d5725dc059e048e809a7541f14646eb1ab364fa2f0b3c",
+    "loc": 504
+  },
+  "components/pos/ui/BulkPreviewTable.tsx": {
+    "hash": "38d41bb2249d318abf85afbf37dfd8cfe7ce1cbce94539f1b2f6c439a6a077f2",
+    "loc": 288
+  },
+  "components/pos/ui/PageHeader.tsx": {
+    "hash": "e0295fc80330efa015dfb57313ac3a5381bf3df2eb8caf0e54add918ad521e95",
+    "loc": 97
+  },
+  "components/pos/ui/SessionPicker.tsx": {
+    "hash": "2ba6b88e4c301e2089cf5bbd1b298aa2bf6602ecbf81f9584917f4c9a772df9d",
+    "loc": 40
+  },
+  "app/api/cash-book/route.ts": {
+    "hash": "43d0a9a03cd01504d6af6356df7f51f56ea7e7141f0821d9aff1af6ed95f966e",
+    "loc": 22
+  },
+  "app/api/categories/route.ts": {
+    "hash": "09690564f1078fccb360498e0ed856188132531ea64051c7db1de1fdf19f902e",
+    "loc": 35
+  },
+  "app/api/dashboard/route.ts": {
+    "hash": "84330307f002e102a726bd15ebe3d986a225cf97caaeb032d7429da70576a1a5",
+    "loc": 30
+  },
+  "app/api/expense-categories/route.ts": {
+    "hash": "7c9a55c757e0fd31877be4e44d672a38cbb11def3e2dae02656246e5b59bf344",
+    "loc": 30
+  },
+  "app/api/expenses/route.ts": {
+    "hash": "37a65b9aad9a870468954624631de14257b3cedda63995f2fbd74620422e06b4",
+    "loc": 37
+  },
+  "app/api/ingredients/route.ts": {
+    "hash": "0c2efa296a04c1bf24c375e32d3fd9a7f37b65580d1dc4ec04136164550bd0de",
+    "loc": 35
+  },
+  "app/api/menu/route.ts": {
+    "hash": "018dbe6a7e8ecd77291b5c062eef7d464bf38e4293b52be77005cb0fe5bd9437",
+    "loc": 9
+  },
+  "app/api/permissions/route.ts": {
+    "hash": "8cba29364ca52457cfb226f716163eb946cb621e2fe5f31913ebc8e5341b5e0e",
+    "loc": 18
+  },
+  "app/api/orders/route.ts": {
+    "hash": "2e83749db1623321deee635d4d643ff975b3a5fbc2bd6a6761fc69307300cfe6",
+    "loc": 52
+  },
+  "app/api/products/route.ts": {
+    "hash": "4c752b456ef0579f63f01ceab72b51fcf002d8ef3596e610a8d28b4800a9c8b8",
+    "loc": 35
+  },
+  "app/api/report-categories/route.ts": {
+    "hash": "670bc019e4421176f0092999557b8c2a902dba30822e83db95ea130f58df7cbb",
+    "loc": 30
+  },
+  "app/api/roles/route.ts": {
+    "hash": "edf0febfe95dcb845ec881df51e4d02ffb782125f2d834dfd37f89794b6d2161",
+    "loc": 51
+  },
+  "app/api/tables/route.ts": {
+    "hash": "2d62e81b4db61017c6960d0ada93588daf0b0f5d4da16c214e6f7370c05ee278",
+    "loc": 25
+  },
+  "app/api/sessions/route.ts": {
+    "hash": "6194a5401b8f77e9ab75001022d762740ec27ff9f461ff05e93cccbcff0d4ac9",
+    "loc": 25
+  },
+  "app/api/users/route.ts": {
+    "hash": "bb7fa38cf5640ec2f6e881c9efb88004b520e5fda01af1fbd9d6fed4fe73f7fe",
+    "loc": 55
+  },
+  "app/api/variants/route.ts": {
+    "hash": "9f3920cc744edc263bbaf895a6584385ee12fa892f4a3fe90121d7b7667558dd",
+    "loc": 35
+  },
+  "app/api/tenants/route.ts": {
+    "hash": "62076d27feeac690e4d96357d980f8e9ff1cd2cee302d919492f15c44711099e",
+    "loc": 55
+  },
+  "app/api/workflow/route.ts": {
+    "hash": "207a2d9da623770a38fb067fda935b1536c4120f2928fbe391ebf4e85800c631",
+    "loc": 27
+  },
+  "lib/client/hooks/use-optimistic-mutation.ts": {
+    "hash": "7263bd6398a1abfe9467a00998924e644db2b4b7e49129d68bab3e62ed6a48cf",
+    "loc": 133
+  },
+  "lib/client/hooks/use-pending-action.ts": {
+    "hash": "b83473c8ea9a1846e12b4be9ca8e153e120e53b6e43d49c598b14fc2e3000b4f",
+    "loc": 15
+  },
+  "lib/client/hooks/useFinancialVisibility.ts": {
+    "hash": "b6da123ac9329902a3767e908c84a92fb1ea196cd35529184dd1973c0d62d3f2",
+    "loc": 15
+  },
+  "lib/client/hooks/useMediaUploadField.ts": {
+    "hash": "74bdc8d63b2c682906ae9c84a2b390f4f4bca795f8201d1f00a0760e65ee45cb",
+    "loc": 219
+  },
+  "lib/client/hooks/usePermissions.ts": {
+    "hash": "d06eab7b4affd9ef7404bb74d8eb801004cac0848091c88f3c68292adbe3e0a9",
+    "loc": 78
+  },
+  "lib/client/hooks/useSessionFilter.ts": {
+    "hash": "5990dd449f0fa8c970f7bb1f61298605b1acebfff9490cb5740e562256551535",
+    "loc": 53
+  },
+  "lib/client/hooks/useSessionViewMode.ts": {
+    "hash": "75ff9272a0d4f5b8072b6c311385b052b244f3ab575fb135e96e062893e39f35",
+    "loc": 28
+  },
+  "lib/client/queries/analytics.query.ts": {
+    "hash": "c6ab6a3e7d250f93ec7eaaf4fe8abfca62bf339582616bce7618925bdb33ebb2",
+    "loc": 43
+  },
+  "lib/client/queries/auth.query.ts": {
+    "hash": "39b72815709b35b35b5aa3dcab6f18a92c1eb765cbd302ecb53d1de136b5b88a",
+    "loc": 95
+  },
+  "lib/client/queries/category.query.ts": {
+    "hash": "fcf98e76e569e8473416c8d4ebfaf9a4042d931a7e5dd12e9fbafdbc6200d515",
+    "loc": 81
+  },
+  "lib/client/queries/dashboard.query.ts": {
+    "hash": "dd1f570e2e4a8912e7548ebc0cc2675dfadeb43a37ef1fa3fababe0cd5d6521c",
+    "loc": 18
+  },
+  "lib/client/queries/expense.query.ts": {
+    "hash": "76dda2890cf1afca56ec409db1d6c32149c6633052335297a10c6f958bdb07ea",
+    "loc": 156
+  },
+  "lib/client/queries/index.ts": {
+    "hash": "6e0a67d4a434ba6b09570a2acc4cfd11534fe3e326dccd46ee3eee2a8e528e9a",
+    "loc": 5
+  },
+  "lib/client/queries/ingredient.query.ts": {
+    "hash": "a693908a3e34efd7f10beb5e23b4d442c62a773891c43396dadd97c327289732",
+    "loc": 270
+  },
+  "lib/client/queries/inventory-log.query.ts": {
+    "hash": "122c275721ebb4cb65666c7a957ef083828dea9d00afb47da9665dd173f58f93",
+    "loc": 47
+  },
+  "lib/client/queries/menu.query.ts": {
+    "hash": "7b9f78c57aac98cd37d077dbce9e1711084a96c471c622d3c1e7a185de85a425",
+    "loc": 24
+  },
+  "lib/client/queries/order.query.ts": {
+    "hash": "5831ac7bc7f94a148d2c0e0a5270de3951e57f39c74d5e3444de7710f47f53ac",
+    "loc": 225
+  },
+  "lib/client/queries/product.query.ts": {
+    "hash": "61491bf32f2aa3c6b4af9ca53aad73459e906b422330c2baa7947bed0055a48c",
+    "loc": 126
+  },
+  "lib/client/queries/report-category.query.ts": {
+    "hash": "14546ffcae1a75b3e85a5d6024ffbc3a4d7d9fbc62cabadf9b5017c6646af2e0",
+    "loc": 67
+  },
+  "lib/client/queries/report.query.ts": {
+    "hash": "50b22387eb5e1b3c277ade00a860d08cd4ed4ab856750e4866ea5ebcb7fd64a4",
+    "loc": 21
+  },
+  "lib/client/queries/role.query.ts": {
+    "hash": "95146c93af42b60ff4b122a3fe298d0b3336801b898c57cf6cc2731853a130ce",
+    "loc": 79
+  },
+  "lib/client/queries/session.query.ts": {
+    "hash": "af3d691c47cec95fab9fbca1b87f132ef9bf02c7c9321ddd5cb1c91de1111ebd",
+    "loc": 90
+  },
+  "lib/client/queries/table.query.ts": {
+    "hash": "b65e5c1689408047d1f7304b97f8e0209eaad5a3ba62c9fab0ec125b515733b0",
+    "loc": 91
+  },
+  "lib/client/queries/tenant.query.ts": {
+    "hash": "9abdddec4bd2070a1e9a06ffdb638f07c75b862af5ff38c4b3a53f64072e6bdc",
+    "loc": 104
+  },
+  "lib/client/queries/user.query.ts": {
+    "hash": "d3f53b7a01237e7aa61c61d451c121e61a22222cf755b0fee93f38f9246ec7c0",
+    "loc": 100
+  },
+  "lib/client/queries/variant.query.ts": {
+    "hash": "fa813d2d8081d97602531a1bfdb55735e9ef00d2435111a7777e2136d9532086",
+    "loc": 81
+  },
+  "lib/client/queries/workflow.query.ts": {
+    "hash": "f9d90adc48f0faf803ee72089d273c854ecc7e2541fc7697d620c85adfd6f27a",
+    "loc": 17
+  },
+  "lib/client/services/analytics.service.ts": {
+    "hash": "4836190a878975e293be11d5aab26bb51aaa4fe11acbaa03a21fea96918c1306",
+    "loc": 68
+  },
+  "lib/client/services/auth.service.ts": {
+    "hash": "6de4e2aed52a2b62c79faf09a4426058ec93a8570c0b35435a5852646e9f5289",
+    "loc": 57
+  },
+  "lib/client/services/category.service.ts": {
+    "hash": "571f63876e14ad9cd726339ab353f92381648df64c2e6455e9902e1ae38521ba",
+    "loc": 37
+  },
+  "lib/client/services/dashboard.service.ts": {
+    "hash": "a5d0d15cdd5c3d3640aa0968a9385ae9e8d8e81c801cf33eaf67c824bd1a6e23",
+    "loc": 12
+  },
+  "lib/client/services/expense.service.ts": {
+    "hash": "56dec04a3e492388f71f60fb34eb202182a602ab700e1f2df6e94745b801a9e6",
+    "loc": 91
+  },
+  "lib/client/services/index.ts": {
+    "hash": "6ab6663d3cb7e3783b410f7236243e730ccc85e55d409e03b13ba11f40ffc49f",
+    "loc": 5
+  },
+  "lib/client/services/ingredient.service.ts": {
+    "hash": "b9f33388a6af43d492a0bc5d97d002d10f054c2d604286caf67998b697ae4bd8",
+    "loc": 131
+  },
+  "lib/client/services/inventory-log.service.ts": {
+    "hash": "201ec82f92d89e3e6fdadc228abd2f15e8882e88a2e635b9d50717067164a44f",
+    "loc": 30
+  },
+  "lib/client/services/media.service.ts": {
+    "hash": "572436d168facd3c915a56aea71e499fabac16c670585f72aa266b5d74887c70",
+    "loc": 40
+  },
+  "lib/client/services/order.service.ts": {
+    "hash": "c8378433a2318ad9ffa7a239442ae92c8d547c458ed0c9452c6c1abdd77b1e28",
+    "loc": 113
+  },
+  "lib/client/services/product.service.ts": {
+    "hash": "df1efbf194536fb96631611ee7d8c08c2bd76ee7cd5a8af85b231abd47ed463c",
+    "loc": 63
+  },
+  "lib/client/services/report-category.service.ts": {
+    "hash": "28a63ece41c919213bd6533e70ddb21c2aafd2b584f8e0c44c721c0f8053ec56",
+    "loc": 30
+  },
+  "lib/client/services/report.service.ts": {
+    "hash": "2fbc9e26ffdf38f599c7d624516b29dea2d8a97dfc44726bb734f4e23c938656",
+    "loc": 27
+  },
+  "lib/client/services/role.service.ts": {
+    "hash": "7cf1946d5eaa7dccfb87db44b6b0a70d2247c0bcaed9c2dccc642335176b7387",
+    "loc": 44
+  },
+  "lib/client/services/session.service.ts": {
+    "hash": "29128cc43de18aed0cc8806b43de611c739e63008a7bb7c9e2c96a1a424f9209",
+    "loc": 39
+  },
+  "lib/client/services/table.service.ts": {
+    "hash": "7beed1f49e6c1f14052fb4ae422fc80a844d1a46dbe0ecc32b77cb6dd82fbb90",
+    "loc": 45
+  },
+  "lib/client/services/tenant.service.ts": {
+    "hash": "3b8d451030173ce3a73aacbb659ebf0f83ed09e4a9dd1ae8147bbd5dc3e1d962",
+    "loc": 60
+  },
+  "lib/client/services/undo-manager.service.ts": {
+    "hash": "7fd6d91bd107a1f76f31b8a1c5bc3f6ffbc0ebd9625dd9f2c3c1de5825715231",
+    "loc": 187
+  },
+  "lib/client/services/user.service.ts": {
+    "hash": "f355fc8bbdafca47d7bc656ee3d8c1088994829787187625d9e911ab63ea435b",
+    "loc": 43
+  },
+  "lib/client/services/variant.service.ts": {
+    "hash": "33950977ee856645ada97939e2aae45b81bdd5075a6f0febc0ffc241522911ed",
+    "loc": 37
+  },
+  "lib/client/services/workflow.service.ts": {
+    "hash": "05865b107e20a0f7d9fbdce9d9b0175bb50b7b062bb52d8274165695af42137e",
+    "loc": 12
+  },
+  "lib/client/stores/auth.store.ts": {
+    "hash": "3d1f9b0fe43149b5181cf3df3991efe620610e47a2353f694ab8093eac177d05",
+    "loc": 197
+  },
+  "lib/client/stores/financial-visibility.store.ts": {
+    "hash": "83bf576ff54a46611909f139b6c2e8b30b79b96d09c1469ca0ad787a0ab191fc",
+    "loc": 36
+  },
+  "lib/client/stores/index.ts": {
+    "hash": "eff8edc06f3847d6a56e04fdec4d912b0ebac559af5d5d1ccaa651efc60cdd08",
+    "loc": 3
+  },
+  "lib/client/stores/order-activity.store.ts": {
+    "hash": "9cf102ae0145701fa7bcf8bbff892b128a8e7519b34c9c06e6f4fe065fbda927",
+    "loc": 86
+  },
+  "lib/client/stores/sound-preferences.store.ts": {
+    "hash": "3f4e427051287edb3297aaec5fdc55ea1a0d8b37140ea8719915984cdfe7bdf5",
+    "loc": 34
+  },
+  "lib/client/stores/staff-login-preferences.store.ts": {
+    "hash": "5aaf6cdca30e0dcbe3be7a0838d4f493d04d5cd526eaeb5cf3c77279c5d6f09b",
+    "loc": 54
+  },
+  "lib/client/stores/undo.store.ts": {
+    "hash": "48de88679c84f93a9389c3af5aef12ba2f02f7ac9e46a2ad56c7b6f10680777e",
+    "loc": 50
+  },
+  "lib/client/utils/error-handler.ts": {
+    "hash": "97efd2e5fc5cf2cc8b5e61709ce1c4d2225f6600f04c84614e57cdb02fbd05d0",
+    "loc": 253
+  },
+  "lib/client/utils/order-diff.ts": {
+    "hash": "e8ac9a147d24f10e69d172b2bfe9cd38c60c10bef02116bda0cd1dcacbd1f9d8",
+    "loc": 100
+  },
+  "lib/client/utils/receipt.builder.ts": {
+    "hash": "ab72755b74ff2421cec7bd24fec6e55f0e6328cf8c614c7a497f4b1f0eb05581",
+    "loc": 143
+  },
+  "lib/client/utils/sound.ts": {
+    "hash": "5c83689f4c71ae9403f5a9bc1fbefef06ead2447d2130e564dc054198efc6f87",
+    "loc": 59
+  },
+  "lib/client/validations/auth.schema.ts": {
+    "hash": "6fb3d4bb982a9dfcb220b40af45786634794802563d37be4d3dfc5728f9da456",
+    "loc": 42
+  },
+  "lib/client/validations/category-form.schema.ts": {
+    "hash": "9dc5984eb85753f55c696b5517118b8ecb947221b0727ed85bf635bd9d4915ba",
+    "loc": 12
+  },
+  "lib/client/validations/index.ts": {
+    "hash": "cfdb496fc678e10db627753f1d5169e05f7e9c77cfc75c25461204a862e591d5",
+    "loc": 7
+  },
+  "lib/client/validations/ingredient-form.schema.ts": {
+    "hash": "814d47c25d96143ecfd0d00ac4be3da5db7938f9487fd90be7e4882c7a7cef82",
+    "loc": 29
+  },
+  "lib/client/validations/product-form.schema.ts": {
+    "hash": "ad98ea4a4e7f35bdadad4d64da5a94733e87085222313b480d647466596971e6",
+    "loc": 31
+  },
+  "lib/client/validations/role-form.schema.ts": {
+    "hash": "0477bf9b32b46dd1fd2263e2c6ee05c6b2d7e29d479426b5f859ed9101c384aa",
+    "loc": 11
+  },
+  "lib/client/validations/stock-adjust-form.schema.ts": {
+    "hash": "7b7ea4c0baca69d98c0caf2c77089561c497993393a4e2bb2bd3ff612dd61861",
+    "loc": 16
+  },
+  "lib/client/validations/stock-intake-form.schema.ts": {
+    "hash": "364bb254412030c2cc5b1709be923fad1323ac173aacbd972df10948db996b3e",
+    "loc": 16
+  },
+  "lib/client/validations/table-form.schema.ts": {
+    "hash": "a56f46dcc9e10378d2c9dcddf7c10c9bf66dd8634883a4f733eeeb5f4b15e562",
+    "loc": 20
+  },
+  "lib/client/validations/tenant-form.schema.ts": {
+    "hash": "d8c6c8f6da860baf580fefde276dbb9cf0a1854dc172c7242ede284b8a88bc08",
+    "loc": 30
+  },
+  "lib/client/validations/user-form.schema.ts": {
+    "hash": "8ec884a98eeacacbd3d0602323038d787ee422153af3d16f69a4f0f9a62ae39f",
+    "loc": 32
+  },
+  "lib/client/validations/variant-form.schema.ts": {
+    "hash": "5ae9323362211a33a726ea90a0484cfe9b5d0c7269092f3c92536ac800ad2c0b",
+    "loc": 10
+  },
+  "lib/client/validations/waste-record-form.schema.ts": {
+    "hash": "b2c71e05c26d402e8f120439b5e46d49501f1c644df460b6a72315bab1245054",
+    "loc": 16
+  },
+  "lib/shared/constants/bulk-import.constants.ts": {
+    "hash": "444bda729cc89125743ea5f1a2bb65d4901bdbfe18edc5e711d9f66a35728f14",
+    "loc": 120
+  },
+  "lib/shared/constants/expense-category-columns.constants.ts": {
+    "hash": "e040659fbeb6188270d708f83799b4708dc5051648660dbe8580f159093fa54b",
+    "loc": 28
+  },
+  "lib/shared/constants/expense-columns.constants.ts": {
+    "hash": "e403a90fccc7de0e4ac199fe080b7e7566050cd7da8c1b87e658391d8384c496",
+    "loc": 47
+  },
+  "lib/shared/constants/expense.constants.ts": {
+    "hash": "ca0a6a350a25697c0ef6aeda5daaae6c713506eb8041a2ce1360899158e8557d",
+    "loc": 21
+  },
+  "lib/shared/constants/history.constants.ts": {
+    "hash": "0b7e704bc8a868a3db51bc956e261faf8053c0ed3ad892fc429918e0f48183fc",
+    "loc": 67
+  },
+  "lib/shared/constants/index.ts": {
+    "hash": "c8bddfd41bbb49e31ff82221391d0b04dae27cd19e676751c3a78bb664992a86",
+    "loc": 9
+  },
+  "lib/shared/constants/inventory.constants.ts": {
+    "hash": "133391d41b14f5f59f7c0887d262066608943b2073130dddb35b4bfb66ae6213",
+    "loc": 62
+  },
+  "lib/shared/constants/navigation.ts": {
+    "hash": "dfe7b2236c2b829e20d353f8ad6c9633f90ed72bcf86e230c3e81852df5a29dd",
+    "loc": 154
+  },
+  "lib/shared/constants/order-steps.constants.tsx": {
+    "hash": "53ec93e1ceaccaf7eedf7413fda8b8e6b4a194cc714ec59008985678dd1697c3",
+    "loc": 50
+  },
+  "lib/shared/constants/order.constants.ts": {
+    "hash": "9d55496a7f53ef9503fb0b4b6e14f74bd898a0aa0f6cd37a76cd60192e6e8ac2",
+    "loc": 85
+  },
+  "lib/shared/constants/routes.ts": {
+    "hash": "53ab2cd96e367617df1ef31fd1c98bb8b7c228a789f9ad409f22689a4177fd0c",
+    "loc": 160
+  },
+  "lib/shared/constants/session-view.constants.ts": {
+    "hash": "d41a49ecd4087a298333e6f59aca9cce40e247e981f59ece588675bc8c979bae",
+    "loc": 7
+  },
+  "lib/shared/constants/stock-logs.constants.ts": {
+    "hash": "50759c7162694a8656e3306ea02fd81145419fc0781547d3e74b1c8e12c85bfa",
+    "loc": 124
+  },
+  "lib/shared/constants/table.constants.ts": {
+    "hash": "0758937dc50ccb4222c13c7e04ade4bddae29f8368eb81a97fd047a0d5eec356",
+    "loc": 18
+  },
+  "lib/shared/constants/workflow-data.constants.ts": {
+    "hash": "ceda86ab3e7aee00a3b7074772731c7b198db67818553d3d20efee42eea647c2",
+    "loc": 80
+  },
+  "lib/shared/constants/workflow.constants.tsx": {
+    "hash": "3609b51b4d7d0b9b9b9bd53afbcf5306fc7a74c514ad7cc4600db2f8b1db10e2",
+    "loc": 55
+  },
+  "lib/shared/utils/auth-identifier.utils.ts": {
+    "hash": "352b95f4411ba2bdc57b661f3e9af802527f37766c5f9e970dac118ecbecddbf",
+    "loc": 27
+  },
+  "lib/shared/utils/csv.ts": {
+    "hash": "398dfc5aaba78feea39fd92c93d71fbb672f245978c1d4ebbe239690ae6f0ff0",
+    "loc": 181
+  },
+  "lib/shared/utils/format-date.ts": {
+    "hash": "e65ac40c30991b40b4a0dadaad168ccbe58853666914566dc729b4b210caba93",
+    "loc": 13
+  },
+  "lib/shared/utils/logger.ts": {
+    "hash": "26c3cd0ede91d9bf10bc184a0e726ec7a5c8d91a7cdfd1fa79ae1cc2ae7bc0ce",
+    "loc": 75
+  },
+  "lib/shared/utils/order-pricing.ts": {
+    "hash": "8f8cead9a86c9a5744c42b0c39123d347c2f12d3df8ccb28d553e570935ba3f4",
+    "loc": 152
+  },
+  "lib/shared/utils/workflow.utils.ts": {
+    "hash": "8345439269625e48698caaccb27f1f3b4949e93ba696e58871eed096c4e96822",
+    "loc": 104
+  },
+  "lib/shared/types/analytics.types.ts": {
+    "hash": "127d68711b43743e8c7d8012eea433c51acc6606de9b8d5c73e2d2a6fa5afc24",
+    "loc": 162
+  },
+  "lib/shared/types/auth.types.ts": {
+    "hash": "269725899a15bd0175cc709f29298e994a95cefcde90f3580a591a48ca39dbf8",
+    "loc": 64
+  },
+  "lib/shared/types/bulk-import.types.ts": {
+    "hash": "9c8c34449e1264a87a5ecf668455025457d63ab848c6756b1aac5410b6e78b85",
+    "loc": 65
+  },
+  "lib/shared/types/category.types.ts": {
+    "hash": "20d04a72b02988e1d2673e27dd304c0b70ef94aa972812f6b2d28f728c19cb97",
+    "loc": 40
+  },
+  "lib/shared/types/dashboard.types.ts": {
+    "hash": "742f3361f07142c7eb6c54800ee8834f2263883c9e508366a149680c4d9a30eb",
+    "loc": 75
+  },
+  "lib/shared/types/expense.types.ts": {
+    "hash": "dff9bf9dec740578e91a0f3e0bbf584a8a06bd25e554ecaafe52ca59f6c20f16",
+    "loc": 74
+  },
+  "lib/shared/types/index.ts": {
+    "hash": "cc735ac545bf9e70768662785dda157a127fb793bc788ad6d7bad219d4948f97",
+    "loc": 25
+  },
+  "lib/shared/types/ingredient.types.ts": {
+    "hash": "9da98c4390036c7173267221f7d53ae89e4e1900c1757f3c2e0ea4b884268b16",
+    "loc": 95
+  },
+  "lib/shared/types/inventory-log.types.ts": {
+    "hash": "d529bee9d2d300e893b28528fbeb906d06d11903ed2f973f52d53c5fb4e18f1c",
+    "loc": 69
+  },
+  "lib/shared/types/media.types.ts": {
+    "hash": "428c5398703e3714dec7075b1ace446225a66c5b19d3b6c503b7839618327263",
+    "loc": 73
+  },
+  "lib/shared/types/order.types.ts": {
+    "hash": "acf6ef2c3aaba39ce92873ede7df58166dc929e909550dd4fc803e9c53b86b75",
+    "loc": 152
+  },
+  "lib/shared/types/permissions.types.ts": {
+    "hash": "c90ae6b3a3f6bf198e796ddeb626bf6077f24acf9b39bca8ab4807f9b02ad155",
+    "loc": 12
+  },
+  "lib/shared/types/product-ingredient.types.ts": {
+    "hash": "c12032d7e1a1a7db855a2ddbf313849512186994d202ac69be73903262f21483",
+    "loc": 18
+  },
+  "lib/shared/types/product.types.ts": {
+    "hash": "fec4b40b1b9705d73aa95692278894ecc99ef9c62dd2f9f493f6a8323ad4346a",
+    "loc": 99
+  },
+  "lib/shared/types/receipt.types.ts": {
+    "hash": "d33a7ff8808eb562ae49fce9e95748bb610e24803e14693a405a90dcbfc292a8",
+    "loc": 73
+  },
+  "lib/shared/types/report-category.types.ts": {
+    "hash": "e2bbe1f6ceb919527b3a1928497e2d12776aa209b424d52ff6093cd062114237",
+    "loc": 15
+  },
+  "lib/shared/types/report.types.ts": {
+    "hash": "60914f8f1c4abfdf11b188db3d262452a6be57ecf9470590394537c9fd860e9b",
+    "loc": 169
+  },
+  "lib/shared/types/session.types.ts": {
+    "hash": "5d43044d3e41a49d1b11bf5ad9572aa621d255ef42198fb40d4d9f51f837d683",
+    "loc": 114
+  },
+  "lib/shared/types/socket.types.ts": {
+    "hash": "dd5ca9716842bcb3ae91e4092c991adbfc1f5dd9ac176d9c49546a5b8c3ebc5a",
+    "loc": 62
+  },
+  "lib/shared/types/table.types.ts": {
+    "hash": "f19fd8eb18dfd1c68a8b11590eb0082a796c0d3fcbb391f306824a1c63cfe120",
+    "loc": 43
+  },
+  "lib/shared/types/tenant.types.ts": {
+    "hash": "40e2b31daf77b0626454ba855179ae8f677909b34da846274bbcd14a94fdec54",
+    "loc": 46
+  },
+  "lib/shared/types/undo.types.ts": {
+    "hash": "8b44bd62c812dbc05f5a86030c3378a1859a5675fbac9dccc4ae50d3fa5322d8",
+    "loc": 35
+  },
+  "lib/shared/types/user.types.ts": {
+    "hash": "22ce363f10f6d7da1550551cfefaf644c9cf168e0bfea9c192b741fd0cfc77dd",
+    "loc": 85
+  },
+  "lib/shared/types/variant.types.ts": {
+    "hash": "b3dc92a346dcf3a293c415dcffa69b039ac1a4bf09edc4910cb7b1126e04a06e",
+    "loc": 34
+  },
+  "lib/shared/types/workflow.types.ts": {
+    "hash": "5f2821531a4ab6acb43d150d4b8dfa897c0923ebf1768aa5f18f7ea47723443c",
+    "loc": 11
+  },
+  "lib/server/errors/app-error.ts": {
+    "hash": "aa56266d60df87fdcf8b2a28a66a61b88b7814156b0463794bdc5fcd6bda9e73",
+    "loc": 16
+  },
+  "lib/server/controllers/analytics.controller.ts": {
+    "hash": "fdd6ee4d75cbba5027e602b13bb8659dc3d5e38328b2affac4b630866bf6347a",
+    "loc": 157
+  },
+  "lib/server/controllers/auth.controller.ts": {
+    "hash": "7f3efd679d6a90d6967e920969f6ba0b5251916021b2d0fc0c0ac54d9dae98dc",
+    "loc": 549
+  },
+  "lib/server/controllers/category.controller.ts": {
+    "hash": "445570d2673be08bb6aac26625b009c11499fed2912bf232f65a41176ffba2a0",
+    "loc": 78
+  },
+  "lib/server/controllers/expense.controller.ts": {
+    "hash": "59c852933236e9b1f2ee004b839658a04a49d25dc168c92977d206870b1c9473",
+    "loc": 129
+  },
+  "lib/server/controllers/index.ts": {
+    "hash": "f14dbda7782bc6405b41e6f8d6466e43439318952cd5fda70d7725b2dcfb1492",
+    "loc": 11
+  },
+  "lib/server/controllers/ingredient.controller.ts": {
+    "hash": "9ab43eba8f95befcecb38d9e589040e98a315d0fb8592c58894a621b1594674f",
+    "loc": 237
+  },
+  "lib/server/controllers/inventory-log.controller.ts": {
+    "hash": "3f8633f26dcf366b11a4758e23a693d5f32d8de461b61b00ec77d427bfbb3fea",
+    "loc": 41
+  },
+  "lib/server/controllers/media.controller.ts": {
+    "hash": "be862499b1ee432604cfbbef2137de711be43eceae3fa3533997ca2d12dad947",
+    "loc": 69
+  },
+  "lib/server/controllers/order.controller.ts": {
+    "hash": "fef212d9ac9a5f5d8792f6488864f576ef9f378c1c85ea439ebe6b4ba5242b9e",
+    "loc": 468
+  },
+  "lib/server/controllers/product.controller.ts": {
+    "hash": "bccd34ba70510ae050d5f13f65c457ccae90142742a57c54016c2125d3d4fe2c",
+    "loc": 150
+  },
+  "lib/server/controllers/report-category.controller.ts": {
+    "hash": "e592ed7a5a50506b35b4417dea8a80a482463f9d8ac22999471e1a310d283a5e",
+    "loc": 46
+  },
+  "lib/server/controllers/report.controller.ts": {
+    "hash": "3f5543f296a69516681dc5f485d273072b075dfc21f37cfaa27d39247965bdf4",
+    "loc": 75
+  },
+  "lib/server/controllers/role.controller.ts": {
+    "hash": "4e075da7d80b575a869c3e9d92ec1e4402406d8edbcaa390cf2d0ccdfd7e30b8",
+    "loc": 142
+  },
+  "lib/server/controllers/session.controller.ts": {
+    "hash": "41f132c6c1adcfccfd21938a4851af88eba0b801a5b9125cc727814abbe312be",
+    "loc": 80
+  },
+  "lib/server/controllers/table.controller.ts": {
+    "hash": "194f81f9ad64b2500126d5edf6891fac8e047b99933bbcbfc3ef3aeb0f8235b6",
+    "loc": 73
+  },
+  "lib/server/controllers/tenant.controller.ts": {
+    "hash": "51e067f0bb413a454766302315da28494fe95fc0cbbb7a9a57a091513914fec0",
+    "loc": 100
+  },
+  "lib/server/controllers/user.controller.ts": {
+    "hash": "bb65f994542364889ee44ab3e78900de4f84eb2a4c67866f0a4b479717caa84e",
+    "loc": 134
+  },
+  "lib/server/controllers/variant.controller.ts": {
+    "hash": "94810bdc4a293f22fb1a2a0f1fb24e03640fc9576c46f968cbeb8dc243d69cc5",
+    "loc": 60
+  },
+  "lib/server/middleware/auth.middleware.ts": {
+    "hash": "fe4e9db09691663f02aaf512fffbcca9816198000da527510b835cea6d6306bc",
+    "loc": 263
+  },
+  "lib/server/services/auth.service.ts": {
+    "hash": "7e848b5788f8dbb241e7b8c4c6c4994f1df05a76a4009faecd57575f1be8838c",
+    "loc": 420
+  },
+  "lib/server/services/business-session.service.ts": {
+    "hash": "569bda024d10b69e962852fe136c1bfaebf3f3eb75a37a52d532e6088721e893",
+    "loc": 476
+  },
+  "lib/server/services/cash-book.service.ts": {
+    "hash": "0d1b821693b5d75c80a693ef9a8680a37f972f64a738d888e0c19534a0e8a01a",
+    "loc": 218
+  },
+  "lib/server/services/category.service.ts": {
+    "hash": "2226e098f5d81b6e4d5d080f35681dc1a6d5d53c9ffc8e1f8d96229c49231075",
+    "loc": 206
+  },
+  "lib/server/services/dashboard.service.ts": {
+    "hash": "c4cb980263dd971b57afe3c91a84350b7f56f06894a0e13b5ea9aa18401e6c2c",
+    "loc": 364
+  },
+  "lib/server/services/expense-category.service.ts": {
+    "hash": "3ca4066f996a59ae1439d9c7c228b22fef27589f9e076261689bd2ffd7cc079e",
+    "loc": 54
+  },
+  "lib/server/services/expense.service.ts": {
+    "hash": "80b04629a38bc9557380062992ba8e2a631775ad9f1270d6fdc39c8576d0875e",
+    "loc": 256
+  },
+  "lib/server/services/index.ts": {
+    "hash": "651096b75c55bd534d9d60b869391fde1e0b8d633f1977db63337e98f8db43dd",
+    "loc": 13
+  },
+  "lib/server/services/ingredient.service.ts": {
+    "hash": "b421164f9ad93aba7ff816b4705b45d8cdf656bd70b966d9cf9389827250e9ca",
+    "loc": 597
+  },
+  "lib/server/services/inventory-log.service.ts": {
+    "hash": "e1ac65bd96c2bc67aee80e78b756f22f4ed46b41663b7694993aac46c4da9c9e",
+    "loc": 440
+  },
+  "lib/server/services/media.service.ts": {
+    "hash": "bab53a8dc7cd708980f6c9d1305a5d18d409bf3a95f6ca59ca161d9b514a74b8",
+    "loc": 821
+  },
+  "lib/server/services/order.service.ts": {
+    "hash": "b14a8b2eeea64b1961cb61fc5e089025da465a409897e7672d985f8a4d4be1a4",
+    "loc": 1857
+  },
+  "lib/server/services/product.service.ts": {
+    "hash": "56d0a6554b7e8695787b22f74e97cbe20a7eba5482c08ce1c1a9cba24c926558",
+    "loc": 727
+  },
+  "lib/server/services/report-category.service.ts": {
+    "hash": "f8fadfa024337c0664cb21b9d8b581da5d23cb3f594f02f915ac3df9d9abdfcb",
+    "loc": 44
+  },
+  "lib/server/services/role.service.ts": {
+    "hash": "bc7b0046fb5d11e94e5e0b709099b946edcd71b33fcc9ffc6cbc133ba7875534",
+    "loc": 289
+  },
+  "lib/server/services/table.service.ts": {
+    "hash": "99a7d554b864314e7d2f60373a6ad025b54f0c3e47fa4613f59795057c7f2bb8",
+    "loc": 140
+  },
+  "lib/server/services/tenant.service.ts": {
+    "hash": "24e35aa634bfc20e67bb7f2f23bd9ec2e04e8bb77341c06f4fe19015c89cf29d",
+    "loc": 156
+  },
+  "lib/server/services/token-blacklist.service.ts": {
+    "hash": "219818b20699bb702a94836b2b29d8749348001d04a41fe13f03de71784629eb",
+    "loc": 128
+  },
+  "lib/server/services/user-revocation.service.ts": {
+    "hash": "f47e1a6e8ed529b233053446b66fff5d134cc6fe05bfebe5ea7857442ef3954f",
+    "loc": 113
+  },
+  "lib/server/services/user.service.ts": {
+    "hash": "9fe1f6a9aaac92d9e7fecf3be200915a5d77b5435e59b148a8c5d98200706d3e",
+    "loc": 330
+  },
+  "lib/server/services/variant.service.ts": {
+    "hash": "ceaf15379d6d1ed2559baf024735572d4cf066e5bd1202d08f9e7159c767aed7",
+    "loc": 97
+  },
+  "lib/server/services/workflow.service.ts": {
+    "hash": "f48edd1f5dd7720779792b462e325a944c1d13d3442c11021d89ae6358d0ff45",
+    "loc": 84
+  },
+  "lib/server/utils/api.utils.ts": {
+    "hash": "a142e327afe5db60d6d7ff55fc23d95fe83670384e1d97aa1e145b56efd8efc9",
+    "loc": 141
+  },
+  "lib/server/utils/order-number.ts": {
+    "hash": "0129a9ba669072291b9e3609a82cf7ca9c6412859e2c1b6f7e96cfc4ff99c57c",
+    "loc": 24
+  },
+  "lib/server/utils/prisma-error.utils.ts": {
+    "hash": "b52f9f5773230faf9c1d64c5c2855e6e052efbdfa769259d8fc1b92ae4e20351",
+    "loc": 78
+  },
+  "lib/server/utils/socket-emitter.ts": {
+    "hash": "7822798b99ecbdeb85c527f0b764163687b9345cee02ff4292317fa4576ace3e",
+    "loc": 30
+  },
+  "lib/server/utils/timezone.ts": {
+    "hash": "8a0598b46c808e77d47f85d767720cc36d551af154fded76266d4caf51696d6a",
+    "loc": 98
+  },
+  "lib/server/validations/analytics.schema.ts": {
+    "hash": "e3c3b6a47fe4106c75d699c93e8268962c703b0cea0b8e65a85039b8ba40deff",
+    "loc": 56
+  },
+  "lib/server/validations/auth.schema.ts": {
+    "hash": "0316e2a8a2164613801ae42f938d3ad2f0dad27e2f6289adbccb3719fe95b7fb",
+    "loc": 49
+  },
+  "lib/server/validations/category.schema.ts": {
+    "hash": "05e7a8da591809149dc320badaae4def8a2b41d1f70c9443318b07d198c4e807",
+    "loc": 32
+  },
+  "lib/server/validations/expense.schema.ts": {
+    "hash": "7906fe1f43869f026ba2cdb1c93a377221fa10d07419622cded6e498a0128691",
+    "loc": 71
+  },
+  "lib/server/validations/index.ts": {
+    "hash": "4f2494dac6177f87cdd053a0721a63806660065308f6dd572c81dfa492f291f7",
+    "loc": 32
+  },
+  "lib/server/validations/ingredient.schema.ts": {
+    "hash": "646660734b64fbf053f90527f19e86dae86408d7bc9038514842b675e161d51a",
+    "loc": 133
+  },
+  "lib/server/validations/inventory-log.schema.ts": {
+    "hash": "239325bf086d5f1f10c0d5e2c65653f017923bbf62d9a43348df06285b887e63",
+    "loc": 22
+  },
+  "lib/server/validations/media.schema.ts": {
+    "hash": "a23908214f4dd5eca1032543cdbb3d979e386c5fbb8fa0aa283fa27d7cc06d75",
+    "loc": 46
+  },
+  "lib/server/validations/order.schema.ts": {
+    "hash": "a409f61d6278a14c6070ab0f2f9b2d821b9b133162ab30df498cac7bc5a39cdf",
+    "loc": 212
+  },
+  "lib/server/validations/product-ingredient.schema.ts": {
+    "hash": "471acac12c536652b4814a8e6cf8b25a2b17dd8a518a2c93fbfdbf62a82b9e90",
+    "loc": 14
+  },
+  "lib/server/validations/product.schema.ts": {
+    "hash": "84a36797190268827911884d395d8ba196ac95c2e64487db9ec385832ccb76eb",
+    "loc": 104
+  },
+  "lib/server/validations/report-category.schema.ts": {
+    "hash": "ffb3bdf9c9b2a6a13f33c30e93063bec02737b6c07b1fad7165bd607c0156ea4",
+    "loc": 14
+  },
+  "lib/server/validations/report.schema.ts": {
+    "hash": "ceabbcc0f847e710fa4941ccdc2ff8c7981277bc682fe443ecf812694bd7c4ec",
+    "loc": 14
+  },
+  "lib/server/validations/role.schema.ts": {
+    "hash": "7c9311484731d9358f2cc6b06aaf6ae4e505980484bdab05a0c38a8c605493e0",
+    "loc": 48
+  },
+  "lib/server/validations/session.schema.ts": {
+    "hash": "b36289d330eca9d9008e002bf2345946dc00c3b584ee71593ef355c49af48afa",
+    "loc": 16
+  },
+  "lib/server/validations/table.schema.ts": {
+    "hash": "ac8c91bf63256df1544f8b1f4ed56e172f3aaaae8b2be7080eac5f6e9525e34f",
+    "loc": 32
+  },
+  "lib/server/validations/tenant.schema.ts": {
+    "hash": "4facdc4eb7a65c880e8fde956ce2ced37b7ebddff43074b8880ee3894803c305",
+    "loc": 57
+  },
+  "lib/server/validations/user.schema.ts": {
+    "hash": "90595c2d8ff89f783186079f5cd0042a28894341db14173a5a4f87d8d4a93c4f",
+    "loc": 70
+  },
+  "lib/server/validations/variant.schema.ts": {
+    "hash": "6b8017f55bc05d7ab27cf68962ddfcee3120e63337758616d198dc49e3c6e3cd",
+    "loc": 28
+  },
+  "prisma/seeds/data/production-menu.ts": {
+    "hash": "f92fc4334144fe13f3ec91067d5c76296dcbecf7e144ce61ce64aa5e535dbed5",
+    "loc": 490
+  },
+  "app/(admin)/admin/pos/page.tsx": {
+    "hash": "f56086da29cd63670e41da0f5e64ff85d586c93cfd6755769939569068ce5e02",
+    "loc": 190
+  },
+  "app/(admin)/admin/reports/page.tsx": {
+    "hash": "103fd006c94dfe798d8260df1f4ff2a0ecd25bbfa8887d9b80584eb10d169ec8",
+    "loc": 198
+  },
+  "app/(admin)/admin/roles/page.tsx": {
+    "hash": "2cb76c3f828daf2bac2a71766083e426c4d332238f6b34156b65cb59c45731aa",
+    "loc": 257
+  },
+  "app/(admin)/admin/settings/page.tsx": {
+    "hash": "246975b5918c6215a25acdc64c97de243760fa3ca8f12609697c76522c918e6c",
+    "loc": 249
+  },
+  "app/(admin)/admin/users/page.tsx": {
+    "hash": "b6de8b03a24454beaa67440e09b1b5379e73e4e7b35a3d931b24378b1366f64e",
+    "loc": 250
+  },
+  "app/(admin)/admin/tenants/page.tsx": {
+    "hash": "84287cb357380dc11e1fc3edbc31991061cb2df9caafc3a4d47c6beb430a5a98",
+    "loc": 160
+  },
+  "app/(auth)/admin/login/page.tsx": {
+    "hash": "aed176ecd4bfdeafac729ed2b830a600b9d373cd2a6c754c3a6c62adeddb458a",
+    "loc": 200
+  },
+  "app/(auth)/admin/reset-password/page.tsx": {
+    "hash": "80aa99238c682860dd7f15641ed5b9b511bad260caf9a523876fe5b5aa5229b7",
+    "loc": 249
+  },
+  "app/(protected)/cash-book/categories/page.tsx": {
+    "hash": "7b63b0833d2a71150c5928ee74e9dcb59d9189d17218c0e2592be26afbd96810",
+    "loc": 161
+  },
+  "app/(protected)/cash-book/expenses/page.tsx": {
+    "hash": "fad80b83b742a5ff783f5240675a7784a12fa938bb1c59916c6744f049378143",
+    "loc": 315
+  },
+  "app/(protected)/inventory/categories/page.tsx": {
+    "hash": "9c3579ee5cb5eb122fa1db5d12ef4f36380b8f8ec29cc80b9dba600b62b349bd",
+    "loc": 134
+  },
+  "app/(protected)/inventory/ingredients/page.tsx": {
+    "hash": "f45c5789a2c299e47c942467cf9e1f4c0ac2121c4383ced3042ec3ca713683b7",
+    "loc": 196
+  },
+  "app/(protected)/inventory/stock-logs/page.tsx": {
+    "hash": "707abe283f6c9180caf29b81cbd8e77d7650dcb6495ad02da914a9640ac4058c",
+    "loc": 53
+  },
+  "app/(protected)/inventory/variants/page.tsx": {
+    "hash": "88ffb8076958115c70e402bf72d35553460011338442e4dee73e0bae12a925bb",
+    "loc": 134
+  },
+  "app/(protected)/(dashboard)/dashboard/page.tsx": {
+    "hash": "bd200c4d1b8efd46accdad4e2e44b3f3facc99af27651eb1af55b85f71f0dabe",
+    "loc": 504
+  },
+  "components/admin/analytics/financial/CashFlowChart.tsx": {
+    "hash": "dfa2c7087bbc47ec6b57e64c839b10885a0ef1933d37e29eaa681403b252a6eb",
+    "loc": 157
+  },
+  "components/admin/analytics/financial/ExpenseBreakdownChart.tsx": {
+    "hash": "24ecd94a925e70f948d3bdf749463b5e070278626a952fdf66bf698f4473ee93",
+    "loc": 108
+  },
+  "components/admin/analytics/financial/FinancialAnalytics.tsx": {
+    "hash": "fc86c91ca49917c099b9ad5fdd98a39414eac408990bfaf59b0ff84895518101",
+    "loc": 60
+  },
+  "components/admin/analytics/financial/FinancialKPIs.tsx": {
+    "hash": "016ca01dbd628496236f9eb0fdfbe3c0b6af70498b65b3a8803a0d2594f78d89",
+    "loc": 163
+  },
+  "components/admin/analytics/financial/IncomeExpensesChart.tsx": {
+    "hash": "51542ff0128f9fc34559d45ee46d754ad52ff3a21bc8ac29c0938b812b54928f",
+    "loc": 117
+  },
+  "components/admin/analytics/financial/index.ts": {
+    "hash": "45145866827cb6b12366e784fda04530b6391789ae72058b65443d0aec26eb03",
+    "loc": 2
+  },
+  "components/admin/analytics/product/BottomSellersChart.tsx": {
+    "hash": "def9c7c2601f9e120397b41d93f9063480cca7f5273ee34a3556d569f78dd05d",
+    "loc": 226
+  },
+  "components/admin/analytics/product/CategoryBreakdownChart.tsx": {
+    "hash": "53b73423372e164123c395b333c6200189cd84a3fbb2e314e324097f0381f076",
+    "loc": 107
+  },
+  "components/admin/analytics/product/ProductAnalytics.tsx": {
+    "hash": "ac8e17fb1eded3c1e5b9864fe95c2c3e9be6b02fbcf11ab017eb0590e45d6530",
+    "loc": 69
+  },
+  "components/admin/analytics/product/ProductKPIs.tsx": {
+    "hash": "871396f96ef334cabf5617a7af7250fea94798ef8055d8a7eb2777b638a1459d",
+    "loc": 44
+  },
+  "components/admin/analytics/product/TopSellersChart.tsx": {
+    "hash": "f5e40dc450079ad0e904b76f0e8876d45597a0efdc90f677d0d369861686ffef",
+    "loc": 207
+  },
+  "components/admin/analytics/product/index.ts": {
+    "hash": "60ca1002c0e0844a5d5b506f25467900a19cb32c4f552648f433f2b6990a41b5",
+    "loc": 2
+  },
+  "components/admin/analytics/sales/OrdersByTypeChart.tsx": {
+    "hash": "7a5cb6f6c22f1e6934435d53cefc09180d4e3dc4c778bb51cd9687a1e2dd8280",
+    "loc": 124
+  },
+  "components/admin/analytics/sales/PaymentBreakdownChart.tsx": {
+    "hash": "0a1f9eaf1e7f9d101f413879ae8536da3d545a1c0ac728d7924347538967ed6c",
+    "loc": 97
+  },
+  "components/admin/analytics/sales/PeakHoursChart.tsx": {
+    "hash": "44c3ca5d4f9e6c2ddc2c06d471537d828148495e5cee90f936e8e8a02ed5dc48",
+    "loc": 90
+  },
+  "components/admin/analytics/sales/RevenueTrendChart.tsx": {
+    "hash": "ad722d62fdd756c07d55bc349a62d4e3485c7c4a6627b0eae7c55823764dd5a5",
+    "loc": 92
+  },
+  "components/admin/analytics/sales/SalesAnalytics.tsx": {
+    "hash": "4dfd43dd23525cea514c7597b0c6c4a28405bf7a5c516fb432bf522010bd80b9",
+    "loc": 62
+  },
+  "components/admin/analytics/sales/SalesKPIs.tsx": {
+    "hash": "7a9a6f20922bf9da23895aaef072aa5ca0efe7479ba73c39e4c8534ee6db3e0b",
+    "loc": 48
+  },
+  "components/admin/analytics/sales/index.ts": {
+    "hash": "2c6b9bb8723018046cc3cb5ff0f76d2a508b01376f9bd07f6e9d8b1b21ce6095",
+    "loc": 2
+  },
+  "components/admin/analytics/shared/ChartCard.tsx": {
+    "hash": "4810388f3cc46d25e67a0dab82b659c432e213582ca00052935795e68af23bcb",
+    "loc": 27
+  },
+  "components/admin/analytics/shared/ChartTooltip.tsx": {
+    "hash": "f333dd1168506665980beb1a762d2a3477e98ce09a96f8a9d74dee2ef3aabb58",
+    "loc": 36
+  },
+  "components/admin/analytics/shared/KpiCard.tsx": {
+    "hash": "08fc95814c2d900bb99d117e2e8b6fc4ce57f59c39ea8bc781d7d9496840decf",
+    "loc": 26
+  },
+  "components/admin/analytics/shared/analytics.colors.ts": {
+    "hash": "b5bde561632e0e908ee5ef9bfb8dad2a51bdb438bf3e622f04e630d08d958d7d",
+    "loc": 32
+  },
+  "components/admin/analytics/shared/analytics.formatters.ts": {
+    "hash": "b4a8e3c410168f8423f28ab1b1620d7149d12a1ecd456eb1d07ecaa6ffa49b30",
+    "loc": 24
+  },
+  "components/admin/analytics/shared/index.ts": {
+    "hash": "782f29c6aa14882ebbedc62610f7f0c00d85199102577c2d854a9ac0d49bece3",
+    "loc": 18
+  },
+  "components/pos/history/components/HistoryDateRange.tsx": {
+    "hash": "67a5ee44e0ec76285497d26eb2e8e4a50774697423821bbd9e6bef10294ff264",
+    "loc": 56
+  },
+  "components/pos/history/components/HistoryFilters.tsx": {
+    "hash": "6bef93ced48ad224556986cdcb9123eade3beea1bdd15c42a5a6f04e5c45ed35",
+    "loc": 90
+  },
+  "components/pos/history/components/OrderBillDrawer.tsx": {
+    "hash": "a19b818bcf157651b13216e704a6419ab06c2e85dc00d9a39fc2463a0a4e5eb7",
+    "loc": 210
+  },
+  "components/pos/history/components/columns.tsx": {
+    "hash": "4cc80bab35311d54d52582d53c82f9e43503681fc4dcea688a8e4bacecbe6be3",
+    "loc": 68
+  },
+  "components/pos/expenses/components/ExpenseCard.tsx": {
+    "hash": "1b4d85a532cbe68f664533de1fc71e2d9b221984607b04acc3d2334f4adcff25",
+    "loc": 57
+  },
+  "components/pos/expenses/components/ExpenseCategoryDrawer.tsx": {
+    "hash": "a9832162974291c8488de109a7501a86537f82eba1f1929555d15257e4292b5c",
+    "loc": 197
+  },
+  "components/pos/expenses/components/ExpenseCategoryForm.tsx": {
+    "hash": "a83d1a92d4d8df5dd210ae07ef6f732875f91a6b40d91f4331e3c9b456264f1b",
+    "loc": 50
+  },
+  "components/pos/expenses/components/ExpenseDrawer.tsx": {
+    "hash": "8e3678a12de504fa42298551954fc23d308d370c35758747e1afeb1412e5f74e",
+    "loc": 197
+  },
+  "components/pos/expenses/components/ExpenseFilters.tsx": {
+    "hash": "a225ff6702f62ca213741d9f270a1a2a79066abd12f9337615658ba62ca77d7d",
+    "loc": 68
+  },
+  "components/pos/expenses/components/ExpenseForm.tsx": {
+    "hash": "bb527c7c65993e1afd958978afd2bae86e09284180c823700a823ab4eecab87d",
+    "loc": 169
+  },
+  "components/pos/expenses/components/columns.tsx": {
+    "hash": "a214a9db31b9037f8f18d99cd03c338c1b503d6480b31407bf1c3d3a69ad54a0",
+    "loc": 107
+  },
+  "components/pos/expenses/components/expense-category-columns.tsx": {
+    "hash": "31b2b79b2b4ce8ee1f62b82d3e806bbc9dd9934fe399f40167bc59b73de9a870",
+    "loc": 84
+  },
+  "components/pos/inventory/components/CategoriesTable.tsx": {
+    "hash": "f6f5d93fca09af3174e8dbe8182f0b2fa4ebb17d0d3b35e5a9bce05d9a1a35d0",
+    "loc": 115
+  },
+  "components/pos/inventory/components/CategoryDrawer.tsx": {
+    "hash": "c8c4a7d3696ae40f8b0d7057cb50e087892464fe980cb41f17bd93aa6a491337",
+    "loc": 221
+  },
+  "components/pos/inventory/components/CategoryForm.tsx": {
+    "hash": "01f6bfa26e10f47e71d4959cc25a1df491cb14d0cbd413ec0a2b5c6cbff01e47",
+    "loc": 175
+  },
+  "components/pos/inventory/components/IngredientDrawer.tsx": {
+    "hash": "8cc74ac64a731aab676e8413762290bf4cb998aaac8f4a53eb9043da970a90de",
+    "loc": 264
+  },
+  "components/pos/inventory/components/IngredientFilters.tsx": {
+    "hash": "36f19638a7cda3666e833bdd986db53fdd2f158d4bbf8efb218ef2d95107a12f",
+    "loc": 68
+  },
+  "components/pos/inventory/components/IngredientForm.tsx": {
+    "hash": "0b73c543eb5d8809b0ff922fca438011eeb0438edaab3f39d53f0f46e06fb608",
+    "loc": 315
+  },
+  "components/pos/inventory/components/IngredientsTable.tsx": {
+    "hash": "d3db6a2005ced3cb35717f798bf3e64f9362e2b9fba7a18fcab5705ead6c4e35",
+    "loc": 124
+  },
+  "components/pos/inventory/components/ProductCard.tsx": {
+    "hash": "80c320f9017f95974ec8c7c50ad3b9f76831da8342f4d12cc908ea00751d0ae9",
+    "loc": 85
+  },
+  "components/pos/inventory/components/ProductDrawer.tsx": {
+    "hash": "81a33f14fa96a233317632883dd24d473ebd9ac645be664762d5e4b76893ec53",
+    "loc": 287
+  },
+  "components/pos/inventory/components/ProductFilters.tsx": {
+    "hash": "7c0c57f241b11f60441985f0e11feeed1d5380747d47e3fdfc158a2d0efb4050",
+    "loc": 69
+  },
+  "components/pos/inventory/components/ProductForm.tsx": {
+    "hash": "3d982f765ecb0250ab7da926fdc8ba06af9acbcd7a008ea1148afd230ae3e4a1",
+    "loc": 639
+  },
+  "components/pos/inventory/components/ReportCategoryDrawer.tsx": {
+    "hash": "03c00c6eba855285463dab206d43fc01c92d345e6338d6b7e838c3a5f1561214",
+    "loc": 214
+  },
+  "components/pos/inventory/components/StockAdjustDrawer.tsx": {
+    "hash": "1818854df0171fba4f6fd0ae0eef1a214d46d0c1f8e2cc5cccf1138fd873622f",
+    "loc": 67
+  },
+  "components/pos/inventory/components/StockAdjustForm.tsx": {
+    "hash": "917ba2c90c4724558cf850870db96e6131c01f2bc3863a1dfc7ffcb7a5b743d9",
+    "loc": 226
+  },
+  "components/pos/inventory/components/StockIntakeDrawer.tsx": {
+    "hash": "20f9487d25bf8c3ce7353e30119f89aed00e719759c30afb17d83da0aa516a32",
+    "loc": 67
+  },
+  "components/pos/inventory/components/StockIntakeForm.tsx": {
+    "hash": "bd3a4680015d35b7dc1a47cfbecf6de555f8ad9c76a8af20e186fee768cb871c",
+    "loc": 227
+  },
+  "components/pos/inventory/components/StockLogsColumns.tsx": {
+    "hash": "2206b4ec41b86122082f2553006e399918cb3538b4b77211b65fb5b037284cb5",
+    "loc": 135
+  },
+  "components/pos/inventory/components/StockLogsTab.tsx": {
+    "hash": "84a5d39f3c40961e11b3842ca4a71ca85c1fc8db0c520c7be2c9c858d6fcd512",
+    "loc": 318
+  },
+  "components/pos/inventory/components/VariantDrawer.tsx": {
+    "hash": "a6414a8b024aede7a8426fc16a6d147bd819aa3b40ae50064c81fa2b2d812a90",
+    "loc": 194
+  },
+  "components/pos/inventory/components/VariantForm.tsx": {
+    "hash": "4e95a9f57596edd9c8b1e2918929f9ba0cfc9eb2c0f6a534c83bb93da40509ef",
+    "loc": 132
+  },
+  "components/pos/inventory/components/VariantsTable.tsx": {
+    "hash": "9f8c2923edda02d79edf0140e7f56a29c7a1cba76813aefa9936a35c3077869b",
+    "loc": 109
+  },
+  "components/pos/inventory/components/WasteRecordDrawer.tsx": {
+    "hash": "fbc640e50e09c434cb5e95dd0b3f19b0cc459aa5bb61958108cd4732597758b2",
+    "loc": 67
+  },
+  "components/pos/inventory/components/WasteRecordForm.tsx": {
+    "hash": "5fb72b2211840a893de0fc48045a8da76ab533d100ab00e9d6f6ee93c8dd701f",
+    "loc": 227
+  },
+  "components/pos/orders/components/OrderCard.tsx": {
+    "hash": "b8ceed68902987704ea129acfac9a09a99586e72eaa9cf8d4249a93fb13e4810",
+    "loc": 472
+  },
+  "components/pos/orders/components/OrderDetailsDrawer.tsx": {
+    "hash": "0e082e899d5966a5959b2406f0ded099253bd0a5be2105150e41e4d1b6264645",
+    "loc": 686
+  },
+  "components/pos/orders/components/OrderFilters.tsx": {
+    "hash": "596b8d553f84b72474ffb239fd0413d8ffccbe4c8449125448c272f75cc1e899",
+    "loc": 220
+  },
+  "components/pos/orders/components/OrderInfoCard.tsx": {
+    "hash": "453b700e4beb9a19a5e555a51740ec23585f3fd08f8f6e28736b169d3f3998bf",
+    "loc": 135
+  },
+  "components/pos/orders/components/OrderItemsManager.tsx": {
+    "hash": "e6ba96ed026cb84e7413931346f4b47adbcd3a591bfd5c0ee3b999b19368715a",
+    "loc": 155
+  },
+  "components/pos/orders/components/OrderMetadataEditor.tsx": {
+    "hash": "63a28d27eecaf6e3b2a6018f53ef7667229abec0efaf26100afd90f2aa204402",
+    "loc": 108
+  },
+  "components/pos/orders/components/OrderResponsibleStaffEditor.tsx": {
+    "hash": "2d3347f9ed86f07d52076a8c27f72dcd101c7f0136c9bc9f16daac7c15814efa",
+    "loc": 56
+  },
+  "components/pos/orders/components/OrderStatusGate.tsx": {
+    "hash": "f2e094ffcb7dc7f1182195623152938f048bda08707f138fb857705fa36a68b9",
+    "loc": 116
+  },
+  "components/pos/orders/components/OrderStatusStepper.tsx": {
+    "hash": "1b6b1023cb6d3f91879578333ba830ed7ccbaafd548716e2ff0505abcde80a9b",
+    "loc": 84
+  },
+  "components/pos/orders/components/OrderStatusTabs.tsx": {
+    "hash": "1a20b1b9e87277786f3688a9a6b79ad8198f070f9129e7317e6619a52ee212ca",
+    "loc": 80
+  },
+  "components/pos/orders/components/OrderSummary.tsx": {
+    "hash": "2490d178e5cfe46f5657e96a53c885a7b9708af7c4a25751ec6d03dfccc2573f",
+    "loc": 128
+  },
+  "components/pos/orders/components/PaymentModal.tsx": {
+    "hash": "eef8fd54259b92dd8d9331145e4ddcbc0407e200bca5e7b082d99811efdfa495",
+    "loc": 714
+  },
+  "components/pos/orders/components/ResponsibleStaffField.tsx": {
+    "hash": "6a5a9c28c763892fc31a1fccc5515158e2702ca0bbcf51f67dd1775ec460ceec",
+    "loc": 129
+  },
+  "components/pos/tables/components/TableCard.tsx": {
+    "hash": "ff3ff2b43c565c2300d2abec59e4d3e55aaf67de73036039e25c541d84b92b60",
+    "loc": 50
+  },
+  "components/pos/tables/components/TableDrawer.tsx": {
+    "hash": "e5f7809ee8f5185841730afb8711e3f589ef7a95ba30bd2ed1fde76be835add0",
+    "loc": 256
+  },
+  "components/pos/tables/components/TableFilters.tsx": {
+    "hash": "4f3ec7f50de860dc9d5d3da53ccc726dbe69658f17b82af0ed233565b31e7815",
+    "loc": 70
+  },
+  "components/pos/tables/components/TableForm.tsx": {
+    "hash": "efd176f96c84c182803613b70f4c40e92493388ca0019dd87ff76e06bbd3addc",
+    "loc": 182
+  },
+  "components/admin/reports/columns/cancelled-orders.columns.tsx": {
+    "hash": "7c40062cd16d362dcb9b8d58a648cf1d31a38ff52e267c4c27b3787f592556cf",
+    "loc": 77
+  },
+  "components/admin/reports/columns/employee.columns.tsx": {
+    "hash": "92a5b5ed0c09ef54774a3b34ef54d534ebc5fb113722f0d758616965ab303318",
+    "loc": 64
+  },
+  "components/admin/reports/columns/expense.columns.tsx": {
+    "hash": "535c03fdb66b33e19c19f58ccc18d4bd1a4634763cc70b0e193e91d68c987ecf",
+    "loc": 63
+  },
+  "components/admin/reports/columns/payment-breakdown.columns.tsx": {
+    "hash": "7d02662f35b8b4df0dea40f78498d8aff8f44269aead4d40a06a03f48c2ded47",
+    "loc": 78
+  },
+  "components/admin/reports/columns/product-sales.columns.tsx": {
+    "hash": "84a041e399dff678de23b1f3265f9621d3ca9b3235ad49e729ef9ffdcfa1540c",
+    "loc": 99
+  },
+  "components/admin/reports/columns/report.utils.ts": {
+    "hash": "e6855708502d5692f71d05376b4838f482badff1d8e9c05c9cb2c5de6d6e6ba8",
+    "loc": 7
+  },
+  "components/admin/reports/columns/session.columns.tsx": {
+    "hash": "8fdf5ac28249da9d640034e42e34cf0fdbca0e309625e7f9012e0fa83567cab0",
+    "loc": 115
+  },
+  "app/api/analytics/financial/route.ts": {
+    "hash": "c8308b00716e73d0a3820ea790edfdcbf40ed1617a8687d077f811eaad53e91d",
+    "loc": 28
+  },
+  "app/api/analytics/products/route.ts": {
+    "hash": "91b8f9aceeffd957008ad7eae4ee67d9f93a86a3669512d2088a7a51997d05ec",
+    "loc": 28
+  },
+  "app/api/analytics/sales/route.ts": {
+    "hash": "d52b1520af34f9323d698c45eb9900276f9066115ea3368777a171cfbc3fac13",
+    "loc": 28
+  },
+  "app/api/auth/admin-login/route.ts": {
+    "hash": "7fa319fe55b4020e9bdf1dca88be1b5cfd7ee0fb6043f391aada6169ed481b30",
+    "loc": 27
+  },
+  "app/api/auth/assume-tenant/route.ts": {
+    "hash": "77eb51954e1f988d82939c737813aa63b6e5ab72f08462c81fa1f475c6a71c78",
+    "loc": 28
+  },
+  "app/api/auth/change-password/route.ts": {
+    "hash": "6693f1f52b78a0655437165bf6e9b41ccb8f6f5faefa4a61bb007f09aef310a6",
+    "loc": 28
+  },
+  "app/api/auth/change-pin/route.ts": {
+    "hash": "07fa8cf03c880e9aa867e2e9e6477c200c36d7a9cef9caafb552d77b3dbf3689",
+    "loc": 28
+  },
+  "app/api/auth/logout/route.ts": {
+    "hash": "66aba0676d805f7779708b46dcc88f9ba26ec905c179854a7a53b8afaffe7354",
+    "loc": 17
+  },
+  "app/api/auth/me/route.ts": {
+    "hash": "f62b9218e053847ca0d9d619b1e3514e2e294999fc6b4976d1a0e1ba1642a230",
+    "loc": 51
+  },
+  "app/api/auth/refresh/route.ts": {
+    "hash": "d2c3a6c82d9f4d9cd8f55112ecf410598baf3d27b07d4b2ee992bb4cafb87224",
+    "loc": 17
+  },
+  "app/api/auth/staff-login/route.ts": {
+    "hash": "798ea2b06e0985b7cfbf513bf25e1bfb2205977d69895459d0669231fb7e1c14",
+    "loc": 27
+  },
+  "app/api/auth/verify/route.ts": {
+    "hash": "032fa34e462708a37027f8de60fe6a55771d9f9c3fa2463528cb35f3eb21427a",
+    "loc": 17
+  },
+  "app/api/auth/revert-tenant/route.ts": {
+    "hash": "5f3b8cb5c2a43ec8c3433de1566d9bec0870b4ffe764ed79810f00f6f443e406",
+    "loc": 17
+  },
+  "app/api/categories/[id]/route.ts": {
+    "hash": "18b52816fe22fe1fd9c506d6c9847c559604ff26df8d09100e9044eb8a551ab2",
+    "loc": 59
+  },
+  "app/api/expense-categories/[id]/route.ts": {
+    "hash": "e8f76a7e4f03a626a0c1b1ea5f0c3816c1bdc19973b6e802d009502427af6548",
+    "loc": 38
+  },
+  "app/api/expenses/[id]/route.ts": {
+    "hash": "86191364a836ec7e76a09373ed88144d6d595ec578745addc188db0f843601c8",
+    "loc": 50
+  },
+  "app/api/ingredients/batch-adjust/route.ts": {
+    "hash": "5089ab2b03b7a94a208bab7cb6b9a2d9c888b62b4bc2cf4450bf5767b47466e9",
+    "loc": 21
+  },
+  "app/api/ingredients/[id]/route.ts": {
+    "hash": "36ebcd1012694f645724e5cab025441c954e9ca8dd11fe5858a575bf4c04a9c2",
+    "loc": 59
+  },
+  "app/api/ingredients/batch-restock/route.ts": {
+    "hash": "5a68c0e69d6cdd473442c93180f4768759266482b28a41386eb0a1a76ca1d125",
+    "loc": 21
+  },
+  "app/api/ingredients/batch-waste/route.ts": {
+    "hash": "448e4a76162ea6fa0a7d16a94cfa20a3adb9d4030d829df5bc2ffd98dc3a273e",
+    "loc": 21
+  },
+  "app/api/ingredients/bulk-import/route.ts": {
+    "hash": "3e365416998aa237c2daeca69b8c6872e320b9376befb82b70667fd1b1d2291b",
+    "loc": 24
+  },
+  "app/api/ingredients/close-day/route.ts": {
+    "hash": "ee0c06fd44c761219a628c78faae730c44a325e14d2ca5ba1c6d08c7230e6e1d",
+    "loc": 16
+  },
+  "app/api/ingredients/daily-report/route.ts": {
+    "hash": "c4de78e4a8eca958b45124cf79a245e2d9e07e6c3511b0e440587a3d5360e818",
+    "loc": 21
+  },
+  "app/api/ingredients/export/route.ts": {
+    "hash": "50b2933f8aca256024ece4ff45a346d0a7c1b22d9a50bbd6d57f5fe2f7595061",
+    "loc": 12
+  },
+  "app/api/ingredients/logs/route.ts": {
+    "hash": "5f798c6719cec41d93c86517a1b0638c19c76beeb926ee49c52fc769503ea093",
+    "loc": 21
+  },
+  "app/api/media/[id]/route.ts": {
+    "hash": "7a8419778ecbecbee4d6b725956061727cc1f05b822f15de868457919720433a",
+    "loc": 21
+  },
+  "app/api/media/cleanup/route.ts": {
+    "hash": "b0b55859f8cac4e910593939c6f328b3eaddcfe4b8680f632470ef0f556b25a1",
+    "loc": 26
+  },
+  "app/api/media/prepare/route.ts": {
+    "hash": "8f46ee5cffd307efaaa09844bf6efdcdf2875aba684a7d857691c0c68c15a0f3",
+    "loc": 21
+  },
+  "app/api/orders/[id]/route.ts": {
+    "hash": "6a68075a73515c3c26f1b9d8462dada87d7152c65b16f1444c31802f09767ba3",
+    "loc": 121
+  },
+  "app/api/orders/assignable-staff/route.ts": {
+    "hash": "178315235626af6a4c4f3cae49e695584701548df6a27f5cf780f67833e93042",
+    "loc": 18
+  },
+  "app/api/media/sign/route.ts": {
+    "hash": "c464248904d9fda942ba4a3876d0bcd4cc236c30863af3e91671bba3205b9a69",
+    "loc": 21
+  },
+  "app/api/orders/create-with-payment/route.ts": {
+    "hash": "a6cd53cdb6e3723b42cd2446ad6457e6410df87470654eb705c57addc4c2e2d3",
+    "loc": 29
+  },
+  "app/api/products/[id]/route.ts": {
+    "hash": "c680462880e6f2da082367fb3090e41665fc2877b1af987e6244dbea313826b8",
+    "loc": 59
+  },
+  "app/api/products/bulk-recipe/route.ts": {
+    "hash": "0155a215d0ad7392ae9e3a080fb02ecab181cfff408a02291f58d838ba94014d",
+    "loc": 27
+  },
+  "app/api/products/recipe-export/route.ts": {
+    "hash": "4298b24f07db49fa99adac398a750a79625956f2077a1f5c307982fb43cc3d44",
+    "loc": 12
+  },
+  "app/api/report-categories/[id]/route.ts": {
+    "hash": "aee503b393fb5c2704a3b799dfd3513a65f659f3951eee9380a3956eb571a741",
+    "loc": 38
+  },
+  "app/api/roles/[id]/route.ts": {
+    "hash": "bbc398d67bc31ae2841288b68ffb24b0054d748287407204f5c25f1c7c13ccb7",
+    "loc": 95
+  },
+  "app/api/reports/daily/route.ts": {
+    "hash": "976375a54ae76b1097c360d5554372b480ab31bdae8030377f7850bdafefe5d1",
+    "loc": 28
+  },
+  "app/api/tables/[id]/route.ts": {
+    "hash": "99f08e9b6d19727c7977b878c33f929d49da35574d020bcfd0e176c8e997e43a",
+    "loc": 70
+  },
+  "app/api/sessions/close/route.ts": {
+    "hash": "5bbeeba8b6e17cdf8aa6baaae9854afd9bc81213f0a09f9983dbab2fba907c33",
+    "loc": 9
+  },
+  "app/api/sessions/close-preview/route.ts": {
+    "hash": "aedbbb297bddba12cee233345728f5334f9da027edd17db3009843e949a83a36",
+    "loc": 9
+  },
+  "app/api/sessions/current/route.ts": {
+    "hash": "0cf75b67d9c16a60181aadd5f33aea8f3d4adcc08a2ff0acc2f46af7bc0a458e",
+    "loc": 9
+  },
+  "app/api/sessions/open/route.ts": {
+    "hash": "8bdd355879372641bb79fd38d47cfec653cbffeccf23cb6fffbc9d18b6c4b033",
+    "loc": 19
+  },
+  "app/api/variants/[id]/route.ts": {
+    "hash": "7939293ffd24ddbc0938f0d1c5a43648813caed7007c3b4448fbf8d8cb1c4251",
+    "loc": 59
+  },
+  "app/api/tenants/[id]/route.ts": {
+    "hash": "ea8291fafd4139233d26ed8175ecfbb107cd7fc405e31200676de66ce1bd5065",
+    "loc": 101
+  },
+  "app/api/users/[id]/route.ts": {
+    "hash": "790d8272540fadeb445498700cf89b680e68ee8bbef8c95cb436e6160460a18e",
+    "loc": 106
+  },
+  "lib/client/hooks/analytics/index.ts": {
+    "hash": "352e2cd68948d6532e67be2fe739b1f0d151ae7fec4cd69f96ce6fe9d04e6dfd",
+    "loc": 3
+  },
+  "lib/client/hooks/analytics/useAnalyticsPage.ts": {
+    "hash": "2980eb1e71e5cdaa0a003a8dc3c9edc8a3fcdfd6e5663709e53e827c5eebb3d2",
+    "loc": 90
+  },
+  "lib/client/hooks/analytics/useProductAnalytics.ts": {
+    "hash": "21d917a1f35957308cb35c18917ed4d3b9871174d59ee0833338897c41b7a63c",
+    "loc": 15
+  },
+  "lib/client/hooks/expenses/index.ts": {
+    "hash": "f795ae38e99b7c4ba3ac8717e4746e02d84ca9736661f68925d76a101a46b4a3",
+    "loc": 5
+  },
+  "lib/client/hooks/expenses/useExpenseCategoriesPage.ts": {
+    "hash": "ded303bbdd7d2b3c7e378d35606e8569477c5b2a504ab5bd1f4c05d7a4abce27",
+    "loc": 29
+  },
+  "lib/client/hooks/expenses/useExpenseCategoryDrawer.ts": {
+    "hash": "dd7b06a6c28337524250b6fe6925b9a97b5d33eb8407c380c844e18bb59090f2",
+    "loc": 77
+  },
+  "lib/client/hooks/expenses/useExpenseDrawer.ts": {
+    "hash": "4b409ba05eacdfe956cfff1a6f96b46d416e099f9b3c2dee236bbb74589d8861",
+    "loc": 72
+  },
+  "lib/client/hooks/expenses/useExpensesPage.ts": {
+    "hash": "bf0e9afa6b3b80e7eb509c3938c80f742eb2fa1ed0357c21ca91ee33ccaf644b",
+    "loc": 55
+  },
+  "lib/client/hooks/history/index.ts": {
+    "hash": "6597aabf6f9a6b1e5423ab8c2208eec196d7dd14eafe2af94e9426561aaacb74",
+    "loc": 3
+  },
+  "lib/client/hooks/history/useHistoryDrawer.ts": {
+    "hash": "f3fd562a7979c1750bae3403061c24cc56a344a85856b098efbbdef755e9ecb7",
+    "loc": 34
+  },
+  "lib/client/hooks/history/useHistoryPage.ts": {
+    "hash": "d2182b8dc01e880c54c7e36b20e7a7320338b3631b8af3f352453e754a9fc552",
+    "loc": 218
+  },
+  "lib/client/hooks/hotkeys/index.ts": {
+    "hash": "85cf5ff2f90dcef8ed5e440a48f972b0fbe10e887984d088ed19b976382f21ef",
+    "loc": 6
+  },
+  "lib/client/hooks/hotkeys/useDynamicHotkeys.ts": {
+    "hash": "1e72df968dcfb23a4bc3c50745fc82302b578fdba122a590092f9b38b6384f4e",
+    "loc": 51
+  },
+  "lib/client/hooks/hotkeys/useFormStepKeyboard.ts": {
+    "hash": "a469edd3f903d246786488790ce581fbebe664060167f8accae8e317e798fbf9",
+    "loc": 55
+  },
+  "lib/client/hooks/hotkeys/useGridNavigation.ts": {
+    "hash": "4f02e5294e20080e7ea5e1ee1b5b867601e2ff17ecde299336143a1226d6dec4",
+    "loc": 61
+  },
+  "lib/client/hooks/hotkeys/useRadioNavigation.ts": {
+    "hash": "b5979fb6ca00ec4ea01bda9dbcbbb5433bdd36dee66d41b7ff2f4664b1cf7014",
+    "loc": 34
+  },
+  "lib/client/hooks/hotkeys/useResponsiveColumns.ts": {
+    "hash": "b15215e2ecc48bf5bb94c62a73117d0f7597ff262bedfee7f6f0a81b2635f157",
+    "loc": 31
+  },
+  "lib/client/hooks/inventory/index.ts": {
+    "hash": "d2770384adec0a623fb0fc798c2f2549dd43402182d9dfb42137883638752a68",
+    "loc": 15
+  },
+  "lib/client/hooks/inventory/useCategoriesView.ts": {
+    "hash": "37dd5bd5e09a02cec612bbbc9f50a7ef41a5aa385fdbc06adc21c17d729870f3",
+    "loc": 37
+  },
+  "lib/client/hooks/inventory/useCategoryDrawer.ts": {
+    "hash": "0d406f612f08cc55d0fc5ae4e72153ee67c08c0c8744c3a1a27a877b9063ac51",
+    "loc": 71
+  },
+  "lib/client/hooks/inventory/useIngredientBulkImport.ts": {
+    "hash": "4dec17e6d933a21fa35b16732622f98e51c4fa4d9d14e7b036dba0aef0b85314",
+    "loc": 93
+  },
+  "lib/client/hooks/inventory/useIngredientDrawer.ts": {
+    "hash": "92086175616e29469c734534eebb5de48e9d950ecb6cdc8adf87d8a5996335bf",
+    "loc": 71
+  },
+  "lib/client/hooks/inventory/useIngredientsView.ts": {
+    "hash": "246d08af7965e75f2f693c3264cdc7582ba5c7817726864915a88cbdbb380c42",
+    "loc": 50
+  },
+  "lib/client/hooks/inventory/useProductDrawer.ts": {
+    "hash": "53ca286a8f77b7d268b2dca41a13e0c259243591ac9087860f1ec4d0638048ec",
+    "loc": 71
+  },
+  "lib/client/hooks/inventory/useProductsView.ts": {
+    "hash": "57e5393c04ac7884701b3e2a315739c832383471fac0300bb5056119901dc770",
+    "loc": 50
+  },
+  "lib/client/hooks/inventory/useRecipeBulkImport.ts": {
+    "hash": "d9404d0f79f53a5f06f222870744cd20db887b1b97521c7456ba0e7ea3cf301b",
+    "loc": 91
+  },
+  "lib/client/hooks/inventory/useStockAdjustDrawer.ts": {
+    "hash": "962268b0d2b4d96f53ccbd00c4e9146f071b3040e3f728da040a8f66dc2bea41",
+    "loc": 23
+  },
+  "lib/client/hooks/inventory/useStockIntakeDrawer.ts": {
+    "hash": "cd8a5f3637fd893fe332eeae7d84e4c28267b60523a27c01668506bd4fb8d29a",
+    "loc": 23
+  },
+  "lib/client/hooks/inventory/useStockLogsTab.ts": {
+    "hash": "c5ce58d30482ab87877d7ecccd5eff0f7ebe3e2a9a73cd108440fc501662a599",
+    "loc": 137
+  },
+  "lib/client/hooks/inventory/useVariantDrawer.ts": {
+    "hash": "aefb5310a343c72037f829afc62b7109976d9b5f25aea5a766020628f2971850",
+    "loc": 71
+  },
+  "lib/client/hooks/inventory/useVariantsView.ts": {
+    "hash": "8d8faf7e2670e298af93c291eeefd7e9ac2f6422215d6da2b074c1e6e8dcc99c",
+    "loc": 37
+  },
+  "lib/client/hooks/inventory/useWasteRecordDrawer.ts": {
+    "hash": "3a24225e76ca257cdcba3d0c703e1ca3c5069d4fd85fe7140eea4b1b2b0c821c",
+    "loc": 23
+  },
+  "lib/client/hooks/orders/index.ts": {
+    "hash": "6d0e5451c904b2670c885152759fb4ef564181984c2f6e9ed717d87ed61e7295",
+    "loc": 4
+  },
+  "lib/client/hooks/orders/useOrderCreation.ts": {
+    "hash": "cf66e1c527bec33198b59288a0c490cf01611bdd512b569bf057d70ffdc49215",
+    "loc": 425
+  },
+  "lib/client/hooks/orders/useOrderDetailsDrawer.ts": {
+    "hash": "5d8720084eb27af86d6efc930cd9fec066149a3f7a4432ca6c5c8ea9fac5552f",
+    "loc": 329
+  },
+  "lib/client/hooks/orders/useOrdersPage.ts": {
+    "hash": "b1d962311fece4bedb95bf13fe4bbd70c36e3f81dcfe3d2e4788fc488303059c",
+    "loc": 139
+  },
+  "lib/client/hooks/reports/index.ts": {
+    "hash": "76ca3e079eb2e58570e1261dc8a059a95eee02859746f3bcd99bab91a41d9b58",
+    "loc": 3
+  },
+  "lib/client/hooks/reports/useProductSalesFilters.ts": {
+    "hash": "184cbe83984ca6c76ae34e5655476afeedbcfe35749131395cbda1f0a960ad05",
+    "loc": 74
+  },
+  "lib/client/hooks/reports/useReportsPage.ts": {
+    "hash": "400badad6b8ad7ef92a3adc809b2a3fabc307042839be8805b4a2e7c6ee63fe2",
+    "loc": 107
+  },
+  "lib/client/hooks/socket/index.ts": {
+    "hash": "a85ce9abe11481eac20cef59cbf8a98e4ac7f0a10fd7bab794fd6baf8104dd4a",
+    "loc": 4
+  },
+  "lib/client/hooks/socket/useOrdersSocket.ts": {
+    "hash": "b293e0c82be73cb481ede93048f1ea58ae39d5dcc2ce0485cb53e0fde9f2b772",
+    "loc": 389
+  },
+  "lib/client/hooks/socket/useSocket.ts": {
+    "hash": "e2c36e002f310ac7c8c4e53e7101cb3eed205f015d02c68202056fba1a513889",
+    "loc": 83
+  },
+  "lib/client/hooks/socket/useSocketEvent.ts": {
+    "hash": "e95319f247d55fbd95af6e4f40b6b4d8d733071b150893c93eaa412c31e1382d",
+    "loc": 34
+  },
+  "lib/client/hooks/tables/index.ts": {
+    "hash": "e05da8755e814bcd8f9399348c84056dc9a6eedd0a5e51dd6a1987d6805ed47d",
+    "loc": 3
+  },
+  "lib/client/hooks/tables/useTableDrawer.ts": {
+    "hash": "706b5a3161c0fdafa2a463a6f295b41fb433c516e27edf302cfbb3b7cabc7915",
+    "loc": 71
+  },
+  "lib/client/hooks/tables/useTablesPage.ts": {
+    "hash": "81762ef8058075d0796d48e288d470ac66dd1cd62acf46500513d94423b02ca0",
+    "loc": 40
+  },
+  "lib/shared/utils/permissions/dashboard.permissions.ts": {
+    "hash": "bd7a9ddfd3c734fbc108f861fa3ff57bd468e92568af9c5464988023f0d0f53e",
+    "loc": 10
+  },
+  "lib/shared/utils/permissions/expense.permissions.ts": {
+    "hash": "2c2fbb6d614737da1cd1d37ee68adbe3609f766fc7f5c61951c6e83a3cbed0de",
+    "loc": 19
+  },
+  "lib/shared/utils/permissions/index.ts": {
+    "hash": "152d15310313855da180aa9df28a6ea3e1ebac9491a5280130ba5fae85618902",
+    "loc": 7
+  },
+  "lib/shared/utils/permissions/inventory.permissions.ts": {
+    "hash": "b23d7c820ad3e64344a4bc8700531bcd453c21865fb2a38cbe7b97be450fb37b",
+    "loc": 72
+  },
+  "lib/shared/utils/permissions/permission-descriptions.ts": {
+    "hash": "9601b3aded039c4a3feb70ea662d1cc09d787ac14a350dd870d4b2436c79c83a",
+    "loc": 673
+  },
+  "lib/shared/utils/permissions/session.permissions.ts": {
+    "hash": "fb6b5ef4a5c4162a4299ff46031c1a90c17c8a0ac524f19c67151243bcf94f95",
+    "loc": 13
+  },
+  "lib/shared/utils/permissions/table.permissions.ts": {
+    "hash": "a923dbb74d7b712d5efd7dd3d8f898f419294480c6f4b974148b79b2f2019a7a",
+    "loc": 25
+  },
+  "lib/server/services/analytics/analytics.utils.ts": {
+    "hash": "f2ea64dd58a9736179d0f61ceae5d61cc851da18e428b108ce0ed15ff3adf41d",
+    "loc": 118
+  },
+  "lib/server/services/analytics/financial.analytics.service.ts": {
+    "hash": "a45c54e1ecaceb7f0ceb45a5671b4d5e4d9a65343946f5042fc13847af227119",
+    "loc": 401
+  },
+  "lib/server/services/analytics/index.ts": {
+    "hash": "b9edff0f39c4dfa37a15994ab342d6a88fd78f003ece4b808e5647cb8193ed62",
+    "loc": 10
+  },
+  "lib/server/services/analytics/product.analytics.service.ts": {
+    "hash": "3d0fa0042b39440d343b165b1ce3320766bebd9c119e41b888224270685516ea",
+    "loc": 296
+  },
+  "lib/server/services/analytics/sales.analytics.service.ts": {
+    "hash": "9eec291472552fca0feb4db20d5c50e2e90052d94c4a02e0fe14493b90801fbf",
+    "loc": 267
+  },
+  "lib/server/services/reports/report.service.ts": {
+    "hash": "227623d75f346f0438218a3c5b97e50fc68e7eff1a13d174d2d346ee72d246a2",
+    "loc": 590
+  },
+  "app/(admin)/admin/users/components/add-user-modal.tsx": {
+    "hash": "bfa76d0e5a4ca2d057309d010d543cb2343f8ae73e0c31faac5f14830a9e01cb",
+    "loc": 378
+  },
+  "app/(admin)/admin/users/components/columns.tsx": {
+    "hash": "a57183f0e6c9b94666e37c1f7a97cd05f8056e55486e212447b3b6a74e965054",
+    "loc": 237
+  },
+  "app/(admin)/admin/users/components/edit-user-modal.tsx": {
+    "hash": "294506ed91e181e8bcae82c05b79e4e433214cc1c1419e4a8e49bef825e91391",
+    "loc": 401
+  },
+  "app/(admin)/admin/users/components/user-confirmation-modals.tsx": {
+    "hash": "d076d9450ca0a41e377545e8d83eab0f0c1c1c7ef31fb5845b88f3158a581733",
+    "loc": 117
+  },
+  "app/(admin)/admin/users/components/user-table-skeleton.tsx": {
+    "hash": "71803f8e2965dd40c4130af45ce7b15b748291871f9342f6f03b44711895d227",
+    "loc": 94
+  },
+  "app/(admin)/admin/tenants/components/add-outlet-modal.tsx": {
+    "hash": "65c41a9750eaeea0e5bc6ef832c4fc4ff429d53554408b971b99471156d2684e",
+    "loc": 293
+  },
+  "app/(admin)/admin/tenants/components/edit-outlet-modal.tsx": {
+    "hash": "d4f943838db7f980d6611fb56105d6f7b8bb9bd3745e0b868c9c2d405c99f965",
+    "loc": 292
+  },
+  "app/(admin)/admin/tenants/components/outlet-cards-section.tsx": {
+    "hash": "82a40a639c0ecad7a16e07aeb9c9379141916928b9f9c05f46a10621da23f890",
+    "loc": 222
+  },
+  "app/(admin)/admin/tenants/components/outlet-settings-modal.tsx": {
+    "hash": "bf51865699153d93e720ebb3e60f6f181393d683ce061fc1a3d1f482fb64ab9b",
+    "loc": 405
+  },
+  "app/(admin)/admin/tenants/components/tenant-confirmation-modals.tsx": {
+    "hash": "bd3b517b9200084a9171f9967de9bd5e3cd28fb60b28b9e21f47186d0167fdd8",
+    "loc": 109
+  },
+  "app/(admin)/admin/roles/components/add-role-modal.tsx": {
+    "hash": "ee3784943555025ef9638074bd1de8ec838738529ae9fff0d5c5167f5cadd35f",
+    "loc": 416
+  },
+  "app/(admin)/admin/roles/components/edit-role-modal.tsx": {
+    "hash": "7ca873b00aceee34420d7b6c34da4c284bd895da26694c9dbe3c6fb32bfa04c5",
+    "loc": 436
+  },
+  "app/(admin)/admin/roles/components/role-confirmation-modals.tsx": {
+    "hash": "e865b9d9defb57da4b30fde083699fbe5b468cf5490841a942067b5b4154b149",
+    "loc": 131
+  },
+  "app/(admin)/admin/roles/components/roles-page-skeleton.tsx": {
+    "hash": "ae19819624c49c8e6965e08d27717e7f36c03bcc00a866c870d296d0cb3e8ec0",
+    "loc": 80
+  },
+  "components/pos/orders/components/create/CreateOrderDrawer.tsx": {
+    "hash": "4cc7049757b40f6bd2db3c96833bfe0d2f3a30873ad39146f911a1dbe0c18600",
+    "loc": 179
+  },
+  "components/pos/orders/components/shared/PaymentAdjustmentsFields.tsx": {
+    "hash": "2fd70dcea366e40a9307acd40510b71997cb83b6b092e3c12572c545eb662ee9",
+    "loc": 92
+  },
+  "components/pos/orders/components/shared/PaymentDiscountFields.tsx": {
+    "hash": "53916f24d612edc1e3207ee746462da5dba5107bcae1f0d5100c33e354d952bc",
+    "loc": 67
+  },
+  "app/api/ingredients/[id]/adjust/route.ts": {
+    "hash": "5c0365028a29921e0b08b60de03ca48c19e1a57b7d45680ee5df3ea0fc692623",
+    "loc": 31
+  },
+  "app/api/ingredients/[id]/restock/route.ts": {
+    "hash": "93121eee1efd8439be2e52f52933a8af8d30d0cab7c343f4c95cfdb77dcd1409",
+    "loc": 31
+  },
+  "app/api/ingredients/bulk-import/validate/route.ts": {
+    "hash": "b501b260b184376d69b68c7a8541c6a702978bb800830a0a6a7263f19cfee121",
+    "loc": 24
+  },
+  "app/api/media/[id]/attach/route.ts": {
+    "hash": "294c87b887f2604070bb5d7192052484a6de60847067091b9dc3d470f2576d91",
+    "loc": 31
+  },
+  "app/api/media/[id]/complete/route.ts": {
+    "hash": "198edec0b605265302d73813005048cb96ca817c301a09f3b8a577c4135949c0",
+    "loc": 31
+  },
+  "app/api/orders/[id]/responsible-user/route.ts": {
+    "hash": "c10da00c43b2e7ea5bd56cc39dc9b11bce859cc2d168a830e51c25c10d162fd4",
+    "loc": 40
+  },
+  "app/api/products/bulk-recipe/validate/route.ts": {
+    "hash": "ab8a010da4ded1a41c351318490a7115546f2939f72ccae998b05dc9451f5adf",
+    "loc": 27
+  },
+  "app/api/tenants/[id]/settings/route.ts": {
+    "hash": "946135fe1ccf6565e202b4d741830ac2066886702e96f2e753cdbcb4b04ad0e0",
+    "loc": 45
+  },
+  "app/api/users/[id]/roles/route.ts": {
+    "hash": "859f96f16929eb620c157b6110a7ab023648f1caa75c22711bace9c42233c7f2",
+    "loc": 46
+  },
+  "components/pos/orders/components/create/shared/CategoryTabs.tsx": {
+    "hash": "692919db35cc6943801fc828e4a4e651ebee0d209e739b6e8d7050f9e7069996",
+    "loc": 60
+  },
+  "components/pos/orders/components/create/shared/OrderItemsList.tsx": {
+    "hash": "0bf6b4b8ad8da56909b18982e824752de2f53426b946a599d6fc60183610c3c8",
+    "loc": 196
+  },
+  "components/pos/orders/components/create/shared/ProductCard.tsx": {
+    "hash": "555f4e6f6bf4e3bac5791aa588e1a359ee32c438926c821c0cd19cfe756c2ac0",
+    "loc": 109
+  },
+  "components/pos/orders/components/create/shared/StepIndicator.tsx": {
+    "hash": "5049327d6d812ce292383f803abfd380589e00d687a28664bd293840f9177535",
+    "loc": 66
+  },
+  "components/pos/orders/components/create/shared/VariantSelectionModal.tsx": {
+    "hash": "79d1fef2c8c76d39f7d2ab5a2ee5e8a56071208c2edd817e535f4b6c021d8ea5",
+    "loc": 164
+  },
+  "app/api/users/[id]/roles/[roleId]/route.ts": {
+    "hash": "47b20086796c2c4fb4d1a34df7ab4b51404a3728b3a5328e35bffe4613dcb535",
+    "loc": 43
+  },
+  "components/pos/orders/components/create/steps/CustomerDetailsStep.tsx": {
+    "hash": "0d16f25f1407d8628405c6c487362eb2f12a4dab74d6de0fec8b663ecbd3c4ad",
+    "loc": 390
+  },
+  "components/pos/orders/components/create/steps/MenuSelectionStep.tsx": {
+    "hash": "c60e447f560fb8b07c61af8ce881429142f4cc24c412ea631e507696406c90cf",
+    "loc": 315
+  },
+  "components/pos/orders/components/create/steps/OrderInfoStep.tsx": {
+    "hash": "1c2df01d34464a9894fd1722bf6a324f53b08f8b189e3c4b08ae49355b42641e",
+    "loc": 134
+  },
+  "components/pos/orders/components/create/steps/OrderSummaryStep.tsx": {
+    "hash": "662f9f2af7993f482ca71b786cf5653a403119cf7543321c12dd665a83bc4377",
+    "loc": 300
+  },
+  "components/pos/orders/components/create/steps/PaymentStep.tsx": {
+    "hash": "866b70de592625fb1fc92cc7c614e674ac3e204053c4495d24f96fbba3899a67",
+    "loc": 595
+  }
+}
