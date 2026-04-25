@@ -1315,6 +1315,20 @@ export const orderService = {
       );
     }
 
+    if (data.status === "CANCELLED") {
+      const cancelled = await orderService.cancelOrder(
+        orderId,
+        tenantId,
+        sessionId,
+      );
+      const changes: OrderChanges = {
+        fields: computeFieldChanges([
+          { field: "Status", oldValue: previousStatus, newValue: data.status },
+        ]),
+      };
+      return { order: cancelled, changes };
+    }
+
     const updatedOrder = await prisma.$transaction(async (tx) => {
       if (data.status === "COMPLETED" && order.status !== "COMPLETED") {
         const orderItems = await tx.orderItem.findMany({
@@ -1676,6 +1690,7 @@ export const orderService = {
         tableId: true,
         sessionId: true,
         type: true,
+        status: true,
         subtotal: true,
         taxAmount: true,
         serviceCharge: true,
@@ -1687,6 +1702,14 @@ export const orderService = {
       throw new Error("Order not found");
     }
     assertOrderBelongsToOpenSession(order, sessionId);
+
+    if (order.status === "CANCELLED") {
+      throw new AppError(
+        "ORDER_CANCELLED",
+        "Cannot process payment for a cancelled order",
+        409,
+      );
+    }
 
     const deliveryCharge = resolveDeliveryChargePayload(
       order.type as OrderType,

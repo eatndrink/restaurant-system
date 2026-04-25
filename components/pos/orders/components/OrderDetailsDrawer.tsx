@@ -116,6 +116,7 @@ export function OrderDetailsDrawer({
     isFinalized,
     canEditResponsibleStaff,
     updateStatusMutation,
+    cancelOrderMutation,
     updateItemsMutation,
     updateMetadataMutation,
     updateResponsibleUserMutation,
@@ -306,14 +307,14 @@ export function OrderDetailsDrawer({
                   />
                 </Tabs>
                 <div className="flex justify-end min-w-60">
-                <Button
-                  isIconOnly
-                  variant="light"
-                  radius="lg"
-                  onPress={onClose}
-                >
-                  <XIcon size={24} weight="bold" />
-                </Button>
+                  <Button
+                    isIconOnly
+                    variant="light"
+                    radius="lg"
+                    onPress={onClose}
+                  >
+                    <XIcon size={24} weight="bold" />
+                  </Button>
                 </div>
               </DrawerHeader>
 
@@ -356,8 +357,8 @@ export function OrderDetailsDrawer({
                                     size="sm"
                                     endContent={<ArrowRightIcon size={20} weight="bold" />}
                                     onPress={() => handleStatusChange(validNextStatuses[0])}
-                                    isLoading={updateStatusMutation.isPending}
-                                    isDisabled={updateStatusMutation.isPending}
+                                    isLoading={updateStatusMutation.isPending || cancelOrderMutation.isPending}
+                                    isDisabled={updateStatusMutation.isPending || cancelOrderMutation.isPending}
                                   >
                                     {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[validNextStatuses[0]] ?? validNextStatuses[0]}
                                   </Button>
@@ -371,8 +372,8 @@ export function OrderDetailsDrawer({
                                         radius="lg"
                                         size="sm"
                                         onPress={() => handleStatusChange(status)}
-                                        isLoading={updateStatusMutation.isPending}
-                                        isDisabled={updateStatusMutation.isPending}
+                                        isLoading={updateStatusMutation.isPending || cancelOrderMutation.isPending}
+                                        isDisabled={updateStatusMutation.isPending || cancelOrderMutation.isPending}
                                       >
                                         {ORDER_STATUS_NEXT_ACTIONS[order.status]?.[status] ?? status}
                                       </Button>
@@ -423,6 +424,7 @@ export function OrderDetailsDrawer({
                                 status={order.status}
                                 paymentStatus={order.paymentStatus}
                                 onlyWhenUnpaid
+                                hideWhenFinalized
                               >
                                 <Tooltip content="Pay Bills">
                                   <Button

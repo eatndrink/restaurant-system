@@ -1,7 +1,13 @@
-import type { Table, TableWithOrder, TableStatus, CreateTableRequest, UpdateTableRequest } from '@/lib/shared/types'
+import type {
+  Table,
+  TableWithOrder,
+  TableStatus,
+  CreateTableRequest,
+  UpdateTableRequest,
+} from "@/lib/shared/types";
 
-import { prisma } from '@/lib/server/prisma'
-import { getVisibleOrderNumber } from '@/lib/server/utils/order-number'
+import { prisma } from "@/lib/server/prisma";
+import { getVisibleOrderNumber } from "@/lib/server/utils/order-number";
 
 export const tableService = {
   getAll: async (tenantId: string): Promise<Table[]> => {
@@ -17,14 +23,17 @@ export const tableService = {
         currentOrderId: true,
       },
       orderBy: {
-        number: 'asc',
+        number: "asc",
       },
-    })
+    });
 
-    return tables
+    return tables;
   },
 
-  getById: async (id: string, tenantId: string): Promise<TableWithOrder | null> => {
+  getById: async (
+    id: string,
+    tenantId: string,
+  ): Promise<TableWithOrder | null> => {
     const table = await prisma.table.findFirst({
       where: { id, tenantId },
       select: {
@@ -45,14 +54,14 @@ export const tableService = {
             total: true,
             createdAt: true,
             items: {
-              select: { id: true }
-            }
-          }
-        }
-      }
-    })
+              select: { id: true },
+            },
+          },
+        },
+      },
+    });
 
-    if (!table) return null
+    if (!table) return null;
 
     return {
       id: table.id,
@@ -62,42 +71,32 @@ export const tableService = {
       capacity: table.capacity,
       status: table.status,
       currentOrderId: table.currentOrderId,
-      currentOrder: table.currentOrder ? {
-        id: table.currentOrder.id,
-        orderNumber: getVisibleOrderNumber(table.currentOrder) ?? table.currentOrder.orderNumber,
-        customerName: table.currentOrder.customerName,
-        itemCount: table.currentOrder.items.length,
-        total: table.currentOrder.total,
-        status: table.currentOrder.status,
-        createdAt: table.currentOrder.createdAt.toISOString()
-      } : null
-    }
+      currentOrder: table.currentOrder
+        ? {
+            id: table.currentOrder.id,
+            orderNumber:
+              getVisibleOrderNumber(table.currentOrder) ??
+              table.currentOrder.orderNumber,
+            customerName: table.currentOrder.customerName,
+            itemCount: table.currentOrder.items.length,
+            total: table.currentOrder.total,
+            status: table.currentOrder.status,
+            createdAt: table.currentOrder.createdAt.toISOString(),
+          }
+        : null,
+    };
   },
 
-  updateStatus: async (id: string, tenantId: string, status: TableStatus): Promise<Table> => {
+  updateStatus: async (
+    id: string,
+    tenantId: string,
+    status: TableStatus,
+  ): Promise<Table> => {
     const table = await prisma.table.update({
       where: { id, tenantId },
-      data: { status },
-      select: {
-        id: true,
-        number: true,
-        name: true,
-        hotkey: true,
-        capacity: true,
-        status: true,
-        currentOrderId: true,
-      }
-    })
-
-    return table
-  },
-
-  create: async (data: CreateTableRequest, tenantId: string): Promise<Table> => {
-    const table = await prisma.table.create({
       data: {
-        ...data,
-        tenantId,
-        status: 'AVAILABLE',
+        status,
+        ...(status !== "OCCUPIED" && { currentOrderId: null }),
       },
       select: {
         id: true,
@@ -107,13 +106,41 @@ export const tableService = {
         capacity: true,
         status: true,
         currentOrderId: true,
-      }
-    })
+      },
+    });
 
-    return table
+    return table;
   },
 
-  update: async (id: string, data: UpdateTableRequest, tenantId: string): Promise<Table> => {
+  create: async (
+    data: CreateTableRequest,
+    tenantId: string,
+  ): Promise<Table> => {
+    const table = await prisma.table.create({
+      data: {
+        ...data,
+        tenantId,
+        status: "AVAILABLE",
+      },
+      select: {
+        id: true,
+        number: true,
+        name: true,
+        hotkey: true,
+        capacity: true,
+        status: true,
+        currentOrderId: true,
+      },
+    });
+
+    return table;
+  },
+
+  update: async (
+    id: string,
+    data: UpdateTableRequest,
+    tenantId: string,
+  ): Promise<Table> => {
     const table = await prisma.table.update({
       where: { id, tenantId },
       data,
@@ -125,15 +152,15 @@ export const tableService = {
         capacity: true,
         status: true,
         currentOrderId: true,
-      }
-    })
+      },
+    });
 
-    return table
+    return table;
   },
 
   delete: async (id: string, tenantId: string): Promise<void> => {
     await prisma.table.deleteMany({
-      where: { id, tenantId }
-    })
-  }
-}
+      where: { id, tenantId },
+    });
+  },
+};
