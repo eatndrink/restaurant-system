@@ -110,7 +110,7 @@ io.on("connection", (socket) => {
   registerHandlers(socket, io, user);
 });
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, "::", () => {
   console.log(`[socket] Socket.IO server listening on port ${PORT}`);
   console.log(`[socket] CORS origin: ${CORS_ORIGIN}`);
   console.log(
