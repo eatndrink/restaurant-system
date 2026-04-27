@@ -4,13 +4,13 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 
 ## `app/layout.tsx`
 
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 47
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 84
 
 **Exports:**
 
 - `const` **metadata** — [`app/layout.tsx:9`](../app/layout.tsx#L9)
-- `const` **viewport** — [`app/layout.tsx:20`](../app/layout.tsx#L20)
-- `function` **RootLayout** — [`app/layout.tsx:27`](../app/layout.tsx#L27)
+- `const` **viewport** — [`app/layout.tsx:60`](../app/layout.tsx#L60)
+- `function` **RootLayout** — [`app/layout.tsx:64`](../app/layout.tsx#L64)
 
 **Imports 1 local file:**
 
@@ -55,7 +55,7 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 
 ## `server/index.ts`
 
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 109
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 120
 
 **Imports 3 local files:**
 
@@ -76,18 +76,6 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 - `components/pos/UserMenu.tsx`
 - `components/pos/ThemeToggleButton.tsx`
 - `components/pos/SessionStatusControl.tsx`
-
-## `lib/server/prisma.ts`
-
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 26
-
-**Exports:**
-
-- `const` **prisma** — [`lib/server/prisma.ts:9`](../lib/server/prisma.ts#L9)
-
-**Imports 1 local file:**
-
-- `lib/server/env.ts`
 
 ## `components/admin/reports/CancelledOrdersTable.tsx`
 
@@ -285,6 +273,44 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 
 - `lib/client/utils/order-diff.ts`
 
+## `lib/server/utils/order-number.ts`
+
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 24
+
+**Exports:**
+
+- `function` **formatDisplayOrderNumber** — [`lib/server/utils/order-number.ts:3`](../lib/server/utils/order-number.ts#L3)
+- `function` **formatInternalOrderNumber** — [`lib/server/utils/order-number.ts:8`](../lib/server/utils/order-number.ts#L8)
+- `function` **getVisibleOrderNumber** — [`lib/server/utils/order-number.ts:12`](../lib/server/utils/order-number.ts#L12)
+
+**Imports 1 local file:**
+
+- `lib/server/utils/timezone.ts`
+
+## `lib/server/services/auth.service.ts`
+
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 453
+
+**Exports:**
+
+- `const` **authService** — [`lib/server/services/auth.service.ts:82`](../lib/server/services/auth.service.ts#L82)
+
+**Imports 1 local file:**
+
+- `lib/server/services/token-blacklist.service.ts`
+
+## `lib/server/services/order.service.ts`
+
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 1880
+
+**Exports:**
+
+- `const` **orderService** — [`lib/server/services/order.service.ts:889`](../lib/server/services/order.service.ts#L889)
+
+**Imports 1 local file:**
+
+- `lib/server/services/workflow.service.ts`
+
 ## `lib/shared/constants/history.constants.ts`
 
 **Reason:** no-incoming-imports · **Language:** ts · **LOC:** 67
@@ -342,28 +368,6 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 
 **Imports 1 local file:**
 
-- `lib/shared/constants/workflow-data.constants.ts`
-
-## `lib/shared/utils/workflow.utils.ts`
-
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 104
-
-**Exports:**
-
-- `function` **getValidTransitions** — [`lib/shared/utils/workflow.utils.ts:11`](../lib/shared/utils/workflow.utils.ts#L11)
-- `function` **getWorkflowStatuses** — [`lib/shared/utils/workflow.utils.ts:18`](../lib/shared/utils/workflow.utils.ts#L18)
-- `function` **getDefaultOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:22`](../lib/shared/utils/workflow.utils.ts#L22)
-- `function` **isOrderLockStatusValid** — [`lib/shared/utils/workflow.utils.ts:26`](../lib/shared/utils/workflow.utils.ts#L26)
-- `function` **resolveOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:33`](../lib/shared/utils/workflow.utils.ts#L33)
-- `function` **buildWorkflowRuntimeConfig** — [`lib/shared/utils/workflow.utils.ts:44`](../lib/shared/utils/workflow.utils.ts#L44)
-- `function` **calculateWorkflowProgress** — [`lib/shared/utils/workflow.utils.ts:74`](../lib/shared/utils/workflow.utils.ts#L74)
-- `function` **isOrderLockedForChanges** — [`lib/shared/utils/workflow.utils.ts:86`](../lib/shared/utils/workflow.utils.ts#L86)
-
-**Imports 4 local files:**
-
-- `lib/shared/types/order.types.ts`
-- `lib/shared/types/tenant.types.ts`
-- `lib/shared/types/workflow.types.ts`
 - `lib/shared/constants/workflow-data.constants.ts`
 
 ## `lib/shared/types/analytics.types.ts`
@@ -485,43 +489,27 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 - `lib/shared/types/expense.types.ts`
 - `lib/shared/types/inventory-log.types.ts`
 
-## `lib/server/services/auth.service.ts`
+## `lib/shared/utils/workflow.utils.ts`
 
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 420
-
-**Exports:**
-
-- `const` **authService** — [`lib/server/services/auth.service.ts:78`](../lib/server/services/auth.service.ts#L78)
-
-**Imports 1 local file:**
-
-- `lib/server/services/token-blacklist.service.ts`
-
-## `lib/server/services/order.service.ts`
-
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 1857
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 104
 
 **Exports:**
 
-- `const` **orderService** — [`lib/server/services/order.service.ts:889`](../lib/server/services/order.service.ts#L889)
+- `function` **getValidTransitions** — [`lib/shared/utils/workflow.utils.ts:11`](../lib/shared/utils/workflow.utils.ts#L11)
+- `function` **getWorkflowStatuses** — [`lib/shared/utils/workflow.utils.ts:18`](../lib/shared/utils/workflow.utils.ts#L18)
+- `function` **getDefaultOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:22`](../lib/shared/utils/workflow.utils.ts#L22)
+- `function` **isOrderLockStatusValid** — [`lib/shared/utils/workflow.utils.ts:26`](../lib/shared/utils/workflow.utils.ts#L26)
+- `function` **resolveOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:33`](../lib/shared/utils/workflow.utils.ts#L33)
+- `function` **buildWorkflowRuntimeConfig** — [`lib/shared/utils/workflow.utils.ts:44`](../lib/shared/utils/workflow.utils.ts#L44)
+- `function` **calculateWorkflowProgress** — [`lib/shared/utils/workflow.utils.ts:74`](../lib/shared/utils/workflow.utils.ts#L74)
+- `function` **isOrderLockedForChanges** — [`lib/shared/utils/workflow.utils.ts:86`](../lib/shared/utils/workflow.utils.ts#L86)
 
-**Imports 1 local file:**
+**Imports 4 local files:**
 
-- `lib/server/services/workflow.service.ts`
-
-## `lib/server/utils/order-number.ts`
-
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 24
-
-**Exports:**
-
-- `function` **formatDisplayOrderNumber** — [`lib/server/utils/order-number.ts:3`](../lib/server/utils/order-number.ts#L3)
-- `function` **formatInternalOrderNumber** — [`lib/server/utils/order-number.ts:8`](../lib/server/utils/order-number.ts#L8)
-- `function` **getVisibleOrderNumber** — [`lib/server/utils/order-number.ts:12`](../lib/server/utils/order-number.ts#L12)
-
-**Imports 1 local file:**
-
-- `lib/server/utils/timezone.ts`
+- `lib/shared/types/order.types.ts`
+- `lib/shared/types/tenant.types.ts`
+- `lib/shared/types/workflow.types.ts`
+- `lib/shared/constants/workflow-data.constants.ts`
 
 ## `app/(admin)/admin/roles/page.tsx`
 
@@ -538,22 +526,6 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 - `app/(admin)/admin/roles/components/edit-role-modal.tsx`
 - `app/(admin)/admin/roles/components/role-confirmation-modals.tsx`
 
-## `app/(admin)/admin/users/page.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 250
-
-**Exports:**
-
-- `function` **UserManagementPage** — [`app/(admin)/admin/users/page.tsx:19`](../app/(admin)/admin/users/page.tsx#L19)
-
-**Imports 5 local files:**
-
-- `app/(admin)/admin/users/components/columns.tsx`
-- `app/(admin)/admin/users/components/add-user-modal.tsx`
-- `app/(admin)/admin/users/components/edit-user-modal.tsx`
-- `app/(admin)/admin/users/components/user-table-skeleton.tsx`
-- `app/(admin)/admin/users/components/user-confirmation-modals.tsx`
-
 ## `app/(admin)/admin/tenants/page.tsx`
 
 **Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 160
@@ -569,6 +541,22 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 - `app/(admin)/admin/tenants/components/edit-outlet-modal.tsx`
 - `app/(admin)/admin/tenants/components/outlet-settings-modal.tsx`
 - `app/(admin)/admin/tenants/components/tenant-confirmation-modals.tsx`
+
+## `app/(admin)/admin/users/page.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 250
+
+**Exports:**
+
+- `function` **UserManagementPage** — [`app/(admin)/admin/users/page.tsx:19`](../app/(admin)/admin/users/page.tsx#L19)
+
+**Imports 5 local files:**
+
+- `app/(admin)/admin/users/components/columns.tsx`
+- `app/(admin)/admin/users/components/add-user-modal.tsx`
+- `app/(admin)/admin/users/components/edit-user-modal.tsx`
+- `app/(admin)/admin/users/components/user-table-skeleton.tsx`
+- `app/(admin)/admin/users/components/user-confirmation-modals.tsx`
 
 ## `components/admin/analytics/financial/FinancialAnalytics.tsx`
 
@@ -651,6 +639,44 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 **Imports 1 local file:**
 
 - `components/pos/expenses/components/ExpenseForm.tsx`
+
+## `components/pos/orders/components/OrderCard.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 473
+
+**Exports:**
+
+- `function` **OrderCard** — [`components/pos/orders/components/OrderCard.tsx:44`](../components/pos/orders/components/OrderCard.tsx#L44)
+
+**Imports 3 local files:**
+
+- `components/pos/orders/components/OrderDetailsDrawer.tsx`
+- `components/pos/orders/components/PaymentModal.tsx`
+- `components/pos/orders/components/OrderStatusGate.tsx`
+
+## `components/pos/tables/components/TableDrawer.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 256
+
+**Exports:**
+
+- `function` **TableDrawer** — [`components/pos/tables/components/TableDrawer.tsx:36`](../components/pos/tables/components/TableDrawer.tsx#L36)
+
+**Imports 1 local file:**
+
+- `components/pos/tables/components/TableForm.tsx`
+
+## `lib/client/hooks/orders/useOrderDetailsDrawer.ts`
+
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 376
+
+**Exports:**
+
+- `function` **useOrderDetailsDrawer** — [`lib/client/hooks/orders/useOrderDetailsDrawer.ts:36`](../lib/client/hooks/orders/useOrderDetailsDrawer.ts#L36)
+
+**Imports 1 local file:**
+
+- `lib/client/hooks/orders/useOrderCreation.ts`
 
 ## `components/pos/inventory/components/CategoryDrawer.tsx`
 
@@ -747,44 +773,6 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 **Imports 1 local file:**
 
 - `components/pos/inventory/components/WasteRecordForm.tsx`
-
-## `components/pos/orders/components/OrderCard.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 472
-
-**Exports:**
-
-- `function` **OrderCard** — [`components/pos/orders/components/OrderCard.tsx:44`](../components/pos/orders/components/OrderCard.tsx#L44)
-
-**Imports 3 local files:**
-
-- `components/pos/orders/components/OrderDetailsDrawer.tsx`
-- `components/pos/orders/components/PaymentModal.tsx`
-- `components/pos/orders/components/OrderStatusGate.tsx`
-
-## `components/pos/tables/components/TableDrawer.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 256
-
-**Exports:**
-
-- `function` **TableDrawer** — [`components/pos/tables/components/TableDrawer.tsx:36`](../components/pos/tables/components/TableDrawer.tsx#L36)
-
-**Imports 1 local file:**
-
-- `components/pos/tables/components/TableForm.tsx`
-
-## `lib/client/hooks/orders/useOrderDetailsDrawer.ts`
-
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 329
-
-**Exports:**
-
-- `function` **useOrderDetailsDrawer** — [`lib/client/hooks/orders/useOrderDetailsDrawer.ts:26`](../lib/client/hooks/orders/useOrderDetailsDrawer.ts#L26)
-
-**Imports 1 local file:**
-
-- `lib/client/hooks/orders/useOrderCreation.ts`
 
 ## `lib/client/hooks/socket/useOrdersSocket.ts`
 

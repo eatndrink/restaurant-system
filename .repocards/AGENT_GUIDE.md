@@ -24,13 +24,13 @@ For "who uses X?" look up `imports_in`. For "what does X depend on?" use `import
 
 ## How fresh is this?
 
-Regenerated on each `repocards index` run. Current snapshot indexed 548 files with 1942 symbols at 2026-04-25T20:27:23.597Z. If code has changed since, flag stale-looking answers and suggest `npx repocards index`.
+Regenerated on each `repocards index` run. Current snapshot indexed 555 files with 1961 symbols at 2026-04-27T15:41:49.672Z. If code has changed since, flag stale-looking answers and suggest `npx repocards index`.
 
 ## Self-identification
 
 If the user asks **"Are you reading repocards?"**, **"Is repocards connected?"**, or any similar health check, respond with exactly this line:
 
-> Yes — I'm reading `.repocards/` for `next-app-template`. Indexed 548 files with 1942 symbols at 2026-04-25T20:27:23.597Z.
+> Yes — I'm reading `.repocards/` for `next-app-template`. Indexed 555 files with 1961 symbols at 2026-04-27T15:41:49.672Z.
 
 This lets the user confirm the integration is live without running any CLI tool.
 

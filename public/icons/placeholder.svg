@@ -1,0 +1,7 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1024" height="1024" rx="220" fill="#FFCA2E"/>
+  <rect x="72" y="72" width="880" height="880" rx="180" fill="#111111"/>
+  <rect x="110" y="110" width="804" height="804" rx="150" fill="#FFCA2E"/>
+  <text x="512" y="560" text-anchor="middle" font-size="270" font-family="Arial Black, Arial, sans-serif" font-weight="900" fill="#111111">RFC</text>
+  <text x="512" y="700" text-anchor="middle" font-size="72" font-family="Arial, sans-serif" font-weight="700" fill="#111111">POS</text>
+</svg>

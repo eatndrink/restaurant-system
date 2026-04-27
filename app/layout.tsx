@@ -12,16 +12,53 @@ export const metadata: Metadata = {
     template: `%s - ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "RFC",
+  },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico" },
+      {
+        url: "/icons/android/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        url: "/icons/android/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: "/icons/ios/apple-touch-icon-180.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+      {
+        url: "/icons/ios/apple-touch-icon-167.png",
+        sizes: "167x167",
+        type: "image/png",
+      },
+      {
+        url: "/icons/ios/apple-touch-icon-152.png",
+        sizes: "152x152",
+        type: "image/png",
+      },
+      {
+        url: "/icons/ios/apple-touch-icon-120.png",
+        sizes: "120x120",
+        type: "image/png",
+      },
+    ],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  themeColor: "#FFCA2E",
 };
 
 export default function RootLayout({

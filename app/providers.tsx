@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@heroui/toast'
 
 import { AuthInitializer } from '@/components/auth/AuthInitializer'
+import { PWAInstallPrompt } from '@/components/common/PWAInstallPrompt'
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -40,6 +41,7 @@ export function Providers({ children }: ProvidersProps) {
             placement="bottom-right"
             toastOffset={16}
           />
+          <PWAInstallPrompt />
           <AuthInitializer>
             {children}
           </AuthInitializer>
