@@ -573,6 +573,62 @@
       "exported": true
     }
   ],
+  "buildWidgetContext": [
+    {
+      "file": "components/media/ManagedImageUploadField.tsx",
+      "line": 12,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "UploadWidgetAutoOpen": [
+    {
+      "file": "components/media/ManagedImageUploadField.tsx",
+      "line": 21,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "ManagedImageUploadField": [
+    {
+      "file": "components/media/ManagedImageUploadField.tsx",
+      "line": 40,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "POSHeader": [
+    {
+      "file": "components/pos/POSHeader.tsx",
+      "line": 22,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "SessionStatusControl": [
+    {
+      "file": "components/pos/SessionStatusControl.tsx",
+      "line": 13,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ThemeToggleButton": [
+    {
+      "file": "components/pos/ThemeToggleButton.tsx",
+      "line": 8,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UserMenu": [
+    {
+      "file": "components/pos/UserMenu.tsx",
+      "line": 12,
+      "kind": "function",
+      "exported": true
+    }
+  ],
   "Column": [
     {
       "file": "components/ui/data-table.tsx",
@@ -696,62 +752,6 @@
       "file": "components/ui/table.tsx",
       "line": 59,
       "kind": "const",
-      "exported": true
-    }
-  ],
-  "buildWidgetContext": [
-    {
-      "file": "components/media/ManagedImageUploadField.tsx",
-      "line": 12,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "UploadWidgetAutoOpen": [
-    {
-      "file": "components/media/ManagedImageUploadField.tsx",
-      "line": 21,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "ManagedImageUploadField": [
-    {
-      "file": "components/media/ManagedImageUploadField.tsx",
-      "line": 40,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "POSHeader": [
-    {
-      "file": "components/pos/POSHeader.tsx",
-      "line": 22,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "SessionStatusControl": [
-    {
-      "file": "components/pos/SessionStatusControl.tsx",
-      "line": 13,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ThemeToggleButton": [
-    {
-      "file": "components/pos/ThemeToggleButton.tsx",
-      "line": 8,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UserMenu": [
-    {
-      "file": "components/pos/UserMenu.tsx",
-      "line": 12,
-      "kind": "function",
       "exported": true
     }
   ],
@@ -1237,6 +1237,14 @@
       "exported": false
     }
   ],
+  "SettingsPage": [
+    {
+      "file": "app/(protected)/settings/page.tsx",
+      "line": 22,
+      "kind": "function",
+      "exported": true
+    }
+  ],
   "INVENTORY_QUERY_KEYS": [
     {
       "file": "app/(protected)/inventory/layout.tsx",
@@ -1285,12 +1293,20 @@
       "exported": false
     }
   ],
-  "SettingsPage": [
+  "TablesPage": [
     {
-      "file": "app/(protected)/settings/page.tsx",
-      "line": 22,
+      "file": "app/(protected)/tables/page.tsx",
+      "line": 16,
       "kind": "function",
       "exported": true
+    }
+  ],
+  "TablesPageContent": [
+    {
+      "file": "app/(protected)/tables/page.tsx",
+      "line": 32,
+      "kind": "function",
+      "exported": false
     }
   ],
   "GET": [
@@ -1331,13 +1347,13 @@
       "exported": true
     },
     {
-      "file": "app/api/orders/route.ts",
-      "line": 8,
+      "file": "app/api/menu/route.ts",
+      "line": 6,
       "kind": "const",
       "exported": true
     },
     {
-      "file": "app/api/products/route.ts",
+      "file": "app/api/orders/route.ts",
       "line": 8,
       "kind": "const",
       "exported": true
@@ -1349,20 +1365,8 @@
       "exported": true
     },
     {
-      "file": "app/api/report-categories/route.ts",
+      "file": "app/api/products/route.ts",
       "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/sessions/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/menu/route.ts",
-      "line": 6,
       "kind": "const",
       "exported": true
     },
@@ -1374,6 +1378,18 @@
     },
     {
       "file": "app/api/tables/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/report-categories/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/sessions/route.ts",
       "line": 8,
       "kind": "const",
       "exported": true
@@ -1391,14 +1407,14 @@
       "exported": true
     },
     {
-      "file": "app/api/workflow/route.ts",
-      "line": 9,
+      "file": "app/api/variants/route.ts",
+      "line": 8,
       "kind": "const",
       "exported": true
     },
     {
-      "file": "app/api/variants/route.ts",
-      "line": 8,
+      "file": "app/api/workflow/route.ts",
+      "line": 9,
       "kind": "const",
       "exported": true
     },
@@ -1457,14 +1473,14 @@
       "exported": true
     },
     {
-      "file": "app/api/ingredients/export/route.ts",
-      "line": 6,
+      "file": "app/api/ingredients/logs/route.ts",
+      "line": 8,
       "kind": "const",
       "exported": true
     },
     {
-      "file": "app/api/ingredients/logs/route.ts",
-      "line": 8,
+      "file": "app/api/ingredients/export/route.ts",
+      "line": 6,
       "kind": "const",
       "exported": true
     },
@@ -1487,25 +1503,13 @@
       "exported": true
     },
     {
-      "file": "app/api/products/recipe-export/route.ts",
-      "line": 6,
-      "kind": "const",
-      "exported": true
-    },
-    {
       "file": "app/api/reports/daily/route.ts",
       "line": 12,
       "kind": "const",
       "exported": true
     },
     {
-      "file": "app/api/sessions/close-preview/route.ts",
-      "line": 6,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/sessions/current/route.ts",
+      "file": "app/api/products/recipe-export/route.ts",
       "line": 6,
       "kind": "const",
       "exported": true
@@ -1517,8 +1521,20 @@
       "exported": true
     },
     {
-      "file": "app/api/tenants/[id]/route.ts",
+      "file": "app/api/tables/[id]/route.ts",
       "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/sessions/current/route.ts",
+      "line": 6,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/sessions/close-preview/route.ts",
+      "line": 6,
       "kind": "const",
       "exported": true
     },
@@ -1529,13 +1545,13 @@
       "exported": true
     },
     {
-      "file": "app/api/tables/[id]/route.ts",
+      "file": "app/api/variants/[id]/route.ts",
       "line": 8,
       "kind": "const",
       "exported": true
     },
     {
-      "file": "app/api/variants/[id]/route.ts",
+      "file": "app/api/tenants/[id]/route.ts",
       "line": 8,
       "kind": "const",
       "exported": true
@@ -1579,12 +1595,6 @@
       "exported": true
     },
     {
-      "file": "app/api/report-categories/route.ts",
-      "line": 16,
-      "kind": "const",
-      "exported": true
-    },
-    {
       "file": "app/api/roles/route.ts",
       "line": 30,
       "kind": "const",
@@ -1593,6 +1603,12 @@
     {
       "file": "app/api/tables/route.ts",
       "line": 12,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/report-categories/route.ts",
+      "line": 16,
       "kind": "const",
       "exported": true
     },
@@ -1621,6 +1637,12 @@
       "exported": true
     },
     {
+      "file": "app/api/auth/change-password/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
       "file": "app/api/auth/assume-tenant/route.ts",
       "line": 8,
       "kind": "const",
@@ -1628,12 +1650,6 @@
     },
     {
       "file": "app/api/auth/change-pin/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/auth/change-password/route.ts",
       "line": 8,
       "kind": "const",
       "exported": true
@@ -1663,30 +1679,6 @@
       "exported": true
     },
     {
-      "file": "app/api/ingredients/batch-adjust/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/ingredients/batch-restock/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/ingredients/batch-waste/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/ingredients/bulk-import/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
       "file": "app/api/media/cleanup/route.ts",
       "line": 9,
       "kind": "const",
@@ -1705,8 +1697,32 @@
       "exported": true
     },
     {
+      "file": "app/api/ingredients/batch-restock/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/ingredients/batch-adjust/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
       "file": "app/api/ingredients/close-day/route.ts",
       "line": 7,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/ingredients/batch-waste/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/ingredients/bulk-import/route.ts",
+      "line": 8,
       "kind": "const",
       "exported": true
     },
@@ -1735,7 +1751,13 @@
       "exported": true
     },
     {
-      "file": "app/api/ingredients/[id]/restock/route.ts",
+      "file": "app/api/media/[id]/attach/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/media/[id]/complete/route.ts",
       "line": 8,
       "kind": "const",
       "exported": true
@@ -1747,19 +1769,13 @@
       "exported": true
     },
     {
+      "file": "app/api/ingredients/[id]/restock/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
       "file": "app/api/ingredients/bulk-import/validate/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/media/[id]/attach/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/media/[id]/complete/route.ts",
       "line": 8,
       "kind": "const",
       "exported": true
@@ -1774,66 +1790,6 @@
       "file": "app/api/users/[id]/roles/route.ts",
       "line": 8,
       "kind": "const",
-      "exported": true
-    }
-  ],
-  "TablesPage": [
-    {
-      "file": "app/(protected)/tables/page.tsx",
-      "line": 16,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "TablesPageContent": [
-    {
-      "file": "app/(protected)/tables/page.tsx",
-      "line": 32,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "PERIOD_OPTIONS": [
-    {
-      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
-      "line": 11,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "getPresetRange": [
-    {
-      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
-      "line": 18,
-      "kind": "function",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/history/useHistoryPage.ts",
-      "line": 20,
-      "kind": "function",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/reports/useReportsPage.ts",
-      "line": 20,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "AnalyticsDateFilterProps": [
-    {
-      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
-      "line": 32,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "AnalyticsDateFilter": [
-    {
-      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
-      "line": 39,
-      "kind": "function",
       "exported": true
     }
   ],
@@ -2001,6 +1957,50 @@
     {
       "file": "components/admin/reports/SessionSummaryTable.tsx",
       "line": 16,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "PERIOD_OPTIONS": [
+    {
+      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
+      "line": 11,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "getPresetRange": [
+    {
+      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
+      "line": 18,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/history/useHistoryPage.ts",
+      "line": 20,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/reports/useReportsPage.ts",
+      "line": 20,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "AnalyticsDateFilterProps": [
+    {
+      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
+      "line": 32,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "AnalyticsDateFilter": [
+    {
+      "file": "components/admin/analytics/AnalyticsDateFilter.tsx",
+      "line": 39,
       "kind": "function",
       "exported": true
     }
@@ -2477,112 +2477,550 @@
       "exported": true
     }
   ],
-  "OptimisticMutationConfig": [
+  "AnalyticsParams": [
     {
-      "file": "lib/client/hooks/use-optimistic-mutation.ts",
-      "line": 8,
+      "file": "lib/client/services/analytics.service.ts",
+      "line": 11,
       "kind": "interface",
       "exported": true
     }
   ],
-  "useOptimisticMutation": [
+  "analyticsService": [
     {
-      "file": "lib/client/hooks/use-optimistic-mutation.ts",
-      "line": 21,
-      "kind": "function",
+      "file": "lib/client/services/analytics.service.ts",
+      "line": 19,
+      "kind": "const",
       "exported": true
-    }
-  ],
-  "usePendingAction": [
+    },
     {
-      "file": "lib/client/hooks/use-pending-action.ts",
+      "file": "lib/server/services/analytics/index.ts",
       "line": 5,
-      "kind": "function",
+      "kind": "const",
       "exported": true
     }
   ],
-  "useFinancialVisibility": [
+  "getSalesAnalytics": [
     {
-      "file": "lib/client/hooks/useFinancialVisibility.ts",
-      "line": 5,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "extractUploadInfo": [
-    {
-      "file": "lib/client/hooks/useMediaUploadField.ts",
-      "line": 9,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "deletePendingUpload": [
-    {
-      "file": "lib/client/hooks/useMediaUploadField.ts",
-      "line": 25,
-      "kind": "function",
+      "file": "lib/client/services/analytics.service.ts",
+      "line": 20,
+      "kind": "method",
       "exported": false
     },
     {
-      "file": "lib/server/controllers/media.controller.ts",
-      "line": 42,
+      "file": "lib/server/controllers/analytics.controller.ts",
+      "line": 35,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/analytics/sales.analytics.service.ts",
+      "line": 25,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "getProductAnalytics": [
+    {
+      "file": "lib/client/services/analytics.service.ts",
+      "line": 36,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/analytics.controller.ts",
+      "line": 77,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/analytics/product.analytics.service.ts",
+      "line": 18,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "getFinancialAnalytics": [
+    {
+      "file": "lib/client/services/analytics.service.ts",
+      "line": 52,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/analytics.controller.ts",
+      "line": 117,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/analytics/financial.analytics.service.ts",
+      "line": 25,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "authService": [
+    {
+      "file": "lib/client/services/auth.service.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/auth.service.ts",
+      "line": 82,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "categoryService": [
+    {
+      "file": "lib/client/services/category.service.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/category.service.ts",
+      "line": 36,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "dashboardService": [
+    {
+      "file": "lib/client/services/dashboard.service.ts",
+      "line": 6,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/dashboard.service.ts",
+      "line": 218,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "getOverview": [
+    {
+      "file": "lib/client/services/dashboard.service.ts",
+      "line": 7,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/dashboard.service.ts",
+      "line": 219,
       "kind": "method",
       "exported": false
     }
   ],
-  "useMediaUploadField": [
+  "expenseService": [
     {
-      "file": "lib/client/hooks/useMediaUploadField.ts",
-      "line": 35,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "usePermissions": [
-    {
-      "file": "lib/client/hooks/usePermissions.ts",
-      "line": 8,
-      "kind": "function",
+      "file": "lib/client/services/expense.service.ts",
+      "line": 14,
+      "kind": "const",
       "exported": true
     },
     {
-      "file": "lib/client/queries/role.query.ts",
-      "line": 25,
+      "file": "lib/server/services/expense.service.ts",
+      "line": 64,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "expenseCategoryService": [
+    {
+      "file": "lib/client/services/expense.service.ts",
+      "line": 59,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/expense-category.service.ts",
+      "line": 15,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "cashBookService": [
+    {
+      "file": "lib/client/services/expense.service.ts",
+      "line": 80,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/cash-book.service.ts",
+      "line": 32,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "ingredientService": [
+    {
+      "file": "lib/client/services/ingredient.service.ts",
+      "line": 20,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/ingredient.service.ts",
+      "line": 61,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "inventoryLogService": [
+    {
+      "file": "lib/client/services/inventory-log.service.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/inventory-log.service.ts",
+      "line": 208,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "mediaService": [
+    {
+      "file": "lib/client/services/media.service.ts",
+      "line": 14,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/media.service.ts",
+      "line": 275,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "orderService": [
+    {
+      "file": "lib/client/services/order.service.ts",
+      "line": 17,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/order.service.ts",
+      "line": 889,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "productService": [
+    {
+      "file": "lib/client/services/product.service.ts",
+      "line": 14,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/product.service.ts",
+      "line": 70,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "reportCategoryService": [
+    {
+      "file": "lib/client/services/report-category.service.ts",
+      "line": 10,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/report-category.service.ts",
+      "line": 14,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "ReportParams": [
+    {
+      "file": "lib/client/services/report.service.ts",
+      "line": 6,
+      "kind": "interface",
+      "exported": true
+    }
+  ],
+  "reportService": [
+    {
+      "file": "lib/client/services/report.service.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "getOperationalReport": [
+    {
+      "file": "lib/client/services/report.service.ts",
+      "line": 13,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/report.controller.ts",
+      "line": 35,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 441,
       "kind": "function",
       "exported": true
     }
   ],
-  "SessionFilterKey": [
+  "roleService": [
     {
-      "file": "lib/client/hooks/useSessionFilter.ts",
-      "line": 7,
-      "kind": "type",
+      "file": "lib/client/services/role.service.ts",
+      "line": 11,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/role.service.ts",
+      "line": 35,
+      "kind": "const",
       "exported": true
     }
   ],
-  "UseSessionFilterOptions": [
+  "permissionService": [
     {
-      "file": "lib/client/hooks/useSessionFilter.ts",
-      "line": 9,
+      "file": "lib/client/services/role.service.ts",
+      "line": 37,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "sessionService": [
+    {
+      "file": "lib/client/services/session.service.ts",
+      "line": 13,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "list": [
+    {
+      "file": "lib/client/services/session.service.ts",
+      "line": 14,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/session.controller.ts",
+      "line": 10,
+      "kind": "method",
+      "exported": false
+    }
+  ],
+  "getCurrent": [
+    {
+      "file": "lib/client/services/session.service.ts",
+      "line": 19,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/session.controller.ts",
+      "line": 37,
+      "kind": "method",
+      "exported": false
+    }
+  ],
+  "getClosePreview": [
+    {
+      "file": "lib/client/services/session.service.ts",
+      "line": 24,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/session.controller.ts",
+      "line": 50,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/business-session.service.ts",
+      "line": 239,
+      "kind": "method",
+      "exported": false
+    }
+  ],
+  "open": [
+    {
+      "file": "lib/client/services/session.service.ts",
+      "line": 29,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/session.controller.ts",
+      "line": 24,
+      "kind": "method",
+      "exported": false
+    }
+  ],
+  "close": [
+    {
+      "file": "lib/client/services/session.service.ts",
+      "line": 34,
+      "kind": "method",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/session.controller.ts",
+      "line": 65,
+      "kind": "method",
+      "exported": false
+    }
+  ],
+  "tableService": [
+    {
+      "file": "lib/client/services/table.service.ts",
+      "line": 6,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/table.service.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "TenantQueryParams": [
+    {
+      "file": "lib/client/services/tenant.service.ts",
+      "line": 7,
+      "kind": "interface",
+      "exported": false
+    },
+    {
+      "file": "lib/client/queries/tenant.query.ts",
+      "line": 10,
       "kind": "interface",
       "exported": false
     }
   ],
-  "useSessionFilter": [
+  "TenantListResponse": [
     {
-      "file": "lib/client/hooks/useSessionFilter.ts",
+      "file": "lib/client/services/tenant.service.ts",
       "line": 14,
-      "kind": "function",
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "tenantService": [
+    {
+      "file": "lib/client/services/tenant.service.ts",
+      "line": 24,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/tenant.service.ts",
+      "line": 12,
+      "kind": "const",
       "exported": true
     }
   ],
-  "useSessionViewMode": [
+  "DEFAULT_UNDO_DELAY": [
     {
-      "file": "lib/client/hooks/useSessionViewMode.ts",
-      "line": 7,
+      "file": "lib/client/services/undo-manager.service.ts",
+      "line": 5,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "MAX_PENDING_ACTIONS": [
+    {
+      "file": "lib/client/services/undo-manager.service.ts",
+      "line": 6,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "MapListener": [
+    {
+      "file": "lib/client/services/undo-manager.service.ts",
+      "line": 8,
+      "kind": "type",
+      "exported": false
+    }
+  ],
+  "createUndoManager": [
+    {
+      "file": "lib/client/services/undo-manager.service.ts",
+      "line": 10,
       "kind": "function",
+      "exported": false
+    }
+  ],
+  "undoManager": [
+    {
+      "file": "lib/client/services/undo-manager.service.ts",
+      "line": 186,
+      "kind": "const",
       "exported": true
+    }
+  ],
+  "userService": [
+    {
+      "file": "lib/client/services/user.service.ts",
+      "line": 10,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/user.service.ts",
+      "line": 63,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "variantService": [
+    {
+      "file": "lib/client/services/variant.service.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/variant.service.ts",
+      "line": 26,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "workflowService": [
+    {
+      "file": "lib/client/services/workflow.service.ts",
+      "line": 6,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "lib/server/services/workflow.service.ts",
+      "line": 9,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "getConfig": [
+    {
+      "file": "lib/client/services/workflow.service.ts",
+      "line": 7,
+      "kind": "method",
+      "exported": false
     }
   ],
   "ANALYTICS_QUERY_KEYS": [
@@ -3207,6 +3645,20 @@
       "exported": true
     }
   ],
+  "usePermissions": [
+    {
+      "file": "lib/client/queries/role.query.ts",
+      "line": 25,
+      "kind": "function",
+      "exported": true
+    },
+    {
+      "file": "lib/client/hooks/usePermissions.ts",
+      "line": 8,
+      "kind": "function",
+      "exported": true
+    }
+  ],
   "useCreateRole": [
     {
       "file": "lib/client/queries/role.query.ts",
@@ -3333,20 +3785,6 @@
       "line": 77,
       "kind": "function",
       "exported": true
-    }
-  ],
-  "TenantQueryParams": [
-    {
-      "file": "lib/client/queries/tenant.query.ts",
-      "line": 10,
-      "kind": "interface",
-      "exported": false
-    },
-    {
-      "file": "lib/client/services/tenant.service.ts",
-      "line": 7,
-      "kind": "interface",
-      "exported": false
     }
   ],
   "tenantKeys": [
@@ -3525,536 +3963,226 @@
       "exported": true
     }
   ],
-  "AnalyticsParams": [
+  "SimpleTenant": [
     {
-      "file": "lib/client/services/analytics.service.ts",
+      "file": "lib/client/stores/auth.store.ts",
+      "line": 9,
+      "kind": "type",
+      "exported": false
+    }
+  ],
+  "AuthState": [
+    {
+      "file": "lib/client/stores/auth.store.ts",
+      "line": 15,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useAuthStore": [
+    {
+      "file": "lib/client/stores/auth.store.ts",
+      "line": 41,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "FinancialVisibilityState": [
+    {
+      "file": "lib/client/stores/financial-visibility.store.ts",
+      "line": 4,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useFinancialVisibilityStore": [
+    {
+      "file": "lib/client/stores/financial-visibility.store.ts",
       "line": 11,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "MAX_ENTRIES_PER_ORDER": [
+    {
+      "file": "lib/client/stores/order-activity.store.ts",
+      "line": 6,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "ActivityEntry": [
+    {
+      "file": "lib/client/stores/order-activity.store.ts",
+      "line": 8,
       "kind": "interface",
       "exported": true
     }
   ],
-  "analyticsService": [
+  "OrderActivityState": [
     {
-      "file": "lib/client/services/analytics.service.ts",
-      "line": 19,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/analytics/index.ts",
-      "line": 5,
-      "kind": "const",
-      "exported": true
+      "file": "lib/client/stores/order-activity.store.ts",
+      "line": 17,
+      "kind": "interface",
+      "exported": false
     }
   ],
-  "getSalesAnalytics": [
+  "useOrderActivityStore": [
     {
-      "file": "lib/client/services/analytics.service.ts",
-      "line": 20,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/analytics.controller.ts",
-      "line": 35,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/analytics/sales.analytics.service.ts",
-      "line": 25,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "getProductAnalytics": [
-    {
-      "file": "lib/client/services/analytics.service.ts",
-      "line": 36,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/analytics.controller.ts",
-      "line": 77,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/analytics/product.analytics.service.ts",
-      "line": 18,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "getFinancialAnalytics": [
-    {
-      "file": "lib/client/services/analytics.service.ts",
-      "line": 52,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/analytics.controller.ts",
-      "line": 117,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/analytics/financial.analytics.service.ts",
-      "line": 25,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "authService": [
-    {
-      "file": "lib/client/services/auth.service.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/auth.service.ts",
-      "line": 82,
+      "file": "lib/client/stores/order-activity.store.ts",
+      "line": 29,
       "kind": "const",
       "exported": true
     }
   ],
-  "categoryService": [
+  "SoundPreferencesState": [
     {
-      "file": "lib/client/services/category.service.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": true
-    },
+      "file": "lib/client/stores/sound-preferences.store.ts",
+      "line": 4,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "SoundPreferencesActions": [
     {
-      "file": "lib/server/services/category.service.ts",
-      "line": 36,
+      "file": "lib/client/stores/sound-preferences.store.ts",
+      "line": 10,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useSoundPreferences": [
+    {
+      "file": "lib/client/stores/sound-preferences.store.ts",
+      "line": 17,
       "kind": "const",
       "exported": true
     }
   ],
-  "dashboardService": [
+  "StaffLoginPreferencesState": [
     {
-      "file": "lib/client/services/dashboard.service.ts",
+      "file": "lib/client/stores/staff-login-preferences.store.ts",
       "line": 6,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/dashboard.service.ts",
-      "line": 218,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "getOverview": [
-    {
-      "file": "lib/client/services/dashboard.service.ts",
-      "line": 7,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/dashboard.service.ts",
-      "line": 219,
-      "kind": "method",
+      "kind": "interface",
       "exported": false
     }
   ],
-  "expenseService": [
+  "useStaffLoginPreferencesStore": [
     {
-      "file": "lib/client/services/expense.service.ts",
-      "line": 14,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/expense.service.ts",
-      "line": 64,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "expenseCategoryService": [
-    {
-      "file": "lib/client/services/expense.service.ts",
-      "line": 59,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/expense-category.service.ts",
+      "file": "lib/client/stores/staff-login-preferences.store.ts",
       "line": 15,
       "kind": "const",
       "exported": true
     }
   ],
-  "cashBookService": [
+  "initialState": [
     {
-      "file": "lib/client/services/expense.service.ts",
-      "line": 80,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/cash-book.service.ts",
-      "line": 32,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "ingredientService": [
-    {
-      "file": "lib/client/services/ingredient.service.ts",
-      "line": 20,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/ingredient.service.ts",
-      "line": 61,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "inventoryLogService": [
-    {
-      "file": "lib/client/services/inventory-log.service.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/inventory-log.service.ts",
-      "line": 208,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "mediaService": [
-    {
-      "file": "lib/client/services/media.service.ts",
-      "line": 14,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/media.service.ts",
-      "line": 275,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "orderService": [
-    {
-      "file": "lib/client/services/order.service.ts",
-      "line": 17,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/order.service.ts",
-      "line": 889,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "productService": [
-    {
-      "file": "lib/client/services/product.service.ts",
-      "line": 14,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/product.service.ts",
-      "line": 70,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "reportCategoryService": [
-    {
-      "file": "lib/client/services/report-category.service.ts",
-      "line": 10,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/report-category.service.ts",
-      "line": 14,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "ReportParams": [
-    {
-      "file": "lib/client/services/report.service.ts",
-      "line": 6,
-      "kind": "interface",
-      "exported": true
-    }
-  ],
-  "reportService": [
-    {
-      "file": "lib/client/services/report.service.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "getOperationalReport": [
-    {
-      "file": "lib/client/services/report.service.ts",
-      "line": 13,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/report.controller.ts",
-      "line": 35,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 441,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "roleService": [
-    {
-      "file": "lib/client/services/role.service.ts",
-      "line": 11,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/role.service.ts",
-      "line": 35,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "permissionService": [
-    {
-      "file": "lib/client/services/role.service.ts",
-      "line": 37,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "sessionService": [
-    {
-      "file": "lib/client/services/session.service.ts",
-      "line": 13,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "list": [
-    {
-      "file": "lib/client/services/session.service.ts",
-      "line": 14,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/session.controller.ts",
-      "line": 10,
-      "kind": "method",
-      "exported": false
-    }
-  ],
-  "getCurrent": [
-    {
-      "file": "lib/client/services/session.service.ts",
-      "line": 19,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/session.controller.ts",
-      "line": 37,
-      "kind": "method",
-      "exported": false
-    }
-  ],
-  "getClosePreview": [
-    {
-      "file": "lib/client/services/session.service.ts",
-      "line": 24,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/session.controller.ts",
-      "line": 50,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/business-session.service.ts",
-      "line": 239,
-      "kind": "method",
-      "exported": false
-    }
-  ],
-  "open": [
-    {
-      "file": "lib/client/services/session.service.ts",
-      "line": 29,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/session.controller.ts",
-      "line": 24,
-      "kind": "method",
-      "exported": false
-    }
-  ],
-  "close": [
-    {
-      "file": "lib/client/services/session.service.ts",
-      "line": 34,
-      "kind": "method",
-      "exported": false
-    },
-    {
-      "file": "lib/server/controllers/session.controller.ts",
-      "line": 65,
-      "kind": "method",
-      "exported": false
-    }
-  ],
-  "tableService": [
-    {
-      "file": "lib/client/services/table.service.ts",
-      "line": 6,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/table.service.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "TenantListResponse": [
-    {
-      "file": "lib/client/services/tenant.service.ts",
-      "line": 14,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "tenantService": [
-    {
-      "file": "lib/client/services/tenant.service.ts",
-      "line": 24,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/tenant.service.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "DEFAULT_UNDO_DELAY": [
-    {
-      "file": "lib/client/services/undo-manager.service.ts",
-      "line": 5,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "MAX_PENDING_ACTIONS": [
-    {
-      "file": "lib/client/services/undo-manager.service.ts",
-      "line": 6,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "MapListener": [
-    {
-      "file": "lib/client/services/undo-manager.service.ts",
-      "line": 8,
-      "kind": "type",
-      "exported": false
-    }
-  ],
-  "createUndoManager": [
-    {
-      "file": "lib/client/services/undo-manager.service.ts",
-      "line": 10,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "undoManager": [
-    {
-      "file": "lib/client/services/undo-manager.service.ts",
-      "line": 186,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "userService": [
-    {
-      "file": "lib/client/services/user.service.ts",
-      "line": 10,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/user.service.ts",
-      "line": 63,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "variantService": [
-    {
-      "file": "lib/client/services/variant.service.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/variant.service.ts",
-      "line": 26,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "workflowService": [
-    {
-      "file": "lib/client/services/workflow.service.ts",
-      "line": 6,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/workflow.service.ts",
-      "line": 9,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "getConfig": [
-    {
-      "file": "lib/client/services/workflow.service.ts",
+      "file": "lib/client/stores/undo.store.ts",
       "line": 7,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "useUndoStore": [
+    {
+      "file": "lib/client/stores/undo.store.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "OptimisticMutationConfig": [
+    {
+      "file": "lib/client/hooks/use-optimistic-mutation.ts",
+      "line": 8,
+      "kind": "interface",
+      "exported": true
+    }
+  ],
+  "useOptimisticMutation": [
+    {
+      "file": "lib/client/hooks/use-optimistic-mutation.ts",
+      "line": 21,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "usePendingAction": [
+    {
+      "file": "lib/client/hooks/use-pending-action.ts",
+      "line": 5,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useFinancialVisibility": [
+    {
+      "file": "lib/client/hooks/useFinancialVisibility.ts",
+      "line": 5,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "extractUploadInfo": [
+    {
+      "file": "lib/client/hooks/useMediaUploadField.ts",
+      "line": 9,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "deletePendingUpload": [
+    {
+      "file": "lib/client/hooks/useMediaUploadField.ts",
+      "line": 25,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "lib/server/controllers/media.controller.ts",
+      "line": 42,
       "kind": "method",
       "exported": false
+    }
+  ],
+  "useMediaUploadField": [
+    {
+      "file": "lib/client/hooks/useMediaUploadField.ts",
+      "line": 35,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "SessionFilterKey": [
+    {
+      "file": "lib/client/hooks/useSessionFilter.ts",
+      "line": 7,
+      "kind": "type",
+      "exported": true
+    }
+  ],
+  "UseSessionFilterOptions": [
+    {
+      "file": "lib/client/hooks/useSessionFilter.ts",
+      "line": 9,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useSessionFilter": [
+    {
+      "file": "lib/client/hooks/useSessionFilter.ts",
+      "line": 14,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useSessionViewMode": [
+    {
+      "file": "lib/client/hooks/useSessionViewMode.ts",
+      "line": 7,
+      "kind": "function",
+      "exported": true
     }
   ],
   "ApiError": [
@@ -4574,30 +4702,6 @@
       "file": "lib/client/validations/waste-record-form.schema.ts",
       "line": 15,
       "kind": "type",
-      "exported": true
-    }
-  ],
-  "AppError": [
-    {
-      "file": "lib/server/errors/app-error.ts",
-      "line": 1,
-      "kind": "class",
-      "exported": true
-    }
-  ],
-  "constructor": [
-    {
-      "file": "lib/server/errors/app-error.ts",
-      "line": 5,
-      "kind": "method",
-      "exported": false
-    }
-  ],
-  "isAppError": [
-    {
-      "file": "lib/server/errors/app-error.ts",
-      "line": 13,
-      "kind": "function",
       "exported": true
     }
   ],
@@ -5533,6 +5637,30 @@
       "exported": true
     }
   ],
+  "AppError": [
+    {
+      "file": "lib/server/errors/app-error.ts",
+      "line": 1,
+      "kind": "class",
+      "exported": true
+    }
+  ],
+  "constructor": [
+    {
+      "file": "lib/server/errors/app-error.ts",
+      "line": 5,
+      "kind": "method",
+      "exported": false
+    }
+  ],
+  "isAppError": [
+    {
+      "file": "lib/server/errors/app-error.ts",
+      "line": 13,
+      "kind": "function",
+      "exported": true
+    }
+  ],
   "AuthenticatedRequest": [
     {
       "file": "lib/server/middleware/auth.middleware.ts",
@@ -5818,134 +5946,6 @@
       "file": "lib/server/utils/timezone.ts",
       "line": 94,
       "kind": "function",
-      "exported": true
-    }
-  ],
-  "SimpleTenant": [
-    {
-      "file": "lib/client/stores/auth.store.ts",
-      "line": 9,
-      "kind": "type",
-      "exported": false
-    }
-  ],
-  "AuthState": [
-    {
-      "file": "lib/client/stores/auth.store.ts",
-      "line": 15,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useAuthStore": [
-    {
-      "file": "lib/client/stores/auth.store.ts",
-      "line": 41,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "FinancialVisibilityState": [
-    {
-      "file": "lib/client/stores/financial-visibility.store.ts",
-      "line": 4,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useFinancialVisibilityStore": [
-    {
-      "file": "lib/client/stores/financial-visibility.store.ts",
-      "line": 11,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "MAX_ENTRIES_PER_ORDER": [
-    {
-      "file": "lib/client/stores/order-activity.store.ts",
-      "line": 6,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "ActivityEntry": [
-    {
-      "file": "lib/client/stores/order-activity.store.ts",
-      "line": 8,
-      "kind": "interface",
-      "exported": true
-    }
-  ],
-  "OrderActivityState": [
-    {
-      "file": "lib/client/stores/order-activity.store.ts",
-      "line": 17,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useOrderActivityStore": [
-    {
-      "file": "lib/client/stores/order-activity.store.ts",
-      "line": 29,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "SoundPreferencesState": [
-    {
-      "file": "lib/client/stores/sound-preferences.store.ts",
-      "line": 4,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "SoundPreferencesActions": [
-    {
-      "file": "lib/client/stores/sound-preferences.store.ts",
-      "line": 10,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useSoundPreferences": [
-    {
-      "file": "lib/client/stores/sound-preferences.store.ts",
-      "line": 17,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "StaffLoginPreferencesState": [
-    {
-      "file": "lib/client/stores/staff-login-preferences.store.ts",
-      "line": 6,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useStaffLoginPreferencesStore": [
-    {
-      "file": "lib/client/stores/staff-login-preferences.store.ts",
-      "line": 15,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "initialState": [
-    {
-      "file": "lib/client/stores/undo.store.ts",
-      "line": 7,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "useUndoStore": [
-    {
-      "file": "lib/client/stores/undo.store.ts",
-      "line": 12,
-      "kind": "const",
       "exported": true
     }
   ],
@@ -11277,28 +11277,6 @@
       "exported": true
     }
   ],
-  "OutletCardsSkeleton": [
-    {
-      "file": "app/(admin)/admin/pos/page.tsx",
-      "line": 24,
-      "kind": "function",
-      "exported": false
-    },
-    {
-      "file": "app/(admin)/admin/tenants/components/outlet-cards-section.tsx",
-      "line": 27,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "POSOutletSelectPage": [
-    {
-      "file": "app/(admin)/admin/pos/page.tsx",
-      "line": 48,
-      "kind": "function",
-      "exported": true
-    }
-  ],
   "REPORT_PRESETS": [
     {
       "file": "app/(admin)/admin/reports/page.tsx",
@@ -11329,6 +11307,28 @@
       "line": 41,
       "kind": "function",
       "exported": false
+    }
+  ],
+  "OutletCardsSkeleton": [
+    {
+      "file": "app/(admin)/admin/pos/page.tsx",
+      "line": 24,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "app/(admin)/admin/tenants/components/outlet-cards-section.tsx",
+      "line": 27,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "POSOutletSelectPage": [
+    {
+      "file": "app/(admin)/admin/pos/page.tsx",
+      "line": 48,
+      "kind": "function",
+      "exported": true
     }
   ],
   "AdminSettingsPage": [
@@ -11371,17 +11371,17 @@
       "exported": false
     }
   ],
-  "AdminLoginPage": [
+  "AdminResetPasswordPage": [
     {
-      "file": "app/(auth)/admin/login/page.tsx",
+      "file": "app/(auth)/admin/reset-password/page.tsx",
       "line": 19,
       "kind": "function",
       "exported": true
     }
   ],
-  "AdminResetPasswordPage": [
+  "AdminLoginPage": [
     {
-      "file": "app/(auth)/admin/reset-password/page.tsx",
+      "file": "app/(auth)/admin/login/page.tsx",
       "line": 19,
       "kind": "function",
       "exported": true
@@ -11443,17 +11443,17 @@
       "exported": true
     }
   ],
-  "ExpenseCategoriesPage": [
+  "CategoriesPage": [
     {
-      "file": "app/(protected)/cash-book/categories/page.tsx",
+      "file": "app/(protected)/inventory/categories/page.tsx",
       "line": 23,
       "kind": "function",
       "exported": true
     }
   ],
-  "ExpenseCategoriesPageContent": [
+  "CategoriesPageContent": [
     {
-      "file": "app/(protected)/cash-book/categories/page.tsx",
+      "file": "app/(protected)/inventory/categories/page.tsx",
       "line": 39,
       "kind": "function",
       "exported": false
@@ -11475,17 +11475,17 @@
       "exported": false
     }
   ],
-  "CategoriesPage": [
+  "ExpenseCategoriesPage": [
     {
-      "file": "app/(protected)/inventory/categories/page.tsx",
+      "file": "app/(protected)/cash-book/categories/page.tsx",
       "line": 23,
       "kind": "function",
       "exported": true
     }
   ],
-  "CategoriesPageContent": [
+  "ExpenseCategoriesPageContent": [
     {
-      "file": "app/(protected)/inventory/categories/page.tsx",
+      "file": "app/(protected)/cash-book/categories/page.tsx",
       "line": 39,
       "kind": "function",
       "exported": false
@@ -11547,6 +11547,12 @@
       "exported": true
     },
     {
+      "file": "app/api/expense-categories/[id]/route.ts",
+      "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
       "file": "app/api/expenses/[id]/route.ts",
       "line": 20,
       "kind": "const",
@@ -11555,12 +11561,6 @@
     {
       "file": "app/api/ingredients/[id]/route.ts",
       "line": 22,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/expense-categories/[id]/route.ts",
-      "line": 8,
       "kind": "const",
       "exported": true
     },
@@ -11577,26 +11577,14 @@
       "exported": true
     },
     {
-      "file": "app/api/report-categories/[id]/route.ts",
-      "line": 8,
-      "kind": "const",
-      "exported": true
-    },
-    {
       "file": "app/api/roles/[id]/route.ts",
       "line": 34,
       "kind": "const",
       "exported": true
     },
     {
-      "file": "app/api/tenants/[id]/route.ts",
-      "line": 36,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/users/[id]/route.ts",
-      "line": 77,
+      "file": "app/api/report-categories/[id]/route.ts",
+      "line": 8,
       "kind": "const",
       "exported": true
     },
@@ -11607,8 +11595,20 @@
       "exported": true
     },
     {
+      "file": "app/api/users/[id]/route.ts",
+      "line": 77,
+      "kind": "const",
+      "exported": true
+    },
+    {
       "file": "app/api/variants/[id]/route.ts",
       "line": 22,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/tenants/[id]/route.ts",
+      "line": 36,
       "kind": "const",
       "exported": true
     },
@@ -11633,26 +11633,26 @@
       "exported": true
     },
     {
-      "file": "app/api/expenses/[id]/route.ts",
-      "line": 39,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/ingredients/[id]/route.ts",
-      "line": 46,
-      "kind": "const",
-      "exported": true
-    },
-    {
       "file": "app/api/expense-categories/[id]/route.ts",
       "line": 27,
       "kind": "const",
       "exported": true
     },
     {
+      "file": "app/api/expenses/[id]/route.ts",
+      "line": 39,
+      "kind": "const",
+      "exported": true
+    },
+    {
       "file": "app/api/media/[id]/route.ts",
       "line": 8,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/ingredients/[id]/route.ts",
+      "line": 46,
       "kind": "const",
       "exported": true
     },
@@ -11669,26 +11669,14 @@
       "exported": true
     },
     {
-      "file": "app/api/report-categories/[id]/route.ts",
-      "line": 27,
-      "kind": "const",
-      "exported": true
-    },
-    {
       "file": "app/api/roles/[id]/route.ts",
       "line": 70,
       "kind": "const",
       "exported": true
     },
     {
-      "file": "app/api/tenants/[id]/route.ts",
-      "line": 74,
-      "kind": "const",
-      "exported": true
-    },
-    {
-      "file": "app/api/users/[id]/route.ts",
-      "line": 79,
+      "file": "app/api/report-categories/[id]/route.ts",
+      "line": 27,
       "kind": "const",
       "exported": true
     },
@@ -11699,8 +11687,20 @@
       "exported": true
     },
     {
+      "file": "app/api/users/[id]/route.ts",
+      "line": 79,
+      "kind": "const",
+      "exported": true
+    },
+    {
       "file": "app/api/variants/[id]/route.ts",
       "line": 46,
+      "kind": "const",
+      "exported": true
+    },
+    {
+      "file": "app/api/tenants/[id]/route.ts",
+      "line": 74,
       "kind": "const",
       "exported": true
     },
@@ -11715,418 +11715,6 @@
     {
       "file": "app/api/users/[id]/route.ts",
       "line": 36,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "CashFlowChartProps": [
-    {
-      "file": "components/admin/analytics/financial/CashFlowChart.tsx",
-      "line": 26,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "CashFlowChart": [
-    {
-      "file": "components/admin/analytics/financial/CashFlowChart.tsx",
-      "line": 30,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ExpenseBreakdownChartProps": [
-    {
-      "file": "components/admin/analytics/financial/ExpenseBreakdownChart.tsx",
-      "line": 16,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ExpenseBreakdownChart": [
-    {
-      "file": "components/admin/analytics/financial/ExpenseBreakdownChart.tsx",
-      "line": 20,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "FinancialAnalyticsProps": [
-    {
-      "file": "components/admin/analytics/financial/FinancialAnalytics.tsx",
-      "line": 13,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "FinancialAnalytics": [
-    {
-      "file": "components/admin/analytics/financial/FinancialAnalytics.tsx",
-      "line": 19,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "SparkBarTooltip": [
-    {
-      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
-      "line": 25,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "SparkBars": [
-    {
-      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
-      "line": 43,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "TrendBadge": [
-    {
-      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
-      "line": 68,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "FinancialKpiCard": [
-    {
-      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
-      "line": 94,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "FinancialKPIsProps": [
-    {
-      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
-      "line": 128,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "FinancialKPIs": [
-    {
-      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
-      "line": 134,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "IncomeExpensesChartProps": [
-    {
-      "file": "components/admin/analytics/financial/IncomeExpensesChart.tsx",
-      "line": 25,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "IncomeExpensesChart": [
-    {
-      "file": "components/admin/analytics/financial/IncomeExpensesChart.tsx",
-      "line": 29,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "BottomSellersChartProps": [
-    {
-      "file": "components/admin/analytics/product/BottomSellersChart.tsx",
-      "line": 22,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "BottomSellersChart": [
-    {
-      "file": "components/admin/analytics/product/BottomSellersChart.tsx",
-      "line": 27,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "CategoryBreakdownChartProps": [
-    {
-      "file": "components/admin/analytics/product/CategoryBreakdownChart.tsx",
-      "line": 15,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "CategoryBreakdownChart": [
-    {
-      "file": "components/admin/analytics/product/CategoryBreakdownChart.tsx",
-      "line": 19,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "RankMode": [
-    {
-      "file": "components/admin/analytics/product/ProductAnalytics.tsx",
-      "line": 13,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/admin/analytics/product/TopSellersChart.tsx",
-      "line": 20,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/analytics/useProductAnalytics.ts",
-      "line": 5,
-      "kind": "type",
-      "exported": false
-    }
-  ],
-  "ProductAnalyticsProps": [
-    {
-      "file": "components/admin/analytics/product/ProductAnalytics.tsx",
-      "line": 15,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ProductAnalytics": [
-    {
-      "file": "components/admin/analytics/product/ProductAnalytics.tsx",
-      "line": 22,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ProductKPIsProps": [
-    {
-      "file": "components/admin/analytics/product/ProductKPIs.tsx",
-      "line": 14,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "TopSellersChartProps": [
-    {
-      "file": "components/admin/analytics/product/TopSellersChart.tsx",
-      "line": 22,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "TopSellersChart": [
-    {
-      "file": "components/admin/analytics/product/TopSellersChart.tsx",
-      "line": 28,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ORDER_TYPE_ICONS": [
-    {
-      "file": "components/admin/analytics/sales/OrdersByTypeChart.tsx",
-      "line": 22,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "OrdersByTypeChartProps": [
-    {
-      "file": "components/admin/analytics/sales/OrdersByTypeChart.tsx",
-      "line": 28,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrdersByTypeChart": [
-    {
-      "file": "components/admin/analytics/sales/OrdersByTypeChart.tsx",
-      "line": 32,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "PaymentBreakdownChartProps": [
-    {
-      "file": "components/admin/analytics/sales/PaymentBreakdownChart.tsx",
-      "line": 20,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "PaymentBreakdownChart": [
-    {
-      "file": "components/admin/analytics/sales/PaymentBreakdownChart.tsx",
-      "line": 24,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "PeakHoursChartProps": [
-    {
-      "file": "components/admin/analytics/sales/PeakHoursChart.tsx",
-      "line": 18,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "PeakHoursChart": [
-    {
-      "file": "components/admin/analytics/sales/PeakHoursChart.tsx",
-      "line": 22,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "RevenueTrendChartProps": [
-    {
-      "file": "components/admin/analytics/sales/RevenueTrendChart.tsx",
-      "line": 17,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "RevenueTrendChart": [
-    {
-      "file": "components/admin/analytics/sales/RevenueTrendChart.tsx",
-      "line": 21,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "SalesAnalyticsProps": [
-    {
-      "file": "components/admin/analytics/sales/SalesAnalytics.tsx",
-      "line": 14,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "SalesAnalytics": [
-    {
-      "file": "components/admin/analytics/sales/SalesAnalytics.tsx",
-      "line": 19,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "SalesKPIsProps": [
-    {
-      "file": "components/admin/analytics/sales/SalesKPIs.tsx",
-      "line": 16,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ChartCardProps": [
-    {
-      "file": "components/admin/analytics/shared/ChartCard.tsx",
-      "line": 5,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ChartCard": [
-    {
-      "file": "components/admin/analytics/shared/ChartCard.tsx",
-      "line": 13,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ChartTooltipProps": [
-    {
-      "file": "components/admin/analytics/shared/ChartTooltip.tsx",
-      "line": 5,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ChartTooltip": [
-    {
-      "file": "components/admin/analytics/shared/ChartTooltip.tsx",
-      "line": 12,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "KpiCardProps": [
-    {
-      "file": "components/admin/analytics/shared/KpiCard.tsx",
-      "line": 5,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "KpiCard": [
-    {
-      "file": "components/admin/analytics/shared/KpiCard.tsx",
-      "line": 11,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ORDER_TYPE_COLORS": [
-    {
-      "file": "components/admin/analytics/shared/analytics.colors.ts",
-      "line": 3,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "PAYMENT_COLORS": [
-    {
-      "file": "components/admin/analytics/shared/analytics.colors.ts",
-      "line": 9,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "CATEGORY_COLORS": [
-    {
-      "file": "components/admin/analytics/shared/analytics.colors.ts",
-      "line": 16,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "INCOME_COLOR": [
-    {
-      "file": "components/admin/analytics/shared/analytics.colors.ts",
-      "line": 29,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "EXPENSE_COLOR": [
-    {
-      "file": "components/admin/analytics/shared/analytics.colors.ts",
-      "line": 30,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "NET_COLOR": [
-    {
-      "file": "components/admin/analytics/shared/analytics.colors.ts",
-      "line": 31,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "formatCompact": [
-    {
-      "file": "components/admin/analytics/shared/analytics.formatters.ts",
-      "line": 6,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "formatHour": [
-    {
-      "file": "components/admin/analytics/shared/analytics.formatters.ts",
-      "line": 14,
       "kind": "const",
       "exported": true
     }
@@ -12251,220 +11839,6 @@
       "exported": true
     }
   ],
-  "ExpenseCardProps": [
-    {
-      "file": "components/pos/expenses/components/ExpenseCard.tsx",
-      "line": 10,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ExpenseCard": [
-    {
-      "file": "components/pos/expenses/components/ExpenseCard.tsx",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "DrawerMode": [
-    {
-      "file": "components/pos/expenses/components/ExpenseCategoryDrawer.tsx",
-      "line": 16,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/pos/expenses/components/ExpenseDrawer.tsx",
-      "line": 18,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/pos/tables/components/TableDrawer.tsx",
-      "line": 21,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/expenses/useExpenseCategoryDrawer.ts",
-      "line": 13,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/expenses/useExpenseDrawer.ts",
-      "line": 13,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/inventory/useCategoryDrawer.ts",
-      "line": 8,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/inventory/useIngredientDrawer.ts",
-      "line": 8,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/inventory/useProductDrawer.ts",
-      "line": 8,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/inventory/useVariantDrawer.ts",
-      "line": 8,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/pos/inventory/components/CategoryDrawer.tsx",
-      "line": 17,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/pos/inventory/components/IngredientDrawer.tsx",
-      "line": 18,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/pos/inventory/components/ProductDrawer.tsx",
-      "line": 17,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/pos/inventory/components/VariantDrawer.tsx",
-      "line": 17,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/tables/useTableDrawer.ts",
-      "line": 8,
-      "kind": "type",
-      "exported": false
-    }
-  ],
-  "ExpenseCategoryDrawerProps": [
-    {
-      "file": "components/pos/expenses/components/ExpenseCategoryDrawer.tsx",
-      "line": 18,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ExpenseCategoryDrawer": [
-    {
-      "file": "components/pos/expenses/components/ExpenseCategoryDrawer.tsx",
-      "line": 31,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ExpenseCategoryFormProps": [
-    {
-      "file": "components/pos/expenses/components/ExpenseCategoryForm.tsx",
-      "line": 9,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ExpenseCategoryForm": [
-    {
-      "file": "components/pos/expenses/components/ExpenseCategoryForm.tsx",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ExpenseDrawerProps": [
-    {
-      "file": "components/pos/expenses/components/ExpenseDrawer.tsx",
-      "line": 20,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ExpenseDrawer": [
-    {
-      "file": "components/pos/expenses/components/ExpenseDrawer.tsx",
-      "line": 33,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ExpenseFiltersProps": [
-    {
-      "file": "components/pos/expenses/components/ExpenseFilters.tsx",
-      "line": 9,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ExpenseFilters": [
-    {
-      "file": "components/pos/expenses/components/ExpenseFilters.tsx",
-      "line": 17,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ExpenseFormProps": [
-    {
-      "file": "components/pos/expenses/components/ExpenseForm.tsx",
-      "line": 13,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ExpenseForm": [
-    {
-      "file": "components/pos/expenses/components/ExpenseForm.tsx",
-      "line": 21,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "RenderExpenseCellOptions": [
-    {
-      "file": "components/pos/expenses/components/columns.tsx",
-      "line": 12,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "renderExpenseCell": [
-    {
-      "file": "components/pos/expenses/components/columns.tsx",
-      "line": 20,
-      "kind": "const",
-      "exported": true
-    }
-  ],
-  "RenderCategoryCellOptions": [
-    {
-      "file": "components/pos/expenses/components/expense-category-columns.tsx",
-      "line": 10,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "renderExpenseCategoryCell": [
-    {
-      "file": "components/pos/expenses/components/expense-category-columns.tsx",
-      "line": 18,
-      "kind": "const",
-      "exported": true
-    }
-  ],
   "HistoryDateRangeProps": [
     {
       "file": "components/pos/history/components/HistoryDateRange.tsx",
@@ -12521,671 +11895,7 @@
       "exported": true
     }
   ],
-  "OrderCardProps": [
-    {
-      "file": "components/pos/orders/components/OrderCard.tsx",
-      "line": 37,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "EMPTY_ACTIVITIES": [
-    {
-      "file": "components/pos/orders/components/OrderCard.tsx",
-      "line": 42,
-      "kind": "const",
-      "exported": false
-    },
-    {
-      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
-      "line": 72,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "OrderCard": [
-    {
-      "file": "components/pos/orders/components/OrderCard.tsx",
-      "line": 44,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ActivityKotButton": [
-    {
-      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
-      "line": 38,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "DrawerEditMode": [
-    {
-      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
-      "line": 70,
-      "kind": "type",
-      "exported": true
-    }
-  ],
-  "OrderDetailsDrawerProps": [
-    {
-      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
-      "line": 74,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrderDetailsDrawer": [
-    {
-      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
-      "line": 81,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderFiltersProps": [
-    {
-      "file": "components/pos/orders/components/OrderFilters.tsx",
-      "line": 11,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "SORT_OPTIONS": [
-    {
-      "file": "components/pos/orders/components/OrderFilters.tsx",
-      "line": 28,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "TYPE_OPTIONS": [
-    {
-      "file": "components/pos/orders/components/OrderFilters.tsx",
-      "line": 34,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "PAYMENT_STATUS_FILTERS": [
-    {
-      "file": "components/pos/orders/components/OrderFilters.tsx",
-      "line": 41,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "DEFAULT_WORKFLOW_STATUSES": [
-    {
-      "file": "components/pos/orders/components/OrderFilters.tsx",
-      "line": 49,
-      "kind": "const",
-      "exported": false
-    },
-    {
-      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
-      "line": 25,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "OrderFilters": [
-    {
-      "file": "components/pos/orders/components/OrderFilters.tsx",
-      "line": 58,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderInfoCardProps": [
-    {
-      "file": "components/pos/orders/components/OrderInfoCard.tsx",
-      "line": 13,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrderInfoCard": [
-    {
-      "file": "components/pos/orders/components/OrderInfoCard.tsx",
-      "line": 17,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderItemsManagerProps": [
-    {
-      "file": "components/pos/orders/components/OrderItemsManager.tsx",
-      "line": 11,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrderItemsManager": [
-    {
-      "file": "components/pos/orders/components/OrderItemsManager.tsx",
-      "line": 19,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderMetadataEditorProps": [
-    {
-      "file": "components/pos/orders/components/OrderMetadataEditor.tsx",
-      "line": 8,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrderMetadataEditor": [
-    {
-      "file": "components/pos/orders/components/OrderMetadataEditor.tsx",
-      "line": 24,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderResponsibleStaffEditorProps": [
-    {
-      "file": "components/pos/orders/components/OrderResponsibleStaffEditor.tsx",
-      "line": 9,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrderResponsibleStaffEditor": [
-    {
-      "file": "components/pos/orders/components/OrderResponsibleStaffEditor.tsx",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderStatusGateProps": [
-    {
-      "file": "components/pos/orders/components/OrderStatusGate.tsx",
-      "line": 7,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "FINALIZED_STATUSES": [
-    {
-      "file": "components/pos/orders/components/OrderStatusGate.tsx",
-      "line": 45,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "UNPAID_STATUSES": [
-    {
-      "file": "components/pos/orders/components/OrderStatusGate.tsx",
-      "line": 48,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "OrderStatusGate": [
-    {
-      "file": "components/pos/orders/components/OrderStatusGate.tsx",
-      "line": 50,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderStatusStepperProps": [
-    {
-      "file": "components/pos/orders/components/OrderStatusStepper.tsx",
-      "line": 12,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrderStatusStepper": [
-    {
-      "file": "components/pos/orders/components/OrderStatusStepper.tsx",
-      "line": 17,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderStatusTabsProps": [
-    {
-      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
-      "line": 11,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "STATUS_ORDER": [
-    {
-      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
-      "line": 16,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "OrderStatusTabs": [
-    {
-      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
-      "line": 33,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "OrderSummaryProps": [
-    {
-      "file": "components/pos/orders/components/OrderSummary.tsx",
-      "line": 9,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "OrderSummary": [
-    {
-      "file": "components/pos/orders/components/OrderSummary.tsx",
-      "line": 13,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "PaymentModalProps": [
-    {
-      "file": "components/pos/orders/components/PaymentModal.tsx",
-      "line": 30,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "QUICK_AMOUNTS": [
-    {
-      "file": "components/pos/orders/components/PaymentModal.tsx",
-      "line": 37,
-      "kind": "const",
-      "exported": false
-    },
-    {
-      "file": "components/pos/orders/components/create/steps/PaymentStep.tsx",
-      "line": 33,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "AccordionSelection": [
-    {
-      "file": "components/pos/orders/components/PaymentModal.tsx",
-      "line": 39,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "components/pos/orders/components/create/steps/PaymentStep.tsx",
-      "line": 35,
-      "kind": "type",
-      "exported": false
-    }
-  ],
-  "PaymentModal": [
-    {
-      "file": "components/pos/orders/components/PaymentModal.tsx",
-      "line": 41,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "PaymentModalContent": [
-    {
-      "file": "components/pos/orders/components/PaymentModal.tsx",
-      "line": 49,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "ResponsibleStaffFieldProps": [
-    {
-      "file": "components/pos/orders/components/ResponsibleStaffField.tsx",
-      "line": 14,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "ResponsibleStaffField": [
-    {
-      "file": "components/pos/orders/components/ResponsibleStaffField.tsx",
-      "line": 22,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "TableCardProps": [
-    {
-      "file": "components/pos/tables/components/TableCard.tsx",
-      "line": 11,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "TableCard": [
-    {
-      "file": "components/pos/tables/components/TableCard.tsx",
-      "line": 16,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "TableDrawerProps": [
-    {
-      "file": "components/pos/tables/components/TableDrawer.tsx",
-      "line": 23,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "TableDrawer": [
-    {
-      "file": "components/pos/tables/components/TableDrawer.tsx",
-      "line": 36,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "TableFiltersProps": [
-    {
-      "file": "components/pos/tables/components/TableFilters.tsx",
-      "line": 9,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "TableFilters": [
-    {
-      "file": "components/pos/tables/components/TableFilters.tsx",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "TableFormProps": [
-    {
-      "file": "components/pos/tables/components/TableForm.tsx",
-      "line": 14,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "STATUS_OPTIONS": [
-    {
-      "file": "components/pos/tables/components/TableForm.tsx",
-      "line": 21,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "TableForm": [
-    {
-      "file": "components/pos/tables/components/TableForm.tsx",
-      "line": 29,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "dateValueToString": [
-    {
-      "file": "lib/client/hooks/analytics/useAnalyticsPage.ts",
-      "line": 18,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "useAnalyticsPage": [
-    {
-      "file": "lib/client/hooks/analytics/useAnalyticsPage.ts",
-      "line": 22,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useExpenseCategoriesPage": [
-    {
-      "file": "lib/client/hooks/expenses/useExpenseCategoriesPage.ts",
-      "line": 5,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useExpenseCategoryDrawer": [
-    {
-      "file": "lib/client/hooks/expenses/useExpenseCategoryDrawer.ts",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useExpenseDrawer": [
-    {
-      "file": "lib/client/hooks/expenses/useExpenseDrawer.ts",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useExpensesPage": [
-    {
-      "file": "lib/client/hooks/expenses/useExpensesPage.ts",
-      "line": 14,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useHistoryDrawer": [
-    {
-      "file": "lib/client/hooks/history/useHistoryDrawer.ts",
-      "line": 6,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "DatePreset": [
-    {
-      "file": "lib/client/hooks/history/useHistoryPage.ts",
-      "line": 13,
-      "kind": "type",
-      "exported": true
-    }
-  ],
-  "dateValueToDateStr": [
-    {
-      "file": "lib/client/hooks/history/useHistoryPage.ts",
-      "line": 15,
-      "kind": "function",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/reports/useReportsPage.ts",
-      "line": 15,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "useHistoryPage": [
-    {
-      "file": "lib/client/hooks/history/useHistoryPage.ts",
-      "line": 38,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "HotkeyItem": [
-    {
-      "file": "lib/client/hooks/hotkeys/useDynamicHotkeys.ts",
-      "line": 4,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "UseDynamicHotkeysOptions": [
-    {
-      "file": "lib/client/hooks/hotkeys/useDynamicHotkeys.ts",
-      "line": 9,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useDynamicHotkeys": [
-    {
-      "file": "lib/client/hooks/hotkeys/useDynamicHotkeys.ts",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseFormStepKeyboardOptions": [
-    {
-      "file": "lib/client/hooks/hotkeys/useFormStepKeyboard.ts",
-      "line": 6,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useFormStepKeyboard": [
-    {
-      "file": "lib/client/hooks/hotkeys/useFormStepKeyboard.ts",
-      "line": 12,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseGridNavigationOptions": [
-    {
-      "file": "lib/client/hooks/hotkeys/useGridNavigation.ts",
-      "line": 4,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useGridNavigation": [
-    {
-      "file": "lib/client/hooks/hotkeys/useGridNavigation.ts",
-      "line": 11,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseRadioNavigationOptions": [
-    {
-      "file": "lib/client/hooks/hotkeys/useRadioNavigation.ts",
-      "line": 3,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useRadioNavigation": [
-    {
-      "file": "lib/client/hooks/hotkeys/useRadioNavigation.ts",
-      "line": 11,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "Breakpoint": [
-    {
-      "file": "lib/client/hooks/hotkeys/useResponsiveColumns.ts",
-      "line": 3,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useResponsiveColumns": [
-    {
-      "file": "lib/client/hooks/hotkeys/useResponsiveColumns.ts",
-      "line": 8,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "CartItem": [
-    {
-      "file": "lib/client/hooks/orders/useOrderCreation.ts",
-      "line": 13,
-      "kind": "interface",
-      "exported": true
-    }
-  ],
-  "OrderCreationState": [
-    {
-      "file": "lib/client/hooks/orders/useOrderCreation.ts",
-      "line": 20,
-      "kind": "interface",
-      "exported": true
-    }
-  ],
-  "buildResponsibleStaffState": [
-    {
-      "file": "lib/client/hooks/orders/useOrderCreation.ts",
-      "line": 45,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "buildInitialState": [
-    {
-      "file": "lib/client/hooks/orders/useOrderCreation.ts",
-      "line": 54,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "useOrderCreation": [
-    {
-      "file": "lib/client/hooks/orders/useOrderCreation.ts",
-      "line": 73,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useOrderDetailsDrawer": [
-    {
-      "file": "lib/client/hooks/orders/useOrderDetailsDrawer.ts",
-      "line": 36,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseOrdersPageOptions": [
-    {
-      "file": "lib/client/hooks/orders/useOrdersPage.ts",
-      "line": 5,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useOrdersPage": [
-    {
-      "file": "lib/client/hooks/orders/useOrdersPage.ts",
-      "line": 10,
-      "kind": "function",
-      "exported": true
-    }
-  ],
   "ActiveFilter": [
-    {
-      "file": "lib/client/hooks/inventory/useCategoriesView.ts",
-      "line": 5,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/inventory/useIngredientsView.ts",
-      "line": 8,
-      "kind": "type",
-      "exported": false
-    },
-    {
-      "file": "lib/client/hooks/inventory/useVariantsView.ts",
-      "line": 5,
-      "kind": "type",
-      "exported": false
-    },
     {
       "file": "components/pos/inventory/components/CategoriesTable.tsx",
       "line": 12,
@@ -13209,278 +11919,24 @@
       "line": 12,
       "kind": "type",
       "exported": false
-    }
-  ],
-  "UseCategoriesViewOptions": [
+    },
     {
       "file": "lib/client/hooks/inventory/useCategoriesView.ts",
-      "line": 7,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useCategoriesView": [
-    {
-      "file": "lib/client/hooks/inventory/useCategoriesView.ts",
-      "line": 12,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useCategoryDrawer": [
-    {
-      "file": "lib/client/hooks/inventory/useCategoryDrawer.ts",
-      "line": 10,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useIngredientBulkImport": [
-    {
-      "file": "lib/client/hooks/inventory/useIngredientBulkImport.ts",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useIngredientDrawer": [
-    {
-      "file": "lib/client/hooks/inventory/useIngredientDrawer.ts",
-      "line": 10,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseIngredientsViewOptions": [
-    {
-      "file": "lib/client/hooks/inventory/useIngredientsView.ts",
-      "line": 10,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useIngredientsView": [
-    {
-      "file": "lib/client/hooks/inventory/useIngredientsView.ts",
-      "line": 15,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useProductDrawer": [
-    {
-      "file": "lib/client/hooks/inventory/useProductDrawer.ts",
-      "line": 10,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseProductsViewOptions": [
-    {
-      "file": "lib/client/hooks/inventory/useProductsView.ts",
-      "line": 6,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useProductsView": [
-    {
-      "file": "lib/client/hooks/inventory/useProductsView.ts",
-      "line": 11,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useRecipeBulkImport": [
-    {
-      "file": "lib/client/hooks/inventory/useRecipeBulkImport.ts",
-      "line": 12,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useStockAdjustDrawer": [
-    {
-      "file": "lib/client/hooks/inventory/useStockAdjustDrawer.ts",
-      "line": 7,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useStockIntakeDrawer": [
-    {
-      "file": "lib/client/hooks/inventory/useStockIntakeDrawer.ts",
-      "line": 7,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "getTodayDate": [
-    {
-      "file": "lib/client/hooks/inventory/useStockLogsTab.ts",
-      "line": 12,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "useStockLogsTab": [
-    {
-      "file": "lib/client/hooks/inventory/useStockLogsTab.ts",
-      "line": 16,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useVariantDrawer": [
-    {
-      "file": "lib/client/hooks/inventory/useVariantDrawer.ts",
-      "line": 10,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseVariantsViewOptions": [
-    {
-      "file": "lib/client/hooks/inventory/useVariantsView.ts",
-      "line": 7,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "useVariantsView": [
-    {
-      "file": "lib/client/hooks/inventory/useVariantsView.ts",
-      "line": 12,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useWasteRecordDrawer": [
-    {
-      "file": "lib/client/hooks/inventory/useWasteRecordDrawer.ts",
-      "line": 7,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "BeforeInstallPromptEvent": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
       "line": 5,
-      "kind": "interface",
-      "exported": false
-    }
-  ],
-  "NavigatorWithStandalone": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 10,
       "kind": "type",
       "exported": false
-    }
-  ],
-  "DISMISS_KEY": [
+    },
     {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 12,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "INSTALLED_KEY": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 13,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "DISMISS_TTL_MS": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 14,
-      "kind": "const",
-      "exported": false
-    }
-  ],
-  "readDismissedRecently": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 16,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "readInstalledFlag": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 36,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "InstallOutcome": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 44,
+      "file": "lib/client/hooks/inventory/useIngredientsView.ts",
+      "line": 8,
       "kind": "type",
-      "exported": true
-    }
-  ],
-  "UsePWAInstallResult": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 46,
-      "kind": "interface",
-      "exported": true
-    }
-  ],
-  "usePWAInstall": [
-    {
-      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
-      "line": 67,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "notifyUpdateAvailable": [
-    {
-      "file": "lib/client/hooks/pwa/useServiceWorkerRegistration.ts",
-      "line": 7,
-      "kind": "function",
       "exported": false
-    }
-  ],
-  "useServiceWorkerRegistration": [
+    },
     {
-      "file": "lib/client/hooks/pwa/useServiceWorkerRegistration.ts",
-      "line": 23,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "useProductSalesFilters": [
-    {
-      "file": "lib/client/hooks/reports/useProductSalesFilters.ts",
-      "line": 7,
-      "kind": "function",
-      "exported": true
-    }
-  ],
-  "ReportDatePreset": [
-    {
-      "file": "lib/client/hooks/reports/useReportsPage.ts",
-      "line": 13,
+      "file": "lib/client/hooks/inventory/useVariantsView.ts",
+      "line": 5,
       "kind": "type",
-      "exported": true
-    }
-  ],
-  "useReportsPage": [
-    {
-      "file": "lib/client/hooks/reports/useReportsPage.ts",
-      "line": 40,
-      "kind": "function",
-      "exported": true
+      "exported": false
     }
   ],
   "columns": [
@@ -13537,6 +11993,92 @@
       "line": 37,
       "kind": "function",
       "exported": true
+    }
+  ],
+  "DrawerMode": [
+    {
+      "file": "components/pos/inventory/components/CategoryDrawer.tsx",
+      "line": 17,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/pos/inventory/components/IngredientDrawer.tsx",
+      "line": 18,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/pos/inventory/components/ProductDrawer.tsx",
+      "line": 17,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/pos/inventory/components/VariantDrawer.tsx",
+      "line": 17,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/pos/expenses/components/ExpenseCategoryDrawer.tsx",
+      "line": 16,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/pos/expenses/components/ExpenseDrawer.tsx",
+      "line": 18,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/pos/tables/components/TableDrawer.tsx",
+      "line": 21,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/expenses/useExpenseCategoryDrawer.ts",
+      "line": 13,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/expenses/useExpenseDrawer.ts",
+      "line": 13,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/inventory/useCategoryDrawer.ts",
+      "line": 8,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/inventory/useIngredientDrawer.ts",
+      "line": 8,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/inventory/useProductDrawer.ts",
+      "line": 8,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/inventory/useVariantDrawer.ts",
+      "line": 8,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/tables/useTableDrawer.ts",
+      "line": 8,
+      "kind": "type",
+      "exported": false
     }
   ],
   "CategoryDrawerProps": [
@@ -13973,6 +12515,1488 @@
       "exported": true
     }
   ],
+  "CashFlowChartProps": [
+    {
+      "file": "components/admin/analytics/financial/CashFlowChart.tsx",
+      "line": 26,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "CashFlowChart": [
+    {
+      "file": "components/admin/analytics/financial/CashFlowChart.tsx",
+      "line": 30,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ExpenseBreakdownChartProps": [
+    {
+      "file": "components/admin/analytics/financial/ExpenseBreakdownChart.tsx",
+      "line": 16,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ExpenseBreakdownChart": [
+    {
+      "file": "components/admin/analytics/financial/ExpenseBreakdownChart.tsx",
+      "line": 20,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "FinancialAnalyticsProps": [
+    {
+      "file": "components/admin/analytics/financial/FinancialAnalytics.tsx",
+      "line": 13,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "FinancialAnalytics": [
+    {
+      "file": "components/admin/analytics/financial/FinancialAnalytics.tsx",
+      "line": 19,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "SparkBarTooltip": [
+    {
+      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
+      "line": 25,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "SparkBars": [
+    {
+      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
+      "line": 43,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "TrendBadge": [
+    {
+      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
+      "line": 68,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "FinancialKpiCard": [
+    {
+      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
+      "line": 94,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "FinancialKPIsProps": [
+    {
+      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
+      "line": 128,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "FinancialKPIs": [
+    {
+      "file": "components/admin/analytics/financial/FinancialKPIs.tsx",
+      "line": 134,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "IncomeExpensesChartProps": [
+    {
+      "file": "components/admin/analytics/financial/IncomeExpensesChart.tsx",
+      "line": 25,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "IncomeExpensesChart": [
+    {
+      "file": "components/admin/analytics/financial/IncomeExpensesChart.tsx",
+      "line": 29,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "BottomSellersChartProps": [
+    {
+      "file": "components/admin/analytics/product/BottomSellersChart.tsx",
+      "line": 22,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "BottomSellersChart": [
+    {
+      "file": "components/admin/analytics/product/BottomSellersChart.tsx",
+      "line": 27,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "CategoryBreakdownChartProps": [
+    {
+      "file": "components/admin/analytics/product/CategoryBreakdownChart.tsx",
+      "line": 15,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "CategoryBreakdownChart": [
+    {
+      "file": "components/admin/analytics/product/CategoryBreakdownChart.tsx",
+      "line": 19,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "RankMode": [
+    {
+      "file": "components/admin/analytics/product/ProductAnalytics.tsx",
+      "line": 13,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/admin/analytics/product/TopSellersChart.tsx",
+      "line": 20,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/analytics/useProductAnalytics.ts",
+      "line": 5,
+      "kind": "type",
+      "exported": false
+    }
+  ],
+  "ProductAnalyticsProps": [
+    {
+      "file": "components/admin/analytics/product/ProductAnalytics.tsx",
+      "line": 15,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ProductAnalytics": [
+    {
+      "file": "components/admin/analytics/product/ProductAnalytics.tsx",
+      "line": 22,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ProductKPIsProps": [
+    {
+      "file": "components/admin/analytics/product/ProductKPIs.tsx",
+      "line": 14,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "TopSellersChartProps": [
+    {
+      "file": "components/admin/analytics/product/TopSellersChart.tsx",
+      "line": 22,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "TopSellersChart": [
+    {
+      "file": "components/admin/analytics/product/TopSellersChart.tsx",
+      "line": 28,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ExpenseCardProps": [
+    {
+      "file": "components/pos/expenses/components/ExpenseCard.tsx",
+      "line": 10,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ExpenseCard": [
+    {
+      "file": "components/pos/expenses/components/ExpenseCard.tsx",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ExpenseCategoryDrawerProps": [
+    {
+      "file": "components/pos/expenses/components/ExpenseCategoryDrawer.tsx",
+      "line": 18,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ExpenseCategoryDrawer": [
+    {
+      "file": "components/pos/expenses/components/ExpenseCategoryDrawer.tsx",
+      "line": 31,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ExpenseCategoryFormProps": [
+    {
+      "file": "components/pos/expenses/components/ExpenseCategoryForm.tsx",
+      "line": 9,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ExpenseCategoryForm": [
+    {
+      "file": "components/pos/expenses/components/ExpenseCategoryForm.tsx",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ExpenseDrawerProps": [
+    {
+      "file": "components/pos/expenses/components/ExpenseDrawer.tsx",
+      "line": 20,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ExpenseDrawer": [
+    {
+      "file": "components/pos/expenses/components/ExpenseDrawer.tsx",
+      "line": 33,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ExpenseFiltersProps": [
+    {
+      "file": "components/pos/expenses/components/ExpenseFilters.tsx",
+      "line": 9,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ExpenseFilters": [
+    {
+      "file": "components/pos/expenses/components/ExpenseFilters.tsx",
+      "line": 17,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ExpenseFormProps": [
+    {
+      "file": "components/pos/expenses/components/ExpenseForm.tsx",
+      "line": 13,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ExpenseForm": [
+    {
+      "file": "components/pos/expenses/components/ExpenseForm.tsx",
+      "line": 21,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "RenderExpenseCellOptions": [
+    {
+      "file": "components/pos/expenses/components/columns.tsx",
+      "line": 12,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "renderExpenseCell": [
+    {
+      "file": "components/pos/expenses/components/columns.tsx",
+      "line": 20,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "RenderCategoryCellOptions": [
+    {
+      "file": "components/pos/expenses/components/expense-category-columns.tsx",
+      "line": 10,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "renderExpenseCategoryCell": [
+    {
+      "file": "components/pos/expenses/components/expense-category-columns.tsx",
+      "line": 18,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "ChartCardProps": [
+    {
+      "file": "components/admin/analytics/shared/ChartCard.tsx",
+      "line": 5,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ChartCard": [
+    {
+      "file": "components/admin/analytics/shared/ChartCard.tsx",
+      "line": 13,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ChartTooltipProps": [
+    {
+      "file": "components/admin/analytics/shared/ChartTooltip.tsx",
+      "line": 5,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ChartTooltip": [
+    {
+      "file": "components/admin/analytics/shared/ChartTooltip.tsx",
+      "line": 12,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "KpiCardProps": [
+    {
+      "file": "components/admin/analytics/shared/KpiCard.tsx",
+      "line": 5,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "KpiCard": [
+    {
+      "file": "components/admin/analytics/shared/KpiCard.tsx",
+      "line": 11,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ORDER_TYPE_COLORS": [
+    {
+      "file": "components/admin/analytics/shared/analytics.colors.ts",
+      "line": 3,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "PAYMENT_COLORS": [
+    {
+      "file": "components/admin/analytics/shared/analytics.colors.ts",
+      "line": 9,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "CATEGORY_COLORS": [
+    {
+      "file": "components/admin/analytics/shared/analytics.colors.ts",
+      "line": 16,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "INCOME_COLOR": [
+    {
+      "file": "components/admin/analytics/shared/analytics.colors.ts",
+      "line": 29,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "EXPENSE_COLOR": [
+    {
+      "file": "components/admin/analytics/shared/analytics.colors.ts",
+      "line": 30,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "NET_COLOR": [
+    {
+      "file": "components/admin/analytics/shared/analytics.colors.ts",
+      "line": 31,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "formatCompact": [
+    {
+      "file": "components/admin/analytics/shared/analytics.formatters.ts",
+      "line": 6,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "formatHour": [
+    {
+      "file": "components/admin/analytics/shared/analytics.formatters.ts",
+      "line": 14,
+      "kind": "const",
+      "exported": true
+    }
+  ],
+  "ORDER_TYPE_ICONS": [
+    {
+      "file": "components/admin/analytics/sales/OrdersByTypeChart.tsx",
+      "line": 22,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "OrdersByTypeChartProps": [
+    {
+      "file": "components/admin/analytics/sales/OrdersByTypeChart.tsx",
+      "line": 28,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrdersByTypeChart": [
+    {
+      "file": "components/admin/analytics/sales/OrdersByTypeChart.tsx",
+      "line": 32,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "PaymentBreakdownChartProps": [
+    {
+      "file": "components/admin/analytics/sales/PaymentBreakdownChart.tsx",
+      "line": 20,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "PaymentBreakdownChart": [
+    {
+      "file": "components/admin/analytics/sales/PaymentBreakdownChart.tsx",
+      "line": 24,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "PeakHoursChartProps": [
+    {
+      "file": "components/admin/analytics/sales/PeakHoursChart.tsx",
+      "line": 18,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "PeakHoursChart": [
+    {
+      "file": "components/admin/analytics/sales/PeakHoursChart.tsx",
+      "line": 22,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "RevenueTrendChartProps": [
+    {
+      "file": "components/admin/analytics/sales/RevenueTrendChart.tsx",
+      "line": 17,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "RevenueTrendChart": [
+    {
+      "file": "components/admin/analytics/sales/RevenueTrendChart.tsx",
+      "line": 21,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "SalesAnalyticsProps": [
+    {
+      "file": "components/admin/analytics/sales/SalesAnalytics.tsx",
+      "line": 14,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "SalesAnalytics": [
+    {
+      "file": "components/admin/analytics/sales/SalesAnalytics.tsx",
+      "line": 19,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "SalesKPIsProps": [
+    {
+      "file": "components/admin/analytics/sales/SalesKPIs.tsx",
+      "line": 16,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderCardProps": [
+    {
+      "file": "components/pos/orders/components/OrderCard.tsx",
+      "line": 37,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "EMPTY_ACTIVITIES": [
+    {
+      "file": "components/pos/orders/components/OrderCard.tsx",
+      "line": 42,
+      "kind": "const",
+      "exported": false
+    },
+    {
+      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
+      "line": 72,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "OrderCard": [
+    {
+      "file": "components/pos/orders/components/OrderCard.tsx",
+      "line": 44,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ActivityKotButton": [
+    {
+      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
+      "line": 38,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "DrawerEditMode": [
+    {
+      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
+      "line": 70,
+      "kind": "type",
+      "exported": true
+    }
+  ],
+  "OrderDetailsDrawerProps": [
+    {
+      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
+      "line": 74,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderDetailsDrawer": [
+    {
+      "file": "components/pos/orders/components/OrderDetailsDrawer.tsx",
+      "line": 81,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderFiltersProps": [
+    {
+      "file": "components/pos/orders/components/OrderFilters.tsx",
+      "line": 11,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "SORT_OPTIONS": [
+    {
+      "file": "components/pos/orders/components/OrderFilters.tsx",
+      "line": 28,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "TYPE_OPTIONS": [
+    {
+      "file": "components/pos/orders/components/OrderFilters.tsx",
+      "line": 34,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "PAYMENT_STATUS_FILTERS": [
+    {
+      "file": "components/pos/orders/components/OrderFilters.tsx",
+      "line": 41,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "DEFAULT_WORKFLOW_STATUSES": [
+    {
+      "file": "components/pos/orders/components/OrderFilters.tsx",
+      "line": 49,
+      "kind": "const",
+      "exported": false
+    },
+    {
+      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
+      "line": 25,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "OrderFilters": [
+    {
+      "file": "components/pos/orders/components/OrderFilters.tsx",
+      "line": 58,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderInfoCardProps": [
+    {
+      "file": "components/pos/orders/components/OrderInfoCard.tsx",
+      "line": 13,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderInfoCard": [
+    {
+      "file": "components/pos/orders/components/OrderInfoCard.tsx",
+      "line": 17,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderItemsManagerProps": [
+    {
+      "file": "components/pos/orders/components/OrderItemsManager.tsx",
+      "line": 11,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderItemsManager": [
+    {
+      "file": "components/pos/orders/components/OrderItemsManager.tsx",
+      "line": 19,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderMetadataEditorProps": [
+    {
+      "file": "components/pos/orders/components/OrderMetadataEditor.tsx",
+      "line": 8,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderMetadataEditor": [
+    {
+      "file": "components/pos/orders/components/OrderMetadataEditor.tsx",
+      "line": 24,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderResponsibleStaffEditorProps": [
+    {
+      "file": "components/pos/orders/components/OrderResponsibleStaffEditor.tsx",
+      "line": 9,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderResponsibleStaffEditor": [
+    {
+      "file": "components/pos/orders/components/OrderResponsibleStaffEditor.tsx",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderStatusGateProps": [
+    {
+      "file": "components/pos/orders/components/OrderStatusGate.tsx",
+      "line": 7,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "FINALIZED_STATUSES": [
+    {
+      "file": "components/pos/orders/components/OrderStatusGate.tsx",
+      "line": 45,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "UNPAID_STATUSES": [
+    {
+      "file": "components/pos/orders/components/OrderStatusGate.tsx",
+      "line": 48,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "OrderStatusGate": [
+    {
+      "file": "components/pos/orders/components/OrderStatusGate.tsx",
+      "line": 50,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderStatusStepperProps": [
+    {
+      "file": "components/pos/orders/components/OrderStatusStepper.tsx",
+      "line": 12,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderStatusStepper": [
+    {
+      "file": "components/pos/orders/components/OrderStatusStepper.tsx",
+      "line": 17,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderStatusTabsProps": [
+    {
+      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
+      "line": 11,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "STATUS_ORDER": [
+    {
+      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
+      "line": 16,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "OrderStatusTabs": [
+    {
+      "file": "components/pos/orders/components/OrderStatusTabs.tsx",
+      "line": 33,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "OrderSummaryProps": [
+    {
+      "file": "components/pos/orders/components/OrderSummary.tsx",
+      "line": 9,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "OrderSummary": [
+    {
+      "file": "components/pos/orders/components/OrderSummary.tsx",
+      "line": 13,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "PaymentModalProps": [
+    {
+      "file": "components/pos/orders/components/PaymentModal.tsx",
+      "line": 30,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "QUICK_AMOUNTS": [
+    {
+      "file": "components/pos/orders/components/PaymentModal.tsx",
+      "line": 37,
+      "kind": "const",
+      "exported": false
+    },
+    {
+      "file": "components/pos/orders/components/create/steps/PaymentStep.tsx",
+      "line": 33,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "AccordionSelection": [
+    {
+      "file": "components/pos/orders/components/PaymentModal.tsx",
+      "line": 39,
+      "kind": "type",
+      "exported": false
+    },
+    {
+      "file": "components/pos/orders/components/create/steps/PaymentStep.tsx",
+      "line": 35,
+      "kind": "type",
+      "exported": false
+    }
+  ],
+  "PaymentModal": [
+    {
+      "file": "components/pos/orders/components/PaymentModal.tsx",
+      "line": 41,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "PaymentModalContent": [
+    {
+      "file": "components/pos/orders/components/PaymentModal.tsx",
+      "line": 49,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "ResponsibleStaffFieldProps": [
+    {
+      "file": "components/pos/orders/components/ResponsibleStaffField.tsx",
+      "line": 14,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "ResponsibleStaffField": [
+    {
+      "file": "components/pos/orders/components/ResponsibleStaffField.tsx",
+      "line": 22,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "dateValueToString": [
+    {
+      "file": "lib/client/hooks/analytics/useAnalyticsPage.ts",
+      "line": 18,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "useAnalyticsPage": [
+    {
+      "file": "lib/client/hooks/analytics/useAnalyticsPage.ts",
+      "line": 22,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "TableCardProps": [
+    {
+      "file": "components/pos/tables/components/TableCard.tsx",
+      "line": 11,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "TableCard": [
+    {
+      "file": "components/pos/tables/components/TableCard.tsx",
+      "line": 16,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "TableDrawerProps": [
+    {
+      "file": "components/pos/tables/components/TableDrawer.tsx",
+      "line": 23,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "TableDrawer": [
+    {
+      "file": "components/pos/tables/components/TableDrawer.tsx",
+      "line": 36,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "TableFiltersProps": [
+    {
+      "file": "components/pos/tables/components/TableFilters.tsx",
+      "line": 9,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "TableFilters": [
+    {
+      "file": "components/pos/tables/components/TableFilters.tsx",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "TableFormProps": [
+    {
+      "file": "components/pos/tables/components/TableForm.tsx",
+      "line": 14,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "STATUS_OPTIONS": [
+    {
+      "file": "components/pos/tables/components/TableForm.tsx",
+      "line": 21,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "TableForm": [
+    {
+      "file": "components/pos/tables/components/TableForm.tsx",
+      "line": 29,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useExpenseCategoriesPage": [
+    {
+      "file": "lib/client/hooks/expenses/useExpenseCategoriesPage.ts",
+      "line": 5,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useExpenseCategoryDrawer": [
+    {
+      "file": "lib/client/hooks/expenses/useExpenseCategoryDrawer.ts",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useExpenseDrawer": [
+    {
+      "file": "lib/client/hooks/expenses/useExpenseDrawer.ts",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useExpensesPage": [
+    {
+      "file": "lib/client/hooks/expenses/useExpensesPage.ts",
+      "line": 14,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useHistoryDrawer": [
+    {
+      "file": "lib/client/hooks/history/useHistoryDrawer.ts",
+      "line": 6,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "DatePreset": [
+    {
+      "file": "lib/client/hooks/history/useHistoryPage.ts",
+      "line": 13,
+      "kind": "type",
+      "exported": true
+    }
+  ],
+  "dateValueToDateStr": [
+    {
+      "file": "lib/client/hooks/history/useHistoryPage.ts",
+      "line": 15,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "lib/client/hooks/reports/useReportsPage.ts",
+      "line": 15,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "useHistoryPage": [
+    {
+      "file": "lib/client/hooks/history/useHistoryPage.ts",
+      "line": 38,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "HotkeyItem": [
+    {
+      "file": "lib/client/hooks/hotkeys/useDynamicHotkeys.ts",
+      "line": 4,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "UseDynamicHotkeysOptions": [
+    {
+      "file": "lib/client/hooks/hotkeys/useDynamicHotkeys.ts",
+      "line": 9,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useDynamicHotkeys": [
+    {
+      "file": "lib/client/hooks/hotkeys/useDynamicHotkeys.ts",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseFormStepKeyboardOptions": [
+    {
+      "file": "lib/client/hooks/hotkeys/useFormStepKeyboard.ts",
+      "line": 6,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useFormStepKeyboard": [
+    {
+      "file": "lib/client/hooks/hotkeys/useFormStepKeyboard.ts",
+      "line": 12,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseGridNavigationOptions": [
+    {
+      "file": "lib/client/hooks/hotkeys/useGridNavigation.ts",
+      "line": 4,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useGridNavigation": [
+    {
+      "file": "lib/client/hooks/hotkeys/useGridNavigation.ts",
+      "line": 11,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseRadioNavigationOptions": [
+    {
+      "file": "lib/client/hooks/hotkeys/useRadioNavigation.ts",
+      "line": 3,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useRadioNavigation": [
+    {
+      "file": "lib/client/hooks/hotkeys/useRadioNavigation.ts",
+      "line": 11,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "Breakpoint": [
+    {
+      "file": "lib/client/hooks/hotkeys/useResponsiveColumns.ts",
+      "line": 3,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useResponsiveColumns": [
+    {
+      "file": "lib/client/hooks/hotkeys/useResponsiveColumns.ts",
+      "line": 8,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseCategoriesViewOptions": [
+    {
+      "file": "lib/client/hooks/inventory/useCategoriesView.ts",
+      "line": 7,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useCategoriesView": [
+    {
+      "file": "lib/client/hooks/inventory/useCategoriesView.ts",
+      "line": 12,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useCategoryDrawer": [
+    {
+      "file": "lib/client/hooks/inventory/useCategoryDrawer.ts",
+      "line": 10,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useIngredientBulkImport": [
+    {
+      "file": "lib/client/hooks/inventory/useIngredientBulkImport.ts",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useIngredientDrawer": [
+    {
+      "file": "lib/client/hooks/inventory/useIngredientDrawer.ts",
+      "line": 10,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseIngredientsViewOptions": [
+    {
+      "file": "lib/client/hooks/inventory/useIngredientsView.ts",
+      "line": 10,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useIngredientsView": [
+    {
+      "file": "lib/client/hooks/inventory/useIngredientsView.ts",
+      "line": 15,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useProductDrawer": [
+    {
+      "file": "lib/client/hooks/inventory/useProductDrawer.ts",
+      "line": 10,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseProductsViewOptions": [
+    {
+      "file": "lib/client/hooks/inventory/useProductsView.ts",
+      "line": 6,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useProductsView": [
+    {
+      "file": "lib/client/hooks/inventory/useProductsView.ts",
+      "line": 11,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useRecipeBulkImport": [
+    {
+      "file": "lib/client/hooks/inventory/useRecipeBulkImport.ts",
+      "line": 12,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useStockAdjustDrawer": [
+    {
+      "file": "lib/client/hooks/inventory/useStockAdjustDrawer.ts",
+      "line": 7,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useStockIntakeDrawer": [
+    {
+      "file": "lib/client/hooks/inventory/useStockIntakeDrawer.ts",
+      "line": 7,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "getTodayDate": [
+    {
+      "file": "lib/client/hooks/inventory/useStockLogsTab.ts",
+      "line": 12,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "useStockLogsTab": [
+    {
+      "file": "lib/client/hooks/inventory/useStockLogsTab.ts",
+      "line": 16,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useVariantDrawer": [
+    {
+      "file": "lib/client/hooks/inventory/useVariantDrawer.ts",
+      "line": 10,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseVariantsViewOptions": [
+    {
+      "file": "lib/client/hooks/inventory/useVariantsView.ts",
+      "line": 7,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useVariantsView": [
+    {
+      "file": "lib/client/hooks/inventory/useVariantsView.ts",
+      "line": 12,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useWasteRecordDrawer": [
+    {
+      "file": "lib/client/hooks/inventory/useWasteRecordDrawer.ts",
+      "line": 7,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "BeforeInstallPromptEvent": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 5,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "NavigatorWithStandalone": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 10,
+      "kind": "type",
+      "exported": false
+    }
+  ],
+  "DISMISS_KEY": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 12,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "INSTALLED_KEY": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 13,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "DISMISS_TTL_MS": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 14,
+      "kind": "const",
+      "exported": false
+    }
+  ],
+  "readDismissedRecently": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 16,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "readInstalledFlag": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 36,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "InstallOutcome": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 44,
+      "kind": "type",
+      "exported": true
+    }
+  ],
+  "UsePWAInstallResult": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 46,
+      "kind": "interface",
+      "exported": true
+    }
+  ],
+  "usePWAInstall": [
+    {
+      "file": "lib/client/hooks/pwa/usePWAInstall.ts",
+      "line": 67,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "notifyUpdateAvailable": [
+    {
+      "file": "lib/client/hooks/pwa/useServiceWorkerRegistration.ts",
+      "line": 7,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "useServiceWorkerRegistration": [
+    {
+      "file": "lib/client/hooks/pwa/useServiceWorkerRegistration.ts",
+      "line": 23,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "CartItem": [
+    {
+      "file": "lib/client/hooks/orders/useOrderCreation.ts",
+      "line": 13,
+      "kind": "interface",
+      "exported": true
+    }
+  ],
+  "OrderCreationState": [
+    {
+      "file": "lib/client/hooks/orders/useOrderCreation.ts",
+      "line": 20,
+      "kind": "interface",
+      "exported": true
+    }
+  ],
+  "buildResponsibleStaffState": [
+    {
+      "file": "lib/client/hooks/orders/useOrderCreation.ts",
+      "line": 45,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "buildInitialState": [
+    {
+      "file": "lib/client/hooks/orders/useOrderCreation.ts",
+      "line": 54,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "useOrderCreation": [
+    {
+      "file": "lib/client/hooks/orders/useOrderCreation.ts",
+      "line": 73,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useOrderDetailsDrawer": [
+    {
+      "file": "lib/client/hooks/orders/useOrderDetailsDrawer.ts",
+      "line": 36,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseOrdersPageOptions": [
+    {
+      "file": "lib/client/hooks/orders/useOrdersPage.ts",
+      "line": 5,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useOrdersPage": [
+    {
+      "file": "lib/client/hooks/orders/useOrdersPage.ts",
+      "line": 10,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useProductSalesFilters": [
+    {
+      "file": "lib/client/hooks/reports/useProductSalesFilters.ts",
+      "line": 7,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "ReportDatePreset": [
+    {
+      "file": "lib/client/hooks/reports/useReportsPage.ts",
+      "line": 13,
+      "kind": "type",
+      "exported": true
+    }
+  ],
+  "useReportsPage": [
+    {
+      "file": "lib/client/hooks/reports/useReportsPage.ts",
+      "line": 40,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "useTableDrawer": [
+    {
+      "file": "lib/client/hooks/tables/useTableDrawer.ts",
+      "line": 10,
+      "kind": "function",
+      "exported": true
+    }
+  ],
+  "UseTablesPageOptions": [
+    {
+      "file": "lib/client/hooks/tables/useTablesPage.ts",
+      "line": 5,
+      "kind": "interface",
+      "exported": false
+    }
+  ],
+  "useTablesPage": [
+    {
+      "file": "lib/client/hooks/tables/useTablesPage.ts",
+      "line": 9,
+      "kind": "function",
+      "exported": true
+    }
+  ],
   "formatToastMessage": [
     {
       "file": "lib/client/hooks/socket/useOrdersSocket.ts",
@@ -14093,28 +14117,126 @@
       "exported": true
     }
   ],
-  "useTableDrawer": [
+  "resolveReportDates": [
     {
-      "file": "lib/client/hooks/tables/useTableDrawer.ts",
-      "line": 10,
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 26,
       "kind": "function",
-      "exported": true
-    }
-  ],
-  "UseTablesPageOptions": [
-    {
-      "file": "lib/client/hooks/tables/useTablesPage.ts",
-      "line": 5,
-      "kind": "interface",
       "exported": false
     }
   ],
-  "useTablesPage": [
+  "getPreviousPeriodDates": [
     {
-      "file": "lib/client/hooks/tables/useTablesPage.ts",
-      "line": 9,
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 36,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "formatDateStr": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 60,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/analytics/analytics.utils.ts",
+      "line": 93,
       "kind": "function",
       "exported": true
+    }
+  ],
+  "buildPeriodLabel": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 67,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "buildOrderScope": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 74,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/analytics/sales.analytics.service.ts",
+      "line": 77,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "buildPaidOrderScope": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 91,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "buildExpenseScope": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 104,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "getProductSales": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 123,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "getEmployeeAttribution": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 201,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "getExpenseDetail": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 234,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "getSessionSummary": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 281,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "getCancelledOrders": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 363,
+      "kind": "function",
+      "exported": false
+    }
+  ],
+  "getPaymentBreakdown": [
+    {
+      "file": "lib/server/services/reports/report.service.ts",
+      "line": 408,
+      "kind": "function",
+      "exported": false
+    },
+    {
+      "file": "lib/server/services/analytics/sales.analytics.service.ts",
+      "line": 137,
+      "kind": "function",
+      "exported": false
     }
   ],
   "resolveDateRange": [
@@ -14131,20 +14253,6 @@
       "line": 72,
       "kind": "function",
       "exported": true
-    }
-  ],
-  "formatDateStr": [
-    {
-      "file": "lib/server/services/analytics/analytics.utils.ts",
-      "line": 93,
-      "kind": "function",
-      "exported": true
-    },
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 60,
-      "kind": "function",
-      "exported": false
     }
   ],
   "getDateTruncSql": [
@@ -14235,20 +14343,6 @@
       "exported": false
     }
   ],
-  "buildOrderScope": [
-    {
-      "file": "lib/server/services/analytics/sales.analytics.service.ts",
-      "line": 77,
-      "kind": "function",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 74,
-      "kind": "function",
-      "exported": false
-    }
-  ],
   "OrderAggregateResult": [
     {
       "file": "lib/server/services/analytics/sales.analytics.service.ts",
@@ -14269,20 +14363,6 @@
     {
       "file": "lib/server/services/analytics/sales.analytics.service.ts",
       "line": 120,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "getPaymentBreakdown": [
-    {
-      "file": "lib/server/services/analytics/sales.analytics.service.ts",
-      "line": 137,
-      "kind": "function",
-      "exported": false
-    },
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 408,
       "kind": "function",
       "exported": false
     }
@@ -14785,86 +14865,6 @@
       "line": 8,
       "kind": "function",
       "exported": true
-    }
-  ],
-  "resolveReportDates": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 26,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "getPreviousPeriodDates": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 36,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "buildPeriodLabel": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 67,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "buildPaidOrderScope": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 91,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "buildExpenseScope": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 104,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "getProductSales": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 123,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "getEmployeeAttribution": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 201,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "getExpenseDetail": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 234,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "getSessionSummary": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 281,
-      "kind": "function",
-      "exported": false
-    }
-  ],
-  "getCancelledOrders": [
-    {
-      "file": "lib/server/services/reports/report.service.ts",
-      "line": 363,
-      "kind": "function",
-      "exported": false
     }
   ],
   "CreateOrderDrawerProps": [
