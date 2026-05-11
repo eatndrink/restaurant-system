@@ -441,7 +441,7 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
                   status={order.status}
                   paymentStatus={order.paymentStatus}
                   onlyWhenUnpaid
-                  hideWhenFinalized
+                  blockedStatuses={["CANCELLED"]}
                 >
                   <Tooltip content="Pay Bills">
                     <Button
