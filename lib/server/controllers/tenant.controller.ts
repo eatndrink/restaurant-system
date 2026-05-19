@@ -84,9 +84,9 @@ export const tenantController = {
     }
   },
 
-  async updateTenantSettings(tenantId: string, validatedData: UpdateTenantSettingsRequest) {
+  async updateTenantSettings(tenantId: string, validatedData: UpdateTenantSettingsRequest, uploadedById?: string) {
     try {
-      const settings = await tenantService.updateTenantSettings(tenantId, validatedData)
+      const settings = await tenantService.updateTenantSettings(tenantId, validatedData, uploadedById)
       return NextResponse.json(createApiResponse(settings, 'Outlet settings updated successfully'))
     } catch (error: any) {
       console.error('Error updating tenant settings:', error)

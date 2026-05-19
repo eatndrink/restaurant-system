@@ -6,6 +6,7 @@ import {
 } from '@/lib/server/validations/tenant.schema'
 import { AppError } from '@/lib/server/errors/app-error'
 import { prisma } from '@/lib/server/prisma'
+import { mediaService } from '@/lib/server/services/media.service'
 import { normalizeAuthCode } from '@/lib/shared/utils/auth-identifier.utils'
 import { isOrderLockStatusValid } from '@/lib/shared/utils/workflow.utils'
 
@@ -129,10 +130,10 @@ export const tenantService = {
     })
   },
 
-  async updateTenantSettings(tenantId: string, data: UpdateTenantSettingsRequest) {
+  async updateTenantSettings(tenantId: string, data: UpdateTenantSettingsRequest, uploadedById?: string) {
     const currentSettings = await prisma.tenantSettings.findUnique({
       where: { tenantId },
-      select: { workflowTemplate: true }
+      select: { id: true, workflowTemplate: true }
     })
 
     const workflowTemplate = data.workflowTemplate ?? currentSettings?.workflowTemplate ?? 'STANDARD'
@@ -145,11 +146,41 @@ export const tenantService = {
       )
     }
 
-    return await prisma.tenantSettings.upsert({
-      where: { tenantId },
-      create: { tenantId, ...data, workflowTemplate },
-      update: { ...data, workflowTemplate },
-      include: { tenant: true }
+    const { receiptLogoUploadId, removeReceiptLogo, ...settingsData } = data
+    const deleteMediaIds: string[] = []
+
+    const result = await prisma.$transaction(async (tx) => {
+      const settings = await tx.tenantSettings.upsert({
+        where: { tenantId },
+        create: { tenantId, ...settingsData, workflowTemplate },
+        update: { ...settingsData, workflowTemplate },
+        include: { tenant: true }
+      })
+
+      if (receiptLogoUploadId || removeReceiptLogo) {
+        const mediaResult = await mediaService.applyEntityImageChange({
+          tx,
+          entityType: 'TENANT_LOGO',
+          entityId: settings.id,
+          targetTenantId: tenantId,
+          uploadId: receiptLogoUploadId,
+          remove: removeReceiptLogo,
+          expectedUploadedById: uploadedById,
+        })
+
+        deleteMediaIds.push(...mediaResult.deleteMediaIds)
+      }
+
+      return tx.tenantSettings.findUniqueOrThrow({
+        where: { id: settings.id },
+        include: { tenant: true }
+      })
     })
+
+    if (deleteMediaIds.length > 0) {
+      mediaService.deleteManagedMediaByIds(deleteMediaIds).catch(() => {})
+    }
+
+    return result
   }
 }

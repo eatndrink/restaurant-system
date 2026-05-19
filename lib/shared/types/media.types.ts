@@ -1,4 +1,4 @@
-export type MediaEntityType = 'PRODUCT' | 'USER'
+export type MediaEntityType = 'PRODUCT' | 'USER' | 'TENANT_LOGO'
 
 export type MediaAssetStatus =
   | 'PENDING'

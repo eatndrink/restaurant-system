@@ -21,6 +21,8 @@ import { Select, SelectItem } from '@heroui/select'
 import { FloppyDiskIcon, ArrowRightIcon } from '@phosphor-icons/react'
 
 import { useUpdateTenantSettings } from '@/lib/client/queries/tenant.query'
+import { useMediaUploadField } from '@/lib/client/hooks/useMediaUploadField'
+import { ManagedImageUploadField } from '@/components/media/ManagedImageUploadField'
 import { tenantSettingsFormSchema, type TenantSettingsFormData } from '@/lib/client/validations/tenant-form.schema'
 import {
     WORKFLOW_TEMPLATE_OPTIONS,
@@ -42,6 +44,12 @@ export default function OutletSettingsModal({
     tenant,
 }: OutletSettingsModalProps) {
     const updateSettingsMutation = useUpdateTenantSettings()
+
+    const logoField = useMediaUploadField({
+        entityType: 'TENANT_LOGO',
+        initialUrl: tenant?.settings?.receiptLogoUrl ?? null,
+        targetTenantId: tenant?.id,
+    })
 
     const {
         control,
@@ -79,6 +87,7 @@ export default function OutletSettingsModal({
 
     const handleClose = () => {
         reset()
+        void logoField.discardChanges(tenant?.settings?.receiptLogoUrl ?? null)
         onClose()
     }
 
@@ -86,8 +95,13 @@ export default function OutletSettingsModal({
         try {
             await updateSettingsMutation.mutateAsync({
                 tenantId: tenant.id,
-                data
+                data: {
+                    ...data,
+                    receiptLogoUploadId: logoField.pendingUploadId || undefined,
+                    removeReceiptLogo: logoField.removeExisting || undefined,
+                }
             })
+            logoField.markCommitted()
             handleClose()
             onSuccess()
         } catch {
@@ -95,7 +109,8 @@ export default function OutletSettingsModal({
         }
     }
 
-    const isLoading = isSubmitting || updateSettingsMutation.isPending
+    const isLoading = isSubmitting || updateSettingsMutation.isPending || logoField.isBusy
+    const hasLogoChanges = Boolean(logoField.pendingUploadId) || logoField.removeExisting
     const selectedWorkflow = watch('workflowTemplate') || 'STANDARD'
     const selectedLockStatus = watch('orderLockStatus')
     const workflowStatuses =
@@ -332,6 +347,26 @@ export default function OutletSettingsModal({
                             <Tab key="receipts" title="Receipts">
                                 <div className="space-y-6 py-4">
                                     <div>
+                                        <h4 className="text-sm font-medium mb-4">Receipt Logo</h4>
+                                        <ManagedImageUploadField
+                                            label="Receipt Logo"
+                                            description="Logo displayed at the top of printed receipts (recommended: 144×144 to 192×192 PNG)"
+                                            alt={`${tenant.name} receipt logo`}
+                                            layout="compact"
+                                            disabled={isLoading}
+                                            displayUrl={logoField.displayUrl}
+                                            preparedUpload={logoField.preparedUpload}
+                                            isPreparing={logoField.isPreparing}
+                                            isCompleting={logoField.isCompleting}
+                                            onPrepareUpload={logoField.prepareUpload}
+                                            onUploadSuccess={logoField.handleUploadSuccess}
+                                            onWidgetClose={logoField.handleWidgetClose}
+                                            onRemoveImage={logoField.removeImage}
+                                            removeExisting={logoField.removeExisting}
+                                        />
+                                    </div>
+
+                                    <div>
                                         <h4 className="text-sm font-medium mb-4">Receipt Templates</h4>
                                         <div className="space-y-4">
                                             <Controller
@@ -392,7 +427,7 @@ export default function OutletSettingsModal({
                             type="submit"
                             startContent={<FloppyDiskIcon size={16} />}
                             isLoading={isLoading}
-                            isDisabled={!isDirty || isLoading}
+                            isDisabled={(!isDirty && !hasLogoChanges) || isLoading}
                         >
                             Save Settings
                         </Button>

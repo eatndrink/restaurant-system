@@ -26,6 +26,7 @@ export interface TenantSettings {
   orderLockStatus: "CONFIRMED" | "PREPARING" | "READY" | "SERVED" | "COMPLETED"
   receiptHeader: string | null
   receiptFooter: string | null
+  receiptLogoUrl: string | null
 }
 
 export interface CreateTenantRequest {

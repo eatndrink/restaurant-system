@@ -35,9 +35,11 @@ async function deletePendingUpload(uploadId: string | null | undefined) {
 export function useMediaUploadField({
   entityType,
   initialUrl,
+  targetTenantId,
 }: {
   entityType: MediaEntityType
   initialUrl?: string | null
+  targetTenantId?: string | null
 }) {
   const [baseUrl, setBaseUrl] = useState(initialUrl ?? null)
   const [stagedUrl, setStagedUrl] = useState<string | null>(null)
@@ -137,12 +139,12 @@ export function useMediaUploadField({
       setStagedUrl(null)
       setRemoveExisting(false)
 
-      const prepared = await mediaService.prepare({ entityType })
+      const prepared = await mediaService.prepare({ entityType, targetTenantId })
       setPreparedUpload(prepared)
     } finally {
       setIsPreparing(false)
     }
-  }, [entityType])
+  }, [entityType, targetTenantId])
 
   const handleUploadSuccess = useCallback(async (result: any) => {
     const currentUploadId = preparedUploadIdRef.current

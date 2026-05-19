@@ -7,7 +7,7 @@ import { withPermission } from '@/lib/server/middleware/auth.middleware'
 
 export const PATCH = withPermission('outlets.manage', async (
   request: NextRequest,
-  _context: unknown,
+  context,
   { params }: { params: Promise<{ id: string }> }
 ) => {
   try {
@@ -32,7 +32,7 @@ export const PATCH = withPermission('outlets.manage', async (
       )
     }
 
-    return tenantController.updateTenantSettings(resolvedParams.id, bodyValidation.data!)
+    return tenantController.updateTenantSettings(resolvedParams.id, bodyValidation.data!, context.userId)
 
   } catch (error: any) {
     console.error('❌ Tenant settings PATCH route error:', error)

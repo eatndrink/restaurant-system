@@ -4,7 +4,7 @@ export const mediaIdParamSchema = z.object({
   id: z.string().uuid('Invalid media upload ID'),
 })
 
-export const mediaEntityTypeSchema = z.enum(['PRODUCT', 'USER'])
+export const mediaEntityTypeSchema = z.enum(['PRODUCT', 'USER', 'TENANT_LOGO'])
 
 export const prepareMediaUploadSchema = z.object({
   entityType: mediaEntityTypeSchema,

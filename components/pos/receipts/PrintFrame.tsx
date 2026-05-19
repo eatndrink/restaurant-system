@@ -54,11 +54,40 @@ export function usePrintFrame() {
     const root = createRoot(mountDiv)
     root.render(element)
 
-    // Wait for CSS to load and React to render, then print
+    // Wait for CSS and images to load, then print
     const handleCssLoad = () => {
       // Give React a tick to finish rendering
       setTimeout(() => {
-        iframe.contentWindow?.print()
+        const images = Array.from(iframeDoc.querySelectorAll('img'))
+        if (images.length === 0) {
+          iframe.contentWindow?.print()
+          return
+        }
+
+        let loaded = 0
+        const total = images.length
+        const onImageReady = () => {
+          loaded++
+          if (loaded >= total) {
+            iframe.contentWindow?.print()
+          }
+        }
+
+        for (const img of images) {
+          if (img.complete) {
+            onImageReady()
+          } else {
+            img.onload = onImageReady
+            img.onerror = onImageReady
+          }
+        }
+
+        // Fallback: print after 3s even if images haven't loaded
+        setTimeout(() => {
+          if (loaded < total) {
+            iframe.contentWindow?.print()
+          }
+        }, 3000)
       }, 100)
     }
 

@@ -179,6 +179,20 @@ export function BillReceipt({ data }: BillReceiptProps) {
   return (
     <div style={styles.container}>
       {/* Header */}
+      {data.receiptLogoUrl && (
+        <div style={{ textAlign: 'center', marginBottom: '4px' }}>
+          <img
+            src={data.receiptLogoUrl}
+            alt="Logo"
+            style={{
+              maxWidth: '100px',
+              maxHeight: '80px',
+              objectFit: 'contain',
+              display: 'inline-block',
+            }}
+          />
+        </div>
+      )}
       <div style={styles.tenantName}>{data.tenantName}</div>
       {receiptHeader && (
         <div style={styles.headerText}>{receiptHeader}</div>

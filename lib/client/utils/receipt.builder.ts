@@ -16,6 +16,7 @@ export function buildBillReceiptData(
 ): BillReceiptData {
   return {
     tenantName,
+    receiptLogoUrl: tenantSettings.receiptLogoUrl ?? null,
     receiptHeader: tenantSettings.receiptHeader,
     currency: tenantSettings.currency,
 

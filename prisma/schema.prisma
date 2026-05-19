@@ -59,8 +59,9 @@ model TenantSettings {
   requirePinDaily Boolean @default(true)
 
   // Receipt Settings
-  receiptHeader String?
-  receiptFooter String?
+  receiptHeader  String?
+  receiptFooter  String?
+  receiptLogoUrl String?
 
   // Order Workflow Configuration
   workflowTemplate WorkflowTemplate @default(STANDARD)
@@ -754,6 +755,7 @@ enum TokenType {
 enum MediaEntityType {
   PRODUCT
   USER
+  TENANT_LOGO
 }
 
 enum MediaAssetStatus {

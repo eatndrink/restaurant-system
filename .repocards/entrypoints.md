@@ -273,20 +273,6 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 
 - `lib/client/utils/order-diff.ts`
 
-## `lib/server/utils/order-number.ts`
-
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 24
-
-**Exports:**
-
-- `function` **formatDisplayOrderNumber** — [`lib/server/utils/order-number.ts:3`](../lib/server/utils/order-number.ts#L3)
-- `function` **formatInternalOrderNumber** — [`lib/server/utils/order-number.ts:8`](../lib/server/utils/order-number.ts#L8)
-- `function` **getVisibleOrderNumber** — [`lib/server/utils/order-number.ts:12`](../lib/server/utils/order-number.ts#L12)
-
-**Imports 1 local file:**
-
-- `lib/server/utils/timezone.ts`
-
 ## `lib/server/services/auth.service.ts`
 
 **Reason:** no-incoming-imports · **Language:** ts · **LOC:** 453
@@ -368,6 +354,28 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 
 **Imports 1 local file:**
 
+- `lib/shared/constants/workflow-data.constants.ts`
+
+## `lib/shared/utils/workflow.utils.ts`
+
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 104
+
+**Exports:**
+
+- `function` **getValidTransitions** — [`lib/shared/utils/workflow.utils.ts:11`](../lib/shared/utils/workflow.utils.ts#L11)
+- `function` **getWorkflowStatuses** — [`lib/shared/utils/workflow.utils.ts:18`](../lib/shared/utils/workflow.utils.ts#L18)
+- `function` **getDefaultOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:22`](../lib/shared/utils/workflow.utils.ts#L22)
+- `function` **isOrderLockStatusValid** — [`lib/shared/utils/workflow.utils.ts:26`](../lib/shared/utils/workflow.utils.ts#L26)
+- `function` **resolveOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:33`](../lib/shared/utils/workflow.utils.ts#L33)
+- `function` **buildWorkflowRuntimeConfig** — [`lib/shared/utils/workflow.utils.ts:44`](../lib/shared/utils/workflow.utils.ts#L44)
+- `function` **calculateWorkflowProgress** — [`lib/shared/utils/workflow.utils.ts:74`](../lib/shared/utils/workflow.utils.ts#L74)
+- `function` **isOrderLockedForChanges** — [`lib/shared/utils/workflow.utils.ts:86`](../lib/shared/utils/workflow.utils.ts#L86)
+
+**Imports 4 local files:**
+
+- `lib/shared/types/order.types.ts`
+- `lib/shared/types/tenant.types.ts`
+- `lib/shared/types/workflow.types.ts`
 - `lib/shared/constants/workflow-data.constants.ts`
 
 ## `lib/shared/types/analytics.types.ts`
@@ -489,27 +497,19 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 - `lib/shared/types/expense.types.ts`
 - `lib/shared/types/inventory-log.types.ts`
 
-## `lib/shared/utils/workflow.utils.ts`
+## `lib/server/utils/order-number.ts`
 
-**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 104
+**Reason:** no-incoming-imports · **Language:** ts · **LOC:** 24
 
 **Exports:**
 
-- `function` **getValidTransitions** — [`lib/shared/utils/workflow.utils.ts:11`](../lib/shared/utils/workflow.utils.ts#L11)
-- `function` **getWorkflowStatuses** — [`lib/shared/utils/workflow.utils.ts:18`](../lib/shared/utils/workflow.utils.ts#L18)
-- `function` **getDefaultOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:22`](../lib/shared/utils/workflow.utils.ts#L22)
-- `function` **isOrderLockStatusValid** — [`lib/shared/utils/workflow.utils.ts:26`](../lib/shared/utils/workflow.utils.ts#L26)
-- `function` **resolveOrderLockStatus** — [`lib/shared/utils/workflow.utils.ts:33`](../lib/shared/utils/workflow.utils.ts#L33)
-- `function` **buildWorkflowRuntimeConfig** — [`lib/shared/utils/workflow.utils.ts:44`](../lib/shared/utils/workflow.utils.ts#L44)
-- `function` **calculateWorkflowProgress** — [`lib/shared/utils/workflow.utils.ts:74`](../lib/shared/utils/workflow.utils.ts#L74)
-- `function` **isOrderLockedForChanges** — [`lib/shared/utils/workflow.utils.ts:86`](../lib/shared/utils/workflow.utils.ts#L86)
+- `function` **formatDisplayOrderNumber** — [`lib/server/utils/order-number.ts:3`](../lib/server/utils/order-number.ts#L3)
+- `function` **formatInternalOrderNumber** — [`lib/server/utils/order-number.ts:8`](../lib/server/utils/order-number.ts#L8)
+- `function` **getVisibleOrderNumber** — [`lib/server/utils/order-number.ts:12`](../lib/server/utils/order-number.ts#L12)
 
-**Imports 4 local files:**
+**Imports 1 local file:**
 
-- `lib/shared/types/order.types.ts`
-- `lib/shared/types/tenant.types.ts`
-- `lib/shared/types/workflow.types.ts`
-- `lib/shared/constants/workflow-data.constants.ts`
+- `lib/server/utils/timezone.ts`
 
 ## `app/(admin)/admin/roles/page.tsx`
 
@@ -557,6 +557,114 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 - `app/(admin)/admin/users/components/edit-user-modal.tsx`
 - `app/(admin)/admin/users/components/user-table-skeleton.tsx`
 - `app/(admin)/admin/users/components/user-confirmation-modals.tsx`
+
+## `components/admin/analytics/financial/FinancialAnalytics.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 60
+
+**Exports:**
+
+- `function` **FinancialAnalytics** — [`components/admin/analytics/financial/FinancialAnalytics.tsx:19`](../components/admin/analytics/financial/FinancialAnalytics.tsx#L19)
+
+**Imports 4 local files:**
+
+- `components/admin/analytics/financial/FinancialKPIs.tsx`
+- `components/admin/analytics/financial/IncomeExpensesChart.tsx`
+- `components/admin/analytics/financial/ExpenseBreakdownChart.tsx`
+- `components/admin/analytics/financial/CashFlowChart.tsx`
+
+## `components/admin/analytics/shared/ChartTooltip.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 36
+
+**Exports:**
+
+- `function` **ChartTooltip** — [`components/admin/analytics/shared/ChartTooltip.tsx:12`](../components/admin/analytics/shared/ChartTooltip.tsx#L12)
+
+**Imports 1 local file:**
+
+- `components/admin/analytics/shared/analytics.formatters.ts`
+
+## `components/admin/analytics/sales/SalesAnalytics.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 62
+
+**Exports:**
+
+- `function` **SalesAnalytics** — [`components/admin/analytics/sales/SalesAnalytics.tsx:19`](../components/admin/analytics/sales/SalesAnalytics.tsx#L19)
+
+**Imports 5 local files:**
+
+- `components/admin/analytics/sales/SalesKPIs.tsx`
+- `components/admin/analytics/sales/RevenueTrendChart.tsx`
+- `components/admin/analytics/sales/OrdersByTypeChart.tsx`
+- `components/admin/analytics/sales/PaymentBreakdownChart.tsx`
+- `components/admin/analytics/sales/PeakHoursChart.tsx`
+
+## `components/admin/analytics/product/ProductAnalytics.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 69
+
+**Exports:**
+
+- `function` **ProductAnalytics** — [`components/admin/analytics/product/ProductAnalytics.tsx:22`](../components/admin/analytics/product/ProductAnalytics.tsx#L22)
+
+**Imports 4 local files:**
+
+- `components/admin/analytics/product/ProductKPIs.tsx`
+- `components/admin/analytics/product/TopSellersChart.tsx`
+- `components/admin/analytics/product/CategoryBreakdownChart.tsx`
+- `components/admin/analytics/product/BottomSellersChart.tsx`
+
+## `components/pos/expenses/components/ExpenseCategoryDrawer.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 197
+
+**Exports:**
+
+- `function` **ExpenseCategoryDrawer** — [`components/pos/expenses/components/ExpenseCategoryDrawer.tsx:31`](../components/pos/expenses/components/ExpenseCategoryDrawer.tsx#L31)
+
+**Imports 1 local file:**
+
+- `components/pos/expenses/components/ExpenseCategoryForm.tsx`
+
+## `components/pos/expenses/components/ExpenseDrawer.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 197
+
+**Exports:**
+
+- `function` **ExpenseDrawer** — [`components/pos/expenses/components/ExpenseDrawer.tsx:33`](../components/pos/expenses/components/ExpenseDrawer.tsx#L33)
+
+**Imports 1 local file:**
+
+- `components/pos/expenses/components/ExpenseForm.tsx`
+
+## `components/pos/tables/components/TableDrawer.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 256
+
+**Exports:**
+
+- `function` **TableDrawer** — [`components/pos/tables/components/TableDrawer.tsx:36`](../components/pos/tables/components/TableDrawer.tsx#L36)
+
+**Imports 1 local file:**
+
+- `components/pos/tables/components/TableForm.tsx`
+
+## `components/pos/orders/components/OrderCard.tsx`
+
+**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 473
+
+**Exports:**
+
+- `function` **OrderCard** — [`components/pos/orders/components/OrderCard.tsx:44`](../components/pos/orders/components/OrderCard.tsx#L44)
+
+**Imports 3 local files:**
+
+- `components/pos/orders/components/OrderDetailsDrawer.tsx`
+- `components/pos/orders/components/PaymentModal.tsx`
+- `components/pos/orders/components/OrderStatusGate.tsx`
 
 ## `components/pos/inventory/components/CategoryDrawer.tsx`
 
@@ -653,114 +761,6 @@ Files where execution begins — servers, CLIs, library public API, scripts.
 **Imports 1 local file:**
 
 - `components/pos/inventory/components/WasteRecordForm.tsx`
-
-## `components/admin/analytics/financial/FinancialAnalytics.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 60
-
-**Exports:**
-
-- `function` **FinancialAnalytics** — [`components/admin/analytics/financial/FinancialAnalytics.tsx:19`](../components/admin/analytics/financial/FinancialAnalytics.tsx#L19)
-
-**Imports 4 local files:**
-
-- `components/admin/analytics/financial/FinancialKPIs.tsx`
-- `components/admin/analytics/financial/IncomeExpensesChart.tsx`
-- `components/admin/analytics/financial/ExpenseBreakdownChart.tsx`
-- `components/admin/analytics/financial/CashFlowChart.tsx`
-
-## `components/admin/analytics/product/ProductAnalytics.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 69
-
-**Exports:**
-
-- `function` **ProductAnalytics** — [`components/admin/analytics/product/ProductAnalytics.tsx:22`](../components/admin/analytics/product/ProductAnalytics.tsx#L22)
-
-**Imports 4 local files:**
-
-- `components/admin/analytics/product/ProductKPIs.tsx`
-- `components/admin/analytics/product/TopSellersChart.tsx`
-- `components/admin/analytics/product/CategoryBreakdownChart.tsx`
-- `components/admin/analytics/product/BottomSellersChart.tsx`
-
-## `components/pos/expenses/components/ExpenseCategoryDrawer.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 197
-
-**Exports:**
-
-- `function` **ExpenseCategoryDrawer** — [`components/pos/expenses/components/ExpenseCategoryDrawer.tsx:31`](../components/pos/expenses/components/ExpenseCategoryDrawer.tsx#L31)
-
-**Imports 1 local file:**
-
-- `components/pos/expenses/components/ExpenseCategoryForm.tsx`
-
-## `components/pos/expenses/components/ExpenseDrawer.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 197
-
-**Exports:**
-
-- `function` **ExpenseDrawer** — [`components/pos/expenses/components/ExpenseDrawer.tsx:33`](../components/pos/expenses/components/ExpenseDrawer.tsx#L33)
-
-**Imports 1 local file:**
-
-- `components/pos/expenses/components/ExpenseForm.tsx`
-
-## `components/admin/analytics/shared/ChartTooltip.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 36
-
-**Exports:**
-
-- `function` **ChartTooltip** — [`components/admin/analytics/shared/ChartTooltip.tsx:12`](../components/admin/analytics/shared/ChartTooltip.tsx#L12)
-
-**Imports 1 local file:**
-
-- `components/admin/analytics/shared/analytics.formatters.ts`
-
-## `components/admin/analytics/sales/SalesAnalytics.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 62
-
-**Exports:**
-
-- `function` **SalesAnalytics** — [`components/admin/analytics/sales/SalesAnalytics.tsx:19`](../components/admin/analytics/sales/SalesAnalytics.tsx#L19)
-
-**Imports 5 local files:**
-
-- `components/admin/analytics/sales/SalesKPIs.tsx`
-- `components/admin/analytics/sales/RevenueTrendChart.tsx`
-- `components/admin/analytics/sales/OrdersByTypeChart.tsx`
-- `components/admin/analytics/sales/PaymentBreakdownChart.tsx`
-- `components/admin/analytics/sales/PeakHoursChart.tsx`
-
-## `components/pos/orders/components/OrderCard.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 473
-
-**Exports:**
-
-- `function` **OrderCard** — [`components/pos/orders/components/OrderCard.tsx:44`](../components/pos/orders/components/OrderCard.tsx#L44)
-
-**Imports 3 local files:**
-
-- `components/pos/orders/components/OrderDetailsDrawer.tsx`
-- `components/pos/orders/components/PaymentModal.tsx`
-- `components/pos/orders/components/OrderStatusGate.tsx`
-
-## `components/pos/tables/components/TableDrawer.tsx`
-
-**Reason:** no-incoming-imports · **Language:** tsx · **LOC:** 256
-
-**Exports:**
-
-- `function` **TableDrawer** — [`components/pos/tables/components/TableDrawer.tsx:36`](../components/pos/tables/components/TableDrawer.tsx#L36)
-
-**Imports 1 local file:**
-
-- `components/pos/tables/components/TableForm.tsx`
 
 ## `lib/client/hooks/orders/useOrderDetailsDrawer.ts`
 

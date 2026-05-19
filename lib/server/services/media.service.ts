@@ -49,7 +49,9 @@ function toMediaAsset(media: any): SharedMediaAsset {
 }
 
 function getEntityFolder(entityType: MediaEntityType) {
-  return entityType === "PRODUCT" ? "products" : "users";
+  if (entityType === "PRODUCT") return "products";
+  if (entityType === "TENANT_LOGO") return "tenant-logos";
+  return "users";
 }
 
 function getTenantFolder(tenantId: string | null) {
@@ -133,10 +135,13 @@ function assertMediaPermission(
   context: AuthContext,
   entityType: MediaEntityType,
 ) {
-  const permissions =
-    entityType === "PRODUCT"
-      ? ["products.create", "products.update"]
-      : ["users.create", "users.update"];
+  const permissionMap: Record<MediaEntityType, string[]> = {
+    PRODUCT: ["products.create", "products.update"],
+    USER: ["users.create", "users.update"],
+    TENANT_LOGO: ["outlets.manage"],
+  };
+
+  const permissions = permissionMap[entityType];
 
   if (!hasAnyPermission(context, permissions)) {
     throw new AppError(
@@ -150,17 +155,19 @@ function assertMediaPermission(
 function resolvePrepareTenantId(
   context: AuthContext,
   entityType: MediaEntityType,
+  targetTenantId?: string | null,
 ): string | null {
-  if (entityType === "PRODUCT") {
-    if (!context.tenantId) {
+  if (entityType === "PRODUCT" || entityType === "TENANT_LOGO") {
+    const tenantId = context.tenantId ?? targetTenantId;
+    if (!tenantId) {
       throw new AppError(
         "TENANT_CONTEXT_REQUIRED",
-        "Tenant context required for product images.",
+        `Tenant context required for ${entityType === "PRODUCT" ? "product" : "tenant logo"} images.`,
         400,
       );
     }
 
-    return context.tenantId;
+    return tenantId;
   }
 
   return context.isSuperAdmin ? null : context.tenantId;
@@ -190,11 +197,11 @@ function assertAttachTenantAllowed(
   targetTenantId: string | null,
   entityType: MediaEntityType,
 ) {
-  if (entityType === "PRODUCT") {
+  if (entityType === "PRODUCT" || entityType === "TENANT_LOGO") {
     if (!targetTenantId || mediaTenantId !== targetTenantId) {
       throw new AppError(
         "MEDIA_TENANT_MISMATCH",
-        "Upload tenant does not match the target product.",
+        `Upload tenant does not match the target ${entityType === "PRODUCT" ? "product" : "tenant"}.`,
         400,
       );
     }
@@ -281,7 +288,7 @@ export const mediaService = {
     getCloudinaryEnv();
     await this.runOpportunisticCleanup();
 
-    const tenantId = resolvePrepareTenantId(context, input.entityType);
+    const tenantId = resolvePrepareTenantId(context, input.entityType, input.targetTenantId);
     const media = await prisma.mediaAsset.create({
       data: {
         tenantId,
@@ -756,6 +763,17 @@ export const mediaService = {
         },
         data: {
           image: imageUrl,
+        },
+      });
+
+      return;
+    }
+
+    if (entityType === "TENANT_LOGO") {
+      await tx.tenantSettings.update({
+        where: { id: entityId },
+        data: {
+          receiptLogoUrl: imageUrl,
         },
       });
 

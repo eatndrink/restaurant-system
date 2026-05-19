@@ -2,6 +2,7 @@ import type { OrderType, PaymentMethod, PaymentStatus } from './order.types'
 
 export type BillReceiptData = {
   tenantName: string
+  receiptLogoUrl: string | null
   receiptHeader: string | null
   currency: string
 
