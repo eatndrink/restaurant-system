@@ -27,6 +27,10 @@ export interface TenantSettings {
   receiptHeader: string | null
   receiptFooter: string | null
   receiptLogoUrl: string | null
+  enableRealtimeOrders: boolean
+  enablePWAPrompt: boolean
+  enableTableManagement: boolean
+  enableExpenseTracking: boolean
 }
 
 export interface CreateTenantRequest {

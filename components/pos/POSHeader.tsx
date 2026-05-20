@@ -24,7 +24,7 @@ export function POSHeader() {
   const router = useRouter()
   const { hasPermission, hasAnyPermission, hasAllPermissions, isSuperAdmin } = usePermissions()
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
-  const { currentTenant, isAssumedTenant, revertTenant } = useAuthStore()
+  const { currentTenant, isAssumedTenant, revertTenant, tenantSettings } = useAuthStore()
   const [isReverting, setIsReverting] = useState(false)
 
   const showAdminReturn = isSuperAdmin() && isAssumedTenant
@@ -42,6 +42,8 @@ export function POSHeader() {
   }, [revertTenant, router])
 
   const visibleTabs = POS_TABS.filter(tab => {
+    if (tab.key === 'tables' && tenantSettings?.enableTableManagement === false) return false
+
     return canAccessPOSTab(tab, {
       hasPermission,
       hasAnyPermission,

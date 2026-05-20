@@ -1,8 +1,8 @@
 export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
-  name: "RFC POS",
-  description: "Restaurant Point of Sale System",
+  name: "POS",
+  description: "Point of Sale System",
   navItems: [
     {
       label: "Dashboard",

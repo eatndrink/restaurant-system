@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "RFC",
+    title: siteConfig.name,
   },
   icons: {
     icon: [
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFCA2E",
+  themeColor: process.env.NEXT_PUBLIC_PWA_THEME_COLOR || "#000000",
 };
 
 export default function RootLayout({

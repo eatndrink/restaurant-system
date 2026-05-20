@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react'
+import { EyeIcon, EyeSlashIcon, StorefrontIcon } from '@phosphor-icons/react'
 import { Button } from '@heroui/button'
 import { Card, CardBody } from '@heroui/card'
 import { Input } from '@heroui/input'
@@ -75,7 +75,7 @@ export default function AdminLoginPage() {
 
                   <div>
                     <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-warning text-xl font-bold text-black shadow-lg shadow-warning/20">
-                      RFC
+                      <StorefrontIcon size={28} weight="duotone" />
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight">Super Admin Login</h1>
                     <p className="mt-2 text-sm leading-6 text-default-500">
@@ -92,7 +92,7 @@ export default function AdminLoginPage() {
                       {...field}
                       type="email"
                       label="Admin Email"
-                      placeholder="admin@rfcrestaurant.com"
+                      placeholder="admin@example.com"
                       isInvalid={!!errors.email}
                       errorMessage={errors.email?.message}
                       radius="lg"
@@ -156,7 +156,7 @@ export default function AdminLoginPage() {
           <div className="relative z-10 flex w-full flex-col justify-between p-14 text-white">
             <div className="max-w-xl space-y-6">
               <div className="inline-flex items-center rounded-full border border-white/15 px-3 py-1 text-xs uppercase tracking-[0.28em] text-warning-300">
-                RFC Control Plane
+                Control Plane
               </div>
               <div className="space-y-3">
                 <h2 className="text-5xl font-semibold leading-tight">

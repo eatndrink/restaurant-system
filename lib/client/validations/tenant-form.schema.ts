@@ -21,7 +21,11 @@ export const tenantSettingsFormSchema = z.object({
   receiptHeader: z.string().max(255, 'Receipt header too long').optional(),
   receiptFooter: z.string().max(255, 'Receipt footer too long').optional(),
   workflowTemplate: z.enum(['SIMPLE', 'STANDARD', 'DELIVERY_FOCUSED', 'CUSTOM']).optional(),
-  orderLockStatus: z.enum(['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'])
+  orderLockStatus: z.enum(['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED']),
+  enableRealtimeOrders: z.boolean().optional(),
+  enablePWAPrompt: z.boolean().optional(),
+  enableTableManagement: z.boolean().optional(),
+  enableExpenseTracking: z.boolean().optional()
 })
 
 export type TenantFormData = z.infer<typeof tenantFormSchema>

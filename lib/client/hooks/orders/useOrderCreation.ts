@@ -51,11 +51,11 @@ function buildResponsibleStaffState(defaultResponsibleStaff?: ResponsibleStaffSu
   }
 }
 
-function buildInitialState(defaultResponsibleStaff?: ResponsibleStaffSummary | null): OrderCreationState {
+function buildInitialState(defaultResponsibleStaff?: ResponsibleStaffSummary | null, tablesEnabled = true): OrderCreationState {
   return {
     currentStep: 1,
     completedSteps: new Set(),
-    orderType: 'DINE_IN',
+    orderType: tablesEnabled ? 'DINE_IN' : 'TAKEAWAY',
     deliveryZone: 'IN_CITY',
     customerName: '',
     customerPhone: '',
@@ -71,11 +71,12 @@ function buildInitialState(defaultResponsibleStaff?: ResponsibleStaffSummary | n
 }
 
 export function useOrderCreation(
-  tenantSettings?: { taxRate: number; serviceCharge: number; defaultResponsibleStaff?: ResponsibleStaffSummary | null }
+  tenantSettings?: { taxRate: number; serviceCharge: number; enableTableManagement?: boolean; defaultResponsibleStaff?: ResponsibleStaffSummary | null }
 ) {
   const defaultResponsibleStaff = tenantSettings?.defaultResponsibleStaff ?? null
+  const tablesEnabled = tenantSettings?.enableTableManagement !== false
 
-  const [state, setState] = useState<OrderCreationState>(() => buildInitialState(defaultResponsibleStaff))
+  const [state, setState] = useState<OrderCreationState>(() => buildInitialState(defaultResponsibleStaff, tablesEnabled))
 
   useEffect(() => {
     if (!defaultResponsibleStaff) {
@@ -335,7 +336,7 @@ export function useOrderCreation(
 
   const reset = () => {
     logger.info('useOrderCreation: reset() called')
-    setState(buildInitialState(defaultResponsibleStaff))
+    setState(buildInitialState(defaultResponsibleStaff, tablesEnabled))
   }
 
   const initializeFromOrderItems = (orderItems: OrderItem[]) => {

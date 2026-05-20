@@ -8,13 +8,15 @@ import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { logger } from "@/lib/shared/utils/logger"
 
 export function useSocket() {
-  const { isAuthenticated, currentTenant, socketToken } = useAuthStore()
+  const { isAuthenticated, currentTenant, socketToken, tenantSettings } = useAuthStore()
   const queryClient = useQueryClient()
   const [isConnected, setIsConnected] = useState(false)
   const joinedRoomRef = useRef<string | null>(null)
 
+  const realtimeEnabled = tenantSettings?.enableRealtimeOrders ?? false
+
   useEffect(() => {
-    if (!isAuthenticated || !currentTenant?.id || !socketToken) return
+    if (!isAuthenticated || !currentTenant?.id || !socketToken || !realtimeEnabled) return
 
     const socket = connectSocket(socketToken)
     const tenantId = currentTenant.id
@@ -65,7 +67,7 @@ export function useSocket() {
         joinedRoomRef.current = null
       }
     }
-  }, [isAuthenticated, currentTenant?.id, socketToken, queryClient])
+  }, [isAuthenticated, currentTenant?.id, socketToken, realtimeEnabled, queryClient])
 
   // Disconnect only on actual logout
   useEffect(() => {

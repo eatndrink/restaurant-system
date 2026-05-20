@@ -14,7 +14,8 @@ import {
   ShoppingCart,
   ForkKnife as UtensilsCrossed,
   Buildings as Building2,
-  SignOut as LogOut
+  SignOut as LogOut,
+  Storefront
 } from '@phosphor-icons/react'
 import { Button } from '@heroui/button'
 import { Avatar } from '@heroui/avatar'
@@ -140,7 +141,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           <div className="flex items-center justify-between h-16 px-4 border-b border-divider">
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">RFC</span>
+                <Storefront size={18} weight="fill" className="text-white" />
               </div>
               <span className="font-semibold text-lg">Admin Panel</span>
             </div>

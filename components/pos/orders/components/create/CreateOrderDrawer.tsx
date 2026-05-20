@@ -40,7 +40,8 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
 
   const orderCreation = useOrderCreation({
     taxRate: tenantSettings?.taxRate ?? 0.12,
-    serviceCharge: tenantSettings?.serviceCharge ?? 0.1
+    serviceCharge: tenantSettings?.serviceCharge ?? 0.1,
+    enableTableManagement: tenantSettings?.enableTableManagement,
   })
 
   useHotkeys('shift+tab', (e) => {

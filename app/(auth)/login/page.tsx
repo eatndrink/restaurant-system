@@ -10,6 +10,7 @@ import { Card, CardBody } from '@heroui/card'
 import { Checkbox } from '@heroui/checkbox'
 import { Input } from '@heroui/input'
 import { InputOtp } from '@heroui/input-otp'
+import { StorefrontIcon } from '@phosphor-icons/react'
 
 import { ROUTES } from '@/lib/shared/constants/routes'
 import { POS_TABS, canAccessPOSTab } from '@/lib/shared/constants/navigation'
@@ -143,7 +144,7 @@ export default function LoginPage() {
 
                   <div>
                     <div className="flex items-center justify-center mb-4 text-xl font-bold border h-14 w-14 rounded-2xl border-primary/20 bg-primary/12 text-primary">
-                      RFC
+                      <StorefrontIcon size={28} weight="duotone" />
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight">Staff Login</h1>
                     <p className="mt-2 text-sm leading-6 text-default-500">
@@ -274,7 +275,7 @@ export default function LoginPage() {
           <div className="relative z-10 flex flex-col justify-between w-full text-white p-14">
             <div className="max-w-2xl space-y-6">
               <div className="inline-flex items-center rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.24em] text-slate-300">
-                RFC POS
+                POS Terminal
               </div>
               <div className="space-y-3">
                 <h2 className="max-w-3xl text-4xl font-semibold leading-tight text-white/92">

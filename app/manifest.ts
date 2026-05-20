@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "RFC",
-    short_name: "RFC",
+    name: "POS",
+    short_name: "POS",
     description:
-      "Real Fast Food Cafe — order, track, and get exclusive offers.",
+      "Point of Sale — manage orders, tables, and operations.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FFCA2E",
-    theme_color: "#FFCA2E",
+    background_color: process.env.NEXT_PUBLIC_PWA_THEME_COLOR || "#000000",
+    theme_color: process.env.NEXT_PUBLIC_PWA_THEME_COLOR || "#000000",
     orientation: "portrait",
     icons: [
       {

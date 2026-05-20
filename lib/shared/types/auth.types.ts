@@ -21,6 +21,10 @@ export interface TokenTenantSettings {
   taxRate: number
   serviceCharge: number
   timezone: string
+  enableRealtimeOrders: boolean
+  enablePWAPrompt: boolean
+  enableTableManagement: boolean
+  enableExpenseTracking: boolean
 }
 
 export interface AccessTokenPayload {

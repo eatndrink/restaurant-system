@@ -36,6 +36,8 @@ function emitOrderEvent(
   context: AuthContext,
   changes?: OrderChanges,
 ) {
+  if (!context.tenantSettings?.enableRealtimeOrders) return
+
   emitSocketEvent(tenantId, event, {
     order,
     action,

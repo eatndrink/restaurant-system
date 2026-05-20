@@ -8,20 +8,31 @@ import { Kbd } from "@heroui/kbd"
 import { RadioGroup, Radio } from "@heroui/radio"
 import { ArrowRight, Storefront, Package, Truck } from "@phosphor-icons/react"
 import { useHotkeys } from "react-hotkeys-hook"
+import { useMemo } from "react"
 
 import { useRadioNavigation } from "@/lib/client/hooks/hotkeys"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 
 interface OrderInfoStepProps {
   orderCreation: ReturnType<typeof useOrderCreation>
 }
 
 export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
+  const { tenantSettings } = useAuthStore()
+  const tablesEnabled = tenantSettings?.enableTableManagement !== false
+
+  const orderTypeOptions = useMemo(() => {
+    const options = ['TAKEAWAY', 'DELIVERY']
+    if (tablesEnabled) options.unshift('DINE_IN')
+    return options
+  }, [tablesEnabled])
+
   const handleContinue = () => {
     orderCreation.nextStep()
   }
 
   useRadioNavigation({
-    options: ['DINE_IN', 'TAKEAWAY', 'DELIVERY'] as const as string[],
+    options: orderTypeOptions,
     currentValue: orderCreation.orderType,
     onValueChange: (value) => orderCreation.setOrderType(value as OrderType),
   })
@@ -55,23 +66,25 @@ export function OrderInfoStep({ orderCreation }: OrderInfoStepProps) {
                 wrapper: "gap-2",
               }}
             >
-              <Radio
-                value="DINE_IN"
-                classNames={{
-                  base: "inline-flex m-0 bg-content1 hover:bg-content2 items-center justify-between flex-row-reverse max-w-full cursor-pointer rounded-lg gap-3 p-3 border-2 border-default-200 data-[selected=true]:border-primary",
-                  label: "text-sm font-medium",
-                }}
-              >
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-primary/10">
-                    <Storefront size={20} weight="duotone" className="text-primary" />
+              {tablesEnabled && (
+                <Radio
+                  value="DINE_IN"
+                  classNames={{
+                    base: "inline-flex m-0 bg-content1 hover:bg-content2 items-center justify-between flex-row-reverse max-w-full cursor-pointer rounded-lg gap-3 p-3 border-2 border-default-200 data-[selected=true]:border-primary",
+                    label: "text-sm font-medium",
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-primary/10">
+                      <Storefront size={20} weight="duotone" className="text-primary" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-sm">Dine In</div>
+                      <div className="text-xs text-default-500">Customer dining at restaurant</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="font-semibold text-sm">Dine In</div>
-                    <div className="text-xs text-default-500">Customer dining at restaurant</div>
-                  </div>
-                </div>
-              </Radio>
+                </Radio>
+              )}
 
               <Radio
                 value="TAKEAWAY"

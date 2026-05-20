@@ -6,14 +6,18 @@ import { Tabs, Tab } from "@heroui/tabs"
 import { BookOpenIcon } from "@phosphor-icons/react"
 
 import { usePermissions } from "@/lib/client/hooks/usePermissions"
+import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { CASH_BOOK_TABS, canAccessPOSTab } from "@/lib/shared/constants/navigation"
 
 export default function CashBookLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions()
+  const { tenantSettings } = useAuthStore()
 
   const visibleTabs = CASH_BOOK_TABS.filter(tab => {
+    if ((tab.key === 'expenses' || tab.key === 'expense-categories') && tenantSettings?.enableExpenseTracking === false) return false
+
     return canAccessPOSTab(tab, {
       hasPermission,
       hasAnyPermission,

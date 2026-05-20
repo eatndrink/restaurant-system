@@ -33,7 +33,7 @@ const serwist = new Serwist({
     {
       matcher: /^\/icons\/.*\.(?:png|svg|webp)$/i,
       handler: new CacheFirst({
-        cacheName: "rfc-icons",
+        cacheName: "pos-icons",
         plugins: [
           new ExpirationPlugin({
             maxEntries: 32,
@@ -45,7 +45,7 @@ const serwist = new Serwist({
     {
       matcher: /^\/sounds\/.*\.(?:mp3|wav|ogg)$/i,
       handler: new CacheFirst({
-        cacheName: "rfc-sounds",
+        cacheName: "pos-sounds",
         plugins: [
           new ExpirationPlugin({
             maxEntries: 8,

@@ -45,7 +45,11 @@ export const updateTenantSettingsSchema = z.object({
   receiptLogoUploadId: z.string().uuid().optional(),
   removeReceiptLogo: z.boolean().optional(),
   workflowTemplate: z.nativeEnum(WorkflowTemplate).optional(),
-  orderLockStatus: z.nativeEnum(OrderStatus)
+  orderLockStatus: z.nativeEnum(OrderStatus),
+  enableRealtimeOrders: z.boolean().optional(),
+  enablePWAPrompt: z.boolean().optional(),
+  enableTableManagement: z.boolean().optional(),
+  enableExpenseTracking: z.boolean().optional()
 })
 
 export const basicTenantQuerySchema = z.object({})

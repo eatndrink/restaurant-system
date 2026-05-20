@@ -18,7 +18,7 @@ import { logger } from "@/lib/shared/utils/logger";
 
 const PENDING_UPLOAD_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_CLEANUP_LIMIT = 10;
-const APP_FOLDER = "rfc-pos";
+const APP_FOLDER = process.env.CLOUDINARY_APP_FOLDER || "pos";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 

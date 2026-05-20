@@ -18,6 +18,7 @@ import { Textarea } from '@heroui/input'
 import { Tabs, Tab } from '@heroui/tabs'
 import { RadioGroup, Radio } from '@heroui/radio'
 import { Select, SelectItem } from '@heroui/select'
+import { Switch } from '@heroui/switch'
 import { FloppyDiskIcon, ArrowRightIcon } from '@phosphor-icons/react'
 
 import { useUpdateTenantSettings } from '@/lib/client/queries/tenant.query'
@@ -67,7 +68,11 @@ export default function OutletSettingsModal({
             receiptHeader: '',
             receiptFooter: '',
             workflowTemplate: 'STANDARD',
-            orderLockStatus: 'CONFIRMED'
+            orderLockStatus: 'CONFIRMED',
+            enableRealtimeOrders: true,
+            enablePWAPrompt: true,
+            enableTableManagement: true,
+            enableExpenseTracking: true
         }
     })
 
@@ -80,7 +85,11 @@ export default function OutletSettingsModal({
                 receiptHeader: tenant.settings.receiptHeader || '',
                 receiptFooter: tenant.settings.receiptFooter || '',
                 workflowTemplate: tenant.settings.workflowTemplate || 'STANDARD',
-                orderLockStatus: tenant.settings.orderLockStatus || 'CONFIRMED'
+                orderLockStatus: tenant.settings.orderLockStatus || 'CONFIRMED',
+                enableRealtimeOrders: tenant.settings.enableRealtimeOrders ?? true,
+                enablePWAPrompt: tenant.settings.enablePWAPrompt ?? true,
+                enableTableManagement: tenant.settings.enableTableManagement ?? true,
+                enableExpenseTracking: tenant.settings.enableExpenseTracking ?? true
             })
         }
     }, [tenant, isOpen, reset])
@@ -404,6 +413,95 @@ export default function OutletSettingsModal({
                                                         minRows={3}
                                                         description="Text that appears at the bottom of receipts"
                                                     />
+                                                )}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </Tab>
+
+                            <Tab key="features" title="Features">
+                                <div className="space-y-6 py-4">
+                                    <div>
+                                        <h4 className="text-sm font-medium mb-4">Feature Toggles</h4>
+                                        <div className="space-y-4">
+                                            <Controller
+                                                name="enableRealtimeOrders"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <div className="flex items-center justify-between p-4 bg-content1 border border-default-200 rounded-lg">
+                                                        <div>
+                                                            <p className="text-sm font-medium">Real-time Orders</p>
+                                                            <p className="text-xs text-default-500">
+                                                                Live order updates via WebSocket. Requires the socket server to be deployed.
+                                                            </p>
+                                                        </div>
+                                                        <Switch
+                                                            isSelected={field.value ?? true}
+                                                            onValueChange={field.onChange}
+                                                            size="sm"
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+
+                                            <Controller
+                                                name="enablePWAPrompt"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <div className="flex items-center justify-between p-4 bg-content1 border border-default-200 rounded-lg">
+                                                        <div>
+                                                            <p className="text-sm font-medium">PWA Install Prompt</p>
+                                                            <p className="text-xs text-default-500">
+                                                                Show a banner prompting staff to install the app on their device.
+                                                            </p>
+                                                        </div>
+                                                        <Switch
+                                                            isSelected={field.value ?? true}
+                                                            onValueChange={field.onChange}
+                                                            size="sm"
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+
+                                            <Controller
+                                                name="enableTableManagement"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <div className="flex items-center justify-between p-4 bg-content1 border border-default-200 rounded-lg">
+                                                        <div>
+                                                            <p className="text-sm font-medium">Table Management</p>
+                                                            <p className="text-xs text-default-500">
+                                                                Enable dine-in table tracking and floor management. Disabling hides the Tables tab and removes the Dine In order type.
+                                                            </p>
+                                                        </div>
+                                                        <Switch
+                                                            isSelected={field.value ?? true}
+                                                            onValueChange={field.onChange}
+                                                            size="sm"
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+
+                                            <Controller
+                                                name="enableExpenseTracking"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <div className="flex items-center justify-between p-4 bg-content1 border border-default-200 rounded-lg">
+                                                        <div>
+                                                            <p className="text-sm font-medium">Expense Tracking</p>
+                                                            <p className="text-xs text-default-500">
+                                                                Log and categorize daily expenses. Disabling hides the Expenses tabs in Cash Book.
+                                                            </p>
+                                                        </div>
+                                                        <Switch
+                                                            isSelected={field.value ?? true}
+                                                            onValueChange={field.onChange}
+                                                            size="sm"
+                                                        />
+                                                    </div>
                                                 )}
                                             />
                                         </div>

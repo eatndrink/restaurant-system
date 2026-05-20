@@ -59,6 +59,7 @@ export function useOrderDetailsDrawer(orderId: string | null) {
   const orderCreation = useOrderCreation({
     taxRate: tenantSettings?.taxRate ?? 0.12,
     serviceCharge: tenantSettings?.serviceCharge ?? 0.1,
+    enableTableManagement: tenantSettings?.enableTableManagement,
     defaultResponsibleStaff: user
       ? {
           id: user.id,

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react'
+import { EyeIcon, EyeSlashIcon, StorefrontIcon } from '@phosphor-icons/react'
 import { Button } from '@heroui/button'
 import { Card, CardBody } from '@heroui/card'
 import { Input } from '@heroui/input'
@@ -83,7 +83,7 @@ export default function AdminResetPasswordPage() {
 
                   <div>
                     <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-warning text-xl font-bold text-black shadow-lg shadow-warning/20">
-                      RFC
+                      <StorefrontIcon size={28} weight="duotone" />
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight">Reset Admin Password</h1>
                     <p className="mt-2 text-sm leading-6 text-default-500">
