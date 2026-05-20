@@ -13,6 +13,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed:dev": "tsx prisma/seed.ts",
     "db:bootstrap:prod": "NODE_ENV=production tsx prisma/bootstrap.prod.ts",
+    "db:bootstrap:eat": "NODE_ENV=production tsx prisma/bootstrap.eat.ts",
     "db:backfill-auth": "tsx scripts/backfill-auth-identifiers.ts",
     "db:studio": "prisma studio",
     "socket:dev": "tsx watch server/index.ts",
