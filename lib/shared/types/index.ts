@@ -22,3 +22,4 @@ export * from "./report.types";
 export * from "./bulk-import.types";
 export * from "./report-category.types";
 export * from "./socket.types";
+export * from "./display.types";

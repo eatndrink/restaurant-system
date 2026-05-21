@@ -24,6 +24,7 @@ export const productFormSchema = z.object({
   isAvailable: z.boolean(),
   isActive: z.boolean().optional(),
   excludeFromKOT: z.boolean().optional(),
+  prepTime: z.number().int().min(1, 'Must be at least 1 minute').max(120, 'Max 120 minutes').optional(),
   variants: z.array(productVariantRowSchema).min(1, 'At least one variant is required'),
 })
 

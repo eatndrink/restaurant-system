@@ -365,6 +365,7 @@ export function useOrderCreation(
         isActive: true,
         isAvailable: true,
         excludeFromKOT: item.excludeFromKOT ?? false,
+        prepTime: 15,
         variants: [variant],
         updatedAt: '',
       }

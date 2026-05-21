@@ -64,6 +64,8 @@ export interface Order {
   responsibleUserName?: string
   responsibleUserAvatar?: string | null
   responsibleUserStaffCode?: string | null
+  sessionSequence?: number
+  estimatedPrepTime?: number
   createdAt: string
   updatedAt: string
   completedAt?: string

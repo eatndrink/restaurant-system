@@ -148,6 +148,7 @@ export const categoryService = {
             isActive: true,
             isAvailable: true,
             excludeFromKOT: true,
+            prepTime: true,
             updatedAt: true,
             productVariants: {
               where: { isAvailable: true },
@@ -189,6 +190,7 @@ export const categoryService = {
         isActive: p.isActive,
         isAvailable: p.isAvailable,
         excludeFromKOT: p.excludeFromKOT,
+        prepTime: p.prepTime,
         updatedAt: p.updatedAt.toISOString(),
         variants: p.productVariants.map(pv => ({
           id: pv.id,

@@ -33,6 +33,7 @@ function toProduct(prismaProduct: any): Product {
     isActive: prismaProduct.isActive,
     isAvailable: prismaProduct.isAvailable,
     excludeFromKOT: prismaProduct.excludeFromKOT,
+    prepTime: prismaProduct.prepTime,
     variants: (prismaProduct.productVariants ?? []).map((pv: any) => ({
       id: pv.id,
       variantId: pv.variantId,
@@ -151,6 +152,7 @@ export const productService = {
             image: data.imageUploadId ? undefined : data.image,
             isAvailable: data.isAvailable ?? true,
             excludeFromKOT: data.excludeFromKOT ?? false,
+            prepTime: data.prepTime ?? 15,
             productVariants: {
               create: data.variants.map((v) => ({
                 variantId: v.variantId,
@@ -264,6 +266,8 @@ export const productService = {
             updateData.isAvailable = data.isAvailable;
           if (data.excludeFromKOT !== undefined)
             updateData.excludeFromKOT = data.excludeFromKOT;
+          if (data.prepTime !== undefined)
+            updateData.prepTime = data.prepTime;
 
           if (data.variants) {
             const existingMap = new Map(

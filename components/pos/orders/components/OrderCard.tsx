@@ -14,7 +14,7 @@ import { CircularProgress } from "@heroui/progress"
 import { Tooltip } from "@heroui/tooltip"
 import { Badge } from "@heroui/badge"
 import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover"
-import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon, NotePencilIcon, IdentificationCardIcon, UserSwitchIcon, ClockCounterClockwiseIcon, ChecksIcon } from "@phosphor-icons/react/dist/ssr"
+import { EyeIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ArrowRightIcon, NotePencilIcon, IdentificationCardIcon, UserSwitchIcon, ClockCounterClockwiseIcon, ChecksIcon, TicketIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { PaymentModal } from "./PaymentModal"
 import { OrderStatusGate } from "./OrderStatusGate"
@@ -26,7 +26,8 @@ import { formatOrderDate } from "@/lib/shared/utils/format-date"
 import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
 import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
 import { KotTicket } from "@/components/pos/receipts/KotTicket"
-import { buildBillReceiptData, buildKotData } from "@/lib/client/utils/receipt.builder"
+import { TokenReceipt } from "@/components/pos/receipts/TokenReceipt"
+import { buildBillReceiptData, buildKotData, buildTokenReceiptData } from "@/lib/client/utils/receipt.builder"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { useOrderActivityStore } from "@/lib/client/stores/order-activity.store"
 import { useWorkflowConfig } from "@/lib/client/queries/workflow.query"
@@ -92,6 +93,12 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
     if (!tenantSettings || !currentTenant) return
     const receiptData = buildBillReceiptData(order, tenantSettings, currentTenant.name)
     printContent(<BillReceipt data={receiptData} />)
+  }
+
+  const handlePrintToken = () => {
+    if (!currentTenant) return
+    const tokenData = buildTokenReceiptData(order, currentTenant.name)
+    printContent(<TokenReceipt data={tokenData} />)
   }
 
   const handlePrintKot = () => {
@@ -262,6 +269,20 @@ export function OrderCard({ order, onOpenDrawer }: OrderCardProps) {
                     onPress={handlePrintBill}
                   >
                     <PrinterIcon size={18} />
+                  </Button>
+                </Tooltip>
+              )}
+
+              {canReadOrders && order.sessionSequence && (
+                <Tooltip content="Print Token">
+                  <Button
+                    isIconOnly
+                    variant="light"
+                    radius="lg"
+                    size="sm"
+                    onPress={handlePrintToken}
+                  >
+                    <TicketIcon size={18} />
                   </Button>
                 </Tooltip>
               )}

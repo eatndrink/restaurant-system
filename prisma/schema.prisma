@@ -64,10 +64,20 @@ model TenantSettings {
   receiptLogoUrl String?
 
   // Feature Toggles
-  enableRealtimeOrders  Boolean @default(true)
-  enablePWAPrompt       Boolean @default(true)
-  enableTableManagement Boolean @default(true)
-  enableExpenseTracking Boolean @default(true)
+  enableRealtimeOrders      Boolean @default(true)
+  enablePWAPrompt           Boolean @default(true)
+  enableTableManagement     Boolean @default(true)
+  enableExpenseTracking     Boolean @default(true)
+  enableSelfServiceDisplay  Boolean @default(false)
+
+  // Self-Service Display
+  displayPin String? // Hashed PIN for display board authentication
+
+  // Wait Time Estimation
+  defaultPrepTime Int @default(15) // Fallback prep time in minutes
+  queueIncrement  Int @default(3)  // Minutes added per order ahead in queue
+  maxQueueAdd     Int @default(30) // Cap on queue overhead in minutes
+  maxWaitTime     Int @default(45) // Absolute ceiling for estimated wait
 
   // Order Workflow Configuration
   workflowTemplate WorkflowTemplate @default(STANDARD)
@@ -203,6 +213,9 @@ model Product {
   isActive       Boolean @default(true)
   isAvailable    Boolean @default(true)
   excludeFromKOT Boolean @default(false)
+
+  // Preparation
+  prepTime Int @default(15) // Estimated preparation time in minutes
 
   // Variants (each variant has its own price, costPrice, sku)
   productVariants ProductVariant[]
@@ -348,6 +361,9 @@ model Order {
   paymentMethod PaymentMethod?
   paidAmount    Float?
 
+  // Estimated wait
+  estimatedPrepTime Int? // Calculated at creation, minutes
+
   // Timestamps
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -422,6 +438,7 @@ enum WorkflowTemplate {
   STANDARD // CONFIRMED → PREPARING → READY → SERVED → COMPLETED
   DELIVERY_FOCUSED // Optimized for delivery orders
   CUSTOM // Admin-defined custom workflow
+  SELF_SERVICE // CONFIRMED → READY → COMPLETED (counter pickup with display board)
 }
 
 // ==========================================

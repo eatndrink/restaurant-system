@@ -30,6 +30,7 @@ export const createProductSchema = z.object({
   removeImage: z.boolean().optional(),
   isAvailable: z.boolean().default(true),
   excludeFromKOT: z.boolean().default(false),
+  prepTime: z.number().int().min(1).max(120).default(15),
   variants: z
     .array(productVariantInputSchema)
     .min(1, "At least one variant is required"),
@@ -59,6 +60,7 @@ export const updateProductSchema = z.object({
   isActive: z.boolean().optional(),
   isAvailable: z.boolean().optional(),
   excludeFromKOT: z.boolean().optional(),
+  prepTime: z.number().int().min(1).max(120).optional(),
   variants: z.array(updateProductVariantInputSchema).min(1).optional(),
   updatedAt: z.string().datetime().optional(),
 });

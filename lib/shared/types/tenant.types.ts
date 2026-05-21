@@ -22,7 +22,7 @@ export interface TenantSettings {
   autoCloseOrder: boolean
   allowDiscount: boolean
   maxDiscountPercent: number
-  workflowTemplate: "SIMPLE" | "STANDARD" | "DELIVERY_FOCUSED" | "CUSTOM"
+  workflowTemplate: "SIMPLE" | "STANDARD" | "DELIVERY_FOCUSED" | "CUSTOM" | "SELF_SERVICE"
   orderLockStatus: "CONFIRMED" | "PREPARING" | "READY" | "SERVED" | "COMPLETED"
   receiptHeader: string | null
   receiptFooter: string | null
@@ -31,6 +31,12 @@ export interface TenantSettings {
   enablePWAPrompt: boolean
   enableTableManagement: boolean
   enableExpenseTracking: boolean
+  enableSelfServiceDisplay: boolean
+  displayPin?: string | null
+  defaultPrepTime: number
+  queueIncrement: number
+  maxQueueAdd: number
+  maxWaitTime: number
 }
 
 export interface CreateTenantRequest {

@@ -63,6 +63,7 @@ export function ProductForm({
           isAvailable: initialData.isAvailable,
           isActive: initialData.isActive,
           excludeFromKOT: initialData.excludeFromKOT,
+          prepTime: initialData.prepTime,
           variants: initialData.variants.map((v) => ({
             id: v.id,
             variantId: v.variantId,
@@ -84,6 +85,7 @@ export function ProductForm({
           description: '',
           isAvailable: true,
           excludeFromKOT: false,
+          prepTime: 15,
           variants: [{ variantId: '', price: 0, costPrice: undefined, sku: '', isAvailable: true, ingredients: [] }],
         },
   })
@@ -133,6 +135,7 @@ export function ProductForm({
         description: initialData.description ?? '',
         isAvailable: initialData.isAvailable,
         isActive: initialData.isActive,
+        prepTime: initialData.prepTime,
         variants: initialData.variants.map((v) => ({
           id: v.id,
           variantId: v.variantId,
@@ -162,6 +165,7 @@ export function ProductForm({
       ...data,
       description: data.description || undefined,
       excludeFromKOT: data.excludeFromKOT ?? false,
+      prepTime: data.prepTime ?? 15,
       imageUploadId: pendingUploadId || undefined,
       removeImage: removeExisting || undefined,
       isActive: isEditMode ? data.isActive : undefined,
@@ -279,6 +283,27 @@ export function ProductForm({
               size="sm"
             />
           </div>
+        )}
+      />
+
+      <Controller
+        name="prepTime"
+        control={control}
+        render={({ field }) => (
+          <Input
+            {...field}
+            type="number"
+            label="Prep Time (minutes)"
+            placeholder="15"
+            value={field.value?.toString() || '15'}
+            onChange={(e) => field.onChange(parseInt(e.target.value) || 15)}
+            isInvalid={!!errors.prepTime}
+            errorMessage={errors.prepTime?.message}
+            radius="lg"
+            min={1}
+            max={120}
+            description="Estimated preparation time for wait time calculations"
+          />
         )}
       />
 

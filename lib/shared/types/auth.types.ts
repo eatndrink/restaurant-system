@@ -25,6 +25,11 @@ export interface TokenTenantSettings {
   enablePWAPrompt: boolean
   enableTableManagement: boolean
   enableExpenseTracking: boolean
+  enableSelfServiceDisplay: boolean
+  defaultPrepTime: number
+  queueIncrement: number
+  maxQueueAdd: number
+  maxWaitTime: number
 }
 
 export interface AccessTokenPayload {

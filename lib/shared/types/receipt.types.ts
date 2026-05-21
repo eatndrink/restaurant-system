@@ -63,6 +63,19 @@ export type ModificationKotItem = {
   notes: string | null
 }
 
+export type TokenReceiptData = {
+  tenantName: string
+  tokenNumber: string
+  orderType: OrderType
+  estimatedWaitMinutes: number | null
+  items: {
+    productName: string
+    variantName: string | null
+    quantity: number
+  }[]
+  createdAt: Date
+}
+
 export type ModificationKotData = {
   orderNumber: string
   orderType: OrderType

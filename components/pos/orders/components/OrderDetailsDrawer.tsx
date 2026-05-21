@@ -10,7 +10,7 @@ import { Spinner } from "@heroui/spinner"
 import { Tooltip } from "@heroui/tooltip"
 import { Tabs, Tab } from "@heroui/tabs"
 import { Badge } from "@heroui/badge"
-import { XIcon, ArrowRightIcon, PencilSimpleIcon, CopyIcon, CheckIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ClockCounterClockwiseIcon, ListBulletsIcon, ChecksIcon } from "@phosphor-icons/react/dist/ssr"
+import { XIcon, ArrowRightIcon, PencilSimpleIcon, CopyIcon, CheckIcon, PrinterIcon, CookingPotIcon, CreditCardIcon, ClockCounterClockwiseIcon, ListBulletsIcon, ChecksIcon, TicketIcon } from "@phosphor-icons/react/dist/ssr"
 
 import { OrderStatusTabs } from "./OrderStatusTabs"
 import { OrderInfoCard } from "./OrderInfoCard"
@@ -32,8 +32,9 @@ import { getDeliveryChargeValidationError } from "@/lib/shared/utils/order-prici
 import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
 import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
 import { KotTicket } from "@/components/pos/receipts/KotTicket"
+import { TokenReceipt } from "@/components/pos/receipts/TokenReceipt"
 import { ModificationKotTicket } from "@/components/pos/receipts/ModificationKotTicket"
-import { buildBillReceiptData, buildKotData, buildModificationKotData, buildModificationKotDataFromChanges } from "@/lib/client/utils/receipt.builder"
+import { buildBillReceiptData, buildKotData, buildTokenReceiptData, buildModificationKotData, buildModificationKotDataFromChanges } from "@/lib/client/utils/receipt.builder"
 
 function ActivityKotButton({ entry, order, printContent }: {
   entry: ActivityEntry
@@ -216,6 +217,12 @@ export function OrderDetailsDrawer({
     printContent(<BillReceipt data={receiptData} />)
   }
 
+  const handlePrintToken = () => {
+    if (!order || !currentTenant) return
+    const tokenData = buildTokenReceiptData(order, currentTenant.name)
+    printContent(<TokenReceipt data={tokenData} />)
+  }
+
   const handlePrintKot = () => {
     if (!order) return
     const kotData = buildKotData(order, true)
@@ -396,6 +403,20 @@ export function OrderDetailsDrawer({
                                   onPress={handlePrintBill}
                                 >
                                   <PrinterIcon size={18} />
+                                </Button>
+                              </Tooltip>
+                            )}
+
+                            {canReadOrders && order.sessionSequence && (
+                              <Tooltip content="Print Token">
+                                <Button
+                                  isIconOnly
+                                  variant="flat"
+                                  radius="lg"
+                                  size="sm"
+                                  onPress={handlePrintToken}
+                                >
+                                  <TicketIcon size={18} />
                                 </Button>
                               </Tooltip>
                             )}

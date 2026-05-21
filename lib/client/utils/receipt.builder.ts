@@ -6,6 +6,7 @@ import type {
   ModificationKotData,
   OrderChanges,
   ModificationKotItem,
+  TokenReceiptData,
 } from "@/lib/shared/types";
 import type { OrderItemsDiff } from "./order-diff";
 
@@ -139,5 +140,27 @@ export function buildModificationKotDataFromChanges(
     modifiedAt: new Date(timestamp),
     additions,
     cancellations,
+  };
+}
+
+export function buildTokenReceiptData(
+  order: Order,
+  tenantName: string,
+): TokenReceiptData {
+  const tokenNumber = order.sessionSequence
+    ? String(order.sessionSequence).padStart(3, "0")
+    : order.orderNumber;
+
+  return {
+    tenantName,
+    tokenNumber,
+    orderType: order.type,
+    estimatedWaitMinutes: order.estimatedPrepTime ?? null,
+    items: order.items.map((item) => ({
+      productName: item.productName,
+      variantName: item.variantName !== "Default" ? item.variantName : null,
+      quantity: item.quantity,
+    })),
+    createdAt: new Date(order.createdAt),
   };
 }

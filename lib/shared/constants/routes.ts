@@ -30,6 +30,10 @@ export const ROUTES = {
     CASH_BOOK_EXPENSES: "/cash-book/expenses",
     CASH_BOOK_CATEGORIES: "/cash-book/categories",
   },
+  DISPLAY: {
+    BOARD: "/display",
+    LOGIN: "/display/login",
+  },
 } as const;
 
 // API Route Constants
@@ -146,6 +150,11 @@ export const API_ROUTES = {
   },
   REPORTS: {
     DAILY: "/reports/daily",
+  },
+  DISPLAY: {
+    LOGIN: "/display/login",
+    ORDERS: "/display/orders",
+    VERIFY: "/display/verify",
   },
 } as const;
 

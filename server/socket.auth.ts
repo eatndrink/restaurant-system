@@ -22,6 +22,16 @@ export function authenticateSocket(socket: Socket): SocketUserData | null {
   try {
     const payload = jwt.verify(token, JWT_SECRET) as any
 
+    if (payload.type === 'display') {
+      return {
+        userId: 'display',
+        tenantId: payload.tenantId ?? null,
+        userName: 'Display Board',
+        permissions: [],
+        isSuperAdmin: false,
+      }
+    }
+
     if (payload.type !== 'access') {
       return null
     }

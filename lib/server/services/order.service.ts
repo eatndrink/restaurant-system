@@ -35,6 +35,7 @@ import {
   getDateStrInTimezone,
 } from "@/lib/server/utils/timezone";
 import { isOrderLockedForChanges } from "@/lib/shared/utils/workflow.utils";
+import { calculateEstimatedPrepTime } from "@/lib/shared/utils/wait-time.utils";
 import {
   amountToCents,
   calculateOrderPricing,
@@ -108,6 +109,8 @@ function toOrder(prismaOrder: any): Order {
     responsibleUserName: responsibleUser?.name ?? undefined,
     responsibleUserAvatar: responsibleUser?.avatar ?? null,
     responsibleUserStaffCode: responsibleUser?.staffCode ?? null,
+    sessionSequence: prismaOrder.sessionSequence ?? undefined,
+    estimatedPrepTime: prismaOrder.estimatedPrepTime ?? undefined,
     createdAt: prismaOrder.createdAt.toISOString(),
     updatedAt: prismaOrder.updatedAt.toISOString(),
     completedAt: prismaOrder.completedAt?.toISOString() ?? undefined,
@@ -153,6 +156,30 @@ function calculateTotalsFromVariants(
   };
 }
 
+async function computeEstimatedPrepTime(
+  productVariants: Array<{ product: { prepTime: number } }>,
+  sessionId: string,
+  tenantId: string,
+  tenantSettings: TokenTenantSettings,
+): Promise<number> {
+  const ordersAhead = await prisma.order.count({
+    where: {
+      tenantId,
+      sessionId,
+      status: { in: ["CONFIRMED", "PREPARING"] },
+    },
+  });
+
+  const itemPrepTimes = productVariants.map((pv) => pv.product.prepTime);
+
+  return calculateEstimatedPrepTime(itemPrepTimes, ordersAhead, {
+    defaultPrepTime: tenantSettings.defaultPrepTime,
+    queueIncrement: tenantSettings.queueIncrement,
+    maxQueueAdd: tenantSettings.maxQueueAdd,
+    maxWaitTime: tenantSettings.maxWaitTime,
+  });
+}
+
 async function fetchOrderPrerequisites(
   items: Array<{ productVariantId: string; quantity: number }>,
   tenantId: string,
@@ -168,7 +195,7 @@ async function fetchOrderPrerequisites(
       select: {
         id: true,
         price: true,
-        product: { select: { name: true, tenantId: true } },
+        product: { select: { name: true, tenantId: true, prepTime: true } },
         variant: { select: { name: true } },
         productIngredients: {
           select: {
@@ -1068,6 +1095,13 @@ export const orderService = {
       deliveryCharge,
     );
 
+    const estimatedPrepTime = await computeEstimatedPrepTime(
+      productVariants,
+      sessionId,
+      tenantId,
+      tenantSettings,
+    );
+
     const order = await prisma.$transaction(async (tx) => {
       const now = new Date();
       const { internalOrderNumber, displayOrderNumber, sessionSequence } =
@@ -1106,6 +1140,7 @@ export const orderService = {
           serviceCharge,
           deliveryCharge,
           total,
+          estimatedPrepTime,
           items: {
             create: data.items.map((item) => {
               const pv = productVariants.find(
@@ -1156,6 +1191,13 @@ export const orderService = {
         data.tableId,
         deliveryCharge,
       );
+
+    const estimatedPrepTime = await computeEstimatedPrepTime(
+      productVariants,
+      sessionId,
+      tenantId,
+      tenantSettings,
+    );
 
     const pricingBeforeDiscount = calculateOrderPricing({
       subtotal,
@@ -1237,6 +1279,7 @@ export const orderService = {
           paymentStatus: "PAID",
           paymentMethod: data.paymentMethod as any,
           paidAmount,
+          estimatedPrepTime: isPrepay ? estimatedPrepTime : undefined,
           completedAt: isPrepay ? undefined : now,
           items: {
             create: data.items.map((item) => {

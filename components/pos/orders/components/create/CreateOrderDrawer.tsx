@@ -15,7 +15,10 @@ import { PaymentStep } from "./steps/PaymentStep"
 
 import { usePrintFrame } from "@/components/pos/receipts/PrintFrame"
 import { KotTicket } from "@/components/pos/receipts/KotTicket"
-import { buildKotData } from "@/lib/client/utils/receipt.builder"
+import { TokenReceipt } from "@/components/pos/receipts/TokenReceipt"
+import { BillReceipt } from "@/components/pos/receipts/BillReceipt"
+import { buildKotData, buildTokenReceiptData, buildBillReceiptData } from "@/lib/client/utils/receipt.builder"
+import { isPrepaidOrder } from "@/lib/shared/types/order.types"
 import { useOrderCreation } from "@/lib/client/hooks/orders"
 import { useAuthStore } from "@/lib/client/stores/auth.store"
 import { ALL_ORDER_STEPS } from "@/lib/shared/constants"
@@ -33,7 +36,7 @@ export function CreateOrderDrawer({ isOpen, onOpenChange }: CreateOrderDrawerPro
 
 function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boolean) => void }) {
   const bodyRef = useRef<HTMLDivElement>(null)
-  const { tenantSettings } = useAuthStore()
+  const { tenantSettings, currentTenant } = useAuthStore()
   const { printContent } = usePrintFrame()
 
   useHotkeys('escape', () => onOpenChange(false), { enableOnFormTags: false })
@@ -80,7 +83,18 @@ function CreateOrderDrawerContent({ onOpenChange }: { onOpenChange: (isOpen: boo
 
   const renderStep = (onClose: () => void) => {
     const handleOrderCreated = (order: Order) => {
-      printContent(<KotTicket data={buildKotData(order, false)} />)
+      if (isPrepaidOrder(order)) {
+        if (tenantSettings && currentTenant) {
+          printContent(<BillReceipt data={buildBillReceiptData(order, tenantSettings, currentTenant.name)} />)
+        }
+      } else {
+        printContent(<KotTicket data={buildKotData(order, false)} />)
+        if (order.sessionSequence && currentTenant) {
+          setTimeout(() => {
+            printContent(<TokenReceipt data={buildTokenReceiptData(order, currentTenant.name)} />)
+          }, 500)
+        }
+      }
       onClose()
     }
 

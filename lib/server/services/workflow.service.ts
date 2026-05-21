@@ -76,7 +76,8 @@ export const workflowService = {
       SIMPLE: 'Quick Service',
       STANDARD: 'Full Restaurant',
       DELIVERY_FOCUSED: 'Delivery Optimized',
-      CUSTOM: 'Custom Workflow'
+      CUSTOM: 'Custom Workflow',
+      SELF_SERVICE: 'Self-Service Counter'
     }
     return names[template]
   }

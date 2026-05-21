@@ -49,7 +49,13 @@ export const updateTenantSettingsSchema = z.object({
   enableRealtimeOrders: z.boolean().optional(),
   enablePWAPrompt: z.boolean().optional(),
   enableTableManagement: z.boolean().optional(),
-  enableExpenseTracking: z.boolean().optional()
+  enableExpenseTracking: z.boolean().optional(),
+  enableSelfServiceDisplay: z.boolean().optional(),
+  displayPin: z.string().min(4, 'Display PIN must be at least 4 digits').max(6, 'Display PIN must be at most 6 digits').regex(/^\d+$/, 'Display PIN must contain only digits').optional().nullable(),
+  defaultPrepTime: z.number().int().min(1).max(120).optional(),
+  queueIncrement: z.number().int().min(0).max(30).optional(),
+  maxQueueAdd: z.number().int().min(0).max(120).optional(),
+  maxWaitTime: z.number().int().min(1).max(180).optional(),
 })
 
 export const basicTenantQuerySchema = z.object({})

@@ -25,6 +25,7 @@ export interface Product {
   isActive: boolean
   isAvailable: boolean
   excludeFromKOT: boolean
+  prepTime: number
   variants: ProductVariant[]
   updatedAt: string
 }
@@ -47,6 +48,7 @@ export interface CreateProductRequest {
   removeImage?: boolean
   isAvailable?: boolean
   excludeFromKOT?: boolean
+  prepTime?: number
   variants: CreateProductVariantInput[]
 }
 
@@ -70,6 +72,7 @@ export interface UpdateProductRequest {
   isActive?: boolean
   isAvailable?: boolean
   excludeFromKOT?: boolean
+  prepTime?: number
   variants?: UpdateProductVariantInput[]
   updatedAt?: string
 }

@@ -2,7 +2,7 @@
 
 import type { WorkflowTemplate } from '@prisma/client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -72,7 +72,13 @@ export default function OutletSettingsModal({
             enableRealtimeOrders: true,
             enablePWAPrompt: true,
             enableTableManagement: true,
-            enableExpenseTracking: true
+            enableExpenseTracking: true,
+            enableSelfServiceDisplay: false,
+            displayPin: null,
+            defaultPrepTime: 15,
+            queueIncrement: 3,
+            maxQueueAdd: 30,
+            maxWaitTime: 45,
         }
     })
 
@@ -89,7 +95,13 @@ export default function OutletSettingsModal({
                 enableRealtimeOrders: tenant.settings.enableRealtimeOrders ?? true,
                 enablePWAPrompt: tenant.settings.enablePWAPrompt ?? true,
                 enableTableManagement: tenant.settings.enableTableManagement ?? true,
-                enableExpenseTracking: tenant.settings.enableExpenseTracking ?? true
+                enableExpenseTracking: tenant.settings.enableExpenseTracking ?? true,
+                enableSelfServiceDisplay: tenant.settings.enableSelfServiceDisplay ?? false,
+                displayPin: null,
+                defaultPrepTime: tenant.settings.defaultPrepTime ?? 15,
+                queueIncrement: tenant.settings.queueIncrement ?? 3,
+                maxQueueAdd: tenant.settings.maxQueueAdd ?? 30,
+                maxWaitTime: tenant.settings.maxWaitTime ?? 45,
             })
         }
     }, [tenant, isOpen, reset])
@@ -136,6 +148,8 @@ export default function OutletSettingsModal({
         }
     }, [selectedLockStatus, setValue, workflowStatuses])
 
+    const bodyRef = useRef<HTMLDivElement>(null)
+
     if (!tenant) return null
 
     return (
@@ -157,6 +171,7 @@ export default function OutletSettingsModal({
                     </ModalHeader>
 
                     <ModalBody className="gap-6">
+                      <div ref={bodyRef}>
                         <Tabs
                             variant="solid"
                             radius="lg"
@@ -319,6 +334,7 @@ export default function OutletSettingsModal({
                                                         errorMessage={errors.orderLockStatus?.message}
                                                         variant="flat"
                                                         className="max-w-md"
+                                                        {...(bodyRef.current && { popoverProps: { portalContainer: bodyRef.current } })}
                                                     >
                                                         {workflowStatuses.map((status) => (
                                                             <SelectItem key={status}>
@@ -504,11 +520,143 @@ export default function OutletSettingsModal({
                                                     </div>
                                                 )}
                                             />
+
+                                            <Controller
+                                                name="enableSelfServiceDisplay"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <div className="flex items-center justify-between p-4 bg-content1 border border-default-200 rounded-lg">
+                                                        <div>
+                                                            <p className="text-sm font-medium">Self-Service Display</p>
+                                                            <p className="text-xs text-default-500">
+                                                                Enable the customer-facing display board for order token tracking. Requires real-time orders to be enabled.
+                                                            </p>
+                                                        </div>
+                                                        <Switch
+                                                            isSelected={field.value ?? false}
+                                                            onValueChange={field.onChange}
+                                                            size="sm"
+                                                        />
+                                                    </div>
+                                                )}
+                                            />
+
+                                            {watch('enableSelfServiceDisplay') && (
+                                                <Controller
+                                                    name="displayPin"
+                                                    control={control}
+                                                    render={({ field }) => (
+                                                        <div className="p-4 bg-default-50 rounded-lg border border-default-200">
+                                                            <Input
+                                                                label="Display PIN"
+                                                                placeholder="Enter 4-6 digit PIN"
+                                                                type="password"
+                                                                maxLength={6}
+                                                                value={field.value || ''}
+                                                                onChange={field.onChange}
+                                                                onBlur={field.onBlur}
+                                                                errorMessage={errors.displayPin?.message}
+                                                                isInvalid={!!errors.displayPin}
+                                                                variant="flat"
+                                                                description="PIN required to connect the display board. Open /display on the TV browser to connect."
+                                                            />
+                                                        </div>
+                                                    )}
+                                                />
+                                            )}
+
+                                            {/* Wait Time Settings */}
+                                            <div className="space-y-3">
+                                                <p className="text-sm font-medium text-default-700">Wait Time Estimation</p>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    <Controller
+                                                        name="defaultPrepTime"
+                                                        control={control}
+                                                        render={({ field }) => (
+                                                            <Input
+                                                                {...field}
+                                                                type="number"
+                                                                label="Default Prep Time"
+                                                                value={field.value?.toString() || '15'}
+                                                                onChange={(e) => field.onChange(parseInt(e.target.value) || 15)}
+                                                                isInvalid={!!errors.defaultPrepTime}
+                                                                errorMessage={errors.defaultPrepTime?.message}
+                                                                variant="flat"
+                                                                min={1}
+                                                                max={120}
+                                                                endContent={<span className="text-default-400 text-xs">min</span>}
+                                                                description="Fallback when product has no prep time"
+                                                            />
+                                                        )}
+                                                    />
+                                                    <Controller
+                                                        name="queueIncrement"
+                                                        control={control}
+                                                        render={({ field }) => (
+                                                            <Input
+                                                                {...field}
+                                                                type="number"
+                                                                label="Queue Increment"
+                                                                value={field.value?.toString() || '3'}
+                                                                onChange={(e) => field.onChange(parseInt(e.target.value) || 3)}
+                                                                isInvalid={!!errors.queueIncrement}
+                                                                errorMessage={errors.queueIncrement?.message}
+                                                                variant="flat"
+                                                                min={0}
+                                                                max={30}
+                                                                endContent={<span className="text-default-400 text-xs">min</span>}
+                                                                description="Extra minutes per order ahead in queue"
+                                                            />
+                                                        )}
+                                                    />
+                                                    <Controller
+                                                        name="maxQueueAdd"
+                                                        control={control}
+                                                        render={({ field }) => (
+                                                            <Input
+                                                                {...field}
+                                                                type="number"
+                                                                label="Max Queue Overhead"
+                                                                value={field.value?.toString() || '30'}
+                                                                onChange={(e) => field.onChange(parseInt(e.target.value) || 30)}
+                                                                isInvalid={!!errors.maxQueueAdd}
+                                                                errorMessage={errors.maxQueueAdd?.message}
+                                                                variant="flat"
+                                                                min={0}
+                                                                max={120}
+                                                                endContent={<span className="text-default-400 text-xs">min</span>}
+                                                                description="Cap on queue-based time addition"
+                                                            />
+                                                        )}
+                                                    />
+                                                    <Controller
+                                                        name="maxWaitTime"
+                                                        control={control}
+                                                        render={({ field }) => (
+                                                            <Input
+                                                                {...field}
+                                                                type="number"
+                                                                label="Max Wait Time"
+                                                                value={field.value?.toString() || '45'}
+                                                                onChange={(e) => field.onChange(parseInt(e.target.value) || 45)}
+                                                                isInvalid={!!errors.maxWaitTime}
+                                                                errorMessage={errors.maxWaitTime?.message}
+                                                                variant="flat"
+                                                                min={1}
+                                                                max={180}
+                                                                endContent={<span className="text-default-400 text-xs">min</span>}
+                                                                description="Absolute ceiling for estimated wait"
+                                                            />
+                                                        )}
+                                                    />
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </Tab>
                         </Tabs>
+                      </div>
                     </ModalBody>
 
                     <ModalFooter>

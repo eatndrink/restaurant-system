@@ -2,7 +2,7 @@ import type { WorkflowTemplate } from '@prisma/client'
 
 // Re-export types and data constants
 export * from './workflow-data.constants'
-import { Lightning, ForkKnife, Truck, Gear } from '@phosphor-icons/react'
+import { Lightning, ForkKnife, Truck, Gear, MonitorIcon } from '@phosphor-icons/react'
 
 import {
   WORKFLOW_TEMPLATE_LABELS,
@@ -15,7 +15,8 @@ export const WORKFLOW_TEMPLATE_ICONS: Record<WorkflowTemplate, React.ElementType
   SIMPLE: Lightning,
   STANDARD: ForkKnife,
   DELIVERY_FOCUSED: Truck,
-  CUSTOM: Gear
+  CUSTOM: Gear,
+  SELF_SERVICE: MonitorIcon
 }
 
 export const WORKFLOW_TEMPLATE_OPTIONS = [
@@ -41,6 +42,14 @@ export const WORKFLOW_TEMPLATE_OPTIONS = [
     description: WORKFLOW_TEMPLATE_DESCRIPTIONS.DELIVERY_FOCUSED,
     icon: WORKFLOW_TEMPLATE_ICONS.DELIVERY_FOCUSED,
     color: WORKFLOW_TEMPLATE_COLORS.DELIVERY_FOCUSED,
+    disabled: false
+  },
+  {
+    value: 'SELF_SERVICE' as WorkflowTemplate,
+    label: WORKFLOW_TEMPLATE_LABELS.SELF_SERVICE,
+    description: WORKFLOW_TEMPLATE_DESCRIPTIONS.SELF_SERVICE,
+    icon: WORKFLOW_TEMPLATE_ICONS.SELF_SERVICE,
+    color: WORKFLOW_TEMPLATE_COLORS.SELF_SERVICE,
     disabled: false
   },
   {

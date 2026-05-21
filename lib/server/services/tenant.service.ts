@@ -1,3 +1,5 @@
+import bcrypt from 'bcryptjs'
+
 import {
   CreateTenantRequest,
   UpdateTenantRequest,
@@ -146,14 +148,20 @@ export const tenantService = {
       )
     }
 
-    const { receiptLogoUploadId, removeReceiptLogo, ...settingsData } = data
+    const { receiptLogoUploadId, removeReceiptLogo, displayPin, ...settingsData } = data
+
+    const updateData: Record<string, unknown> = { ...settingsData, workflowTemplate }
+
+    if (displayPin !== undefined) {
+      updateData.displayPin = displayPin ? await bcrypt.hash(displayPin, 10) : null
+    }
     const deleteMediaIds: string[] = []
 
     const result = await prisma.$transaction(async (tx) => {
       const settings = await tx.tenantSettings.upsert({
         where: { tenantId },
-        create: { tenantId, ...settingsData, workflowTemplate },
-        update: { ...settingsData, workflowTemplate },
+        create: { tenantId, ...updateData } as any,
+        update: updateData as any,
         include: { tenant: true }
       })
 

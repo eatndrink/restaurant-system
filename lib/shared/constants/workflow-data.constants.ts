@@ -47,6 +47,17 @@ export const WORKFLOW_TEMPLATES: Record<WorkflowTemplate, WorkflowTemplateConfig
       COMPLETED: [],
       CANCELLED: []
     }
+  },
+  SELF_SERVICE: {
+    statuses: ['CONFIRMED', 'READY', 'COMPLETED'],
+    transitions: {
+      CONFIRMED: ['READY', 'CANCELLED'],
+      PREPARING: [],
+      READY: ['COMPLETED', 'CANCELLED'],
+      SERVED: [],
+      COMPLETED: [],
+      CANCELLED: []
+    }
   }
 }
 
@@ -54,26 +65,30 @@ export const WORKFLOW_TEMPLATE_LABELS: Record<WorkflowTemplate, string> = {
   SIMPLE: 'Quick Service',
   STANDARD: 'Full Restaurant',
   DELIVERY_FOCUSED: 'Delivery Optimized',
-  CUSTOM: 'Custom Workflow'
+  CUSTOM: 'Custom Workflow',
+  SELF_SERVICE: 'Self-Service Counter'
 }
 
 export const WORKFLOW_TEMPLATE_DESCRIPTIONS: Record<WorkflowTemplate, string> = {
   SIMPLE: 'Streamlined 2-step process for quick service counters',
   STANDARD: 'Complete 5-step workflow for full-service restaurants',
   DELIVERY_FOCUSED: 'Optimized 4-step flow for delivery operations',
-  CUSTOM: 'Build your own custom workflow (Coming Soon)'
+  CUSTOM: 'Build your own custom workflow (Coming Soon)',
+  SELF_SERVICE: '3-step flow for self-service counters with token display board'
 }
 
 export const WORKFLOW_STATUS_FLOWS: Record<WorkflowTemplate, OrderStatus[]> = {
   SIMPLE: ['CONFIRMED', 'COMPLETED'],
   STANDARD: ['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'],
   DELIVERY_FOCUSED: ['CONFIRMED', 'PREPARING', 'READY', 'COMPLETED'],
-  CUSTOM: ['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED']
+  CUSTOM: ['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'],
+  SELF_SERVICE: ['CONFIRMED', 'READY', 'COMPLETED']
 }
 
 export const WORKFLOW_TEMPLATE_COLORS: Record<WorkflowTemplate, string> = {
   SIMPLE: 'warning',
   STANDARD: 'primary',
   DELIVERY_FOCUSED: 'success',
-  CUSTOM: 'default'
+  CUSTOM: 'default',
+  SELF_SERVICE: 'secondary'
 }

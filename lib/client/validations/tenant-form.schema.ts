@@ -20,12 +20,18 @@ export const tenantSettingsFormSchema = z.object({
   serviceCharge: z.number().min(0, 'Service charge cannot be negative').max(1, 'Service charge cannot exceed 100%').optional(),
   receiptHeader: z.string().max(255, 'Receipt header too long').optional(),
   receiptFooter: z.string().max(255, 'Receipt footer too long').optional(),
-  workflowTemplate: z.enum(['SIMPLE', 'STANDARD', 'DELIVERY_FOCUSED', 'CUSTOM']).optional(),
+  workflowTemplate: z.enum(['SIMPLE', 'STANDARD', 'DELIVERY_FOCUSED', 'CUSTOM', 'SELF_SERVICE']).optional(),
   orderLockStatus: z.enum(['CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED']),
   enableRealtimeOrders: z.boolean().optional(),
   enablePWAPrompt: z.boolean().optional(),
   enableTableManagement: z.boolean().optional(),
-  enableExpenseTracking: z.boolean().optional()
+  enableExpenseTracking: z.boolean().optional(),
+  enableSelfServiceDisplay: z.boolean().optional(),
+  displayPin: z.string().min(4, 'PIN must be at least 4 digits').max(6, 'PIN must be at most 6 digits').regex(/^\d+$/, 'PIN must contain only digits').optional().nullable(),
+  defaultPrepTime: z.number().int().min(1).max(120).optional(),
+  queueIncrement: z.number().int().min(0).max(30).optional(),
+  maxQueueAdd: z.number().int().min(0).max(120).optional(),
+  maxWaitTime: z.number().int().min(1).max(180).optional(),
 })
 
 export type TenantFormData = z.infer<typeof tenantFormSchema>
