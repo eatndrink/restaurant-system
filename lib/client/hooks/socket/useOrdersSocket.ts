@@ -186,6 +186,8 @@ export function useOrdersSocket() {
       const isOwnOrder = payload.order.createdById === user?.id;
       if (!canViewAllOrders && !isOwnOrder) return;
 
+      if (payload.actorId === user?.id) return;
+
       queryClient.setQueriesData<{ orders: Order[]; pagination?: any }>(
         { queryKey: ORDER_QUERY_KEYS.lists() },
         (old) => prependOrderToList(old, payload.order),
@@ -196,8 +198,6 @@ export function useOrdersSocket() {
         queryKey: ["business-session", "close-preview"],
       });
       queryClient.invalidateQueries({ queryKey: TABLE_QUERY_KEYS.lists() });
-
-      if (payload.actorId === user?.id) return;
 
       showAckToast(
         formatToastMessage(payload),
