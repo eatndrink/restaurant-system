@@ -42,7 +42,7 @@ export function TokenChip({ sessionSequence, variant, estimatedPrepTime, created
   )
 
   const baseClasses =
-    'flex flex-col items-center justify-center rounded-2xl font-bold tabular-nums min-w-[120px] h-[80px] transition-all duration-300'
+    'flex flex-col items-center justify-center rounded-2xl font-bold tabular-nums min-w-[180px] h-[120px] transition-all duration-300'
 
   const variantClasses = {
     preparing: 'bg-white/10 text-white/90',
@@ -52,9 +52,9 @@ export function TokenChip({ sessionSequence, variant, estimatedPrepTime, created
 
   return (
     <div className={`${baseClasses} ${variantClasses[variant]}`}>
-      <span className="text-4xl">{token}</span>
+      <span className="text-6xl leading-none">{token}</span>
       {variant === 'preparing' && remaining !== null && (
-        <span className="text-xs text-white/50 -mt-1">
+        <span className="text-sm text-amber-400/70 mt-1 font-semibold">
           {remaining > 0 ? `~${remaining} min` : 'Ready soon'}
         </span>
       )}

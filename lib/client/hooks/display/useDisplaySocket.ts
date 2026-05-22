@@ -51,6 +51,7 @@ export function useDisplaySocket(initialOrders: DisplayOrder[]) {
           sessionSequence: order.sessionSequence ?? 0,
           status: order.status,
           type: order.type,
+          estimatedPrepTime: order.estimatedPrepTime,
           createdAt: order.createdAt,
         },
       ]

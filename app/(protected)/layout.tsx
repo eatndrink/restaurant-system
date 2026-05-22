@@ -1,6 +1,7 @@
 "use client"
 
 import { POSHeader } from "@/components/pos/POSHeader"
+import { AuthInitializer } from "@/components/auth/AuthInitializer"
 import { useSocket } from "@/lib/client/hooks/socket"
 
 export default function ProtectedLayout({
@@ -11,11 +12,13 @@ export default function ProtectedLayout({
   useSocket()
 
   return (
-    <div className="min-h-screen bg-background">
-      <POSHeader />
-      <main className="container py-6">
-        {children}
-      </main>
-    </div>
+    <AuthInitializer>
+      <div className="min-h-screen bg-background">
+        <POSHeader />
+        <main className="container py-6">
+          {children}
+        </main>
+      </div>
+    </AuthInitializer>
   )
 }

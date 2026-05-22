@@ -1,6 +1,7 @@
 'use client'
 
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import { AuthInitializer } from '@/components/auth/AuthInitializer'
 
 export default function AdminRouteLayout({
   children,
@@ -8,8 +9,10 @@ export default function AdminRouteLayout({
   children: React.ReactNode
 }) {
   return (
-    <AdminLayout>
-      {children}
-    </AdminLayout>
+    <AuthInitializer>
+      <AdminLayout>
+        {children}
+      </AdminLayout>
+    </AuthInitializer>
   )
 }

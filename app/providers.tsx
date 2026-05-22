@@ -7,7 +7,6 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@heroui/toast'
 
-import { AuthInitializer } from '@/components/auth/AuthInitializer'
 import { PWAInstallPrompt } from '@/components/common/PWAInstallPrompt'
 
 export interface ProvidersProps {
@@ -42,9 +41,7 @@ export function Providers({ children }: ProvidersProps) {
             toastOffset={16}
           />
           <PWAInstallPrompt />
-          <AuthInitializer>
-            {children}
-          </AuthInitializer>
+          {children}
         </NextThemesProvider>
       </HeroUIProvider>
     </QueryClientProvider>

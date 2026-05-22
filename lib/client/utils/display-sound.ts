@@ -10,6 +10,13 @@ function getAudioContext(): AudioContext | null {
   return audioContext
 }
 
+export function initAudio(): void {
+  const ctx = getAudioContext()
+  if (ctx?.state === 'suspended') {
+    ctx.resume()
+  }
+}
+
 export function playReadyChime() {
   if (typeof window === 'undefined') return
 

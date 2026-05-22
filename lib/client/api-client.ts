@@ -150,7 +150,8 @@ apiClient.interceptors.response.use(
       return Promise.reject(error)
     }
     
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isDisplayRoute = originalRequest?.url?.startsWith('/display')
+    if (error.response?.status === 401 && !originalRequest._retry && !isDisplayRoute) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject })

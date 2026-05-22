@@ -70,8 +70,8 @@ export default function DisplayLoginPage() {
               size="lg"
             />
 
-            <div className="flex flex-col gap-2">
-              <span className="text-small text-default-600">Display PIN</span>
+            <div className="flex flex-col items-center gap-2">
+              <span className="text-small text-default-600 self-start">Display PIN</span>
               <InputOtp
                 length={6}
                 value={displayPin}
@@ -79,7 +79,6 @@ export default function DisplayLoginPage() {
                 variant="bordered"
                 radius="lg"
                 size="lg"
-                className="justify-center"
               />
             </div>
 
